@@ -1,28 +1,101 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { create, join, act, view, replay } from './engine.mjs';
+import { create, join, act, tick, view, telemetryView, replay } from './engine.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const local = path.join(root, '.local');
 fs.mkdirSync(local, { recursive: true });
-const save = path.join(local, 'sessions-v03.json');
+const save = path.join(local, 'sessions-v04.json');
 
 let sessions = {};
 try {
   sessions = JSON.parse(fs.readFileSync(save, 'utf8'));
+  const now = Date.now();
   for (const s of Object.values(sessions)) {
     s.presence = { michael: 0, liv: 0 };
-    s.lastTick = Date.now();
+    s.lastTick = now;
   }
 } catch (e) {
   if (e.code !== 'ENOENT') throw e;
 }
 
-function persist() {
-  fs.writeFileSync(save + '.tmp', JSON.stringify(sessions));
-  fs.renameSync(save + '.tmp', save);
+// Asynchronous debounced persistence (never blocks 250ms simulation or 500ms telemetry!)
+let dirty = false;
+let persisting = false;
+
+function markDirty() {
+  dirty = true;
+}
+
+async function flushPersistAsync() {
+  if (!dirty || persisting) return;
+  persisting = true;
+  dirty = false;
+  try {
+    const payload = JSON.stringify(sessions);
+    await fsp.writeFile(save + '.tmp', payload, 'utf8');
+    await fsp.rename(save + '.tmp', save);
+  } catch (e) {
+    dirty = true;
+    console.error('Async checkpoint write failed:', e.message);
+  } finally {
+    persisting = false;
+  }
+}
+
+function persistSync() {
+  try {
+    fs.writeFileSync(save + '.tmp', JSON.stringify(sessions), 'utf8');
+    fs.renameSync(save + '.tmp', save);
+    dirty = false;
+  } catch {}
+}
+
+// SSE subscriber registry: Map<sessionId, Set<{ res, role, lastActionRev }>>
+const subscribers = new Map();
+
+function addSubscriber(sessionId, sub) {
+  let set = subscribers.get(sessionId);
+  if (!set) {
+    set = new Set();
+    subscribers.set(sessionId, set);
+  }
+  set.add(sub);
+}
+
+function removeSubscriber(sessionId, sub) {
+  const set = subscribers.get(sessionId);
+  if (!set) return;
+  set.delete(sub);
+  if (set.size === 0) subscribers.delete(sessionId);
+}
+
+function writeSse(res, eventName, payload) {
+  try {
+    res.write(`event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`);
+  } catch {}
+}
+
+function broadcastState(s, now = Date.now()) {
+  const set = subscribers.get(s.id);
+  if (!set || set.size === 0) return;
+  for (const sub of set) {
+    s.presence[sub.role] = now;
+    const statePayload = view(s, sub.role, now);
+    sub.lastActionRev = s.actionRev;
+    writeSse(sub.res, 'state', statePayload);
+  }
+}
+
+function broadcastTelemetry(s, now = Date.now()) {
+  const set = subscribers.get(s.id);
+  if (!set || set.size === 0) return;
+  for (const sub of set) {
+    writeSse(sub.res, 'telemetry', telemetryView(s, sub.role, now));
+  }
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'content/asset_manifest.json'), 'utf8'));
@@ -67,9 +140,13 @@ const server = http.createServer(async (req, res) => {
       }
       if (u.pathname === '/api/create' && req.method === 'POST') {
         const b = await body(req);
-        const s = create(undefined, Date.now(), b.mode);
+        const now = Date.now();
+        const s = create(undefined, now, b.mode);
+        if (b.caseVariant && ['evening_a', 'evening_b', 'evening_c'].includes(b.caseVariant)) {
+          s.caseOverride = { evening: b.caseVariant };
+        }
         sessions[s.id] = s;
-        persist();
+        markDirty();
         return send(res, 200, { id: s.id, token: s.tokens.michael, invite: s.invite });
       }
 
@@ -78,8 +155,10 @@ const server = http.createServer(async (req, res) => {
 
       if (u.pathname === '/api/join' && req.method === 'POST') {
         const b = await body(req);
-        const token = join(s, b.invite);
-        persist();
+        const now = Date.now();
+        const token = join(s, b.invite, now);
+        markDirty();
+        broadcastState(s, now);
         return send(res, 200, { id: s.id, token });
       }
 
@@ -87,20 +166,64 @@ const server = http.createServer(async (req, res) => {
       const role = Object.keys(s.tokens).find(r => s.tokens[r] && s.tokens[r] === token);
       if (!role) return send(res, 403, { error: 'Invalid session token' });
 
+      // V0.4 Server-Sent Events stream (authenticated via Authorization header, zero URL token leakage)
+      if (u.pathname === '/api/stream' && req.method === 'GET') {
+        const now = Date.now();
+        s.presence[role] = now;
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          Connection: 'keep-alive',
+          'X-Accel-Buffering': 'no'
+        });
+        if (typeof res.flushHeaders === 'function') res.flushHeaders();
+
+        const initial = view(s, role, now);
+        const sub = { res, role, lastActionRev: s.actionRev };
+        addSubscriber(s.id, sub);
+        writeSse(res, 'state', initial);
+
+        // Notify partner immediately that this role connected
+        const set = subscribers.get(s.id);
+        if (set) {
+          for (const other of set) {
+            if (other !== sub) writeSse(other.res, 'state', view(s, other.role, now));
+          }
+        }
+
+        const keepAlive = setInterval(() => {
+          try {
+            res.write(': keepalive\n\n');
+          } catch {}
+        }, 15000);
+        keepAlive.unref?.();
+
+        req.on('close', () => {
+          clearInterval(keepAlive);
+          removeSubscriber(s.id, sub);
+        });
+        return;
+      }
+
       if (u.pathname === '/api/state' && req.method === 'GET') {
         return send(res, 200, view(s, role));
       }
       if (u.pathname === '/api/action' && req.method === 'POST') {
-        act(s, role, await body(req));
-        persist();
-        return send(res, 200, view(s, role));
+        const now = Date.now();
+        act(s, role, await body(req), now);
+        markDirty();
+        const ownView = view(s, role, now);
+        broadcastState(s, now);
+        return send(res, 200, ownView);
       }
       if (u.pathname === '/api/replay' && req.method === 'POST') {
         if (role !== 'michael') throw Error('Host starts replay');
         const b = await body(req);
-        const n = replay(s, b.chapter, b.newSeed, Date.now(), b.caseVariant);
+        const now = Date.now();
+        const n = replay(s, b.chapter, b.newSeed, now, b.caseVariant);
         sessions[n.id] = n;
-        persist();
+        markDirty();
+        broadcastState(s, now);
         return send(res, 200, { id: n.id, token: n.tokens.michael, invite: n.invite });
       }
       if (u.pathname === '/api/follow-replay' && req.method === 'POST') {
@@ -108,8 +231,10 @@ const server = http.createServer(async (req, res) => {
         const targetId = s.nextReplay?.id;
         const target = targetId ? sessions[targetId] : null;
         if (!target || !target.invite) throw Error('Replay session unavailable or already joined');
-        const newToken = join(target, target.invite);
-        persist();
+        const now = Date.now();
+        const newToken = join(target, target.invite, now);
+        markDirty();
+        broadcastState(target, now);
         return send(res, 200, { id: target.id, token: newToken });
       }
       return send(res, 404, { error: 'Unknown endpoint' });
@@ -151,13 +276,50 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+// 250ms server-authoritative physiological simulation tick + 500ms telemetry sync
+let tickCounter = 0;
+setInterval(() => {
+  tickCounter++;
+  const now = Date.now();
+  const sendTelemetryThisFrame = tickCounter % 2 === 0; // every 500ms
+
+  for (const s of Object.values(sessions)) {
+    if (s.finished) continue;
+    const set = subscribers.get(s.id);
+    if (set && set.size > 0) {
+      for (const sub of set) {
+        s.presence[sub.role] = now;
+      }
+    }
+    const recentlyActive =
+      (set && set.size > 0) ||
+      (s.tokens.liv && now - s.presence.michael < 12000 && now - s.presence.liv < 12000);
+    if (!recentlyActive) continue;
+
+    const prevActionRev = s.actionRev;
+    tick(s, now);
+    markDirty();
+
+    if (s.actionRev !== prevActionRev) {
+      broadcastState(s, now);
+    } else if (sendTelemetryThisFrame && set && set.size > 0) {
+      broadcastTelemetry(s, now);
+    }
+  }
+}, 250).unref();
+
+// Debounced async disk persistence every 3 seconds
+setInterval(() => {
+  flushPersistAsync();
+}, 3000).unref();
+
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    persistSync();
+    process.exit(0);
+  });
+}
+
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 4173);
 server.listen(port, host, () => console.log(`Shift starter: http://${host}:${port}`));
-setInterval(() => {
-  try {
-    persist();
-  } catch (e) {
-    console.error('Checkpoint write failed:', e.message);
-  }
-}, 5000).unref();

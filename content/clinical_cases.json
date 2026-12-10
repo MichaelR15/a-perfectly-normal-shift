@@ -1,5 +1,5 @@
 {
-  "notice": "Fictional, unvalidated gameplay state model. Not medical training, no real treatment algorithms, drug protocols or outcome predictions. Replace only after qualified clinical review of German and Frankfurt protocols.",
+  "notice": "Fictional, unvalidated multi-variable gameplay physiology model (V0.4). Not medical training, clinical decision support, real treatment algorithms or outcome predictions. Replace only after qualified clinical review of German and Frankfurt protocols.",
   "fall": [
     {
       "id": "fall_a",
@@ -13,6 +13,7 @@
       "course": "mild_drift",
       "treatmentFlag": "none",
       "escalationNeeded": false,
+      "physiology": { "preload": 82, "tone": 84, "oxygenation": 97, "preloadDrift": -0.02, "toneDrift": -0.01 },
       "symptomHistory": "Brief lightheadedness on turning toward hallway; no loss of consciousness reported.",
       "examFindings": [
         "Alert, oriented, speaking full sentences",
@@ -31,6 +32,7 @@
       "course": "moderate_drift",
       "treatmentFlag": "F1",
       "escalationNeeded": false,
+      "physiology": { "preload": 70, "tone": 80, "oxygenation": 97, "preloadDrift": -0.045, "toneDrift": -0.015 },
       "symptomHistory": "Minimal fluid intake since morning; recurrent postural dizziness on standing.",
       "examFindings": [
         "Dry mucous membranes; mild postural lightheadedness",
@@ -49,6 +51,7 @@
       "course": "injury_concern",
       "treatmentFlag": "F1",
       "escalationNeeded": true,
+      "physiology": { "preload": 72, "tone": 76, "oxygenation": 96, "preloadDrift": -0.04, "toneDrift": -0.02 },
       "symptomHistory": "Dizziness prior to fall with localized hip and flank discomfort on movement.",
       "examFindings": [
         "Guarding on hip movement; requires careful movement planning",
@@ -69,6 +72,7 @@
       "course": "unstable",
       "treatmentFlag": "F2",
       "escalationNeeded": true,
+      "physiology": { "preload": 56, "tone": 68, "oxygenation": 95, "preloadDrift": -0.18, "toneDrift": -0.08 },
       "symptomHistory": "Multiple penetrating injuries; police-secured scene; significant external blood loss.",
       "examFindings": [
         "Pale, cool skin; rapid radial pulse",
@@ -87,6 +91,7 @@
       "course": "rapid_deterioration",
       "treatmentFlag": "F2",
       "escalationNeeded": true,
+      "physiology": { "preload": 46, "tone": 60, "oxygenation": 94, "preloadDrift": -0.22, "toneDrift": -0.1 },
       "symptomHistory": "Penetrating torso trauma; police-secured scene; progressive weakness.",
       "examFindings": [
         "Marked pallor and restlessness; shallow rapid breathing",
@@ -105,6 +110,7 @@
       "course": "critical_deterioration",
       "treatmentFlag": "F2",
       "escalationNeeded": true,
+      "physiology": { "preload": 40, "tone": 55, "oxygenation": 92, "preloadDrift": -0.25, "toneDrift": -0.12 },
       "symptomHistory": "High-severity penetrating injuries; NEF and receiving trauma centre coordination priority.",
       "examFindings": [
         "Laboured breathing, cool clammy periphery, narrow pulse pressure",
@@ -124,6 +130,7 @@
       "course": "overwhelming",
       "treatmentFlag": "F2",
       "escalationNeeded": true,
+      "physiology": { "preload": 30, "tone": 44, "oxygenation": 91, "preloadDrift": -0.4, "toneDrift": -0.2 },
       "symptomHistory": "Catastrophic penetrating trauma; critical condition on arrival despite rapid response.",
       "examFindings": [
         "Profound haemodynamic collapse on initial contact",
@@ -135,73 +142,225 @@
     {
       "id": "evening_a",
       "label": "Stable transport",
+      "patientName": "Markus Lindner",
+      "patientAge": 46,
       "stability": 90,
       "drift": 0,
-      "hr": 82,
-      "bp": [122, 78],
+      "hr": 78,
+      "bp": [124, 78],
       "spo2": 98,
-      "rr": 16,
+      "rr": 15,
       "course": "stable",
       "treatmentFlag": "none",
       "escalationNeeded": false,
-      "symptomHistory": "Brief evening dizziness after standing up quickly; settled once resting flat.",
+      "conciseHandoverAppropriate": true,
+      "physiology": {
+        "preload": 88,
+        "tone": 88,
+        "oxygenation": 98,
+        "preloadDrift": 0,
+        "toneDrift": 0,
+        "oxygenDrift": 0,
+        "variability": 1.6
+      },
+      "symptomHistory": "Brief positional lightheadedness after standing up quickly from his desk at 19:10; settled once seated.",
+      "enquiries": {
+        "onset": {
+          "de": "Ich saß den ganzen Nachmittag am Schreibtisch, bin schnell aufgestanden, und kurz wurde mir schwarz vor Augen.",
+          "en": "I was at my desk all afternoon, stood up too fast, and my vision went dark for a second.",
+          "summary": "Onset ~19:10 immediately after standing quickly from desk; resolved within a minute of sitting."
+        },
+        "symptoms": {
+          "de": "Keine Brustschmerzen, Luft kriege ich gut. Jetzt im Sitzen ist es eigentlich schon viel besser.",
+          "en": "No chest pain, breathing feels fine. Sitting down now its actually much better already.",
+          "summary": "Denies chest pain, dyspnoea, palpitations or syncope; mild residual fatigue only."
+        },
+        "meds_allergies": {
+          "de": "Keine festen Medikamente, keine Allergien. Ich habe heute ehrlich gesagt nur zwei Kaffee getrunken.",
+          "en": "No regular medications, no allergies. Honestly I only had two coffees all day.",
+          "summary": "No regular meds, NKDA; low oral intake today (two coffees). Fictional protocol flag: none."
+        },
+        "environment": {
+          "summary": "Tidy 2nd-floor study; cold half-finished espresso on desk, narrow stairwell suitable for walking assist or carry chair."
+        },
+        "perfusion": {
+          "summary": "Warm dry hands, strong regular radial pulse, brisk capillary refill, normal facial colour."
+        },
+        "orthostatic": {
+          "summary": "Oriented, steady gaze, equal grip; remains comfortable semi-recumbent with no recurrent dizziness."
+        }
+      },
+      "verbalCheck": {
+        "calm": {
+          "de": "Alles ruhig bei mir, danke. Fast ein bisschen peinlich wegen dem Aufstand.",
+          "en": "All calm here, thanks. Almost a bit embarrassed about all the fuss."
+        },
+        "mild": {
+          "de": "Geht mir gut, hier liegt man bequemer als auf meinem Bürostuhl.",
+          "en": "Im doing fine — honestly more comfortable than my office chair."
+        }
+      },
       "examFindings": [
-        "Warm periphery, steady regular pulse, unlaboured breathing",
-        "Conversational and comfortable on the stretcher"
+        "Warm periphery, steady regular radial pulse, unlaboured breathing",
+        "Conversational and comfortable throughout assessment"
       ],
       "cuesByStage": {
-        "calm": "Patient rests comfortably; breathing even.",
-        "mild": "Patient shifts position slightly to get comfortable.",
-        "moderate": "Patient looks toward the crew, mildly uneasy.",
-        "urgent": "URGENT: Patient condition has changed significantly."
+        "calm": "Herr Lindner rests comfortably; breathing even.",
+        "mild": "Herr Lindner adjusts his sleeve and glances politely toward the window.",
+        "moderate": "Herr Lindner looks toward the crew, mildly curious.",
+        "urgent": "URGENT: Acute unexpected physiological shift on monitor."
       }
     },
     {
       "id": "evening_b",
       "label": "Recurring symptoms",
+      "patientName": "Markus Lindner",
+      "patientAge": 46,
       "stability": 80,
-      "drift": 0.1,
+      "drift": 0.085,
       "hr": 88,
-      "bp": [116, 75],
+      "bp": [114, 74],
       "spo2": 97,
       "rr": 17,
       "course": "recurring",
       "treatmentFlag": "F1",
       "escalationNeeded": false,
-      "symptomHistory": "Recurrent waves of dizziness and weakness over the past hour.",
+      "conciseHandoverAppropriate": false,
+      "physiology": {
+        "preload": 72,
+        "tone": 79,
+        "oxygenation": 97,
+        "preloadDrift": -0.075,
+        "toneDrift": -0.03,
+        "oxygenDrift": -0.005,
+        "variability": 2.1
+      },
+      "symptomHistory": "Recurrent waves of lightheadedness and nausea since 18:30 with poor fluid intake; episodes return when upright.",
+      "enquiries": {
+        "onset": {
+          "de": "Gegen halb sieben fing es in der Küche an — erst nur leicht schwummrig, aber es kam jetzt schon dreimal wieder.",
+          "en": "It started around half six in the kitchen — just slightly woozy at first, but its come back three times now.",
+          "summary": "Onset ~18:30; three recurrent presyncopal waves over the past hour, worse upright."
+        },
+        "symptoms": {
+          "de": "Kein Stechen in der Brust, aber mir wird zwischendurch flau im Magen und leicht schwindelig, wenn ich den Kopf hebe.",
+          "en": "No sharp chest pain, but my stomach goes queasy in waves and the dizziness comes back when I lift my head.",
+          "summary": "Intermittent nausea and postural dizziness on head elevation; no focal chest pain."
+        },
+        "meds_allergies": {
+          "de": "Keine Allergien. Ich hatte gestern Abend Magen-Darm und heute kaum Wasser drin behalten.",
+          "en": "No allergies. I had a stomach bug last night and barely kept any water down today.",
+          "summary": "Recent GI fluid loss, minimal hydration today, NKDA. Fictional protocol flag: F1."
+        },
+        "environment": {
+          "summary": "2nd-floor flat; herbal tea mug untouched by sofa, warm stuffy room; narrow stairwell — carry chair safer than walking."
+        },
+        "perfusion": {
+          "summary": "Mild facial pallor, dry lips, regular radial pulse edging upward when seated upright."
+        },
+        "orthostatic": {
+          "summary": "Speech clear and oriented, but reports immediate wave of lightheadedness at 45° head elevation; eases when lowered."
+        }
+      },
+      "verbalCheck": {
+        "calm": {
+          "de": "Im Liegen geht es gerade einigermaßen.",
+          "en": "Lying flat its manageable at the moment."
+        },
+        "mild": {
+          "de": "Entschuldigung... mir wird gerade wieder so komisch flau.",
+          "en": "Excuse me... Im getting that strange queasy wave again."
+        },
+        "moderate": {
+          "de": "Mir dreht sich gerade wieder alles... können Sie nochmal schauen?",
+          "en": "Everythings spinning again right now... could you check on me?"
+        }
+      },
       "examFindings": [
-        "Mild facial pallor; pulse regular with gradual upward trend",
-        "Reports wave of lightheadedness returning during movement"
+        "Mild facial pallor and dry mucous membranes; pulse regular with gradual upward drift",
+        "Reports recurrent waves of lightheadedness during transport if untreated"
       ],
       "cuesByStage": {
-        "calm": "Patient rests quietly under the blanket.",
-        "mild": "Patient shifts slightly beneath the blanket and closes eyes briefly.",
-        "moderate": "Patient looks paler and presses a hand lightly to his forehead.",
-        "urgent": "URGENT: Patient condition has changed significantly — marked pallor and weakness."
+        "calm": "Herr Lindner rests quietly under the blanket.",
+        "mild": "Herr Lindner swallows hard, closes his eyes briefly and shifts beneath the blanket.",
+        "moderate": "Herr Lindner looks noticeably paler and presses two fingers to his temple.",
+        "urgent": "URGENT: Marked hypotension and presyncopal distress — immediate reassessment required."
       }
     },
     {
       "id": "evening_c",
       "label": "Unexpected deterioration",
+      "patientName": "Markus Lindner",
+      "patientAge": 46,
       "stability": 76,
-      "drift": 0.22,
-      "hr": 94,
-      "bp": [112, 72],
-      "spo2": 97,
+      "drift": 0.19,
+      "hr": 96,
+      "bp": [110, 72],
+      "spo2": 96,
       "rr": 18,
       "course": "deteriorating",
       "treatmentFlag": "F2",
       "escalationNeeded": true,
-      "symptomHistory": "Progressive weakness and dizziness this evening; feels noticeably fainter when upright.",
+      "conciseHandoverAppropriate": false,
+      "physiology": {
+        "preload": 66,
+        "tone": 73,
+        "oxygenation": 96.5,
+        "preloadDrift": -0.155,
+        "toneDrift": -0.095,
+        "oxygenDrift": -0.022,
+        "variability": 2.4
+      },
+      "symptomHistory": "Sudden unexplained weakness and cold sweat 35 minutes ago; compensating initially but progressively decompensating.",
+      "enquiries": {
+        "onset": {
+          "de": "Vor etwa einer halben Stunde kam das ganz plötzlich — als würde mir jemand den Stecker ziehen.",
+          "en": "About half an hour ago it came on out of nowhere — like someone pulled the plug on me.",
+          "summary": "Abrupt onset ~35 min ago; sudden profound weakness unprovoked by posture."
+        },
+        "symptoms": {
+          "de": "Mir ist kalt an den Händen, ein dumpfer Druck im Oberbauch, und vorhin wurde mein Blick am Rand grau.",
+          "en": "My hands feel cold, theres a dull pressure in my upper stomach, and earlier my vision went grey round the edges.",
+          "summary": "Cold clammy extremities, epigastric pressure and greying peripheral vision (presyncope)."
+        },
+        "meds_allergies": {
+          "de": "Ich nehme seit kurzem Tabletten gegen Rückenschmerzen... Allergien habe ich keine.",
+          "en": "Ive recently been taking tablets for back pain... no allergies.",
+          "summary": "Recent NSAID/analgesic use, sudden weakness + epigastric discomfort, NKDA. Fictional protocol flag: F2."
+        },
+        "environment": {
+          "summary": "Analgesic blister pack on kitchen counter; chair pulled out hastily where he had to sit down mid-step. Strict horizontal transfer indicated."
+        },
+        "perfusion": {
+          "summary": "Cool, slightly clammy fingers; narrow pulse pressure feel; peripheral pleth amplitude reduced."
+        },
+        "orthostatic": {
+          "summary": "Oriented early, becomes unusually quiet and slow to answer as perfusion drops — fatigue, NOT peaceful sleep."
+        }
+      },
+      "verbalCheck": {
+        "calm": {
+          "de": "Ich bin nur... ziemlich müde gerade.",
+          "en": "Im just... quite tired right now."
+        },
+        "mild": {
+          "de": "Mir ist ziemlich kalt... ist das normal?",
+          "en": "Im feeling pretty cold... is that normal?"
+        },
+        "moderate": {
+          "de": "Mir wird ganz schwach... ich glaube, ich kippe gleich weg...",
+          "en": "Im feeling really faint... I think Im about to pass out..."
+        }
+      },
       "examFindings": [
-        "Cool hands, rising heart rate, subtle tachypnoea on close check",
-        "Unusually subdued responses — fatigue progressing rather than simple sleep"
+        "Cool clammy periphery, rising heart rate, narrowing pulse pressure and dampened SpO₂ pleth",
+        "Progressive quietness reflects worsening hypoperfusion rather than sleep"
       ],
       "cuesByStage": {
-        "calm": "Patient lies very still, answering briefly.",
-        "mild": "Patient shifts slightly beneath the blanket; breathing subtly shallower.",
-        "moderate": "Patient appears increasingly unwell — pale, unusually quiet, faster respiratory effort.",
-        "urgent": "URGENT: Patient condition has changed significantly — acute instability requiring immediate review."
+        "calm": "Herr Lindner lies very still, answering in short quiet phrases.",
+        "mild": "Herr Lindner lies unusually still; cool pale hands, breathing subtly faster.",
+        "moderate": "Herr Lindner is pale, clammy and barely speaking — respiratory rate climbing, pleth trace low.",
+        "urgent": "CRITICAL: Acute haemodynamic decompensation — immediate intervention and hospital pre-alert required."
       }
     }
   ]

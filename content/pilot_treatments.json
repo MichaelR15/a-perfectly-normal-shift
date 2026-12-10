@@ -1,6 +1,6 @@
 {
-  "notice": "Fictional test formulary — no real drugs, doses, clinical indications or clinical efficacy. Replace only after qualified clinical review of German and Frankfurt protocols.",
-  "freshObservationWindowSeconds": 40,
+  "notice": "Fictional V0.4 test formulary — no real drugs, doses, clinical indications or clinical efficacy. Replace only after documented review by qualified clinicians against applicable German and Frankfurt protocols.",
+  "freshObservationWindowSeconds": 55,
   "options": [
     {
       "id": "support_a",
@@ -8,17 +8,59 @@
       "label": "Simulation agent A",
       "amounts": ["A1", "A2", "A3"],
       "routeOptions": ["Route X", "Route Y"],
-      "reference": "Test record A: requires documented BP check within 40s and history flag F1; contraindicated with flag F2. Reference configuration: A2 / Route X.",
+      "prepRequired": false,
+      "allowedPhases": ["on_scene_care", "loading_transport"],
+      "reference": "Fictional volume/preload test record A: indicated for test flag F1 with current NIBP (<55s); contraindicated in flag F2. Reference configuration: A2 / Route X.",
       "requiredFlag": "F1",
       "blockedFlag": "F2",
       "amount": "A2",
       "route": "Route X",
       "effects": {
-        "appropriate": { "stabilityDelta": 10, "driftFactor": 0.35, "note": "Matched F1 fictional test criteria with current observations." },
-        "contraindicated": { "stabilityDelta": -9, "driftFactor": 1.15, "note": "Recorded against blocked fictional test flag F2." },
-        "unindicated": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Active test agent recorded without matching F1 test indication." },
-        "staleObservation": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Recorded without a current BP reassessment (<40s)." },
-        "wrongConfig": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Dose code or route did not match test record A2 / Route X." }
+        "appropriate": {
+          "preloadDelta": 16,
+          "toneDelta": 4,
+          "driftFactor": 0.25,
+          "stabilityDelta": 11,
+          "responseDelaySec": 6,
+          "adverse": null,
+          "note": "Matched F1 fictional test indication (A2 / Route X) with current NIBP; preload stabilised."
+        },
+        "contraindicated": {
+          "preloadDelta": -6,
+          "toneDelta": -11,
+          "driftFactor": 1.18,
+          "stabilityDelta": -9,
+          "responseDelaySec": 4,
+          "adverse": "Adverse vasodilatory dip (fictional F2 incompatibility)",
+          "note": "Recorded against blocked fictional test flag F2 — worsened vascular tone."
+        },
+        "unindicated": {
+          "preloadDelta": 2,
+          "toneDelta": -4,
+          "driftFactor": 1.0,
+          "stabilityDelta": -6,
+          "responseDelaySec": 5,
+          "adverse": "Transient restlessness / mild tachycardia on stable baseline",
+          "note": "Active test agent A recorded without F1 test indication."
+        },
+        "staleObservation": {
+          "preloadDelta": 4,
+          "toneDelta": -5,
+          "driftFactor": 0.9,
+          "stabilityDelta": -6,
+          "responseDelaySec": 5,
+          "adverse": "Administered without current NIBP verification (<55s)",
+          "note": "Recorded without a fresh NIBP measurement (<55s)."
+        },
+        "wrongConfig": {
+          "preloadDelta": -3,
+          "toneDelta": -5,
+          "driftFactor": 1.0,
+          "stabilityDelta": -7,
+          "responseDelaySec": 5,
+          "adverse": "Suboptimal/excess fictional dose-route response",
+          "note": "Dose code or route did not match fictional test record A2 / Route X."
+        }
       }
     },
     {
@@ -27,36 +69,120 @@
       "label": "Simulation agent B",
       "amounts": ["B1", "B2", "B3"],
       "routeOptions": ["Route X", "Route Y"],
-      "reference": "Test record B: requires documented BP check within 40s and history flag F2; contraindicated with flag F1. Reference configuration: B1 / Route Y.",
+      "prepRequired": false,
+      "allowedPhases": ["on_scene_care", "loading_transport"],
+      "reference": "Fictional haemodynamic support record B: indicated for test flag F2 decompensation with current NIBP (<55s); contraindicated in flag F1. Reference configuration: B1 / Route Y.",
       "requiredFlag": "F2",
       "blockedFlag": "F1",
       "amount": "B1",
       "route": "Route Y",
       "effects": {
-        "appropriate": { "stabilityDelta": 12, "driftFactor": 0.3, "note": "Matched F2 fictional test criteria with current observations." },
-        "contraindicated": { "stabilityDelta": -9, "driftFactor": 1.15, "note": "Recorded against blocked fictional test flag F1." },
-        "unindicated": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Active test agent recorded without matching F2 test indication." },
-        "staleObservation": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Recorded without a current BP reassessment (<40s)." },
-        "wrongConfig": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Dose code or route did not match test record B1 / Route Y." }
+        "appropriate": {
+          "preloadDelta": 14,
+          "toneDelta": 16,
+          "driftFactor": 0.28,
+          "stabilityDelta": 13,
+          "responseDelaySec": 6,
+          "adverse": null,
+          "note": "Matched F2 fictional test criteria (B1 / Route Y) with current NIBP; perfusion and tone stabilised."
+        },
+        "contraindicated": {
+          "preloadDelta": -5,
+          "toneDelta": -9,
+          "driftFactor": 1.15,
+          "stabilityDelta": -9,
+          "responseDelaySec": 4,
+          "adverse": "Adverse tachycardia and discomfort (fictional F1 incompatibility)",
+          "note": "Recorded against blocked fictional test flag F1."
+        },
+        "unindicated": {
+          "preloadDelta": 0,
+          "toneDelta": 8,
+          "driftFactor": 1.0,
+          "stabilityDelta": -7,
+          "responseDelaySec": 4,
+          "adverse": "Unindicated pressor surge — palpitations and elevated heart rate",
+          "note": "Active test agent B recorded on stable patient without F2 indication."
+        },
+        "staleObservation": {
+          "preloadDelta": 3,
+          "toneDelta": -4,
+          "driftFactor": 0.9,
+          "stabilityDelta": -6,
+          "responseDelaySec": 5,
+          "adverse": "Administered without current NIBP verification (<55s)",
+          "note": "Recorded without a fresh NIBP measurement (<55s)."
+        },
+        "wrongConfig": {
+          "preloadDelta": -4,
+          "toneDelta": -6,
+          "driftFactor": 1.05,
+          "stabilityDelta": -7,
+          "responseDelaySec": 5,
+          "adverse": "Incorrect fictional B dose/route response",
+          "note": "Dose code or route did not match fictional test record B1 / Route Y."
+        }
       }
     },
     {
       "id": "monitor_hold",
       "kind": "conservative_plan",
-      "label": "Continued monitoring (no active agent)",
+      "label": "Watchful monitoring (no active agent)",
       "amounts": ["M0"],
       "routeOptions": ["Observation only"],
-      "reference": "Conservative test record: documents deliberate decision not to administer active test agent when observations are current (<40s) and flag is none.",
+      "prepRequired": false,
+      "allowedPhases": ["on_scene_care", "loading_transport"],
+      "reference": "Conservative test record: documents deliberate clinical decision to withhold active test agents when observations are current (<55s) and flag is none.",
       "requiredFlag": "none",
       "blockedFlag": "F2",
       "amount": "M0",
       "route": "Observation only",
       "effects": {
-        "appropriate": { "stabilityDelta": 2, "driftFactor": 1.0, "note": "Documented conservative monitoring on stable test case with current observations." },
-        "contraindicated": { "stabilityDelta": -5, "driftFactor": 1.0, "note": "Observation-only logged while test flag F2 deterioration criteria were active." },
-        "unindicated": { "stabilityDelta": -3, "driftFactor": 1.0, "note": "Observation-only logged while test flag F1 criteria were present." },
-        "staleObservation": { "stabilityDelta": -4, "driftFactor": 1.0, "note": "Conservative hold logged without current BP verification (<40s)." },
-        "wrongConfig": { "stabilityDelta": -3, "driftFactor": 1.0, "note": "Invalid conservative record parameters." }
+        "appropriate": {
+          "preloadDelta": 2,
+          "toneDelta": 2,
+          "driftFactor": 1.0,
+          "stabilityDelta": 2,
+          "responseDelaySec": 1,
+          "adverse": null,
+          "note": "Appropriate conservative monitoring documented on stable case."
+        },
+        "contraindicated": {
+          "preloadDelta": -3,
+          "toneDelta": -3,
+          "driftFactor": 1.0,
+          "stabilityDelta": -5,
+          "responseDelaySec": 1,
+          "adverse": null,
+          "note": "Observation-only logged while F2 deterioration required active support."
+        },
+        "unindicated": {
+          "preloadDelta": -1,
+          "toneDelta": -1,
+          "driftFactor": 1.0,
+          "stabilityDelta": -3,
+          "responseDelaySec": 1,
+          "adverse": null,
+          "note": "Observation-only logged while F1 recurrent symptoms remained untreated."
+        },
+        "staleObservation": {
+          "preloadDelta": 0,
+          "toneDelta": 0,
+          "driftFactor": 1.0,
+          "stabilityDelta": -4,
+          "responseDelaySec": 1,
+          "adverse": null,
+          "note": "Conservative hold documented without current NIBP verification (<55s)."
+        },
+        "wrongConfig": {
+          "preloadDelta": 0,
+          "toneDelta": 0,
+          "driftFactor": 1.0,
+          "stabilityDelta": -3,
+          "responseDelaySec": 1,
+          "adverse": null,
+          "note": "Invalid conservative record parameters."
+        }
       }
     }
   ]

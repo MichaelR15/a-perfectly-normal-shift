@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { chapters, scenes, cases, taskNames } from '../src/engine.mjs';
+import { chapters, scenes, cases, taskNames, chapter8Conversations } from '../src/engine.mjs';
+import { checkCondition } from '../src/conversation.mjs';
 
 const readJson = rel => JSON.parse(fs.readFileSync(new URL(rel, import.meta.url), 'utf8'));
 
@@ -31,30 +32,210 @@ for (const s of scenes) {
     }
   }
 
-  if (s.turnFirst) {
-    assert(['michael', 'liv'].includes(s.turnFirst), `Invalid turnFirst in ${s.id}`);
-    const responder = s.turnFirst === 'michael' ? 'liv' : 'michael';
-    const firstEvents = new Set(s.choices[s.turnFirst].map(c => c.event).filter(Boolean));
-    for (const ev of firstEvents) {
-      const rendered = s.choices[responder].map(c => c.replies?.[ev] ?? c.text);
-      assert.equal(
-        new Set(rendered).size,
-        rendered.length,
-        `Duplicate conditional reply text in ${s.id} (${responder}) for event "${ev}"`
-      );
-    }
-  }
-
   for (const t of s.tasks || []) {
     assert(taskNames[t], `Bad task ${t} in ${s.id}`);
   }
   if (s.caseStart) assert(cases[s.caseStart], `Bad caseStart ${s.caseStart} in ${s.id}`);
 }
 
-const ch8Overlap = scenes.filter(s => s.id >= '08.03' && s.id <= '08.08');
-assert.equal(ch8Overlap.length, 6, 'Chapter 8 must have 6 overlap beats (08.03-08.08)');
-assert(ch8Overlap.every(s => Boolean(s.turnFirst)), '08.03-08.08 must use explicit turn resolution');
-assert(new Set(ch8Overlap.map(s => s.turnFirst)).size === 2, 'Chapter 8 beats must vary initiators across both roles');
+// Validate V0.4 Multi-Node Chapter 8 Conversation Graph
+const ch8Ids = ['08.01', '08.02', '08.03', '08.04', '08.05', '08.06', '08.07', '08.08', '08.09', '08.10'];
+assert.deepEqual(Object.keys(chapter8Conversations), ch8Ids, 'Chapter 8 V0.4 must define all 10 anchor scenes 08.01-08.10');
+
+const allGlobalNodes = new Set(
+  Object.values(chapter8Conversations).flatMap(sc => Object.keys(sc.nodes))
+);
+const allResumeTargets = new Set();
+for (const sc of Object.values(chapter8Conversations)) {
+  for (const node of Object.values(sc.nodes)) {
+    if (node.resumeNode) {
+      assert(allGlobalNodes.has(node.resumeNode), `Invalid resumeNode "${node.resumeNode}" in ${sc.sceneId}`);
+      allResumeTargets.add(node.resumeNode);
+    }
+  }
+}
+
+function extractTargets(nextSpec, contextLabel) {
+  assert(nextSpec, `Missing next transition in ${contextLabel}`);
+  if (typeof nextSpec === 'string') return [nextSpec];
+  if (Array.isArray(nextSpec)) {
+    assert(nextSpec.length > 0, `Empty conditional next array in ${contextLabel}`);
+    const last = nextSpec.at(-1);
+    assert(!last.when, `Conditional entryNode/next array in ${contextLabel} must end with an unconditional fallback`);
+    return nextSpec.map(b => {
+      assert(typeof b.to === 'string' && b.to.length > 0, `Invalid branch target in ${contextLabel}`);
+      return b.to;
+    });
+  }
+  assert.fail(`Unsupported next transition format in ${contextLabel}`);
+}
+
+const bannedAuditPhrases = [
+  'Decorative AND clinically thorough',
+  'Clocked it — his trend shifted a touch',
+  'Princess Ego',
+  'tea boy'
+];
+
+const entrySpeakers = new Set();
+let totalAuthoredNodes = 0;
+
+// Build synthetic test contexts to guarantee zero conditional dead-ends across any clinical/memory state
+const syntheticContexts = [];
+for (const course of ['stable', 'recurring', 'deteriorating']) {
+  for (const obsCount of [0, 1, 3]) {
+    for (const enquiries of [[], ['onset'], ['onset', 'meds_allergies', 'perfusion']]) {
+      for (const delay of [false, true]) {
+        for (const treated of [false, true]) {
+          for (const critical of [false, true]) {
+            const obsLog = Array.from({ length: obsCount }, (_, idx) => ({
+              at: idx * 20,
+              bp: [118 - idx * 6, 74 - idx * 4],
+              hr: 80 + idx * 4,
+              spo2: 98,
+              rr: 16
+            }));
+            syntheticContexts.push({
+              memory: {
+                jokes: [],
+                subjects: [],
+                compliments: [],
+                touches: [],
+                challenges: [],
+                clinicalNotes: [],
+                unfinishedTopics: [],
+                declined: [],
+                highlights: [],
+                committedChoices: [],
+                handoverClaims: []
+              },
+              patient: {
+                initial: 80,
+                stability: critical ? 30 : delay ? 68 : 78,
+                delay,
+                interrupted: critical,
+                escalated: false,
+                onSceneTreated: false,
+                attention: 0,
+                base: { course },
+                enquiriesAsked: enquiries,
+                observationLog: obsLog,
+                treatmentLog: treated ? [{ label: 'Test-Agent Alpha', amount: '1 unit', route: 'Route A' }] : [],
+                communications: []
+              },
+              conv: { prevChoiceId: null },
+              state: { memories: [] }
+            });
+          }
+        }
+      }
+    }
+  }
+}
+
+for (const sceneId of ch8Ids) {
+  const sc = chapter8Conversations[sceneId];
+  assert(sc.phase && sc.phaseLabel && sc.location, `Missing phase or location metadata in ${sceneId}`);
+  assert(!sc.asset || (ids.has(sc.asset) && !prohibitedIds.has(sc.asset)), `Invalid asset in ${sceneId}: ${sc.asset}`);
+  assert(!sc.stableAsset || (ids.has(sc.stableAsset) && !prohibitedIds.has(sc.stableAsset)), `Invalid stableAsset in ${sceneId}`);
+
+  for (const t of sc.tasks || []) {
+    assert(taskNames[t], `Unknown task "${t}" in ${sceneId}`);
+  }
+
+  const nodeKeys = Object.keys(sc.nodes);
+  assert(nodeKeys.length >= 6, `Scene ${sceneId} must have a rich multi-node graph (found ${nodeKeys.length})`);
+  totalAuthoredNodes += nodeKeys.length;
+
+  const entryTargets = extractTargets(sc.entryNode, `${sceneId}.entryNode`);
+  for (const et of entryTargets) {
+    assert(sc.nodes[et], `entryNode target "${et}" missing in ${sceneId}`);
+    entrySpeakers.add(sc.nodes[et].speaker);
+  }
+
+  const reachable = new Set(entryTargets);
+  const queue = [...reachable];
+  const seenChoiceIds = new Set();
+  let hasTerminalExit = false;
+
+  while (queue.length > 0) {
+    const nid = queue.shift();
+    const node = sc.nodes[nid];
+    assert(node, `Missing target node "${nid}" in ${sceneId}`);
+    assert(['michael', 'liv', 'joint', 'auto'].includes(node.speaker), `Invalid speaker "${node.speaker}" on ${sceneId}:${nid}`);
+
+    if (node.speaker === 'auto') {
+      const targets = extractTargets(node.next, `${sceneId}:${nid}.next`);
+      for (const t of targets) {
+        if (t === 'ADVANCE_SCENE' || t === 'QUIET') {
+          hasTerminalExit = true;
+        } else {
+          assert(sc.nodes[t], `Dangling transition "${t}" from auto node ${sceneId}:${nid}`);
+          if (!reachable.has(t)) {
+            reachable.add(t);
+            queue.push(t);
+          }
+        }
+      }
+      continue;
+    }
+
+    assert(Array.isArray(node.choices) && node.choices.length > 0, `Empty choices on ${sceneId}:${nid}`);
+    const textsInNode = new Set();
+
+    for (const c of node.choices) {
+      assert(c.id && typeof c.id === 'string' && !/\s/.test(c.id), `Invalid choice ID "${c.id}" in ${sceneId}:${nid}`);
+      assert(!seenChoiceIds.has(c.id), `Duplicate choice ID "${c.id}" within ${sceneId}`);
+      seenChoiceIds.add(c.id);
+
+      assert(c.text && typeof c.text === 'string', `Missing choice text on ${c.id} in ${sceneId}:${nid}`);
+      assert(!textsInNode.has(c.text), `Duplicate choice text on ${sceneId}:${nid}`);
+      textsInNode.add(c.text);
+
+      // Reject legacy event-keyed generic reply maps
+      assert(!c.replies, `Generic event-bucket replies prohibited in V0.4 (${sceneId}:${nid}:${c.id})`);
+
+      for (const banned of bannedAuditPhrases) {
+        assert(!c.text.includes(banned), `Banned legacy phrasing "${banned}" found in ${sceneId}:${nid}:${c.id}`);
+      }
+
+      const targets = extractTargets(c.next, `${sceneId}:${nid}:${c.id}.next`);
+      for (const t of targets) {
+        if (t === 'ADVANCE_SCENE' || t === 'QUIET') {
+          hasTerminalExit = true;
+        } else {
+          assert(sc.nodes[t], `Invalid transition target "${t}" from ${sceneId}:${nid}:${c.id}`);
+          if (!reachable.has(t)) {
+            reachable.add(t);
+            queue.push(t);
+          }
+        }
+      }
+    }
+
+    // Check that under EVERY synthetic clinical context where this node is reachable, at least 1 choice is available
+    for (const ctx of syntheticContexts) {
+      const avail = node.choices.filter(opt => checkCondition(opt.when, ctx));
+      assert(
+        avail.length >= 1,
+        `Unintended dead-end: 0 choices available on ${sceneId}:${nid} for state course=${ctx.patient.base.course}, obs=${ctx.patient.observationLog.length}, enq=[${ctx.patient.enquiriesAsked}], delay=${ctx.patient.delay}, tx=${ctx.patient.treatmentLog.length}, crit=${ctx.patient.interrupted}`
+      );
+    }
+  }
+
+  assert(hasTerminalExit, `Scene ${sceneId} has no reachable exit (ADVANCE_SCENE or QUIET)`);
+
+  // Verify no dangling/unreachable nodes exist in this scene
+  for (const nid of nodeKeys) {
+    assert(
+      reachable.has(nid) || allResumeTargets.has(nid),
+      `Dangling unreachable node "${nid}" in ${sceneId}`
+    );
+  }
+}
+
+assert(entrySpeakers.has('michael') && entrySpeakers.has('liv'), 'Chapter 8 conversations must vary initiators across both Michael and Liv');
+assert(Object.keys(chapter8Conversations['08.01'].nodes).length >= 20, 'Phase A (08.01) must support extended multi-branch cab conversation');
 
 assert(Array.isArray(treatments.options) && treatments.options.length >= 2, 'Formulary options missing');
 for (const opt of treatments.options) {
@@ -75,4 +256,6 @@ for (const a of assets) {
   assert(!a.RelativePath.split(/[\\/]/).includes('..'), `Path traversal in ${a.ID}`);
 }
 
-console.log('PASS: 72 main scenes, 3 epilogue scenes, 10 case variants, 115 unique reference IDs; all scene links, conditional replies, formulary rules and media checks valid.');
+console.log(
+  `PASS: 72 main scenes, 3 epilogue scenes, 10 case variants, 115 unique reference IDs, and ${totalAuthoredNodes} V0.4 multi-node Chapter 8 conversation nodes validated (0 dangling nodes, 0 dead ends across ${syntheticContexts.length} clinical permutations, 0 prohibited assets).`
+);

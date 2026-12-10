@@ -2291,795 +2291,306 @@
     "id": "08",
     "title": "A perfectly normal transport",
     "clock": "19:35",
-    "targetMinutes": 8,
+    "targetMinutes": 14,
     "scenes": [
       {
         "id": "08.01",
-        "title": "Third dispatch",
-        "description": "Evening call across Frankfurt. An initially stable adult requires hospital assessment.",
-        "asset": "D10",
-        "dialogue": [
-          {
-            "speaker": "Leitstelle",
-            "text": "RTW 92/02: Patient mit Schwindel und allgemeiner Schwäche. Ansprechbar.",
-            "translation": "Unit 92/02: Patient with dizziness and general weakness. Responsive."
-          }
-        ],
+        "title": "Response across the Main",
+        "description": "Evening blue-light response toward Sachsenhausen. Liv driving safely; Michael in passenger seat with MDT and radio.",
+        "phase": "dispatch_drive",
+        "conversationId": "conv_08_01",
+        "asset": "D05",
+        "dialogue": [],
         "choices": {
           "michael": [
             {
-              "id": "c1",
-              "text": "Surely this ones actually normal for once.",
-              "event": "jinx_evening"
-            },
-            {
-              "id": "c2",
-              "text": "Schwindel... wait, I actually know that word.",
-              "event": "bad_german"
-            },
-            {
-              "id": "c3",
-              "text": "Checking the dispatch notes before we pull up.",
-              "event": "dispatch_reviewed"
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ],
           "liv": [
             {
-              "id": "c1",
-              "text": "Dont jinx it, tea boy.",
-              "event": "tea_boy"
-            },
-            {
-              "id": "c2",
-              "text": "Look at u knowing one German noun. Lets go."
-            },
-            {
-              "id": "c3",
-              "text": "Simple dispatches are the ones u check twice. Come on."
-            }
-          ]
-        }
-      },
-      {
-        "id": "08.02",
-        "title": "Assessment",
-        "description": "Initial contact on scene. Establish history, physical findings and baseline observations.",
-        "asset": null,
-        "dialogue": [
-          {
-            "speaker": "Patient",
-            "text": "Guten Abend... mir ist seit vorhin etwas schwindelig und flau.",
-            "translation": "Good evening... Ive felt a little dizzy and weak since earlier."
-          }
-        ],
-        "choices": {
-          "michael": [
-            {
-              "id": "c1",
-              "text": "Guten Abend — Im Michael. Can u tell us when the dizziness started?",
-              "event": "polite_intro"
-            },
-            {
-              "id": "c2",
-              "text": "Take ur time — Ill note down what brought this on while Liv checks u.",
-              "event": "team_intro"
-            },
-            {
-              "id": "c3",
-              "text": "Looks fairly settled sitting here — ready whenever u want to move him.",
-              "event": "assumption"
-            }
-          ],
-          "liv": [
-            {
-              "id": "c1",
-              "text": "Evening. Lets check ur pulse and how ur feeling before we head out.",
-              "event": "lead_calm"
-            },
-            {
-              "id": "c2",
-              "text": "Lets get a clean baseline set on him before we load.",
-              "event": "baseline_focus"
-            },
-            {
-              "id": "c3",
-              "text": "Well get u comfortable on the stretcher and keep monitoring on the way.",
-              "event": "transport_ready"
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },
-        "caseStart": "evening",
         "tasks": [
-          "history",
-          "assessment",
-          "measure"
+          "review_mdt_notes",
+          "prep_gloves_radio"
+        ]
+      },
+      {
+        "id": "08.02",
+        "title": "Curbside arrival",
+        "description": "Schweizer Straße 14 in fine evening drizzle. Unlatch portable Corpuls C3, shoulder PAX packs and enter the Altbau stairwell.",
+        "phase": "arrival_entry",
+        "conversationId": "conv_08_02",
+        "asset": "D07",
+        "dialogue": [],
+        "choices": {
+          "michael": [
+            {
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
+            }
+          ],
+          "liv": [
+            {
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
+            }
+          ]
+        },
+        "tasks": [
+          "grab_corpuls",
+          "grab_pax_bags",
+          "ring_buzzer_enter"
         ]
       },
       {
         "id": "08.03",
-        "title": "Loading and departure",
-        "description": "Separate qualified driver up front; both crew safely belted in the right-hand attendant seats.",
-        "asset": "X03",
-        "dialogue": [
-          {
-            "speaker": "Patient",
-            "text": "Danke Ihnen... hier drin ist es wenigstens ruhig.",
-            "translation": "Thank you... at least its quiet in here."
-          }
-        ],
+        "title": "Second-floor contact",
+        "description": "Inside Herr Markus Lindner’s flat (2. OG). Take focused history, connect portable Corpuls sensors and run baseline assessment.",
+        "phase": "initial_assessment",
+        "conversationId": "conv_08_03",
+        "asset": null,
+        "dialogue": [],
         "choices": {
-          "liv": [
-            {
-              "id": "c1",
-              "text": "Belts on. Im checking our kit — try not to make a fool of yourself back here.",
-              "doneText": "Belts on, kit already sorted. Try not to make a fool of yourself back here.",
-              "event": "care",
-              "action": "equipment_ready"
-            },
-            {
-              "id": "c2",
-              "text": "All strapped in. Lets grab a departure reading before u get distracted.",
-              "event": "banter",
-              "action": "reassess"
-            },
-            {
-              "id": "c3",
-              "text": "Right, hes settled. U sorting the kit check or just sitting there looking decorative?",
-              "event": "delegate"
-            },
-            {
-              "id": "c4",
-              "text": "Smooth load, hes comfortable. Might actually be a peaceful drive for once.",
-              "event": "assumption"
-            }
-          ],
           "michael": [
             {
-              "id": "c1",
-              "text": "Obviouslyyy. Lets see how hes doing as we pull away.",
-              "event": "care",
-              "action": "reassess",
-              "replies": {
-                "care": "Rudeee. Kits sorted then — lets see how his numbers look as we roll.",
-                "banter": "Hey, Im pure focus. Watching his departure reading right with u.",
-                "delegate": "Decorative AND clinically thorough, thank u. Running a check on him now.",
-                "assumption": "Last time someone said peaceful drive it went sideways. Lemme grab a reading first."
-              }
-            },
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
+            }
+          ],
+          "liv": [
             {
-              "id": "c2",
-              "text": "Rudeee. Everything in its place?",
-              "doneText": "Everything in its place — double-checked my side too, boss.",
-              "event": "care",
-              "action": "equipment_ready",
-              "replies": {
-                "care": "Already double-checking my side of the straps too, boss.",
-                "banter": "U grab the numbers, Ill make sure the bags and leads are secure.",
-                "delegate": "Rudeee. Everything in its place — checking the bags and leads now.",
-                "assumption": "Dont jinx us yet — lemme make sure our kits ready just in case."
-              }
-            },
-            {
-              "id": "c3",
-              "text": "Just wait till u see how professional I ammm.",
-              "event": "banter",
-              "replies": {
-                "care": "Just wait till u see how professional I ammm.",
-                "banter": "Distracted? Me? Neverrr.",
-                "delegate": "Excuse u, moral support is an essential clinical skill.",
-                "assumption": "Five whole minutes without u yelling instructions? Suspicious."
-              }
-            },
-            {
-              "id": "c4",
-              "text": "After you, boss. Looks like hes settling in fine.",
-              "event": "assumption",
-              "replies": {
-                "care": "After you, boss. Looks like hes already settling in fine.",
-                "banter": "Honestly hes looking pretty relaxed back here already.",
-                "delegate": "Everything looked sorted when we loaded him, honestly.",
-                "assumption": "See? Told u this one would actually be normal."
-              }
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },
         "tasks": [
-          "equipment_ready",
-          "reassess"
+          "ask_onset",
+          "ask_symptoms",
+          "ask_meds_allergies",
+          "check_environment",
+          "attach_spo2",
+          "attach_ecg",
+          "nibp_measure",
+          "exam_perfusion",
+          "exam_orthostatic"
         ],
-        "turnFirst": "liv"
+        "caseStart": "evening",
+        "startSensorsConnected": false
       },
       {
         "id": "08.04",
-        "title": "Ordinary banter",
-        "description": "Patient care continues while the crew settles into evening transport.",
-        "asset": "X04",
-        "dialogue": [
-          {
-            "speaker": "Liv",
-            "text": "His pressure was a little lower earlier. Maybe ur stressing him out."
-          }
-        ],
+        "title": "On-scene plan & transfer prep",
+        "description": "Contextual on-scene positioning, fictional formulary access and stairwell carry prep as supporting driver Jonas arrives curbside.",
+        "phase": "on_scene_care",
+        "conversationId": "conv_08_04",
+        "asset": null,
+        "dialogue": [],
         "choices": {
           "michael": [
             {
-              "id": "c1",
-              "text": "Rude. Lets see if its any better nowww.",
-              "event": "care",
-              "action": "reassess"
-            },
-            {
-              "id": "c2",
-              "text": "Maybe he just needs a break from your bullying too.",
-              "event": "banter"
-            },
-            {
-              "id": "c3",
-              "text": "Ohhh, wasnt it around that on scene anyway? No need to fuss every minute.",
-              "event": "assumption"
-            },
-            {
-              "id": "c4",
-              "text": "Swap jobs with me thennn, clearly Im the distracting one.",
-              "event": "delegate"
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ],
           "liv": [
             {
-              "id": "c1",
-              "text": "Lemme see what hes doing then.",
-              "event": "care",
-              "action": "reassess",
-              "replies": {
-                "care": "Good, prove yourself useful — Ill watch the trace with u.",
-                "banter": "Lemme see what hes doing then while u nurse ur wounded ego.",
-                "assumption": "Lower is still lower tho. Lemme cycle the cuff again.",
-                "delegate": "Nice try getting out of work. Fine, lemme check his pressure."
-              }
-            },
-            {
-              "id": "c2",
-              "text": "Ur the one causing problems here.",
-              "event": "banter",
-              "replies": {
-                "care": "Ur the one causing problems here — call out what it reads.",
-                "banter": "Excuse me, Im delightful. Ur the menace.",
-                "assumption": "U say that very confidently for the learner.",
-                "delegate": "Not swapping seats while were moving, nice try."
-              }
-            },
-            {
-              "id": "c3",
-              "text": "Hes probably fine.",
-              "event": "assumption",
-              "replies": {
-                "care": "Bet its basically unchanged anyway.",
-                "banter": "Hes probably fine honestly, smooth road tonight.",
-                "assumption": "Yea fair, he was chatting fine when we came downstairs.",
-                "delegate": "Neither of us needs to fuss yet, hes resting fine."
-              }
-            },
-            {
-              "id": "c4",
-              "text": "Fine, lemme ask how his head feels now.",
-              "doneText": "At least keep watching how hes tolerating lying flat.",
-              "event": "notice",
-              "action": "history",
-              "replies": {
-                "care": "While the cuff runs, lemme ask if the spinning settled.",
-                "banter": "Hold on — lemme ask him if his heads any clearer lying back.",
-                "assumption": "Still worth asking how he feels now were moving.",
-                "delegate": "Forget swapping, lemme check in with him quick."
-              }
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },
         "tasks": [
-          "reassess",
-          "history"
+          "position_supine",
+          "prep_access_kit",
+          "nibp_measure",
+          "ask_meds_allergies",
+          "exam_perfusion",
+          "prep_carry_transfer"
         ],
-        "turnFirst": "michael"
+        "allowTreatment": true
       },
       {
         "id": "08.05",
-        "title": "Innocence argument",
-        "description": "Liv initiates a playful challenge while monitors hum on the left wall.",
-        "asset": "X05",
-        "dialogue": [
-          {
-            "speaker": "Michael",
-            "text": "What? Im literally just sitting here behaving."
-          }
-        ],
+        "title": "Loading & departure",
+        "description": "Jonas takes the wheel up front; Michael and Liv strap into the right-hand attendant seats beside the Kartsana stretcher.",
+        "phase": "loading_transport",
+        "conversationId": "conv_08_05",
+        "asset": "X03",
+        "dialogue": [],
         "choices": {
-          "liv": [
-            {
-              "id": "c1",
-              "text": "U keep looking over hereee. Something more interesting than the monitor?",
-              "event": "banter"
-            },
-            {
-              "id": "c2",
-              "text": "Uh-huh. Did u clock that number on the screen behind me, or were u daydreaming?",
-              "event": "notice"
-            },
-            {
-              "id": "c3",
-              "text": "Suspiciously innocent. Im cycling a repeat check before u start causing chaos.",
-              "event": "care",
-              "action": "reassess"
-            },
-            {
-              "id": "c4",
-              "text": "Miracles happen. At least hes resting easy enough I dont have to babysit both of u.",
-              "event": "assumption"
-            }
-          ],
           "michael": [
             {
-              "id": "c1",
-              "text": "Maybeee. Although that number behind you wasnt doing that earlier.",
-              "doneText": "Maybeee. Though seriously, keep watching how his rate is trending.",
-              "event": "notice",
-              "action": "share_findings",
-              "replies": {
-                "banter": "Maybeee. Although that number behind you wasnt doing that earlier.",
-                "notice": "Clocked it — his trend shifted a touch from scene baseline. Logging it now.",
-                "care": "Good timing honestly — that rate looked a touch different a second ago.",
-                "assumption": "Dont relax too hard yet, Princess Ego — look at the numbers behind u."
-              }
-            },
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
+            }
+          ],
+          "liv": [
             {
-              "id": "c2",
-              "text": "Purely clinical focus. Lemme run a fresh check right now.",
-              "event": "care",
-              "action": "reassess",
-              "replies": {
-                "banter": "Purely clinical focus. Lemme run a fresh check so u cant slander me.",
-                "notice": "Hold on — lemme cycle a fresh set right now so were not guessing.",
-                "care": "Beat me by two seconds. Watching his breathing and colour with u.",
-                "assumption": "Babysit? Rude. Running a check on him right now out of principle."
-              }
-            },
-            {
-              "id": "c3",
-              "text": "Just checking whether youve finally stopped bullying me.",
-              "event": "banter",
-              "replies": {
-                "banter": "Just checking whether youve finally stopped bullying me.",
-                "notice": "Excuse u, I can watch u AND the monitor.",
-                "care": "Look at u multitasking — clinical lead AND full-time bully.",
-                "assumption": "Careful, that almost sounded like u trust me."
-              }
-            },
-            {
-              "id": "c4",
-              "text": "Ohhh, I thought you were keeping an eye on everything.",
-              "event": "assumption",
-              "replies": {
-                "banter": "Ohhh, I thought the clinical lead already had everything under control.",
-                "notice": "Looked pretty close to his earlier reading to me, honestly.",
-                "care": "Honestly think hes just settling in from the turn.",
-                "assumption": "Honestly yea, calmest ten minutes weve had all day."
-              }
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },
         "tasks": [
-          "reassess",
+          "nibp_measure",
+          "check_patient_verbal",
+          "position_supine",
           "share_findings"
         ],
-        "turnFirst": "liv"
+        "allowTreatment": true,
+        "mountAmbulanceSensors": true
       },
       {
         "id": "08.06",
-        "title": "Trying not to laugh",
-        "description": "Priorities blur as banter continues alongside active patient care.",
-        "asset": "X05",
-        "dialogue": [
-          {
-            "speaker": "Liv",
-            "text": "Bet I could make u forget what ur doing."
-          }
-        ],
+        "title": "Embankment collision",
+        "description": "Evening transit along Schaumainkai. Accidental clipboard collision between the attendant seats while monitoring continues.",
+        "phase": "loading_transport",
+        "conversationId": "conv_08_06",
+        "asset": "X04",
+        "dialogue": [],
         "choices": {
           "michael": [
             {
-              "id": "c1",
-              "text": "Ohhh, youve already made me forget what I was gonna ask himmm.",
-              "event": "banter"
-            },
-            {
-              "id": "c2",
-              "text": "Look what youve doneee, even he cant get comfortable around you.",
-              "event": "notice"
-            },
-            {
-              "id": "c3",
-              "text": "Hes been pretty quiet, hasnt he? Think hes fallen asleep. Guess that gives us a lil more time to ourselves thennn.",
-              "event": "assumption"
-            },
-            {
-              "id": "c4",
-              "text": "Try harder — I can still hit repeat observations without losing the plot.",
-              "event": "care",
-              "action": "reassess"
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ],
           "liv": [
             {
-              "id": "c1",
-              "text": "GIHIHI ur so easy.",
-              "event": "banter",
-              "replies": {
-                "banter": "GIHIHI ur so easy.",
-                "notice": "Please, Im a calming presence. Ur projecting.",
-                "assumption": "Behave urself, were still on duty tea boy.",
-                "care": "Show-off. Lets see if u actually read the screen tho."
-              }
-            },
-            {
-              "id": "c2",
-              "text": "Wait, did he? Lemme see.",
-              "event": "care",
-              "action": "reassess",
-              "replies": {
-                "banter": "Unbelievable. Lemme check him myself before u forget ur own name.",
-                "notice": "Wait, did he shift? Hold on, lemme check him properly.",
-                "assumption": "Wait — quiet doesnt always mean asleep. Lemme run a check.",
-                "care": "Good, lemme check his colour and breathing with u."
-              }
-            },
-            {
-              "id": "c3",
-              "text": "Good, at least someone is getting peace.",
-              "event": "assumption",
-              "replies": {
-                "banter": "Good thing this transports straightforward then.",
-                "notice": "Just the stretcher swaying round the corner, hes fine.",
-                "assumption": "Good, at least someone is getting five minutes of peace.",
-                "care": "Now ur just overachieving, hes been steady all down the avenue."
-              }
-            },
-            {
-              "id": "c4",
-              "text": "U sure hes just resting? Keep watching him a sec.",
-              "event": "delegate",
-              "replies": {
-                "banter": "Well remember what u were gonna ask him then, genius.",
-                "notice": "Did he look pale to u or just restless? Keep eyes on him a sec.",
-                "assumption": "U sure hes actually sleeping and not dizzy again?",
-                "care": "Tell me what the cuff gives u when it finishes."
-              }
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },
         "tasks": [
-          "reassess"
+          "nibp_measure",
+          "check_patient_verbal",
+          "exam_perfusion",
+          "share_findings"
         ],
-        "turnFirst": "michael"
+        "allowTreatment": true
       },
       {
         "id": "08.07",
-        "title": "Quiet joke",
-        "description": "Optional mutual quiet joke and brief hand brush while safely restrained; care is respected immediately if either chooses it.",
+        "title": "Blurred priorities",
+        "description": "Theatertunnel approach. Conversational teasing deepens with no obvious clinical dialogue buttons while independent care tools stay live.",
+        "phase": "loading_transport",
+        "conversationId": "conv_08_07",
         "asset": "X05",
-        "dialogue": [
-          {
-            "speaker": "Liv",
-            "text": "Admit it. U cant concentrate around me."
-          }
-        ],
+        "dialogue": [],
         "choices": {
           "michael": [
             {
-              "id": "c1",
-              "text": "Ohhh, and youre doing a much better job, are youuu? Pass the clipboard.",
-              "event": "quiet_joke"
-            },
-            {
-              "id": "c2",
-              "text": "Concentrating fine — watch me run a repeat check right now, Princess Ego.",
-              "event": "care",
-              "action": "reassess"
-            },
-            {
-              "id": "c3",
-              "text": "All that confidence and u havent noticed him looking a bit washed out over there.",
-              "event": "notice"
-            },
-            {
-              "id": "c4",
-              "text": "At least hes getting some resttt. Now, where were we?",
-              "event": "assumption"
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ],
           "liv": [
             {
-              "id": "c1",
-              "text": "Neither of us is complaining tho.",
-              "event": "quiet_joke",
-              "replies": {
-                "quiet_joke": "Neither of us is complaining tho.",
-                "care": "Okay fair, ten points to the learner. Still funny watching u try to look serious.",
-                "notice": "Excuse me, I notice everything.",
-                "assumption": "Where we were is u losing an argument, obviously."
-              }
-            },
-            {
-              "id": "c2",
-              "text": "Hold on — take the clipboard, Im checking his numbers first.",
-              "event": "care",
-              "action": "reassess",
-              "replies": {
-                "quiet_joke": "Here — take the clipboard, Im checking his observations first.",
-                "care": "Good call. Lets compare this reading with his baseline.",
-                "notice": "Wait — washed out? Hold the joke, lemme check him right now.",
-                "assumption": "Where we were can wait ten seconds — cycling his cuff first."
-              }
-            },
-            {
-              "id": "c3",
-              "text": "Hes fineee.",
-              "event": "assumption",
-              "replies": {
-                "quiet_joke": "Keep ur hands on ur own side of the clipboard, tea boy. Hes resting fine.",
-                "care": "Ur worrying more than he is, honestly.",
-                "notice": "Just the cabin lighting, hes alright.",
-                "assumption": "Hes fineee, were barely five minutes out."
-              }
-            },
-            {
-              "id": "c4",
-              "text": "Ur impossible. Compare his trend with baseline for me.",
-              "doneText": "Ur impossible. Keep an eye on that pulse trend for me.",
-              "event": "notice",
-              "action": "share_findings",
-              "replies": {
-                "quiet_joke": "Clipboard second — compare his pulse trend since departure first.",
-                "care": "Nice. Log what u get so weve got a clean timeline for handover.",
-                "notice": "Yea, look at the rate trend too — lets note that properly.",
-                "assumption": "Actually glance at his breathing rate a sec — did that edge up?"
-              }
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },
-        "mutual": "quiet_joke",
         "tasks": [
-          "reassess",
+          "nibp_measure",
+          "check_patient_verbal",
+          "exam_perfusion",
+          "position_supine",
           "share_findings"
         ],
-        "turnFirst": "michael"
+        "allowTreatment": true
       },
       {
         "id": "08.08",
-        "title": "Background cues",
-        "description": "Late transport. Subtle cues or acute changes reflect actual patient state.",
+        "title": "Late transport & subtle cues",
+        "description": "Theodor-Stern-Kai approach. Independent physiological progression and subtle patient cues coexist with late-ride banter.",
+        "phase": "loading_transport",
+        "conversationId": "conv_08_08",
         "asset": "X06",
-        "dialogue": [
-          {
-            "speaker": "Michael",
-            "text": "Hospital lights just ahead. Still claiming u won that round?"
-          }
-        ],
+        "dialogue": [],
         "choices": {
-          "liv": [
-            {
-              "id": "c1",
-              "text": "Hold that thought — look at him a sec. Running a fresh set right now.",
-              "event": "notice",
-              "action": "reassess"
-            },
-            {
-              "id": "c2",
-              "text": "See? Told u Id win. U went quiet two junctions ago.",
-              "event": "banter"
-            },
-            {
-              "id": "c3",
-              "text": "Were round the corner from Notaufnahme anyway — well recheck once we pull in.",
-              "event": "assumption"
-            },
-            {
-              "id": "c4",
-              "text": "Eyes off me for five seconds — tell me how his trend looks from ur side.",
-              "event": "delegate"
-            }
-          ],
           "michael": [
             {
-              "id": "c1",
-              "text": "Checking his latest observations right now.",
-              "event": "care",
-              "action": "reassess",
-              "replies": {
-                "notice": "Right with u — checking his pulse and pressure trend now.",
-                "banter": "Was NOT quiet. Running a fresh check before u make up anything else.",
-                "assumption": "Rather have fresh numbers before the doors open — checking him now.",
-                "delegate": "On it — cycling a fresh observation right now so were certain."
-              }
-            },
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
+            }
+          ],
+          "liv": [
             {
-              "id": "c2",
-              "text": "Even the monitors trying to get a word in — logging the trend now.",
-              "doneText": "Trend from scene to arrival is logged — look closely at the change.",
-              "event": "notice",
-              "action": "share_findings",
-              "replies": {
-                "notice": "Pulling his full baseline-to-now trend together for u.",
-                "banter": "Even the monitors interrupting ur victory speech — look at the trend.",
-                "assumption": "Wait — compare his trend since loading before we leave it till arrival.",
-                "delegate": "Numbers shifted since departure — sharing the full comparison now."
-              }
-            },
-            {
-              "id": "c3",
-              "text": "Ohhh, come say that again once weve handed over.",
-              "event": "banter",
-              "replies": {
-                "notice": "All business in half a second — understood, boss.",
-                "banter": "Ohhh, come say that again once were off the clockkk.",
-                "assumption": "Look at us nearly surviving a transport without breaking anything.",
-                "delegate": "From my side ur still bossy, and were almost at the bay."
-              }
-            },
-            {
-              "id": "c4",
-              "text": "Shushhh, let him rest till we pull into the bay.",
-              "event": "assumption",
-              "replies": {
-                "notice": "Probably just the braking at the lights, honestly.",
-                "banter": "Shushhh, youll wake him up two minutes before arrival.",
-                "assumption": "Yea fair, ninety seconds till the ambulance bay anyway.",
-                "delegate": "Looks peaceful enough from my angle, honestly."
-              }
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },
         "tasks": [
-          "reassess",
+          "nibp_measure",
+          "check_patient_verbal",
+          "exam_perfusion",
+          "pre_alert_hospital",
           "share_findings"
         ],
-        "turnFirst": "liv"
+        "allowTreatment": true
       },
       {
         "id": "08.09",
-        "title": "Consequences",
-        "description": "Pre-arrival clinical review, escalation and contextual fictional formulary.",
+        "title": "Hospital approach ramp",
+        "description": "Pulling toward the Notaufnahme canopy. Urgent stabilisation if drifted/interrupted, or pre-handover teasing before doors unlock.",
+        "phase": "loading_transport",
+        "conversationId": "conv_08_09",
         "asset": "X07",
-        "dialogue": [
-          {
-            "speaker": "Liv",
-            "text": "Right, lets see where hes actually at before we roll into handover."
-          }
-        ],
+        "dialogue": [],
         "choices": {
           "michael": [
             {
-              "id": "c1",
-              "text": "Getting a fresh set of observations right now.",
-              "event": "care",
-              "action": "reassess"
-            },
-            {
-              "id": "c2",
-              "text": "Prepping the kit so everythings in reach for u.",
-              "doneText": "Kits prepped and right beside u.",
-              "event": "care",
-              "action": "equipment_ready"
-            },
-            {
-              "id": "c3",
-              "text": "His earlier readings looked alright — should be a quick handover.",
-              "event": "assumption"
-            },
-            {
-              "id": "c4",
-              "text": "Updating the driver and putting our findings in order.",
-              "doneText": "Driver and notes are up to date with what we have.",
-              "event": "care",
-              "action": "share_findings"
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ],
           "liv": [
             {
-              "id": "c1",
-              "text": "Reviewing the full clinical picture now.",
-              "doneText": "Clinical plan reviewed — lets stay sharp through handover.",
-              "event": "care",
-              "action": "lead_review",
-              "replies": {
-                "care": "Good. Ill review the full picture and decide on support.",
-                "assumption": "Never hand over on old numbers — Im reviewing the full picture now."
-              }
-            },
-            {
-              "id": "c2",
-              "text": "Lemme double-check his observations myself.",
-              "event": "care",
-              "action": "reassess",
-              "replies": {
-                "care": "Nice. Lemme verify his latest response alongside that.",
-                "assumption": "Lets verify rather than guess — running a check right now."
-              }
-            },
-            {
-              "id": "c3",
-              "text": "We can keep it simple and hand straight over on arrival.",
-              "event": "assumption",
-              "replies": {
-                "care": "Alright, were pulling into the bay now — keep it concise.",
-                "assumption": "Alright, lets roll straight into handover then."
-              }
-            },
-            {
-              "id": "c4",
-              "text": "Coordinating urgent receiving support ahead of arrival.",
-              "doneText": "Receiving team pre-alerted — stay on him till transfer.",
-              "event": "care",
-              "action": "urgent_support",
-              "replies": {
-                "care": "Good work. Pre-alerting urgent receiving support now.",
-                "assumption": "No, look closely — Im pre-alerting urgent support ahead of arrival."
-              }
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },
         "tasks": [
-          "reassess",
+          "nibp_measure",
           "lead_review",
+          "pre_alert_hospital",
           "urgent_support",
-          "equipment_ready",
+          "prep_access_kit",
           "share_findings",
-          "history"
+          "check_patient_verbal"
         ],
-        "turnFirst": "michael"
+        "allowTreatment": true
       },
       {
         "id": "08.10",
-        "title": "Final handover",
-        "description": "Joint receiving handover at Notaufnahme. Coordinate what the crew reports.",
+        "title": "Notaufnahme handover",
+        "description": "Interactive structured handover with Receiving Nurse Katja in Bay 2, shaped by what the crew actually asked, measured and documented.",
+        "phase": "hospital_handover",
+        "conversationId": "conv_08_10",
         "asset": null,
-        "joint": true,
-        "dialogue": [
-          {
-            "speaker": "Liv",
-            "text": "Receiving nurse is ready. Lets give a clear joint handover."
-          }
-        ],
+        "dialogue": [],
         "choices": {
           "michael": [
             {
-              "id": "c1",
-              "text": "Structured handover: initial presentation, timestamped trend and recorded actions",
-              "event": "structured_handover"
-            },
-            {
-              "id": "c2",
-              "text": "Transparently highlight symptom changes, intervals and any remaining concerns",
-              "event": "transparent_handover"
-            },
-            {
-              "id": "c3",
-              "text": "Brief routine summary based on initial dispatch stability",
-              "event": "assumption"
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ],
           "liv": [
             {
-              "id": "c1",
-              "text": "Structured handover: initial presentation, timestamped trend and recorded actions",
-              "event": "structured_handover"
-            },
-            {
-              "id": "c2",
-              "text": "Transparently highlight symptom changes, intervals and any remaining concerns",
-              "event": "transparent_handover"
-            },
-            {
-              "id": "c3",
-              "text": "Brief routine summary based on initial dispatch stability",
-              "event": "assumption"
+              "id": "v04",
+              "text": "Managed by V0.4 multi-node conversation resolver"
             }
           ]
         },

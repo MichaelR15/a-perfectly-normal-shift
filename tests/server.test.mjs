@@ -26,7 +26,54 @@ async function req(path, { method = 'GET', token, body, headers = {} } = {}) {
   return { status: res.status, json };
 }
 
-test('HTTP server: pilot session lifecycle, auth isolation, CSRF check, duplicate/stale rejection, and partner follow-replay', async () => {
+async function openSseReader(sessionId, token) {
+  const controller = new AbortController();
+  const res = await fetch(`${BASE}/api/stream?id=${sessionId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal: controller.signal
+  });
+  assert.equal(res.status, 200);
+  assert(res.headers.get('content-type')?.includes('text/event-stream'));
+
+  const events = [];
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+
+  const pump = (async () => {
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let sep;
+        while ((sep = buf.indexOf('\n\n')) !== -1) {
+          const block = buf.slice(0, sep);
+          buf = buf.slice(sep + 2);
+          let evType = 'message';
+          let dataStr = '';
+          for (const line of block.split('\n')) {
+            if (line.startsWith('event: ')) evType = line.slice(7).trim();
+            else if (line.startsWith('data: ')) dataStr += line.slice(6);
+          }
+          if (dataStr) {
+            events.push({ type: evType, at: Date.now(), data: JSON.parse(dataStr) });
+          }
+        }
+      }
+    } catch {}
+  })();
+
+  return {
+    events,
+    close: async () => {
+      controller.abort();
+      await pump;
+    }
+  };
+}
+
+test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync & 500ms telemetry, privacy, stale node rejection, and follow-replay', async () => {
   const proc = spawn(process.execPath, ['src/server.mjs'], {
     cwd: root,
     env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1' },
@@ -34,7 +81,6 @@ test('HTTP server: pilot session lifecycle, auth isolation, CSRF check, duplicat
   });
 
   try {
-    // Wait for server listen
     let ready = false;
     for (let i = 0; i < 40; i++) {
       try {
@@ -57,7 +103,7 @@ test('HTTP server: pilot session lifecycle, auth isolation, CSRF check, duplicat
     assert.equal(csrf.status, 403);
 
     // Create pilot session
-    const created = await req('/api/create', { method: 'POST', body: { mode: 'pilot' } });
+    const created = await req('/api/create', { method: 'POST', body: { mode: 'pilot', caseVariant: 'evening_a' } });
     assert.equal(created.status, 200);
     const { id, token: mToken, invite } = created.json;
     assert(id && mToken && invite);
@@ -71,9 +117,13 @@ test('HTTP server: pilot session lifecycle, auth isolation, CSRF check, duplicat
     const dupJoin = await req(`/api/join?id=${id}`, { method: 'POST', body: { invite } });
     assert.equal(dupJoin.status, 400);
 
-    // Bad bearer token rejected
+    // Bad bearer token rejected on both /api/state and /api/stream
     const badAuth = await req(`/api/state?id=${id}`, { token: 'invalid' });
     assert.equal(badAuth.status, 403);
+    const badStream = await fetch(`${BASE}/api/stream?id=${id}`, {
+      headers: { Authorization: 'Bearer invalid' }
+    });
+    assert.equal(badStream.status, 403);
 
     // Asset map serves approved canonical/preview URLs and excludes restricted X05V
     const assetMap = await req('/asset-map');
@@ -81,76 +131,117 @@ test('HTTP server: pilot session lifecycle, auth isolation, CSRF check, duplicat
     assert(!assetMap.json.some(a => a.id === 'X05V'));
     assert(assetMap.json.some(a => a.id === 'X05'));
 
-    // Walk session 08.01 -> 08.10 to finish
-    let guard = 30;
-    while (guard-- > 0) {
+    // Connect SSE streams for both Michael and Liv
+    const mStream = await openSseReader(id, mToken);
+    const lStream = await openSseReader(id, lToken);
+    await sleep(150);
+
+    assert(mStream.events.some(e => e.type === 'state'));
+    assert(lStream.events.some(e => e.type === 'state'));
+    const livInitial = lStream.events.filter(e => e.type === 'state').at(-1).data;
+    assert.equal(livInitial.scene.id, '08.01');
+    assert.deepEqual(livInitial.scene.choices, [], 'Waiting player must receive zero choices over SSE');
+
+    // Michael commits opening line -> Liv immediately receives SSE state push with contextual replies!
+    const mInitial = mStream.events.filter(e => e.type === 'state').at(-1).data;
+    const oldNodeId = mInitial.conv.nodeId;
+    const oldNodeRev = mInitial.conv.nodeRev;
+
+    const rOpen = await req(`/api/action?id=${id}`, {
+      method: 'POST',
+      token: mToken,
+      body: {
+        type: 'reply',
+        scene: '08.01',
+        nodeId: oldNodeId,
+        nodeRev: oldNodeRev,
+        choice: 'm_normal_once'
+      }
+    });
+    assert.equal(rOpen.status, 200);
+
+    // Stale submission with old nodeId/nodeRev in the same scene rejected with 400
+    const staleResp = await req(`/api/action?id=${id}`, {
+      method: 'POST',
+      token: mToken,
+      body: {
+        type: 'reply',
+        scene: '08.01',
+        nodeId: oldNodeId,
+        nodeRev: oldNodeRev,
+        choice: 'm_normal_once'
+      }
+    });
+    assert.equal(staleResp.status, 400);
+
+    await sleep(120);
+    const livAfterPush = lStream.events.filter(e => e.type === 'state').at(-1).data;
+    assert.equal(livAfterPush.turn, 'liv');
+    assert(livAfterPush.scene.choices.some(c => c.id === 'l_define_normal'));
+
+    // Walk full Chapter 8 multi-node pilot 08.01 -> 08.10 over HTTP, verifying 500ms telemetry in 08.03
+    let checked500msTelemetry = false;
+    let safety = 120;
+    while (safety-- > 0) {
       const mState = (await req(`/api/state?id=${id}`, { token: mToken })).json;
       const lState = (await req(`/api/state?id=${id}`, { token: lToken })).json;
       if (mState.finished) break;
-      const sc = mState.scene;
-      if (sc.turnBased) {
-        const firstTok = mState.turn === 'michael' ? mToken : lToken;
-        const secondTok = mState.turn === 'michael' ? lToken : mToken;
-        const r1 = await req(`/api/action?id=${id}`, {
-          method: 'POST',
-          token: firstTok,
-          body: { type: 'reply', scene: sc.id, choice: 'c1' }
-        });
-        assert.equal(r1.status, 200);
-        // Duplicate reply by same player rejected
-        const dup = await req(`/api/action?id=${id}`, {
-          method: 'POST',
-          token: firstTok,
-          body: { type: 'reply', scene: sc.id, choice: 'c1' }
-        });
-        assert.equal(dup.status, 400);
 
-        const r2 = await req(`/api/action?id=${id}`, {
-          method: 'POST',
-          token: secondTok,
-          body: { type: 'reply', scene: sc.id, choice: 'c1' }
-        });
-        assert.equal(r2.status, 200);
-
-        // Wait for hold window to advance
-        for (let w = 0; w < 16; w++) {
-          await sleep(350);
-          const check = (await req(`/api/state?id=${id}`, { token: mToken })).json;
-          if (check.finished || check.scene?.id !== sc.id) break;
-        }
-      } else {
-        await req(`/api/action?id=${id}`, {
-          method: 'POST',
-          token: mToken,
-          body: { type: 'choose', scene: sc.id, choice: 'c1' }
-        });
-        await req(`/api/action?id=${id}`, {
-          method: 'POST',
-          token: mToken,
-          body: { type: 'ready', scene: sc.id }
-        });
-        assert.equal(lState.choice, undefined);
+      if (mState.scene.id === '08.03' && !checked500msTelemetry) {
+        checked500msTelemetry = true;
+        // Connect ECG lead and measure ~1.6s of SSE telemetry events (expect >= 2 telemetry pushes at ~500ms cadence)
         await req(`/api/action?id=${id}`, {
           method: 'POST',
           token: lToken,
-          body: { type: 'choose', scene: sc.id, choice: 'c1' }
+          body: { type: 'task', scene: '08.03', task: 'attach_ecg' }
         });
-        await req(`/api/action?id=${id}`, {
-          method: 'POST',
-          token: lToken,
-          body: { type: 'ready', scene: sc.id }
-        });
+        const countBefore = lStream.events.filter(e => e.type === 'telemetry').length;
+        await sleep(1650);
+        const countAfter = lStream.events.filter(e => e.type === 'telemetry').length;
+        assert(countAfter - countBefore >= 2, `Expected >=2 500ms SSE telemetry frames, got ${countAfter - countBefore}`);
       }
+
+      if (mState.conv?.quiet || !mState.turn) {
+        await sleep(450);
+        continue;
+      }
+
+      const activeTok = mState.turn === 'michael' ? mToken : lToken;
+      const activeState = mState.turn === 'michael' ? mState : lState;
+      const pickChoice =
+        activeState.scene.choices.find(c =>
+          /handbrake|pull in|heading_up|After u|talk plan|Down to the ambulance|Smooth road|One-nil|wheel him in|sign off|back to the truck|curtain closed/i.test(
+            c.text
+          )
+        ) || activeState.scene.choices[0];
+      assert(pickChoice, `Missing choice on ${activeState.scene.id}:${activeState.conv.nodeId}`);
+
+      const actRes = await req(`/api/action?id=${id}`, {
+        method: 'POST',
+        token: activeTok,
+        body: {
+          type: 'reply',
+          scene: activeState.scene.id,
+          nodeId: activeState.conv.nodeId,
+          nodeRev: activeState.conv.nodeRev,
+          choice: pickChoice.id
+        }
+      });
+      assert.equal(actRes.status, 200);
     }
 
+    assert(checked500msTelemetry, 'Should have reached 08.03 and verified 500ms SSE telemetry');
     const finState = (await req(`/api/state?id=${id}`, { token: mToken })).json;
     assert.equal(finState.finished, true);
+
+    await mStream.close();
+    await lStream.close();
 
     // Late command on finished shift rejected cleanly
     const late = await req(`/api/action?id=${id}`, {
       method: 'POST',
       token: mToken,
-      body: { type: 'choose', scene: '08.10', choice: 'c1' }
+      body: { type: 'reply', scene: '08.10', choice: 'c1' }
     });
     assert.equal(late.status, 400);
 

@@ -1,0 +1,2891 @@
+{
+  "chapter": "08",
+  "version": "0.4",
+  "scenes": {
+    "08.01": {
+      "id": "conv_08_01",
+      "sceneId": "08.01",
+      "phase": "dispatch_drive",
+      "phaseLabel": "Phase A · Dispatch & Response",
+      "location": {
+        "id": "rtw_cab_transit",
+        "name": "F-RK 9202 · Front Cab (En Route)",
+        "subtitle": "Crossing Mainbrücke toward Sachsenhausen · Liv driving, Michael passenger",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": "liv"
+      },
+      "asset": "D05",
+      "tasks": ["review_mdt_notes", "prep_gloves_radio"],
+      "maxDurationSeconds": 95,
+      "quietAdvanceSeconds": 6,
+      "interruptOnTimeout": {
+        "speaker": "Liv",
+        "text": "Hold that thought — Schweizer Straße. Watch the numbers on ur side."
+      },
+      "entryNode": "pA_01_m_open",
+      "nodes": {
+        "pA_01_m_open": {
+          "speaker": "michael",
+          "topic": "normal_jinx",
+          "resumeNode": "pE1_resume_jinx",
+          "opening": [
+            {
+              "speaker": "Leitstelle",
+              "text": "RTW 92/02: Einsatz Sachsenhausen, Schweizer Straße 14, zweiter Stock. 46-jähriger Patient, Schwindel und Schwächegefühl, ansprechbar.",
+              "translation": "Unit 92/02: Call in Sachsenhausen, Schweizer Straße 14, 2nd floor. 46-year-old male, dizziness and weakness, responsive."
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_normal_once",
+              "text": "Surely this ones actually normal for once.",
+              "memory": { "addJoke": "jinx_normal", "addSubject": "shift_optimism" },
+              "next": "pA_02_l_from_normal"
+            },
+            {
+              "id": "m_german_flex",
+              "text": "Schwindel. Second floor. Didnt even need u to translate that one.",
+              "memory": { "addJoke": "german_flex", "addSubject": "questionable_german" },
+              "next": "pA_02_l_from_german"
+            },
+            {
+              "id": "m_driving_roast",
+              "text": "Sachsenhausen cobbles and ur the one driving. Should I hold the grab handle now or wait?",
+              "memory": { "addJoke": "rv_driving", "addChallenge": "driving_slander" },
+              "autoExchange": [
+                { "speaker": "Liv", "text": "OI." },
+                { "speaker": "Michael", "text": "WHATTT." }
+              ],
+              "next": "pA_02_l_from_driving"
+            },
+            {
+              "id": "m_coffee_sigh",
+              "text": "My coffee was literally still warm back at station. Tragic.",
+              "memory": { "addJoke": "cold_coffee", "addSubject": "station_coffee" },
+              "next": "pA_02_l_from_coffee"
+            }
+          ]
+        },
+
+        "pA_02_l_from_normal": {
+          "speaker": "liv",
+          "topic": "normal_jinx",
+          "resumeNode": "pE1_resume_jinx",
+          "choices": [
+            {
+              "id": "l_define_normal",
+              "text": "Define normal.",
+              "next": "pA_03_m_define_normal"
+            },
+            {
+              "id": "l_said_that_earlier",
+              "text": "U literally said that exact sentence at two oclock.",
+              "next": "pA_03_m_said_earlier"
+            },
+            {
+              "id": "l_regret_saying",
+              "text": "Ur gonna regret saying that out loud.",
+              "memory": { "addChallenge": "jinx_blame" },
+              "next": "pA_03_m_regret"
+            },
+            {
+              "id": "l_still_optimistic",
+              "text": "Awww. Look at u still being optimistic at half seven.",
+              "next": "pA_03_m_optimistic"
+            }
+          ]
+        },
+
+        "pA_02_l_from_german": {
+          "speaker": "liv",
+          "topic": "german_bet",
+          "resumeNode": "pE1_resume_german",
+          "choices": [
+            {
+              "id": "l_do_intro_german",
+              "text": "Oh brilliant. Ur doing the whole introduction upstairs in German then.",
+              "memory": { "addChallenge": "german_intro_bet", "highlight": { "category": "challenge", "summary": "Liv dared Michael to handle the greeting in German." } },
+              "next": "pA_03_m_german_bet"
+            },
+            {
+              "id": "l_one_noun",
+              "text": "One noun. U learned one noun and suddenly ur a local.",
+              "next": "pA_03_m_german_bet"
+            },
+            {
+              "id": "l_bakery_incident",
+              "text": "Last time u freestyled German u accidentally ordered four pretzels and apologised to a door.",
+              "memory": { "addJoke": "bakery_german", "highlight": { "category": "joke", "summary": "The four-pretzel bakery German incident resurfaced in the cab." } },
+              "autoExchange": [
+                { "speaker": "Michael", "text": "IT WAS A GLASS DOOR." },
+                { "speaker": "Liv", "text": "GIHIHI." }
+              ],
+              "next": "pA_03_m_bakery"
+            }
+          ]
+        },
+
+        "pA_02_l_from_driving": {
+          "speaker": "liv",
+          "topic": "rv_driving",
+          "resumeNode": "pE1_resume_driving",
+          "choices": [
+            {
+              "id": "l_walk_to_sachsenhausen",
+              "text": "Keep talking and ur walking across the bridge carrying both bags.",
+              "next": "pA_03_m_driving_comeback"
+            },
+            {
+              "id": "l_one_virtual_kerb",
+              "text": "That was ONE virtual campervan in a video game and u will never let me live.",
+              "memory": { "addJoke": "rv_cooked_callback", "highlight": { "category": "joke", "summary": "Liv defended her virtual RV driving record while crossing the Main." } },
+              "next": "pA_03_m_rv_cooked"
+            },
+            {
+              "id": "l_smooth_corner",
+              "text": "Excuse u, my cornering is art. Watch the terminal and tell me which side number 14 is on.",
+              "next": "pA_03_m_driving_comeback"
+            }
+          ]
+        },
+
+        "pA_02_l_from_coffee": {
+          "speaker": "liv",
+          "topic": "station_coffee",
+          "resumeNode": "pE1_resume_jinx",
+          "choices": [
+            {
+              "id": "l_british_tea_roast",
+              "text": "Thought u lot only functioned on tea anyway.",
+              "memory": { "addJoke": "british_tea" },
+              "next": "pA_03_m_tea_comeback"
+            },
+            {
+              "id": "l_terrible_coffee",
+              "text": "Station coffee tastes like warm battery acid. Leitstelle did u a favour.",
+              "next": "pA_03_m_tea_comeback"
+            },
+            {
+              "id": "l_buy_better_one",
+              "text": "Survive this call without embarrassing me and maybe well find decent coffee after.",
+              "memory": { "compliment": { "id": "coffee_offer", "from": "liv" } },
+              "next": "pA_03_m_coffee_deal"
+            }
+          ]
+        },
+
+        "pA_03_m_define_normal": {
+          "speaker": "michael",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "m_dont_bully_5s",
+              "text": "A shift where u dont bully me every five seconds.",
+              "memory": { "addChallenge": "five_minute_truce" },
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Impossible." },
+                { "speaker": "Michael", "text": "WOWWWW." }
+              ],
+              "next": "pA_04_l_bully_reply"
+            },
+            {
+              "id": "m_finish_coffee",
+              "text": "One where I actually get to finish a hot drink before the tones drop.",
+              "next": "pA_04_l_drink_reply"
+            },
+            {
+              "id": "m_not_whatever_this_is",
+              "text": "Ohhh, definitely not whatever this dynamic is.",
+              "next": "pA_04_l_dynamic_reply"
+            },
+            {
+              "id": "m_peaceful_drive_back",
+              "text": "We get there, sort him out properly and have a nice quiet drive back.",
+              "next": "pA_04_l_quiet_drive_reply"
+            }
+          ]
+        },
+
+        "pA_03_m_said_earlier": {
+          "speaker": "michael",
+          "topic": "normal_jinx",
+          "resumeNode": "pE1_resume_jinx",
+          "choices": [
+            {
+              "id": "m_law_of_averages",
+              "text": "Law of averages. Eventually one of them HAS to just be a guy who stood up too fast.",
+              "next": "pA_04_l_quiet_drive_reply"
+            },
+            {
+              "id": "m_blaming_me",
+              "text": "Wait, so everything before this was MY fault?",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Obviously." }
+              ],
+              "next": "pA_04_l_bully_reply"
+            },
+            {
+              "id": "m_change_subject_mdt",
+              "text": "Im ignoring u and reading the dispatch screen.",
+              "next": "pA_05_l_arrival_pivot"
+            }
+          ]
+        },
+
+        "pA_03_m_regret": {
+          "speaker": "michael",
+          "topic": "normal_jinx",
+          "resumeNode": "pE1_resume_jinx",
+          "choices": [
+            {
+              "id": "m_if_weird_ur_fault",
+              "text": "Nah, if it goes weird Im blaming ur negative energy.",
+              "next": "pA_04_l_dynamic_reply"
+            },
+            {
+              "id": "m_take_it_back",
+              "text": "Can I un-say it? Im officially un-saying it.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Too late. Leitstelle heard u." }
+              ],
+              "next": "pA_04_l_quiet_drive_reply"
+            }
+          ]
+        },
+
+        "pA_03_m_optimistic": {
+          "speaker": "michael",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "m_one_of_us_sunshine",
+              "text": "One of us has to bring the sunshine in this cab.",
+              "next": "pA_04_l_dynamic_reply"
+            },
+            {
+              "id": "m_patronising_tone",
+              "text": "Why did that sound so patronisingggg.",
+              "next": "pA_04_l_bully_reply"
+            }
+          ]
+        },
+
+        "pA_03_m_german_bet": {
+          "speaker": "michael",
+          "topic": "german_bet",
+          "resumeNode": "pE1_resume_german",
+          "choices": [
+            {
+              "id": "m_accept_german_bet",
+              "text": "Deal. And when he understands me first try, u owe me an apology.",
+              "memory": { "addChallenge": "german_apology_stakes" },
+              "next": "pA_04_l_german_stakes"
+            },
+            {
+              "id": "m_bail_out_german",
+              "text": "Lets not traumatise a dizzy man with my grammar right now.",
+              "next": "pA_04_l_german_stakes"
+            },
+            {
+              "id": "m_accent_charming",
+              "text": "Ive been told my accent is very charming actually.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "By WHO." },
+                { "speaker": "Michael", "text": "People." }
+              ],
+              "next": "pA_04_l_german_stakes"
+            }
+          ]
+        },
+
+        "pA_03_m_bakery": {
+          "speaker": "michael",
+          "topic": "german_bet",
+          "resumeNode": "pE1_resume_german",
+          "choices": [
+            {
+              "id": "m_ate_two_pretzels",
+              "text": "U still ate two of those pretzels, zero complaints at the time.",
+              "next": "pA_04_l_german_stakes"
+            },
+            {
+              "id": "m_cleaned_glass",
+              "text": "They cleaned that glass way too well and u know it.",
+              "next": "pA_04_l_german_stakes"
+            }
+          ]
+        },
+
+        "pA_03_m_driving_comeback": {
+          "speaker": "michael",
+          "topic": "rv_driving",
+          "resumeNode": "pE1_resume_driving",
+          "choices": [
+            {
+              "id": "m_carry_bags_anyway",
+              "text": "U make me carry the heavy bag anyway, thats an empty threat.",
+              "next": "pA_04_l_dynamic_reply"
+            },
+            {
+              "id": "m_admit_smooth_turn",
+              "text": "Okay fine, that bridge turn was actually clean. Dont let it go to ur head.",
+              "memory": { "compliment": { "id": "clean_driving", "from": "michael" } },
+              "next": "pA_04_l_dynamic_reply"
+            }
+          ]
+        },
+
+        "pA_03_m_rv_cooked": {
+          "speaker": "michael",
+          "topic": "rv_driving",
+          "resumeNode": "pE1_resume_driving",
+          "choices": [
+            {
+              "id": "m_off_a_cliff",
+              "text": "U didnt hit a kerb, u reversed us off an entire cliff while laughing.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "THE BRAKES WERE GLITCHED." },
+                { "speaker": "Michael", "text": "Sureeee they were." }
+              ],
+              "next": "pA_04_l_dynamic_reply"
+            },
+            {
+              "id": "m_lag_excuse",
+              "text": "Lemme guess — lag?",
+              "memory": { "addJoke": "gaming_lag" },
+              "next": "pA_04_l_dynamic_reply"
+            }
+          ]
+        },
+
+        "pA_03_m_tea_comeback": {
+          "speaker": "michael",
+          "topic": "station_coffee",
+          "resumeNode": "pE1_resume_jinx",
+          "choices": [
+            {
+              "id": "m_german_tea_crime",
+              "text": "Have u SEEN what they call tea in the station kitchen? Its a hate crime.",
+              "next": "pA_04_l_drink_reply"
+            },
+            {
+              "id": "m_desperate_measures",
+              "text": "Desperate shifts call for desperate caffeine.",
+              "next": "pA_04_l_drink_reply"
+            }
+          ]
+        },
+
+        "pA_03_m_coffee_deal": {
+          "speaker": "michael",
+          "topic": "station_coffee",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "m_witnessed_promise",
+              "text": "Whoa. Im screenshotting that in my head. No backing out later.",
+              "memory": { "addJoke": "coffee_promise", "highlight": { "category": "warm", "summary": "Liv rashly promised decent post-call coffee if Michael behaved." } },
+              "next": "pA_04_l_dynamic_reply"
+            },
+            {
+              "id": "m_bar_is_high",
+              "text": "Define 'without embarrassing u' first, sounds rigged.",
+              "next": "pA_04_l_bully_reply"
+            }
+          ]
+        },
+
+        "pA_04_l_bully_reply": {
+          "speaker": "liv",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "l_u_enjoy_it",
+              "text": "Whattt. U enjoy it.",
+              "next": "pA_05_m_truce_counter"
+            },
+            {
+              "id": "l_look_forward",
+              "text": "Dont pretend u dont look forward to shifts with me.",
+              "next": "pA_05_m_truce_counter"
+            },
+            {
+              "id": "l_rather_ignored",
+              "text": "Would u rather I sat here in dead silence and ignored u?",
+              "next": "pA_05_m_truce_counter"
+            },
+            {
+              "id": "l_nice_five_min",
+              "text": "Fineee. Ill be nice for five minutes. Starting now.",
+              "memory": { "addJoke": "five_min_nice", "highlight": { "category": "banter", "summary": "Liv promised five whole minutes of being nice." } },
+              "next": "pA_05_m_five_min_test"
+            }
+          ]
+        },
+
+        "pA_04_l_drink_reply": {
+          "speaker": "liv",
+          "topic": "station_coffee",
+          "choices": [
+            {
+              "id": "l_bring_thermos",
+              "text": "Dramatic. Next time bring ur own fancy British tea bags then.",
+              "next": "pA_05_m_truce_counter"
+            },
+            {
+              "id": "l_focus_street",
+              "text": "Alright connoisseur, check the cross-street on the map for me — turning into Schweizer.",
+              "next": "pA_06_m_arrival_close"
+            }
+          ]
+        },
+
+        "pA_04_l_dynamic_reply": {
+          "speaker": "liv",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "l_innocent_angel",
+              "text": "Excuse me, Im literally an angel to work with.",
+              "memory": { "addJoke": "innocence_claim" },
+              "next": "pA_05_m_innocent_counter"
+            },
+            {
+              "id": "l_uckily_u_like_me",
+              "text": "Good thing u secretly find me hilarious then.",
+              "next": "pA_05_m_truce_counter"
+            },
+            {
+              "id": "l_eyes_on_numbers",
+              "text": "Save it — were turning onto Schweizer Straße now. Check the building notes.",
+              "next": "pA_06_m_arrival_close"
+            }
+          ]
+        },
+
+        "pA_04_l_quiet_drive_reply": {
+          "speaker": "liv",
+          "topic": "normal_jinx",
+          "choices": [
+            {
+              "id": "l_famous_last_words",
+              "text": "Forty-six, dizziness and weakness. Could be nothing, could be sneaky. Dont switch ur brain off yet.",
+              "next": "pA_06_m_arrival_close"
+            },
+            {
+              "id": "l_jonas_meeting",
+              "text": "Jonas said hes dropping the spare car down near Schweizer too so he can drive us back if we transport.",
+              "next": "pA_06_m_arrival_close"
+            }
+          ]
+        },
+
+        "pA_04_l_german_stakes": {
+          "speaker": "liv",
+          "topic": "german_bet",
+          "resumeNode": "pE1_resume_german",
+          "choices": [
+            {
+              "id": "l_never_apologise",
+              "text": "Me? Apologise? Have we met?",
+              "next": "pA_05_m_innocent_counter"
+            },
+            {
+              "id": "l_watch_him_switch_english",
+              "text": "Ten seconds in hes gonna switch to English out of pure sympathy, watch.",
+              "next": "pA_06_m_arrival_close"
+            }
+          ]
+        },
+
+        "pA_05_l_arrival_pivot": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_sulking_passenger",
+              "text": "GIHIHI look at u pretending to study the screen. Tell me what flat number it says then.",
+              "next": "pA_06_m_arrival_close"
+            }
+          ]
+        },
+
+        "pA_05_m_truce_counter": {
+          "speaker": "michael",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "m_pleading_fifth",
+              "text": "Im pleading the fifth on that actually.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "AHA. That means yes." }
+              ],
+              "next": "pA_06_l_pulling_up"
+            },
+            {
+              "id": "m_ego_out_window",
+              "text": "Careful, ur ego barely fits through the tram lane as it is.",
+              "next": "pA_06_l_pulling_up"
+            },
+            {
+              "id": "m_quiet_impossible_for_u",
+              "text": "U couldnt sit in silence for two minutes if someone paid u.",
+              "next": "pA_06_l_pulling_up"
+            }
+          ]
+        },
+
+        "pA_05_m_five_min_test": {
+          "speaker": "michael",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "m_checking_watch",
+              "text": "19:37. Im timing this. Say one nice thing right now to prove it.",
+              "next": "pA_06_l_nice_attempt"
+            },
+            {
+              "id": "m_last_twelve_seconds",
+              "text": "Give u twelve seconds max before u crack.",
+              "next": "pA_06_l_nice_attempt"
+            }
+          ]
+        },
+
+        "pA_05_m_innocent_counter": {
+          "speaker": "michael",
+          "topic": "innocence_trial",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "m_angel_lightning",
+              "text": "Surprised the roof didnt just get struck by lightning when u said 'angel'.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "RUDE." }
+              ],
+              "next": "pA_06_l_pulling_up"
+            },
+            {
+              "id": "m_igm_flashback",
+              "text": "Yea, pure angel — except when were revising immunoglobulins and u argue for forty minutes.",
+              "memory": { "addJoke": "igm_revision" },
+              "next": "pA_06_l_pulling_up"
+            }
+          ]
+        },
+
+        "pA_06_l_nice_attempt": {
+          "speaker": "liv",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "l_backhanded_nice",
+              "text": "Ur... hair looks slightly less ridiculous than usual today. There. Happy?",
+              "memory": { "compliment": { "id": "hair_less_ridiculous", "from": "liv" }, "highlight": { "category": "funny", "summary": "Liv's attempt at being nice: 'Ur hair looks slightly less ridiculous than usual.'" } },
+              "next": "pA_07_m_final_cab"
+            },
+            {
+              "id": "l_truce_cancelled",
+              "text": "Nope, timer cancelled, cant do it with u staring at me like that. Number 14s right ahead.",
+              "next": "pA_07_m_final_cab"
+            }
+          ]
+        },
+
+        "pA_06_l_pulling_up": {
+          "speaker": "liv",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "l_red_light_banter",
+              "text": "Red light before Schweizer anyway — admit ur losing this argument while were stopped.",
+              "next": "pA_06b_m_extra_street"
+            },
+            {
+              "id": "l_blue_lights_off",
+              "text": "Hold that thought — killing the beacons. Number 14 is just past that pharmacy.",
+              "next": "pA_07_m_final_cab"
+            },
+            {
+              "id": "l_finish_later",
+              "text": "Were NOT done with this conversation by the way. Pulling in right here.",
+              "memory": {
+                "addChallenge": "cab_unfinished",
+                "addUnfinishedTopic": { "topic": "bullying_truce", "resumeNode": "pE1_resume_truce", "interruptedBy": "arrival_curbside" }
+              },
+              "next": "pA_07_m_final_cab"
+            }
+          ]
+        },
+
+        "pA_06b_m_extra_street": {
+          "speaker": "michael",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "m_never_lost_argument",
+              "text": "Ive never lost an argument to u in my life, I just tactically run out of road.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "'Tactically run out of road' HA." }
+              ],
+              "next": "pA_06c_l_extra_street"
+            },
+            {
+              "id": "m_post_shift_gaming_bet",
+              "text": "Careful, keep talking smack and Im challenging u to a rematch online after shift — no lag excuses.",
+              "memory": { "addJoke": "gaming_rematch" },
+              "next": "pA_06c_l_extra_street"
+            },
+            {
+              "id": "m_quiet_rain_watch",
+              "text": "Im giving u five seconds of peaceful rain on the windscreen before my ears ring.",
+              "next": "QUIET"
+            }
+          ]
+        },
+
+        "pA_06c_l_extra_street": {
+          "speaker": "liv",
+          "topic": "bullying_truce",
+          "resumeNode": "pE1_resume_truce",
+          "choices": [
+            {
+              "id": "l_accept_rematch_pull_in",
+              "text": "Deal, prepare to get humbled twice in one evening. Green light — turning into Schweizer now.",
+              "next": "pA_07_m_final_cab"
+            },
+            {
+              "id": "l_quiet_last_hundred_metres",
+              "text": "GIHIHI alright, eyes out for house numbers on the right.",
+              "next": "QUIET"
+            }
+          ]
+        },
+
+        "pA_06_m_arrival_close": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_spot_number_14",
+              "text": "Number 14, second floor, name on the bell is Lindner. Right there by the streetlamp.",
+              "next": "pA_07_l_park"
+            },
+            {
+              "id": "m_gloves_ready",
+              "text": "Got gloves for both of us. Pull in behind that estate car.",
+              "next": "pA_07_l_park"
+            }
+          ]
+        },
+
+        "pA_07_m_final_cab": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_corny_before_10",
+              "text": "Watch out, its not even 10pm and ur nearly giving me compliments. Lets go meet Herr Lindner.",
+              "memory": { "addJoke": "prince_corny" },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_step_out_cab",
+              "text": "Saved by the handbrake. Come on, second floor.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+
+        "pA_07_l_park": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_handbrake_on",
+              "text": "Handbrake on. Grab the C3 and packs from the side — lets see how hes doing.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.02": {
+      "id": "conv_08_02",
+      "sceneId": "08.02",
+      "phase": "arrival_entry",
+      "phaseLabel": "Phase B · Arrival & Equipment",
+      "location": {
+        "id": "schweizer_curbside",
+        "name": "Schweizer Straße 14 · Curbside",
+        "subtitle": "Damp autumn evening · Old Altbau apartment entrance, 2nd floor walk-up",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "D07",
+      "tasks": ["grab_corpuls", "grab_pax_bags", "ring_buzzer_enter"],
+      "maxDurationSeconds": 70,
+      "quietAdvanceSeconds": 4,
+      "requireAnyTaskBeforeQuietAdvance": false,
+      "entryNode": "pB_01_l_curb",
+      "nodes": {
+        "pB_01_l_curb": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Scene",
+              "kind": "reaction",
+              "text": "Fine evening drizzle glints under the Sachsenhausen streetlamps as the side locker slides open."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_reach_c3_latch",
+              "text": "Altbau stairs. No lift, bet u anything. Pass me the C3 strap—",
+              "next": "pB_02_m_latch_brush"
+            },
+            {
+              "id": "l_split_kit",
+              "text": "Ill take the red PAX pack, u grab the Corpuls. Try not to drop twenty grand on the pavement.",
+              "next": "pB_02_m_split_kit"
+            },
+            {
+              "id": "l_german_reminder",
+              "when": { "hasChallenge": "german_intro_bet" },
+              "text": "Remember our deal. Buzzer says Lindner — ur speaking first.",
+              "next": "pB_02_m_buzzer_bet"
+            }
+          ]
+        },
+
+        "pB_02_m_latch_brush": {
+          "speaker": "michael",
+          "topic": "curb_brush",
+          "opening": [
+            {
+              "speaker": "Scene",
+              "kind": "reaction",
+              "text": "Both reach into the locker at once; Michael's hand closes directly over Liv's on the Corpuls carry handle."
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_hand_warmer",
+              "text": "Ohhh, if ur hands were cold u couldve just said.",
+              "memory": {
+                "touch": { "id": "curb_handle_brush", "summary": "Hands met on the Corpuls handle at the side locker." },
+                "highlight": { "category": "touch", "summary": "Both grabbed the Corpuls handle in the dark at Schweizer Straße." }
+              },
+              "autoExchange": [
+                { "speaker": "Liv", "text": "EXCUSE ME?" }
+              ],
+              "next": "pB_03_l_after_brush"
+            },
+            {
+              "id": "m_ive_got_it",
+              "text": "Ive got the monitor — u take the buzzer before we stand in the rain all night.",
+              "memory": { "touch": { "id": "curb_handle_brush", "summary": "Brief hand brush unlatching the Corpuls C3." } },
+              "next": "pB_03_l_after_practical"
+            },
+            {
+              "id": "m_moved_into_me",
+              "text": "U literally reached right where my hand already was.",
+              "memory": { "touch": { "id": "curb_handle_brush", "summary": "Debated who grabbed the Corpuls handle first." } },
+              "next": "pB_03_l_after_brush"
+            }
+          ]
+        },
+
+        "pB_02_m_split_kit": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_dropped_zero_things",
+              "text": "Ive dropped zero pieces of equipment all week, thank u very much.",
+              "next": "pB_03_l_after_practical"
+            },
+            {
+              "id": "m_second_floor_cardio",
+              "text": "Altbau second floor is basically fourth floor in normal buildings. Race u?",
+              "next": "pB_03_l_after_practical"
+            }
+          ]
+        },
+
+        "pB_02_m_buzzer_bet": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_rehearsing_german",
+              "text": "'Guten Abend, Rettungsdienst.' Watch how smooth this is.",
+              "memory": { "addJoke": "rehearsed_rettungsdienst" },
+              "next": "pB_03_l_after_practical"
+            },
+            {
+              "id": "m_dont_laugh_behind_me",
+              "text": "If u stand behind me sniggering on the landing Im handing it straight back to u.",
+              "next": "pB_03_l_after_practical"
+            }
+          ]
+        },
+
+        "pB_03_l_after_brush": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_dark_locker",
+              "text": "The locker light was dim, calm down Prince Corny. Buzzer just clicked — door's open.",
+              "memory": { "addJoke": "prince_corny" },
+              "next": "pB_04_m_up_stairs"
+            },
+            {
+              "id": "l_take_heavy_one_then",
+              "text": "Great, since ur hands work so well u can carry it up two flights. Buzzer's open.",
+              "next": "pB_04_m_up_stairs"
+            }
+          ]
+        },
+
+        "pB_03_l_after_practical": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_door_buzzed",
+              "text": "There's the buzzer — second floor left. Watch the wet tiles inside.",
+              "next": "pB_04_m_up_stairs"
+            },
+            {
+              "id": "l_no_racing_stairs",
+              "text": "Nobody is racing up wet wooden stairs with a defibrillator. Move.",
+              "next": "pB_04_m_up_stairs"
+            }
+          ]
+        },
+
+        "pB_04_m_up_stairs": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_heading_up",
+              "text": "Door's open on the second landing — someone's waiting in the hallway.",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_after_u_lead",
+              "text": "After u. Lets meet Herr Lindner.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.03": {
+      "id": "conv_08_03",
+      "sceneId": "08.03",
+      "phase": "initial_assessment",
+      "phaseLabel": "Phase C · Patient Contact & Assessment",
+      "location": {
+        "id": "lindner_flat",
+        "name": "Schweizer Straße 14 · Herr Lindner’s Flat (2. OG)",
+        "subtitle": "Warm hallway & living room · Temporary residential location card (apartment artwork pending)",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "caseStart": "evening",
+      "startSensorsConnected": false,
+      "tasks": [
+        "ask_onset",
+        "ask_symptoms",
+        "ask_meds_allergies",
+        "check_environment",
+        "attach_spo2",
+        "attach_ecg",
+        "nibp_measure",
+        "exam_perfusion",
+        "exam_orthostatic"
+      ],
+      "maxDurationSeconds": 120,
+      "quietAdvanceSeconds": 18,
+      "entryNode": "pC_01_m_greet",
+      "nodes": {
+        "pC_01_m_greet": {
+          "speaker": "michael",
+          "opening": [
+            {
+              "speaker": "Markus Lindner",
+              "text": "Guten Abend... kommen Sie rein. Entschuldigen Sie die Umstände, ich habe mich lieber gleich hingesetzt.",
+              "translation": "Good evening... come on in. Sorry for the trouble, I thought Id better sit straight down."
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_german_attempt",
+              "when": { "hasChallenge": "german_intro_bet" },
+              "text": "Guten Abend, Herr Lindner — ich bin Michael, das ist Liv. Alles gut, bleiben Sie ruhig sitzen.",
+              "memory": {
+                "addJoke": "pulled_off_german",
+                "highlight": { "category": "achievement", "summary": "Michael actually pulled off the German greeting without apologising to any doors." }
+              },
+              "next": "pC_02_l_react_german"
+            },
+            {
+              "id": "m_warm_intro",
+              "text": "Evening, Herr Lindner — Im Michael, this is Liv. Sitting down was exactly the right call.",
+              "next": "pC_02_l_assess_lead"
+            },
+            {
+              "id": "m_set_down_c3",
+              "text": "No trouble at all. Mind if I set the monitor down right here beside the sofa?",
+              "next": "pC_02_l_assess_lead"
+            }
+          ]
+        },
+
+        "pC_02_l_react_german": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_impressed_aside",
+              "text": "Okay, annoying how decent that sounded. — Herr Lindner, wir schauen Sie uns erstmal in Ruhe an.",
+              "next": "pC_03_m_crew_split"
+            },
+            {
+              "id": "l_dont_smirk",
+              "text": "Wipe that smug grin off ur face and pop the clip on his finger while I talk to him.",
+              "next": "pC_03_m_crew_split"
+            }
+          ]
+        },
+
+        "pC_02_l_assess_lead": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_calm_lead",
+              "text": "Guten Abend. Take ur time — let us get a few sensors on and hear how this started.",
+              "next": "pC_03_m_crew_split"
+            },
+            {
+              "id": "l_check_colour_first",
+              "text": "Lets get baseline numbers and proper history before we move him anywhere near those stairs.",
+              "next": "pC_03_m_crew_split"
+            }
+          ]
+        },
+
+        "pC_03_m_crew_split": {
+          "speaker": "michael",
+          "opening": [
+            {
+              "when": { "patientCourse": "deteriorating" },
+              "speaker": "Markus Lindner",
+              "text": "Komisch... im Sitzen dachte ich erst, es geht, aber mir ist immer noch ziemlich klamm.",
+              "translation": "Strange... sitting down I thought it would pass, but I still feel pretty clammy."
+            },
+            {
+              "when": { "patientCourse": "recurring" },
+              "speaker": "Markus Lindner",
+              "text": "Es kommt so schubweise — mal fast weg, dann dreht es wieder leicht.",
+              "translation": "It comes in waves — almost gone one minute, then turning slightly again."
+            },
+            {
+              "when": { "patientCourse": "stable" },
+              "speaker": "Markus Lindner",
+              "text": "Ehrlich gesagt ist es seit dem Hinsetzen schon deutlich ruhiger geworden.",
+              "translation": "Honestly since sitting down its calmed down quite a bit already."
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_split_questions_cables",
+              "text": "Use the assessment panel to ask him the specifics and hook up the C3 — Ill work alongside u.",
+              "next": "pC_04_l_working_exchange"
+            },
+            {
+              "id": "m_notice_stairs_aside",
+              "text": "(Quietly to Liv) Did u clock how narrow that stairwell turn is on the way up?",
+              "next": "pC_04_l_stairs_aside"
+            },
+            {
+              "id": "m_looks_settled_early",
+              "text": "At least hes talking in full sentences — doesnt look half as dramatic as earlier today.",
+              "clinicalEffect": { "assumption": true },
+              "next": "pC_04_l_caution_reply"
+            }
+          ]
+        },
+
+        "pC_04_l_working_exchange": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_thorough_before_move",
+              "text": "Lets make sure we get onset, meds and a real cuff pressure before we decide how hes going downstairs.",
+              "next": "pC_05_m_wrap_or_continue"
+            },
+            {
+              "id": "l_quick_team_nod",
+              "text": "Look at us almost functioning like a real crew. Grab whatever Ive missed on the panel.",
+              "next": "pC_05_m_wrap_or_continue"
+            }
+          ]
+        },
+
+        "pC_04_l_stairs_aside": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_no_walking_dizzy",
+              "text": "(Quietly) Yea, nobody dizzy is walking down two flights of polished oak on my watch.",
+              "next": "pC_05_m_wrap_or_continue"
+            },
+            {
+              "id": "l_see_numbers_first",
+              "text": "(Quietly) Depends what his pressure and standing tolerance actually look like. Lets check properly first.",
+              "next": "pC_05_m_wrap_or_continue"
+            }
+          ]
+        },
+
+        "pC_04_l_caution_reply": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_dont_eyeball_bp",
+              "text": "Last learner who eyeballed a blood pressure from across a sofa ended up writing paperwork till midnight.",
+              "next": "pC_05_m_wrap_or_continue"
+            },
+            {
+              "id": "l_true_calm_room",
+              "text": "Fair, definitely calmer than call two. Still want proper numbers on the screen before we move.",
+              "next": "pC_05_m_wrap_or_continue"
+            }
+          ]
+        },
+
+        "pC_05_m_wrap_or_continue": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_take_a_minute_assess",
+              "text": "Give us twenty seconds here to finish the questions and let the cuff finish.",
+              "next": "QUIET"
+            },
+            {
+              "id": "m_move_to_plan",
+              "text": "Ready to talk plan and get him prepped for downstairs whenever u are.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.04": {
+      "id": "conv_08_04",
+      "sceneId": "08.04",
+      "phase": "on_scene_care",
+      "phaseLabel": "Phase D · On-Scene Care & Transfer Prep",
+      "location": {
+        "id": "lindner_flat_prep",
+        "name": "Herr Lindner’s Flat · Clinical Plan & Departure Prep",
+        "subtitle": "On-scene contextual interventions available · Supporting driver Jonas arriving curbside",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "allowTreatment": true,
+      "tasks": [
+        "position_supine",
+        "prep_access_kit",
+        "nibp_measure",
+        "ask_meds_allergies",
+        "exam_perfusion",
+        "prep_carry_transfer"
+      ],
+      "maxDurationSeconds": 100,
+      "quietAdvanceSeconds": 14,
+      "entryNode": "pD_01_l_plan",
+      "nodes": {
+        "pD_01_l_plan": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Jonas (Radio)",
+              "text": "92/02 von Jonas — steh unten vor der 14. Ich nehm euch gleich vorne das Fahren ab.",
+              "translation": "92/02 from Jonas — parked downstairs outside 14. Ill take the wheel up front for u two."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_plan_with_obs",
+              "when": { "obsCountMin": 1 },
+              "text": "Copy Jonas. — Right, weve got {{lastBp}} on the cuff. We can treat right here or load and monitor closely.",
+              "next": "pD_02_m_plan_reply"
+            },
+            {
+              "id": "l_plan_no_bp_yet",
+              "when": { "obsCountMax": 0 },
+              "text": "Copy Jonas. — Wait, we still havent cycled a blood pressure on him yet. Do we check here or get moving?",
+              "next": "pD_02_m_no_bp_reply"
+            },
+            {
+              "id": "l_jonas_both_in_back",
+              "text": "Thank god for Jonas — means neither of us has to drive through rush-hour Innenstadt. Whats our plan for Herr Lindner?",
+              "next": "pD_02_m_plan_reply"
+            }
+          ]
+        },
+
+        "pD_02_m_plan_reply": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_sort_before_stairs",
+              "text": "Stairs are tight — if u want any on-scene support or positioning sorted, easier before we tilt him down two flights.",
+              "next": "pD_03_l_transfer_choice"
+            },
+            {
+              "id": "m_both_in_back_tease",
+              "text": "Wait — Jonas driving means Im stuck in the back with u the entire way to hospital?",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Try to contain ur excitement." }
+              ],
+              "next": "pD_03_l_tease_back"
+            },
+            {
+              "id": "m_load_soon",
+              "text": "Lets get the transfer prepped — warm ambulance stretcher beats a living-room sofa anyway.",
+              "next": "pD_03_l_transfer_choice"
+            }
+          ]
+        },
+
+        "pD_02_m_no_bp_reply": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_grab_bp_first",
+              "text": "Hold thirty seconds — let me hit the cuff now before we haul him down the stairs blind.",
+              "next": "pD_03_l_transfer_choice"
+            },
+            {
+              "id": "m_check_in_truck",
+              "text": "Were two minutes from the stretcher, we can run everything once hes lying flat downstairs.",
+              "clinicalEffect": { "assumption": true },
+              "next": "pD_03_l_transfer_choice"
+            }
+          ]
+        },
+
+        "pD_03_l_tease_back": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_behave_in_front_patient",
+              "text": "Behave, Herr Lindner speaks English, look at him smiling. Lets finish our on-scene prep first.",
+              "next": "pD_04_m_ready_down"
+            },
+            {
+              "id": "l_supervise_closely",
+              "text": "Means I get to supervise u from thirty centimetres away. Lucky u.",
+              "next": "pD_04_m_ready_down"
+            }
+          ]
+        },
+
+        "pD_03_l_transfer_choice": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_hold_for_onscene_tx",
+              "text": "Take a moment if we want positioning, formulary or another cuff check here — no rush.",
+              "next": "pD_04_m_ready_down"
+            },
+            {
+              "id": "l_head_down_to_jonas",
+              "text": "Alright, lets bring him down carefully — Jonas has the rear doors open.",
+              "next": "pD_04_m_ready_down"
+            }
+          ]
+        },
+
+        "pD_04_m_ready_down": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_pause_for_care",
+              "text": "Give us a few seconds right here before we lift.",
+              "next": "QUIET"
+            },
+            {
+              "id": "m_down_to_ambulance",
+              "text": "All set — watch the doorway corner on three. Down to the ambulance.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.05": {
+      "id": "conv_08_05",
+      "sceneId": "08.05",
+      "phase": "loading_transport",
+      "phaseLabel": "Phase E · Loading & Departure",
+      "location": {
+        "id": "rtw_rear_departure",
+        "name": "F-RK 9202 · Patient Compartment (Departing)",
+        "subtitle": "Jonas driving up front · Crew belted in right-hand attendant seats beside Kartsana stretcher",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": "jonas"
+      },
+      "asset": "X03",
+      "allowTreatment": true,
+      "mountAmbulanceSensors": true,
+      "tasks": ["nibp_measure", "check_patient_verbal", "position_supine", "share_findings"],
+      "maxDurationSeconds": 85,
+      "quietAdvanceSeconds": 8,
+      "entryNode": [
+        { "when": { "hasUnfinishedTopic": "bullying_truce" }, "to": "pE1_resume_truce" },
+        { "when": { "hasChallenge": "cab_unfinished" }, "to": "pE1_resume_truce" },
+        { "when": { "hasUnfinishedTopic": "german_bet" }, "to": "pE1_resume_german" },
+        { "when": { "hasUnfinishedTopic": "rv_driving" }, "to": "pE1_resume_driving" },
+        { "when": { "hasUnfinishedTopic": "normal_jinx" }, "to": "pE1_resume_jinx" },
+        { "to": "pE1_fresh_start" }
+      ],
+      "nodes": {
+        "pE1_resume_truce": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Markus Lindner",
+              "text": "Danke Ihnen beiden... hier drin ist es wenigstens schön warm.",
+              "translation": "Thank you both... at least its nice and warm in here."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_resume_truce_1",
+              "text": "Belts clicked. And by the way — my five minutes of being nice officially expired on the stairs.",
+              "memory": { "resolveTopic": "bullying_truce", "highlight": { "category": "callback", "summary": "Liv resumed the cab truce timer the second the rear doors closed." } },
+              "next": "pE1_m_truce_rejoined"
+            },
+            {
+              "id": "l_resume_truce_2",
+              "text": "All strapped in. Now — before the street sign saved u earlier, u were admitting u look forward to our shifts.",
+              "memory": { "resolveTopic": "bullying_truce" },
+              "next": "pE1_m_admit_rejoined"
+            }
+          ]
+        },
+
+        "pE1_resume_german": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Markus Lindner",
+              "text": "Danke Ihnen... hier liegt man wirklich gut.",
+              "translation": "Thank you... this is actually very comfortable."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_resume_german_1",
+              "when": { "hasJoke": "pulled_off_german" },
+              "text": "Belts on. Fine, Ill admit it once and never again — ur German upstairs wasnt completely tragic.",
+              "memory": { "resolveTopic": "german_bet", "compliment": { "id": "german_praise", "from": "liv" } },
+              "next": "pE1_m_german_victory"
+            },
+            {
+              "id": "l_resume_german_2",
+              "text": "Strapped in. Notice how u chickened out of doing the full medical interview in German tho.",
+              "memory": { "resolveTopic": "german_bet" },
+              "next": "pE1_m_truce_rejoined"
+            }
+          ]
+        },
+
+        "pE1_resume_driving": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Markus Lindner",
+              "text": "Danke... wenigstens kein Regen mehr.",
+              "translation": "Thanks... at least were out of the rain."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_compare_jonas_driving",
+              "text": "Belts on. Go ahead, tell me Jonas takes corners smoother than me. I dare u.",
+              "memory": { "resolveTopic": "rv_driving" },
+              "next": "pE1_m_jonas_dare"
+            }
+          ]
+        },
+
+        "pE1_resume_jinx": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_jinx_check",
+              "text": "Belts locked. Still standing by ur 'totally normal call' prediction from the bridge?",
+              "memory": { "resolveTopic": "normal_jinx" },
+              "next": "pE1_m_truce_rejoined"
+            }
+          ]
+        },
+
+        "pE1_fresh_start": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Markus Lindner",
+              "text": "Danke Ihnen... hier drin ist es wenigstens ruhig.",
+              "translation": "Thank you... at least its quiet in here."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_fresh_belts",
+              "text": "Belts on, C3 docked on the wall. Try not to look too relaxed back here.",
+              "next": "pE1_m_truce_rejoined"
+            },
+            {
+              "id": "l_fresh_auto_hint",
+              "text": "Rolling out. U can set the Corpuls cuff to auto-cycle if u dont trust ur own memory.",
+              "next": "pE1_m_truce_rejoined"
+            }
+          ]
+        },
+
+        "pE1_m_truce_rejoined": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_expired_on_stairs",
+              "text": "Expired?! U spent four of those minutes making me haul the monitor up two flights!",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Character building." }
+              ],
+              "next": "pE1_l_closing"
+            },
+            {
+              "id": "m_memory_like_vault",
+              "text": "Excuse u, my memory is a steel vault.",
+              "next": "pE1_l_closing"
+            },
+            {
+              "id": "m_peaceful_ten_min",
+              "text": "Ten-minute roll across the river. Dont jinx the suspension.",
+              "next": "pE1_l_closing"
+            }
+          ]
+        },
+
+        "pE1_m_admit_rejoined": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_rewriting_history",
+              "text": "U are shamelessly rewriting history right now.",
+              "next": "pE1_l_closing"
+            },
+            {
+              "id": "m_maybe_a_little",
+              "text": "I mean... shifts with anyone else ARE considerably more boring.",
+              "memory": { "compliment": { "id": "not_boring", "from": "michael" } },
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Oh?" }
+              ],
+              "next": "pE1_l_fluster_beat"
+            }
+          ]
+        },
+
+        "pE1_m_german_victory": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_frame_that_quote",
+              "text": "'Not completely tragic.' Im framing that above my locker.",
+              "next": "pE1_l_closing"
+            },
+            {
+              "id": "m_still_owe_apology",
+              "text": "Pretty sure the deal was an actual apology tho.",
+              "next": "pE1_l_closing"
+            }
+          ]
+        },
+
+        "pE1_m_jonas_dare": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_choose_life",
+              "text": "Im choosing self-preservation and declining to answer that.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Smartest decision uve made all evening." }
+              ],
+              "next": "pE1_l_closing"
+            },
+            {
+              "id": "m_poke_bear",
+              "text": "Notice how my spine is still intact on that roundabout tho...",
+              "next": "pE1_l_closing"
+            }
+          ]
+        },
+
+        "pE1_l_fluster_beat": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_play_cool_boring",
+              "text": "Careful, that almost sounded sincere and its nowhere near 10pm.",
+              "memory": { "addJoke": "ten_pm_rule" },
+              "next": "pE1_m_settle"
+            },
+            {
+              "id": "l_deflect_laugh",
+              "text": "Boring is one word for it. Keep one eye on the wall screen while Jonas merges.",
+              "next": "pE1_m_settle"
+            }
+          ]
+        },
+
+        "pE1_l_closing": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_vault_challenge",
+              "text": "Steel vault, sure. Lets see how long that lasts once were across the river.",
+              "next": "pE1_m_settle"
+            },
+            {
+              "id": "l_settle_ride",
+              "text": "Alright, merging onto the Embankment now.",
+              "next": "pE1_m_settle"
+            }
+          ]
+        },
+
+        "pE1_m_settle": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_settle_continue",
+              "text": "Smooth road so far.",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_settle_watch_screen",
+              "text": "Hold a sec — checking the monitor setup while we merge.",
+              "next": "QUIET"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.06": {
+      "id": "conv_08_06",
+      "sceneId": "08.06",
+      "phase": "loading_transport",
+      "phaseLabel": "Phase E · Physical Comedy & Reciprocal Teasing",
+      "location": {
+        "id": "rtw_rear_embankment",
+        "name": "F-RK 9202 · Patient Compartment (Schaumainkai)",
+        "subtitle": "Evening city lights slipping past the side window · Both seated & restrained",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": "jonas"
+      },
+      "asset": "X04",
+      "allowTreatment": true,
+      "tasks": ["nibp_measure", "check_patient_verbal", "exam_perfusion", "share_findings"],
+      "maxDurationSeconds": 95,
+      "quietAdvanceSeconds": 8,
+      "entryNode": "pE2_01_m_bump",
+      "nodes": {
+        "pE2_01_m_bump": {
+          "speaker": "michael",
+          "topic": "who_moved_first",
+          "resumeNode": "pF_06_m_playful_exit",
+          "opening": [
+            {
+              "speaker": "Scene",
+              "kind": "reaction",
+              "text": "As Jonas eases round the embankment bend, both reach for the loose clipboard resting between the two blue attendant seats — shoulders and fingers colliding squarely."
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_that_was_ur_fault",
+              "text": "THAT was your faulttt.",
+              "memory": {
+                "touch": { "id": "seat_shoulder_brush", "summary": "Shoulders and hands collided reaching between the attendant seats.", "nearFace": true },
+                "highlight": { "category": "touch", "summary": "Blamed each other immediately after colliding over the clipboard on Schaumainkai." }
+              },
+              "next": "pE2_02_l_moved_first"
+            },
+            {
+              "id": "m_personal_space_joke",
+              "text": "Whole bench seat over there and ur still invading my armrest.",
+              "memory": {
+                "touch": { "id": "seat_shoulder_brush", "summary": "Armrest/shoulder collision rounding Schaumainkai." }
+              },
+              "next": "pE2_02_l_armrest"
+            },
+            {
+              "id": "m_pass_cleanly",
+              "text": "Sorry — corner caught me. Here, u take the clipboard.",
+              "next": "pE2_02_l_polite_redirect"
+            }
+          ]
+        },
+
+        "pE2_02_l_moved_first": {
+          "speaker": "liv",
+          "topic": "who_moved_first",
+          "choices": [
+            {
+              "id": "l_u_moved_first",
+              "text": "U literally moved first.",
+              "next": "pE2_03_m_neither_complaining"
+            },
+            {
+              "id": "l_blame_jonas_turn",
+              "text": "That was Jonas taking the corner at forty, dont flatter urself.",
+              "next": "pE2_03_m_blame_jonas"
+            },
+            {
+              "id": "l_elbows_everywhere",
+              "text": "Ur six foot of pure elbows, how is that on me?!",
+              "next": "pE2_03_m_neither_complaining"
+            }
+          ]
+        },
+
+        "pE2_02_l_armrest": {
+          "speaker": "liv",
+          "topic": "who_moved_first",
+          "choices": [
+            {
+              "id": "l_separate_seats",
+              "text": "Its two separate seats, genius — UR elbow crossed the gap.",
+              "next": "pE2_03_m_neither_complaining"
+            },
+            {
+              "id": "l_steal_clipboard",
+              "text": "Possession is nine-tenths of the law, clipboards mine now.",
+              "next": "pE2_03_m_blame_jonas"
+            }
+          ]
+        },
+
+        "pE2_02_l_polite_redirect": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_polite_suspicious",
+              "text": "Saying sorry without arguing first? Now Im actually worried about u.",
+              "next": "pE2_05_m_wrap"
+            },
+            {
+              "id": "l_thanks_clipboard",
+              "text": "Cheers. Keep ur balance on the bridge ramp.",
+              "next": "pE2_05_m_wrap"
+            }
+          ]
+        },
+
+        "pE2_03_m_neither_complaining": {
+          "speaker": "michael",
+          "topic": "who_moved_first",
+          "choices": [
+            {
+              "id": "m_neither_complaining",
+              "text": "And yet neither of us is complaininggg.",
+              "memory": {
+                "addJoke": "neither_complaining",
+                "highlight": { "category": "funny", "summary": "'And yet neither of us is complaininggg' — 'GIHIHI.'" }
+              },
+              "autoExchange": [
+                { "speaker": "Liv", "text": "GIHIHI." }
+              ],
+              "next": "pE2_04_l_after_gihihi"
+            },
+            {
+              "id": "m_replay_cctv",
+              "text": "If this cab had VAR replay ud be getting a yellow card right now.",
+              "memory": { "addJoke": "var_yellow_card" },
+              "next": "pE2_04_l_after_var"
+            },
+            {
+              "id": "m_laugh_it_off",
+              "text": "Shhh — stop making me laugh, hes right there.",
+              "next": "pE2_04_l_after_gihihi"
+            },
+            {
+              "id": "m_pivot_back_care",
+              "text": "Alright truce — take the chart before we actually drop the pen under the stretcher.",
+              "next": "pE2_05_l_clean_exit"
+            }
+          ]
+        },
+
+        "pE2_03_m_blame_jonas": {
+          "speaker": "michael",
+          "topic": "who_moved_first",
+          "choices": [
+            {
+              "id": "m_jonas_drove_straight",
+              "text": "The road was practically straight! U just wanted the pen.",
+              "next": "pE2_04_l_after_var"
+            },
+            {
+              "id": "m_sure_blame_driver",
+              "text": "First the virtual campervan brakes, now poor Jonas. Zero accountability.",
+              "next": "pE2_04_l_after_gihihi"
+            }
+          ]
+        },
+
+        "pE2_04_l_after_gihihi": {
+          "speaker": "liv",
+          "topic": "who_moved_first",
+          "choices": [
+            {
+              "id": "l_bold_today",
+              "text": "Ohhh, someone got very bold all of a sudden.",
+              "next": "pE2_05_m_bold_reply"
+            },
+            {
+              "id": "l_flustered_denial",
+              "text": "Shut uppp, I was literally reaching for the chart.",
+              "next": "pE2_05_m_bold_reply"
+            },
+            {
+              "id": "l_shush_patient",
+              "text": "Keep ur voice down, idiot, were supposed to look professional.",
+              "next": "pE2_05_m_wrap"
+            }
+          ]
+        },
+
+        "pE2_04_l_after_var": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_red_card_cheek",
+              "text": "Id give u a straight red just for the commentary.",
+              "next": "pE2_05_m_bold_reply"
+            },
+            {
+              "id": "l_pen_victory",
+              "text": "And yet look who ended up holding the clipboard. One-nil.",
+              "memory": { "addChallenge": "score_keeping" },
+              "next": "pE2_05_m_wrap"
+            }
+          ]
+        },
+
+        "pE2_05_l_clean_exit": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_accept_truce_chart",
+              "text": "Got it. Crossing the bridge now.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+
+        "pE2_05_m_bold_reply": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_learned_from_best",
+              "text": "Learned from the person sitting six inches to my right.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Unbelievable." }
+              ],
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_went_pink",
+              "text": "Ur ears just went pink under the cabin lights, just saying.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "THEY DID NOT." }
+              ],
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_ease_off_laugh",
+              "text": "Okay, okay — truce before both of us lose it.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+
+        "pE2_05_m_wrap": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_one_nil_for_now",
+              "text": "One-nil for now. Plenty of road left.",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_hold_quiet_moment",
+              "text": "Breathing for ten seconds.",
+              "next": "QUIET"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.07": {
+      "id": "conv_08_07",
+      "sceneId": "08.07",
+      "phase": "loading_transport",
+      "phaseLabel": "Phase E · Blurred Priorities",
+      "location": {
+        "id": "rtw_rear_underpass",
+        "name": "F-RK 9202 · Patient Compartment (Theatertunnel Approach)",
+        "subtitle": "Warm amber street-lamps sweeping across the rear windows",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": "jonas"
+      },
+      "asset": "X05",
+      "allowTreatment": true,
+      "tasks": ["nibp_measure", "check_patient_verbal", "exam_perfusion", "position_supine", "share_findings"],
+      "maxDurationSeconds": 95,
+      "quietAdvanceSeconds": 8,
+      "entryNode": "pE3_01_m_distract",
+      "nodes": {
+        "pE3_01_m_distract": {
+          "speaker": "michael",
+          "topic": "distraction_contest",
+          "resumeNode": "pF_06_m_playful_exit",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "text": "Bet I could make u forget what ur doing."
+            },
+            {
+              "when": { "patientDrifted": true },
+              "speaker": "Scene",
+              "kind": "reaction",
+              "text": "Across the aisle, Herr Lindner shifts slightly beneath the blanket."
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_forgot_question",
+              "text": "Ohhh, youve already made me forget what I was gonna ask himmm.",
+              "memory": { "addSubject": "distraction_bet" },
+              "next": "pE3_02_l_from_forgot"
+            },
+            {
+              "id": "m_even_he_uncomfortable",
+              "text": "Look what youve doneee, even he cant get comfortable around you.",
+              "clinicalEffect": { "mentionCue": true },
+              "next": "pE3_02_l_from_shift_cue"
+            },
+            {
+              "id": "m_fallen_asleep_time",
+              "text": "Hes been pretty quiet, hasnt he? Think hes fallen asleep. Guess that gives us a lil more time to ourselves thennn.",
+              "clinicalEffect": { "assumption": true },
+              "memory": { "addJoke": "asleep_assumption" },
+              "next": "pE3_02_l_from_asleep"
+            },
+            {
+              "id": "m_just_as_distracted",
+              "text": "Youre awfully confident for someone whos just as distracted as meee.",
+              "memory": { "addChallenge": "mutual_distraction" },
+              "next": "pE3_02_l_from_confident"
+            }
+          ]
+        },
+
+        "pE3_02_l_from_forgot": {
+          "speaker": "liv",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "l_way_too_easy",
+              "text": "GIHIHI that took literally three seconds. Way too easy.",
+              "next": "pE3_03_m_easy_counter"
+            },
+            {
+              "id": "l_what_were_u_gonna_ask",
+              "text": "Wait, seriously — did u actually have something left to ask him or was that a line?",
+              "next": "pE3_03_m_line_or_real"
+            },
+            {
+              "id": "l_dont_blame_me_brain",
+              "text": "Dont blame me if ur brain only holds one thought at a time.",
+              "next": "pE3_03_m_easy_counter"
+            }
+          ]
+        },
+
+        "pE3_02_l_from_shift_cue": {
+          "speaker": "liv",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "l_calming_presence",
+              "text": "Please, Im a deeply calming presence. Ur projecting.",
+              "next": "pE3_03_m_calming_roast"
+            },
+            {
+              "id": "l_wait_did_he_move",
+              "text": "Wait — did he actually shift just now or are u trying to make me look away?",
+              "next": "pE3_03_m_line_or_real"
+            },
+            {
+              "id": "l_stretcher_bump",
+              "text": "Tunnel expansion joint, happens every time Jonas takes this lane.",
+              "clinicalEffect": { "assumption": true },
+              "next": "pE3_03_m_calming_roast"
+            }
+          ]
+        },
+
+        "pE3_02_l_from_asleep": {
+          "speaker": "liv",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "l_peace_and_quiet",
+              "text": "Good, at least one person in this ambulance is getting five minutes of peace.",
+              "clinicalEffect": { "assumption": true },
+              "next": "pE3_03_m_time_to_ourselves"
+            },
+            {
+              "id": "l_time_to_ourselves_tease",
+              "text": "'Time to ourselves' — listen to u, were sitting under fluorescent strip lights in high-vis trousers.",
+              "next": "pE3_03_m_time_to_ourselves"
+            },
+            {
+              "id": "l_quiet_skeptic",
+              "text": "Hm. He went quiet pretty fast tho, didnt he?",
+              "clinicalEffect": { "mentionCue": true },
+              "next": "pE3_03_m_line_or_real"
+            }
+          ]
+        },
+
+        "pE3_02_l_from_confident": {
+          "speaker": "liv",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "l_me_distracted_never",
+              "text": "Me? Distracted? Please. I could recite the whole handover backwards right now.",
+              "memory": { "addChallenge": "recite_backwards_boast", "highlight": { "category": "challenge", "summary": "Liv boasted she could recite the entire handover backwards without looking." } },
+              "next": "pE3_03_m_test_boast"
+            },
+            {
+              "id": "l_prove_it_then",
+              "text": "Bold accusation. Whats your evidence?",
+              "next": "pE3_03_m_test_boast"
+            },
+            {
+              "id": "l_staring_contest_quip",
+              "text": "Im multitasking. Not my fault u keep glancing sideways.",
+              "next": "pE3_03_m_easy_counter"
+            }
+          ]
+        },
+
+        "pE3_03_m_easy_counter": {
+          "speaker": "michael",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "m_unfair_advantage",
+              "text": "Unfair test, youre sitting right in my line of sight.",
+              "next": "pE3_04_l_escalation"
+            },
+            {
+              "id": "m_letting_u_win",
+              "text": "Ever occur to u Im just letting u feel victorious?",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "PFFFT." }
+              ],
+              "next": "pE3_04_l_escalation"
+            }
+          ]
+        },
+
+        "pE3_03_m_line_or_real": {
+          "speaker": "michael",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "m_bit_of_both",
+              "text": "Little bit of both, if were being honest.",
+              "next": "pE3_04_l_escalation"
+            },
+            {
+              "id": "m_made_u_look",
+              "text": "Made u look tho, didnt I?",
+              "next": "pE3_04_l_escalation"
+            },
+            {
+              "id": "m_actually_glance",
+              "text": "Look at his face a second — u tell me.",
+              "clinicalEffect": { "mentionCue": true },
+              "next": "pE3_04_l_glance_choice"
+            }
+          ]
+        },
+
+        "pE3_03_m_calming_roast": {
+          "speaker": "michael",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "m_calming_hurricane",
+              "text": "'Calming presence.' Like a hurricane in red reflective stripes.",
+              "memory": { "highlight": { "category": "joke", "summary": "Michael described Liv's 'calming presence' as a hurricane in red reflective stripes." } },
+              "autoExchange": [
+                { "speaker": "Liv", "text": "WOW." }
+              ],
+              "next": "pE3_04_l_escalation"
+            },
+            {
+              "id": "m_heart_rate_spike",
+              "text": "Pretty sure anyone's pulse goes up ten beats when u raise one eyebrow like that.",
+              "next": "pE3_04_l_escalation"
+            }
+          ]
+        },
+
+        "pE3_03_m_time_to_ourselves": {
+          "speaker": "michael",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "m_ambience_upgrade",
+              "text": "Hey, orange tunnel lighting and ambulance hum — peak Frankfurt atmosphere.",
+              "next": "pE3_04_l_escalation"
+            },
+            {
+              "id": "m_better_company",
+              "text": "Location's terrible, company's decent enough.",
+              "memory": { "compliment": { "id": "company_decent", "from": "michael" } },
+              "next": "pE3_04_l_escalation"
+            }
+          ]
+        },
+
+        "pE3_03_m_test_boast": {
+          "speaker": "michael",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "m_quiz_her_watch",
+              "text": "Evidence: uve been holding that pen upside down for two streets.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "...No I havent." },
+                { "speaker": "Michael", "text": "U literally just flipped it round." },
+                { "speaker": "Liv", "text": "SHUT UP." }
+              ],
+              "memory": {
+                "addJoke": "upside_down_pen",
+                "highlight": { "category": "funny", "summary": "Caught Liv holding her pen upside down while claiming zero distraction." }
+              },
+              "next": "pE3_04_l_escalation"
+            },
+            {
+              "id": "m_remember_boast_later",
+              "text": "Recite it backwards? Im holding u to that when we walk into Notaufnahme.",
+              "next": "pE3_04_l_escalation"
+            }
+          ]
+        },
+
+        "pE3_04_l_glance_choice": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_pause_banter_check",
+              "text": "Alright, pause the comedy ten seconds — lets look.",
+              "next": "QUIET"
+            },
+            {
+              "id": "l_looks_same_to_me",
+              "text": "Looks the same from here. Nice try changing the subject because ur losing.",
+              "clinicalEffect": { "assumption": true },
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+
+        "pE3_04_l_escalation": {
+          "speaker": "liv",
+          "topic": "distraction_contest",
+          "choices": [
+            {
+              "id": "l_decent_enough_echo",
+              "text": "'Decent enough.' Wait till we get out of this cab, ur dead.",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l_admit_losing",
+              "text": "Just admit ur completely losing ur composure and well move on.",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l_quiet_beat_tunnel",
+              "text": "Hold on — coming out of the tunnel.",
+              "next": "QUIET"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.08": {
+      "id": "conv_08_08",
+      "sceneId": "08.08",
+      "phase": "loading_transport",
+      "phaseLabel": "Phase E · Late Transport & Cues",
+      "location": {
+        "id": "rtw_rear_hospital_approach",
+        "name": "F-RK 9202 · Patient Compartment (Theodor-Stern-Kai)",
+        "subtitle": "Two minutes from hospital grounds · Independent clinical progression active",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": "jonas"
+      },
+      "asset": "X06",
+      "stableAsset": "X05",
+      "allowTreatment": true,
+      "tasks": [
+        "nibp_measure",
+        "check_patient_verbal",
+        "exam_perfusion",
+        "pre_alert_hospital",
+        "share_findings"
+      ],
+      "maxDurationSeconds": 90,
+      "quietAdvanceSeconds": 8,
+      "entryNode": "pE4_01_m_victory_lap",
+      "nodes": {
+        "pE4_01_m_victory_lap": {
+          "speaker": "michael",
+          "topic": "victory_lap",
+          "resumeNode": "pF_06_m_playful_exit",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "text": "See? Told u Id win."
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_not_finished_yet",
+              "text": "Ohhh, we're not finished yettt.",
+              "next": "pE4_02_l_from_not_finished"
+            },
+            {
+              "id": "m_monitor_jealous",
+              "text": "Even the monitor's getting jealous now.",
+              "clinicalEffect": { "mentionCue": true },
+              "next": "pE4_02_l_from_jealous"
+            },
+            {
+              "id": "m_shush_wake_him",
+              "text": "Shushhh, you'll wake him up.",
+              "clinicalEffect": { "assumption": true },
+              "next": "pE4_02_l_from_wake"
+            },
+            {
+              "id": "m_forgotten_something_miss",
+              "text": "Pretty sure youve forgotten something too, miss perfect.",
+              "clinicalEffect": { "mentionCue": true },
+              "next": "pE4_02_l_from_forgotten"
+            }
+          ]
+        },
+
+        "pE4_02_l_from_not_finished": {
+          "speaker": "liv",
+          "topic": "victory_lap",
+          "choices": [
+            {
+              "id": "l_hospital_gates_ahead",
+              "text": "Hospital gates are literally round the next bend, clock's ticking for ur comeback.",
+              "next": "pE4_03_m_comeback_clock"
+            },
+            {
+              "id": "l_after_handover_rematch",
+              "text": "Big talk. Save it for after handover and lets see what uve got.",
+              "memory": { "addJoke": "post_handover_rematch" },
+              "next": "pE4_03_m_comeback_clock"
+            }
+          ]
+        },
+
+        "pE4_02_l_from_jealous": {
+          "speaker": "liv",
+          "topic": "victory_lap",
+          "choices": [
+            {
+              "id": "l_everyone_wants_attention",
+              "text": "Cant help it if everything in this truck wants my attention.",
+              "next": "pE4_03_m_comeback_clock"
+            },
+            {
+              "id": "l_wait_what_did_screen_do",
+              "text": "Wait — jealous how? Did something actually change behind me?",
+              "next": "pE4_03_m_screen_answer"
+            }
+          ]
+        },
+
+        "pE4_02_l_from_wake": {
+          "speaker": "liv",
+          "topic": "victory_lap",
+          "choices": [
+            {
+              "id": "l_whisper_then",
+              "text": "(Whispering) Fine. Still won tho.",
+              "autoExchange": [
+                { "speaker": "Michael", "text": "(Whispering) Unbelievable." }
+              ],
+              "next": "pE4_03_m_comeback_clock"
+            },
+            {
+              "id": "l_wake_soon_anyway",
+              "text": "Well have to wake him in ninety seconds for the bay doors anyway.",
+              "clinicalEffect": { "assumption": true },
+              "next": "pE4_03_m_comeback_clock"
+            }
+          ]
+        },
+
+        "pE4_02_l_from_forgotten": {
+          "speaker": "liv",
+          "topic": "victory_lap",
+          "choices": [
+            {
+              "id": "l_never_forget_anything",
+              "text": "Bluff. I haven't forgotten a single thing.",
+              "next": "pE4_03_m_screen_answer"
+            },
+            {
+              "id": "l_wait_cuff_timer",
+              "text": "...Hold on. How long ago was our last blood pressure?",
+              "next": "pE4_03_m_screen_answer"
+            }
+          ]
+        },
+
+        "pE4_03_m_comeback_clock": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_hold_u_to_rematch",
+              "text": "Ninety seconds. Dont run off to restock cupboards after we hand over.",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_coffee_still_on_line",
+              "when": { "hasJoke": "coffee_promise" },
+              "text": "Plus u still owe me non-battery-acid coffee if this handover goes clean.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+
+        "pE4_03_m_screen_answer": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_just_winding_u_up",
+              "text": "Relax, half winding u up — though were two minutes out if we want one last look.",
+              "next": "pE4_04_l_final_transport"
+            },
+            {
+              "id": "m_check_panel_now",
+              "text": "Look at the numbers on the left before Jonas swings into the ramp.",
+              "next": "QUIET"
+            }
+          ]
+        },
+
+        "pE4_04_l_final_transport": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_swinging_into_ramp",
+              "text": "There's the Notaufnahme sign — Jonas is turning onto the ambulance ramp.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.09": {
+      "id": "conv_08_09",
+      "sceneId": "08.09",
+      "phase": "loading_transport",
+      "phaseLabel": "Phase E · Pre-Arrival Review & Bay Approach",
+      "location": {
+        "id": "rtw_hospital_ramp",
+        "name": "F-RK 9202 · Hospital Approach Ramp",
+        "subtitle": "Pulling toward Notaufnahme canopy · Final clinical window before doors open",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": "jonas"
+      },
+      "asset": "X07",
+      "stableAsset": "X04",
+      "allowTreatment": true,
+      "tasks": [
+        "nibp_measure",
+        "lead_review",
+        "pre_alert_hospital",
+        "urgent_support",
+        "prep_access_kit",
+        "share_findings",
+        "check_patient_verbal"
+      ],
+      "maxDurationSeconds": 95,
+      "quietAdvanceSeconds": 10,
+      "entryNode": [
+        { "when": { "interrupted": true }, "to": "pE5_01_l_interrupted" },
+        { "when": { "patientDrifted": true }, "to": "pE5_01_l_drifted" },
+        { "to": "pE5_01_l_teasing_prep" }
+      ],
+      "nodes": {
+        "pE5_01_l_interrupted": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Scene",
+              "kind": "reaction",
+              "text": "The Corpuls warning tone cuts straight across the cabin conversation as Herr Lindner goes pale against the headrest."
+            },
+            {
+              "speaker": "Markus Lindner",
+              "text": "Mir wird ganz schwarz... tut mir leid...",
+              "translation": "Everythings going dark... Im sorry..."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_urgent_takeover",
+              "text": "Hey — jokes off. Look at him. Cycle a fresh pressure right now and get the kit open, Im sorting support and pre-alerting.",
+              "next": "pE5_02_m_urgent_reply"
+            },
+            {
+              "id": "l_damn_missed_drift",
+              "text": "Damn it, he dropped fast. Herr Lindner, bleiben Sie bei uns — Michael, fresh cuff now while I pull up the formulary.",
+              "next": "pE5_02_m_urgent_reply"
+            }
+          ]
+        },
+
+        "pE5_01_l_drifted": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_drifted_focus",
+              "text": "Hold on before we roll in — look at him properly. Hes paler than when we left Sachsenhausen. Lets check and stabilise before those doors open.",
+              "next": "pE5_02_m_drifted_reply"
+            },
+            {
+              "id": "l_drifted_ask_michael",
+              "text": "Wait a sec. When did we last run his cuff? Look at his colour before we walk into handover.",
+              "next": "pE5_02_m_drifted_reply"
+            }
+          ]
+        },
+
+        "pE5_01_l_teasing_prep": {
+          "speaker": "liv",
+          "topic": "handover_rush",
+          "choices": [
+            {
+              "id": "l_how_quickly_over_with",
+              "text": "Righttt, bay doors ahead. How quickly do u think we can get this handover over with?",
+              "next": "pE5_02_m_prep_tease"
+            },
+            {
+              "id": "l_test_michael_memory",
+              "text": "Pulling into the bay. U want to lead the handover and prove that 'steel vault' memory?",
+              "next": "pE5_02_m_prep_tease"
+            }
+          ]
+        },
+
+        "pE5_02_m_urgent_reply": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_on_it_urgent",
+              "text": "On it — stay with us Herr Lindner, were right outside the emergency department. Take twenty seconds to stabilise here.",
+              "next": "QUIET"
+            },
+            {
+              "id": "m_tell_jonas_bay_priority",
+              "text": "Got him — Jonas is pulling straight into bay one now. Do what u need on the formulary before we unload.",
+              "next": "QUIET"
+            }
+          ]
+        },
+
+        "pE5_02_m_drifted_reply": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_good_catch_recheck",
+              "text": "Yea, hes definitely shifted. Give us twenty seconds on the ramp to run a fresh check and sort treatment if needed.",
+              "next": "QUIET"
+            },
+            {
+              "id": "m_roll_straight_in",
+              "text": "Were literally at the glass doors — lets just wheel him straight inside to the nurse.",
+              "clinicalEffect": { "assumption": true },
+              "next": "pE5_03_l_bay_stop"
+            }
+          ]
+        },
+
+        "pE5_02_m_prep_tease": {
+          "speaker": "michael",
+          "topic": "handover_rush",
+          "choices": [
+            {
+              "id": "m_in_a_hurry_convo",
+              "text": "Ohhh, in a hurry to finish that conversation, are weee?",
+              "next": "pE5_03_l_prep_comeback"
+            },
+            {
+              "id": "m_do_properly_then_point",
+              "text": "Lets do this properly first, then u can finish proving whatever ur point was.",
+              "next": "pE5_03_l_prep_comeback"
+            },
+            {
+              "id": "m_running_out_excuses",
+              "text": "Nice clean handover and then ur officially out of excuses.",
+              "next": "pE5_03_l_prep_comeback"
+            },
+            {
+              "id": "m_do_u_remember",
+              "text": "Depends. Do u actually remember all his numbers?",
+              "next": "pE5_03_l_prep_comeback"
+            }
+          ]
+        },
+
+        "pE5_03_l_prep_comeback": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_quick_then_innocent",
+              "text": "Quick handover, then I can finish proving how innocent I am.",
+              "memory": { "addSubject": "tempted_quick_handover" },
+              "next": "pE5_04_m_doors_opening"
+            },
+            {
+              "id": "l_proper_u_can_wait",
+              "text": "Lets get through the whole thing properly. U can waittt.",
+              "next": "pE5_04_m_doors_opening"
+            },
+            {
+              "id": "l_u_start_it_test",
+              "text": "U start it. Lets see how much u actually paid attention.",
+              "next": "pE5_04_m_doors_opening"
+            },
+            {
+              "id": "l_five_min_continue_arg",
+              "text": "Five minutes inside and then were continuing that argument.",
+              "next": "pE5_04_m_doors_opening"
+            }
+          ]
+        },
+
+        "pE5_03_l_bay_stop": {
+          "speaker": "liv",
+          "choices": [
+            {
+              "id": "l_bay_brake",
+              "text": "Jonas has stopped — rear doors unlocking. Stay sharp with Nurse Katja.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+
+        "pE5_04_m_doors_opening": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_step_into_handover",
+              "text": "Rear doors opening — lets wheel him in.",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_one_last_cuff_check",
+              "text": "Ten seconds — checking the monitor log once before we roll.",
+              "next": "QUIET"
+            }
+          ]
+        }
+      }
+    },
+
+    "08.10": {
+      "id": "conv_08_10",
+      "sceneId": "08.10",
+      "phase": "hospital_handover",
+      "phaseLabel": "Phase F · Notaufnahme Interactive Handover",
+      "location": {
+        "id": "notaufnahme_bay",
+        "name": "Universitätsklinikum · Notaufnahme Triage & Bay 2",
+        "subtitle": "Interactive clinical handover with Receiving Nurse Katja · Chart & Corpuls trend remain consultable",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "caseEnd": true,
+      "tasks": ["handover"],
+      "maxDurationSeconds": 160,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "pF_01_l_opening_style",
+      "nodes": {
+        "pF_01_l_opening_style": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Schwester Katja",
+              "text": "Guten Abend ihr zwei — Platz zwei ist frei. Was bringt ihr mir?",
+              "translation": "Good evening you two — bay two is free. What have you brought me?"
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_open_detailed",
+              "text": "Nabend Katja — 46-year-old male, Markus Lindner, dizziness and weakness from Sachsenhausen. Let us walk u through the full timeline.",
+              "next": "pF_02_m_history_q"
+            },
+            {
+              "id": "l_open_concise_stable",
+              "when": { "patientCourse": "stable", "obsCountMin": 1, "hasEnquiry": "onset" },
+              "text": "Nabend Katja — concise one: Herr Lindner, 46, brief positional dizziness standing from his desk, settled flat, observations steady at {{lastBp}}.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "opening", "quality": "concise_appropriate", "detail": "Concise accurate summary on verified stable patient." }
+              },
+              "next": "pF_02_m_concise_followup"
+            },
+            {
+              "id": "l_open_rushed_shortcut",
+              "text": "Evening Katja — routine dizziness transport, responsive the whole ride, nothing dramatic to report.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "opening", "quality": "rushed_incomplete", "detail": "Attempted quick routine summary without structured findings." }
+              },
+              "next": "pF_02_m_nurse_probes_rush"
+            },
+            {
+              "id": "l_pass_lead_to_michael",
+              "text": "Evening Katja — Herr Lindner, 46. Go on Michael, walk her through presentation and background.",
+              "next": "pF_02_m_history_q"
+            }
+          ]
+        },
+
+        "pF_02_m_concise_followup": {
+          "speaker": "michael",
+          "opening": [
+            {
+              "speaker": "Schwester Katja",
+              "text": "Klingt überschaubar. Irgendwelche Vormedikation, Allergien oder Auffälligkeiten unterwegs?",
+              "translation": "Sounds straightforward. Any regular medications, allergies or anything unusual en route?"
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_concise_with_meds",
+              "when": { "hasEnquiry": "meds_allergies" },
+              "text": "No regular medications, no allergies — only had two coffees all day, warm periphery, {{obsCount}} NIBP check(s) steady.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "accurate_detailed", "detail": "Verified NKDA, low fluid intake and steady observations." }
+              },
+              "next": "pF_05_l_nurse_verdict"
+            },
+            {
+              "id": "m_concise_honest_no_meds",
+              "when": { "missingEnquiry": "meds_allergies" },
+              "text": "Observations stayed calm on the monitor, though we still need u to confirm his medication and allergy list — we didnt complete that upstairs.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "honest_uncertainty", "detail": "Honestly flagged unasked medication/allergy history." }
+              },
+              "next": "pF_05_l_nurse_verdict"
+            },
+            {
+              "id": "m_concise_bluff_meds",
+              "when": { "missingEnquiry": "meds_allergies" },
+              "text": "Nothing relevant in his background at all, completely healthy.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "bluffed_or_conflicting", "detail": "Stated background was clear without having asked medication/allergy history." }
+              },
+              "next": "pF_05_l_nurse_catches_bluff"
+            }
+          ]
+        },
+
+        "pF_02_m_nurse_probes_rush": {
+          "speaker": "michael",
+          "opening": [
+            {
+              "speaker": "Schwester Katja",
+              "text": "Moment — so schnell kommst du mir nicht davon. Seit wann besteht der Schwindel, und nimmt er Medikamente?",
+              "translation": "Hold on — youre not escaping that fast. Since when has he had the dizziness, and does he take any medications?"
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_recover_with_real_facts",
+              "when": { "hasEnquiry": ["onset", "meds_allergies"] },
+              "text": "Fair — sorry. We did ask: started earlier this evening, NKDA, background flag {{flag}} documented on our record.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "accurate_detailed", "detail": "Recovered handover using genuinely obtained history." }
+              },
+              "next": "pF_03_l_timeline_q"
+            },
+            {
+              "id": "m_admit_incomplete_history",
+              "when": { "missingEnquiry": "meds_allergies" },
+              "text": "Uhhh... he told us he felt dizzy and weak before we arrived, honestly we moved fairly quick and didnt get his full medication list.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "honest_uncertainty", "detail": "Admitted incomplete on-scene history under nurse questioning." }
+              },
+              "next": "pF_03_l_timeline_q"
+            }
+          ]
+        },
+
+        "pF_02_m_history_q": {
+          "speaker": "michael",
+          "opening": [
+            {
+              "speaker": "Schwester Katja",
+              "text": "Wie hat es angefangen, und was wissen wir zu Vorerkrankungen, Flüssigkeit oder Medikamenten?",
+              "translation": "How did it start, and what do we know about background, intake or medications?"
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_full_verified_history",
+              "when": { "hasEnquiry": ["onset", "meds_allergies"] },
+              "text": "We took full history on scene: confirmed onset pattern, no allergies, intake/medication check logged (protocol note {{flag}}), plus physical check.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "accurate_detailed", "detail": "Delivered complete verified onset, intake and medication history." }
+              },
+              "next": "pF_03_l_timeline_q"
+            },
+            {
+              "id": "m_partial_onset_only",
+              "when": { "hasEnquiry": "onset", "missingEnquiry": "meds_allergies" },
+              "text": "We got how the dizziness came on, though Ill be straight with u — neither of us confirmed his medications or allergies before leaving.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "honest_uncertainty", "detail": "Reported onset accurately and acknowledged missing meds/allergy enquiry." }
+              },
+              "next": "pF_03_l_timeline_q"
+            },
+            {
+              "id": "m_no_history_honest",
+              "when": { "missingEnquiry": "onset" },
+              "text": "Honestly we went straight to loading him from the flat — we havent got a detailed onset or medication history recorded.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "honest_uncertainty", "detail": "Honestly admitted skipping structured history on scene." }
+              },
+              "next": "pF_03_l_timeline_q"
+            },
+            {
+              "id": "m_bluff_history",
+              "when": { "missingEnquiry": "meds_allergies" },
+              "text": "Gradual evening dizziness, no medications or allergies of note.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "bluffed_or_conflicting", "detail": "Claimed no medications without asking the patient." }
+              },
+              "next": "pF_05_l_nurse_catches_bluff"
+            }
+          ]
+        },
+
+        "pF_03_l_timeline_q": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Schwester Katja",
+              "text": "Und der Verlauf unterwegs? Welche Blutdruckwerte habt ihr, und wann haben sich seine Beschwerden verändert?",
+              "translation": "And the course during transport? What blood pressures do you have, and when did his symptoms change?"
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_confident_trend",
+              "when": { "obsCountMin": 2, "hasDelay": false },
+              "text": "Reading straight from the Corpuls trend: initial NIBP {{firstBp}}, repeat {{lastBp}} at HR {{lastHr}} ({{obsCount}} checks logged), no unmonitored gaps.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "timeline_obs", "quality": "accurate_detailed", "detail": "Provided timestamped multi-point NIBP trend without gaps." }
+              },
+              "next": "pF_04_m_treatment_q"
+            },
+            {
+              "id": "l_delayed_realization",
+              "when": { "hasDelay": true },
+              "text": "We had {{firstBp}} earlier, and then— wait. Michael, when DID we run the next cuff?",
+              "autoExchange": [
+                { "speaker": "Michael", "text": "Uhhh... wasnt that before the tunnel?" },
+                { "speaker": "Liv", "text": "Oh." },
+                { "speaker": "Michael", "text": "Oh nooo." }
+              ],
+              "memory": {
+                "highlight": { "category": "accountability", "summary": "Realised during Nurse Katja's questioning how long the transport NIBP gap actually was." }
+              },
+              "next": "pF_03b_m_after_realization"
+            },
+            {
+              "id": "l_single_or_zero_bp_honest",
+              "when": { "obsCountMax": 1, "hasDelay": false },
+              "text": "Checking the C3 memory — we only have {{obsCount}} recorded cuff pressure ({{lastBp}}), so I cant give u a verified trend line across transport.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "timeline_obs", "quality": "honest_uncertainty", "detail": "Consulted Corpuls log and honestly reported limited NIBP trend." }
+              },
+              "next": "pF_04_m_treatment_q"
+            },
+            {
+              "id": "l_guess_timeline",
+              "when": { "obsCountMax": 1 },
+              "text": "Pressures stayed right around 120 over 80 every few minutes the entire drive.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "timeline_obs", "quality": "bluffed_or_conflicting", "detail": "Claimed repeated normal BP checks contradicted by Corpuls memory." }
+              },
+              "next": "pF_05_l_nurse_catches_bluff"
+            }
+          ]
+        },
+
+        "pF_03b_m_after_realization": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_own_the_gap_honestly",
+              "text": "Katja — looking at the C3 timestamps, there was a gap between checks while he went quiet, and when we rechecked he'd drifted to {{lastBp}}. Our delay.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "timeline_obs", "quality": "honest_uncertainty", "detail": "Transparently owned the delayed reassessment interval using C3 timestamps." }
+              },
+              "next": "pF_04_m_treatment_q"
+            },
+            {
+              "id": "m_try_to_cover_gap",
+              "text": "He was just sleeping peacefully until the ramp, mustve dropped right at the end.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "timeline_obs", "quality": "bluffed_or_conflicting", "detail": "Repeated unverified sleep assumption instead of acknowledging monitoring gap." }
+              },
+              "next": "pF_05_l_nurse_catches_bluff"
+            }
+          ]
+        },
+
+        "pF_04_m_treatment_q": {
+          "speaker": "michael",
+          "opening": [
+            {
+              "speaker": "Schwester Katja",
+              "text": "Verstanden. Habt ihr unterwegs oder vor Ort schon Maßnahmen oder Testprotokoll dokumentiert?",
+              "translation": "Understood. Did you record any interventions or protocol steps on scene or en route?"
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_report_recorded_tx",
+              "when": { "treated": true },
+              "text": "Yes — documented on the chart: {{lastTx}}, plus positioning and continuous monitoring into the bay.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "interventions", "quality": "accurate_detailed", "detail": "Accurately reported recorded intervention and response." }
+              },
+              "next": "pF_05_l_nurse_verdict"
+            },
+            {
+              "id": "m_report_no_tx",
+              "when": { "treated": false },
+              "text": "No active formulary agent given — positioning and monitoring only; protocol sheet ready to sign.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "interventions", "quality": "honest_uncertainty", "detail": "Reported no pharmacological intervention recorded." }
+              },
+              "next": "pF_05_l_nurse_verdict"
+            }
+          ]
+        },
+
+        "pF_05_l_nurse_catches_bluff": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "speaker": "Markus Lindner",
+              "text": "Ähm... danach hatten Sie mich vorhin eigentlich gar nicht gefragt...",
+              "translation": "Um... you didnt actually ask me about that earlier..."
+            },
+            {
+              "speaker": "Schwester Katja",
+              "text": "Moment mal — im Corpuls-Speicher steht auch was anderes. Bitte nur übergeben, was ihr wirklich erhoben habt. Wir übernehmen ihn jetzt sofort.",
+              "translation": "Hold on — the Corpuls memory says differently too. Only hand over what you actually measured. Were taking over his care right now."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_apologise_accountable",
+              "text": "Youre right, Katja — Im sorry. Here's the raw Corpuls printout; well log the discrepancy properly.",
+              "next": "pF_06_m_sober_exit"
+            }
+          ]
+        },
+
+        "pF_05_l_nurse_verdict": {
+          "speaker": "liv",
+          "opening": [
+            {
+              "when": { "patientCritical": true },
+              "speaker": "Schwester Katja",
+              "text": "Er ist deutlich instabil — wir ziehen sofort den Dienstarzt dazu. Gut, dass er jetzt hier ist, aber der Verlauf war eng.",
+              "translation": "Hes markedly unstable — pulling the duty doctor in immediately. Good that hes here now, though that timeline was tight."
+            },
+            {
+              "when": { "patientCritical": false, "hasDelay": true },
+              "speaker": "Schwester Katja",
+              "text": "Danke für die ehrliche Übergabe zur Lücke unterwegs — wir hängen ihn direkt an unser Monitoring.",
+              "translation": "Thanks for being upfront about the monitoring gap en route — hooking him straight onto our monitor."
+            },
+            {
+              "when": { "patientCritical": false, "hasDelay": false },
+              "speaker": "Schwester Katja",
+              "text": "Sauber strukturiert, danke euch beiden. Unterschrift aufs Protokoll, dann seid ihr frei.",
+              "translation": "Clean and well structured, thank you both. Signature on the protocol and youre clear."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_serious_close",
+              "when": { "patientCritical": true },
+              "text": "Staying right beside bay two if u need anything else from our log, Katja.",
+              "next": "pF_06_m_sober_exit"
+            },
+            {
+              "id": "l_delayed_reflective_close",
+              "when": { "patientCritical": false, "hasDelay": true },
+              "text": "Appreciate it, Katja. Protocol signed. — (Quietly to Michael) That got a bit too loose back there.",
+              "next": "pF_06_m_reflective_exit"
+            },
+            {
+              "id": "l_clean_professional_close",
+              "when": { "patientCritical": false, "hasDelay": false },
+              "text": "Danke Katja. Herr Lindner, alles Gute Ihnen! — Right, curtain closed, job done.",
+              "next": "pF_06_m_playful_exit"
+            }
+          ]
+        },
+
+        "pF_06_m_sober_exit": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_sober_acknowledge",
+              "text": "Yea. No jokes on that one — lets sign off the transfer record and debrief properly.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+
+        "pF_06_m_reflective_exit": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_reflective_acknowledge",
+              "text": "Agreed. Glad hes in good hands — next call my eyes stay on that cuff timer.",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+
+        "pF_06_m_playful_exit": {
+          "speaker": "michael",
+          "choices": [
+            {
+              "id": "m_post_coffee_claim",
+              "when": { "hasJoke": "coffee_promise" },
+              "text": "Clean handover, zero embarrassment. Believe somebody owes me decent coffee.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Ughhh I knew ud remember that." },
+                { "speaker": "Michael", "text": "Steel vault." }
+              ],
+              "memory": { "highlight": { "category": "warm", "summary": "Collected on the post-handover coffee promise outside Notaufnahme." } },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_post_resume_interrupted",
+              "when": { "hasUnfinishedTopic": "*" },
+              "text": "Clean handover. Right — before we got interrupted back there, u were mid-excuse.",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "Ohhh u DO not forget anything, do u?!" },
+                { "speaker": "Michael", "text": "Not when Im winning." }
+              ],
+              "memory": {
+                "resolveTopic": "*",
+                "highlight": { "category": "callback", "summary": "Resumed an interrupted transport debate right outside Bay 2 after finishing clinical handover." }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_post_rematch_claim",
+              "text": "Clean handover. Now — where were we before those bay doors opened?",
+              "autoExchange": [
+                { "speaker": "Liv", "text": "GIHIHI come on, back to the truck before Jonas leaves without us." }
+              ],
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
