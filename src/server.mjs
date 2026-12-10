@@ -244,7 +244,9 @@ const server = http.createServer(async (req, res) => {
 
     if (u.pathname === '/asset-map') {
       const approved = manifest.filter(
-        a => /^[A-F]\d\d$/.test(a.ID) || ['X01', 'X02', 'X03', 'X04', 'X05', 'X06', 'X07'].includes(a.ID)
+        a =>
+          /^[A-F]\d\d$/.test(a.ID) ||
+          ['X01', 'X02', 'X03', 'X04', 'X05', 'X06', 'X07', 'EXPR_Michael_01_Master', 'EXPR_Liv_01_Master'].includes(a.ID)
       );
       return send(
         res,

@@ -82,6 +82,11 @@ export function checkCondition(cond, ctx) {
     if (patient && reqs.every(k => patient.enquiriesAsked.includes(k))) return false;
   }
 
+  if (cond.obsCount !== undefined) {
+    const count = patient?.observationLog?.length ?? 0;
+    if (count !== cond.obsCount) return false;
+  }
+
   if (cond.obsCountMin !== undefined) {
     const count = patient?.observationLog?.length ?? 0;
     if (count < cond.obsCountMin) return false;
@@ -90,6 +95,14 @@ export function checkCondition(cond, ctx) {
   if (cond.obsCountMax !== undefined) {
     const count = patient?.observationLog?.length ?? 0;
     if (count > cond.obsCountMax) return false;
+  }
+
+  if (cond.incompleteWorkup !== undefined) {
+    const hasBp = (patient?.observationLog?.length ?? 0) >= 1;
+    const hasOnset = Boolean(patient?.enquiriesAsked?.includes('onset') || patient?.completed?.includes('history'));
+    const hasMeds = Boolean(patient?.enquiriesAsked?.includes('meds_allergies') || patient?.completed?.includes('history'));
+    const incomplete = !hasBp || !hasOnset || !hasMeds;
+    if (incomplete !== cond.incompleteWorkup) return false;
   }
 
   if (cond.hasDelay !== undefined) {

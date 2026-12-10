@@ -1,8 +1,8 @@
-// Dependency-free V0.3 Media Director & Procedural Ambient Audio Mixer
-// Audio provenance: 100% real-time Web Audio API synthesis (filtered noise + sine/triangle oscillators).
+// Dependency-free V0.4 Media Director, Expression Resolver & Procedural Ambient Audio Mixer
+// Audio provenance: 100% real-time Web Audio API synthesis (filtered rain/road noise + harmonic pads + Corpuls cues).
 // Zero external audio files, zero paid generation, zero character voices.
 
-const PREFS_KEY = 'shift_prefs_v03';
+const PREFS_KEY = 'shift_prefs_v04';
 
 function loadPrefs() {
   const sysReduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -14,10 +14,10 @@ function loadPrefs() {
     cueVolume: 0.7,
     subtitles: true,
     reducedMotion: sysReduced,
-    readingSpeed: 'normal' // 'relaxed' | 'normal' | 'fast'
+    readingSpeed: 'normal'
   };
   try {
-    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
+    const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || localStorage.getItem('shift_prefs_v03') || 'null');
     if (!raw || typeof raw !== 'object') return defaults;
     return {
       ...defaults,
@@ -30,6 +30,21 @@ function loadPrefs() {
     return defaults;
   }
 }
+
+const EXPR_COORDS = {
+  calm: [0, 0],
+  serious: [1, 0],
+  concerned: [2, 0],
+  glare: [3, 0],
+  talking: [0, 1],
+  cheeky: [1, 1],
+  smirk: [2, 1],
+  laugh: [3, 1],
+  surprised: [0, 2],
+  flustered: [1, 2],
+  deadpan: [2, 2],
+  warm: [3, 2]
+};
 
 export class MediaDirector {
   constructor({ imgFront, imgBack, videoEl, missingEl, missingTitleEl, cutawayEl }) {
@@ -45,7 +60,6 @@ export class MediaDirector {
     this.preloaded = new Set();
     this.worldKey = '';
     this.currentUrl = '';
-    this.cutawayTimer = null;
     this.lastActionSeq = 0;
     this.lastCritical = false;
 
@@ -66,6 +80,7 @@ export class MediaDirector {
   configure(manifest, assets) {
     this.manifest = manifest || {};
     this.assets = assets || {};
+    this.preloadAssets(['EXPR_Michael_01_Master', 'EXPR_Liv_01_Master']);
   }
 
   savePrefs(patch = {}) {
@@ -101,15 +116,75 @@ export class MediaDirector {
     }
   }
 
-  setScene({ assetId, title, sceneId, speaker, critical = false, paused = false }) {
+  // Resolve temporary approved character expression portrait from 4x3 master sheet
+  resolveExpression(speaker, text = '', { critical = false, serious = false } = {}) {
+    const who = (speaker || '').toLowerCase();
+    const sheetId =
+      who === 'michael' ? 'EXPR_Michael_01_Master' : who === 'liv' ? 'EXPR_Liv_01_Master' : null;
+    const url = sheetId ? this.assets[sheetId]?.url : '';
+    if (!url) return null;
+
+    let mood = 'talking';
+    const t = text || '';
+    if (critical || /jokes off|dropped fast|markedly unstable|No jokes on that one/i.test(t)) {
+      mood = /sorry|Oh nooo|discrepancy/i.test(t) ? 'concerned' : 'serious';
+    } else if (serious || /Oh nooo|Our delay|got a bit too loose|didnt get his full/i.test(t)) {
+      mood = 'concerned';
+    } else if (/GIHIHI|HA\.|PFFFT|laughing/i.test(t)) {
+      mood = 'laugh';
+    } else if (/^OI\.|WHATTT|WOWWWW|EXCUSE ME\?|THEY DID NOT|By WHO|SHUT UP|RUDE\./.test(t)) {
+      mood = 'surprised';
+    } else if (/neither of us is complaining|pink|Oh\?|Shut uppp|nearly giving me compliments|sincere|decent coffee/i.test(t)) {
+      mood = 'flustered';
+    } else if (/Impossible\.|Ughhh|Tragic|battery acid|Obviously\.|six foot of pure elbows/i.test(t)) {
+      mood = 'deadpan';
+    } else if (/Keep talking and ur walking|idiot|dead\.|slander/i.test(t)) {
+      mood = 'glare';
+    } else if (/Bet I could|Define normal|Told u Id win|bold|steel vault|calming presence|angel/i.test(t)) {
+      mood = 'smirk';
+    } else if (/Ohhh|in a hurry|time to ourselves|faulttt|rematch|dare u/i.test(t)) {
+      mood = 'cheeky';
+    } else if (/Thank|alles Gute|Evening, Herr Lindner|bleiben Sie ruhig/i.test(t)) {
+      mood = 'warm';
+    } else {
+      mood = 'calm';
+    }
+
+    const [col, row] = EXPR_COORDS[mood] || EXPR_COORDS.calm;
+    return {
+      url,
+      mood,
+      posX: `${(col / 3) * 100}%`,
+      posY: `${(row / 2) * 100}%`
+    };
+  }
+
+  setScene({
+    assetId,
+    title,
+    sceneId,
+    nodeId = '',
+    phase = '',
+    locationId = '',
+    speaker = '',
+    critical = false,
+    alarmPaused = false,
+    paused = false
+  }) {
     const entry = this.manifest[sceneId] || {};
     const clip = !this.prefs.reducedMotion ? entry.loop : null;
     const url = this.assets[assetId]?.url || '';
-    const framing = entry.framing || 'wide';
-    const key = `${sceneId || ''}|${assetId || ''}|${url}|${title || ''}|${clip || ''}`;
+
+    // Node-level dynamic camera framing (independent of scene ID alone)
+    let framing = entry.framing || 'wide';
+    if (critical) framing = 'monitor_tension';
+    else if (nodeId && /bump|brush|gihihi|distract|bold|victory/i.test(nodeId)) framing = 'crew_focus';
+    else if (phase === 'hospital_handover' || phase === 'initial_assessment') framing = 'clinical_close';
 
     document.body.dataset.framing = framing;
     document.body.dataset.speaker = (speaker || '').toLowerCase();
+    document.body.dataset.phase = phase || '';
+    document.body.dataset.location = locationId || '';
 
     if (Array.isArray(entry.preload)) {
       this.preloadAssets(entry.preload);
@@ -118,14 +193,14 @@ export class MediaDirector {
       this.preloadAssets(Object.values(this.manifest._cutaways).map(c => c.asset));
     }
 
-    // Update ambient profile independently of visual key
     this.setAmbientProfile(paused ? 'paused' : critical ? 'critical' : entry.ambient || 'station_evening');
 
-    if (critical && !this.lastCritical) {
+    if (critical && !this.lastCritical && !alarmPaused) {
       this.playCue('urgent');
     }
     this.lastCritical = Boolean(critical);
 
+    const key = `${sceneId || ''}|${assetId || ''}|${url}|${title || ''}|${clip || ''}`;
     if (key === this.worldKey) {
       if (this.videoEl && !this.videoEl.hidden) {
         if (paused || this.prefs.reducedMotion) this.videoEl.pause();
@@ -135,7 +210,6 @@ export class MediaDirector {
     }
     this.worldKey = key;
 
-    // Reset optional inline muted video loop
     if (this.videoEl) {
       this.videoEl.hidden = true;
       this.videoEl.pause();
@@ -159,7 +233,6 @@ export class MediaDirector {
 
     if (this.missingTitleEl) this.missingTitleEl.textContent = title || '';
 
-    // Cross-dissolve using dual image buffer so transitions never flash blank
     const prevUrl = !this.imgFront.hidden ? this.currentUrl : '';
     if (prevUrl && this.imgBack && !this.prefs.reducedMotion && url !== prevUrl) {
       this.imgBack.src = prevUrl;
@@ -208,11 +281,11 @@ export class MediaDirector {
     }
   }
 
-  handleActionFeedback(lastAction, pendingTask) {
-    // Show non-blocking cutaway card while a mapped equipment task is running
+  handleActionFeedback(lastAction, pendingTask, cuffInflating = false) {
     const cutMap = this.manifest._cutaways || {};
     if (this.cutawayEl) {
-      const spec = pendingTask ? cutMap[pendingTask] : null;
+      const effectiveTask = pendingTask || (cuffInflating ? 'nibp_measure' : null);
+      const spec = effectiveTask ? cutMap[effectiveTask] : null;
       const url = spec ? this.assets[spec.asset]?.url : '';
       if (spec && url) {
         const img = this.cutawayEl.querySelector('img');
@@ -230,9 +303,13 @@ export class MediaDirector {
       this.lastActionSeq = lastAction.seq;
       if (!isInitialSync) {
         if (lastAction.kind === 'urgent_interrupt') this.playCue('urgent');
-        else if (lastAction.kind === 'measure' || lastAction.kind === 'reassess') this.playCue('observation');
-        else if (lastAction.kind === 'treatment') this.playCue('confirm');
-        else this.playCue('soft');
+        else if (['measure', 'reassess', 'nibp_measure', 'monitor_nibp', 'auto_nibp'].includes(lastAction.kind)) {
+          this.playCue('observation');
+        } else if (lastAction.kind === 'treatment' || lastAction.kind === 'treatment_prep') {
+          this.playCue('confirm');
+        } else {
+          this.playCue('soft');
+        }
       }
     }
   }
@@ -250,7 +327,6 @@ export class MediaDirector {
       this.cueGain.connect(this.masterGain);
       this.masterGain.connect(this.ctx.destination);
 
-      // Gentle low-frequency cabin / ambient bed
       this.humOscA = this.ctx.createOscillator();
       this.humOscB = this.ctx.createOscillator();
       const humFilter = this.ctx.createBiquadFilter();
@@ -261,7 +337,7 @@ export class MediaDirector {
       this.humOscA.frequency.value = 56;
       this.humOscB.frequency.value = 112;
       humFilter.type = 'lowpass';
-      humFilter.frequency.value = 140;
+      humFilter.frequency.value = 145;
       humSubGain.gain.value = 0.08;
 
       this.humOscA.connect(humFilter);
@@ -272,14 +348,13 @@ export class MediaDirector {
       this.humOscB.start();
       this.humSubGain = humSubGain;
 
-      // Soft filtered air/road texture buffer (2s seamlessly looped procedural brown noise)
       const len = this.ctx.sampleRate * 2;
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = buf.getChannelData(0);
       let last = 0;
       for (let i = 0; i < len; i++) {
         const white = Math.random() * 2 - 1;
-        last = (last + 0.02 * white) / 1.02;
+        last = (last + 0.025 * white) / 1.025;
         data[i] = last * 0.5;
       }
       this.noiseSource = this.ctx.createBufferSource();
@@ -287,7 +362,7 @@ export class MediaDirector {
       this.noiseSource.loop = true;
       this.noiseFilter = this.ctx.createBiquadFilter();
       this.noiseFilter.type = 'lowpass';
-      this.noiseFilter.frequency.value = 220;
+      this.noiseFilter.frequency.value = 240;
       const noiseGain = this.ctx.createGain();
       noiseGain.gain.value = 0.14;
       this.noiseSource.connect(this.noiseFilter);
@@ -334,12 +409,14 @@ export class MediaDirector {
     const presets = {
       paused: { fA: 48, fB: 96, hum: 0.015, noiseFreq: 120, noise: 0.02 },
       station_evening: { fA: 50, fB: 100, hum: 0.03, noiseFreq: 180, noise: 0.06 },
+      cab_rain_response: { fA: 61, fB: 122, hum: 0.08, noiseFreq: 420, noise: 0.17 },
+      rain_curbside: { fA: 45, fB: 90, hum: 0.02, noiseFreq: 560, noise: 0.16 },
       dispatch_interior: { fA: 55, fB: 110, hum: 0.05, noiseFreq: 210, noise: 0.09 },
-      scene_quiet: { fA: 46, fB: 92, hum: 0.025, noiseFreq: 150, noise: 0.05 },
-      ambulance_transit: { fA: 58, fB: 116, hum: 0.075, noiseFreq: 260, noise: 0.14 },
-      ambulance_tense: { fA: 63, fB: 126, hum: 0.09, noiseFreq: 310, noise: 0.16 },
-      critical: { fA: 68, fB: 136, hum: 0.105, noiseFreq: 350, noise: 0.18 },
-      hospital_bay: { fA: 52, fB: 104, hum: 0.04, noiseFreq: 190, noise: 0.08 }
+      scene_quiet: { fA: 46, fB: 92, hum: 0.022, noiseFreq: 150, noise: 0.045 },
+      ambulance_transit: { fA: 58, fB: 116, hum: 0.075, noiseFreq: 265, noise: 0.14 },
+      ambulance_tense: { fA: 64, fB: 128, hum: 0.092, noiseFreq: 320, noise: 0.16 },
+      critical: { fA: 69, fB: 138, hum: 0.11, noiseFreq: 360, noise: 0.18 },
+      hospital_bay: { fA: 52, fB: 104, hum: 0.038, noiseFreq: 195, noise: 0.075 }
     };
     const p = presets[profile] || presets.station_evening;
     this.humOscA.frequency.setTargetAtTime(p.fA, now, 0.4);
@@ -367,18 +444,19 @@ export class MediaDirector {
     };
 
     if (kind === 'urgent') {
-      tone(587.33, 0, 0.16, 0.14, 'triangle');
-      tone(880, 0.18, 0.22, 0.15, 'triangle');
+      tone(587.33, 0, 0.15, 0.14, 'triangle');
+      tone(880, 0.17, 0.2, 0.15, 'triangle');
+      tone(587.33, 0.39, 0.15, 0.13, 'triangle');
     } else if (kind === 'observation') {
-      tone(523.25, 0, 0.12, 0.08, 'sine');
-      tone(659.25, 0.12, 0.16, 0.08, 'sine');
+      tone(523.25, 0, 0.11, 0.075, 'sine');
+      tone(659.25, 0.11, 0.15, 0.08, 'sine');
     } else if (kind === 'confirm') {
-      tone(440, 0, 0.11, 0.07, 'sine');
+      tone(440, 0, 0.1, 0.07, 'sine');
       tone(554.37, 0.1, 0.14, 0.07, 'sine');
     } else if (kind === 'dialogue') {
-      tone(330, 0, 0.07, 0.035, 'sine');
+      tone(340, 0, 0.06, 0.032, 'sine');
     } else {
-      tone(392, 0, 0.09, 0.05, 'sine');
+      tone(392, 0, 0.08, 0.048, 'sine');
     }
   }
 }

@@ -1,4 +1,5 @@
 import { MediaDirector } from './media_director.js';
+import { CorpulsWaveformRenderer } from './monitor_canvas.js';
 
 const app = document.querySelector('#app');
 const toast = document.querySelector('#toast');
@@ -12,9 +13,12 @@ const director = new MediaDirector({
   cutawayEl: document.querySelector('#cutaway')
 });
 
+const waveforms = new CorpulsWaveformRenderer();
+
+const AUTH_KEY = 'shift_auth_v04';
 let auth = null;
 try {
-  auth = JSON.parse(sessionStorage.getItem('shift_auth_v03') || 'null');
+  auth = JSON.parse(sessionStorage.getItem(AUTH_KEY) || sessionStorage.getItem('shift_auth_v03') || 'null');
 } catch {}
 
 let state = null;
@@ -30,12 +34,18 @@ let transcriptOpen = false;
 let clinicalOpen = true;
 let clinicalTab = 'actions';
 let treatmentOpen = false;
+let corpulsExpanded = false;
 let activeAgent = '';
 let activeAmount = '';
 let activeRoute = '';
 let fit = false;
 let screen = '';
 let toastTimer = null;
+
+// SSE stream state
+let streamAbort = null;
+let streamConnected = false;
+let reconnectTimer = null;
 
 const signatures = new Map();
 
@@ -85,7 +95,93 @@ async function api(route, data, override) {
 function save(a) {
   auth = a;
   epoch++;
-  sessionStorage.setItem('shift_auth_v03', JSON.stringify(a));
+  sessionStorage.setItem(AUTH_KEY, JSON.stringify(a));
+  connectStream();
+}
+
+function disconnectStream() {
+  clearTimeout(reconnectTimer);
+  streamConnected = false;
+  if (streamAbort) {
+    try {
+      streamAbort.abort();
+    } catch {}
+    streamAbort = null;
+  }
+}
+
+async function connectStream() {
+  disconnectStream();
+  if (!auth?.id || !auth?.token) return;
+
+  const myAuth = auth;
+  const controller = new AbortController();
+  streamAbort = controller;
+
+  try {
+    const res = await fetch('/api/stream?id=' + encodeURIComponent(myAuth.id), {
+      headers: { Authorization: 'Bearer ' + myAuth.token },
+      signal: controller.signal
+    });
+    if (!res.ok || !res.body) throw Error('SSE stream unavailable');
+
+    streamConnected = true;
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let sep;
+      while ((sep = buf.indexOf('\n\n')) !== -1) {
+        const frame = buf.slice(0, sep);
+        buf = buf.slice(sep + 2);
+        if (!frame || frame.startsWith(':')) continue;
+        let evType = 'message';
+        let dataStr = '';
+        for (const line of frame.split('\n')) {
+          if (line.startsWith('event: ')) evType = line.slice(7).trim();
+          else if (line.startsWith('data: ')) dataStr += line.slice(6);
+        }
+        if (!dataStr || auth !== myAuth) continue;
+        const payload = JSON.parse(dataStr);
+        if (evType === 'state') {
+          if (!busy) {
+            state = payload;
+            render();
+          }
+        } else if (evType === 'telemetry') {
+          applyTelemetryFrame(payload);
+        }
+      }
+    }
+  } catch {
+    // Expected on abort or transient network reset; fallback poll & reconnect cover seamlessly
+  } finally {
+    if (streamAbort === controller) {
+      streamConnected = false;
+      streamAbort = null;
+      if (auth === myAuth) {
+        reconnectTimer = setTimeout(() => connectStream(), 1600);
+      }
+    }
+  }
+}
+
+function applyTelemetryFrame(tv) {
+  if (!state || state.id !== tv.id || state.finished) return;
+  state.rev = tv.rev;
+  state.clockSeconds = tv.clockSeconds;
+  state.partnerOnline = tv.partnerOnline;
+  state.paused = tv.paused;
+  state.pending = tv.pending || undefined;
+  state.partnerPending = tv.partnerPending || null;
+  if (tv.patient) state.patient = tv.patient;
+
+  waveforms.updateParams(state.patient?.waveform || null, Boolean(state.paused || !state.partnerOnline));
+  syncTelemetryDomInPlace(state);
 }
 
 function region(id, signature, build) {
@@ -127,7 +223,7 @@ async function perform(type, extra = {}) {
 
 function scheduleAutoLine(x) {
   clearTimeout(lineTimer);
-  if (!x || x.dialogue.length <= 1 || state?.beat?.length || state?.paused) return;
+  if (!x || x.multiNode || x.dialogue.length <= 1 || state?.beat?.length || state?.paused) return;
   if (lineIndex >= x.dialogue.length - 1) return;
   lineTimer = setTimeout(() => {
     if (state?.scene?.id === x.id && !state.beat?.length && lineIndex < x.dialogue.length - 1) {
@@ -152,6 +248,7 @@ function shell() {
     ['hud', 'hud'],
     ['clinical', 'clinical'],
     ['treatment-root', 'treatment-root'],
+    ['corpuls-root', ''],
     ['bottom', 'bottom'],
     ['menu', 'menu'],
     ['transcript', 'transcript'],
@@ -170,117 +267,94 @@ function shell() {
   cl.append(live, drawer);
 }
 
-function updateClinicalLive(s, x) {
-  const cl = document.getElementById('clinical');
-  if (!cl) return;
-  const hasPatient = Boolean(s.patient);
-  const hasTasks = x.tasks.length > 0;
-  cl.hidden = !hasPatient && (!clinicalOpen || !hasTasks);
-  if (cl.hidden) return;
+// Updates numerical vitals, cuff inflation progress, alarms, and timers IN-PLACE (0 DOM rebuilds, 0 focus loss!)
+function syncTelemetryDomInPlace(s) {
+  const x = s.scene;
+  const p = s.patient;
 
-  region('clinical-live', JSON.stringify([hasPatient, clinicalOpen]), () => {
-    const head = el('div', undefined, 'clinical-title');
-    const left = el('div', undefined, 'clinical-heading');
-    left.append(el('h3', hasPatient ? 'Patient monitor' : 'Equipment & tasks'));
-    if (hasPatient) left.append(el('span', 'Sim', 'sim-tag'));
-    const toggleBtn = keyed(
-      btn(
-        clinicalOpen ? '−' : '+',
-        () => {
-          clinicalOpen = !clinicalOpen;
-          render();
-        },
-        false,
-        'ghost'
-      ),
-      'clinical-collapse'
-    );
-    toggleBtn.setAttribute('aria-label', clinicalOpen ? 'Collapse medical tools' : 'Expand medical tools');
-    toggleBtn.setAttribute('aria-expanded', String(clinicalOpen));
-    head.append(left, toggleBtn);
+  if (p) {
+    const eq = p.equipment || {};
+    const cuff = eq.nibpCycle;
+    const topAlarm = p.alarms?.[0] || null;
 
-    const nodes = [head];
-    if (hasPatient) {
-      const meta = el('div', undefined, 'clinical-meta-row');
-      const clockEl = el('span', '');
-      clockEl.id = 'cl-clock';
-      const bpAgeEl = el('span', '');
-      bpAgeEl.id = 'cl-bp-age';
-      meta.append(clockEl, bpAgeEl);
-
-      const trace = el('div', undefined, 'trace');
-      trace.setAttribute('aria-hidden', 'true');
-      trace.innerHTML =
-        '<svg viewBox="0 0 300 32"><path d="M0 22H17L24 18L29 22H40L45 27L51 3L56 30L62 22H88Q102 8 116 22H145L152 18L157 22H168L173 27L179 3L184 30L190 22H216Q230 8 244 22H300"/></svg><span class="trace-sweep"></span><em class="trace-tag">decorative</em>';
-
-      const stats = el('div', undefined, 'stats');
-      for (const [key, label] of [
-        ['hr', 'HR'],
-        ['spo2', 'SpO₂'],
-        ['rr', 'RR'],
-        ['bp', 'Last BP']
-      ]) {
-        const box = el('div', undefined, 'stat');
-        box.dataset.vital = key;
-        const val = el('b', '—');
-        val.id = 'cl-v-' + key;
-        box.append(el('small', label), val);
-        stats.append(box);
-      }
-
-      const cueEl = el('p', '', 'notice');
-      cueEl.id = 'cl-cue';
-
-      const confirmEl = el('div', '', 'action-confirm');
-      confirmEl.id = 'cl-confirm';
-      confirmEl.hidden = true;
-
-      const progressEl = el('p', '', 'panel-note');
-      progressEl.id = 'cl-progress';
-      progressEl.hidden = true;
-
-      nodes.push(meta, trace, stats, cueEl, confirmEl, progressEl);
-    } else {
-      const confirmEl = el('div', '', 'action-confirm');
-      confirmEl.id = 'cl-confirm';
-      confirmEl.hidden = true;
-      const progressEl = el('p', '', 'panel-note');
-      progressEl.id = 'cl-progress';
-      progressEl.hidden = true;
-      nodes.push(confirmEl, progressEl);
-    }
-    return nodes;
-  });
-
-  // Update dynamic text fields in-place without recreating any buttons
-  if (hasPatient) {
-    const p = s.patient;
     const clockEl = document.getElementById('cl-clock');
     if (clockEl) {
-      clockEl.textContent = `Sim ${s.clockSeconds}s · ${s.paused || !s.partnerOnline ? 'paused' : 'active'}`;
+      const autoLabel = eq.autoNibpSeconds > 0 ? ` · Auto ${eq.autoNibpSeconds}s` : '';
+      clockEl.textContent = `${s.clockSeconds}s${autoLabel}${s.paused || !s.partnerOnline ? ' · paused' : ''}`;
     }
+
+    const alarmEl = document.getElementById('cl-alarm-pill');
+    if (alarmEl) {
+      if (topAlarm) {
+        alarmEl.hidden = false;
+        alarmEl.textContent = eq.alarmPaused ? `🔇 ${topAlarm.code}` : topAlarm.text;
+        alarmEl.className = `alarm-pill ${topAlarm.level}`;
+      } else {
+        alarmEl.hidden = true;
+      }
+    }
+
     const bpAgeEl = document.getElementById('cl-bp-age');
     if (bpAgeEl) {
-      bpAgeEl.textContent = p.measurementAge !== null ? `BP ${p.measurementAge}s ago` : 'BP unmeasured';
+      bpAgeEl.textContent = cuff
+        ? `Cuff ${cuff.cuffPressure} mmHg…`
+        : p.measurementAge !== null
+          ? `NIBP ${p.measurementAge}s ago`
+          : 'NIBP unmeasured';
     }
+
     const vHr = document.getElementById('cl-v-hr');
-    if (vHr) vHr.textContent = `${p.hr}`;
+    if (vHr) vHr.textContent = p.hr !== null ? `${p.hr}` : 'OFF';
     const vSpo2 = document.getElementById('cl-v-spo2');
-    if (vSpo2) vSpo2.textContent = `${p.spo2}%`;
+    if (vSpo2) vSpo2.textContent = p.spo2 !== null ? `${p.spo2}%` : 'OFF';
     const vRr = document.getElementById('cl-v-rr');
-    if (vRr) vRr.textContent = `${p.rr}`;
+    if (vRr) vRr.textContent = p.rr !== null ? `${p.rr}` : 'OFF';
     const vBp = document.getElementById('cl-v-bp');
-    if (vBp) vBp.textContent = p.bp ? p.bp.join('/') : '—';
+    if (vBp) {
+      vBp.textContent = cuff ? `↑ ${cuff.cuffPressure}` : p.bp ? p.bp.join('/') : '—/—';
+    }
+
+    const nibpQuickBtn = document.getElementById('cl-quick-nibp');
+    if (nibpQuickBtn) {
+      nibpQuickBtn.disabled = !s.joined || Boolean(cuff);
+      nibpQuickBtn.textContent = cuff
+        ? `Inflating (${cuff.cuffPressure} mmHg)…`
+        : p.bp
+          ? '↻ Cycle NIBP cuff'
+          : '▶ Start NIBP cuff';
+    }
 
     const cueEl = document.getElementById('cl-cue');
     if (cueEl) {
       cueEl.textContent = p.cues || '';
       cueEl.className = 'notice' + (p.critical ? ' urgent' : '');
     }
+
+    // Expanded Corpuls C3 Console live digits
+    const cpHr = document.getElementById('cp-v-hr');
+    if (cpHr) cpHr.textContent = p.hr !== null ? `${p.hr}` : '---';
+    const cpSpo2 = document.getElementById('cp-v-spo2');
+    if (cpSpo2) cpSpo2.textContent = p.spo2 !== null ? `${p.spo2}%` : '---';
+    const cpPi = document.getElementById('cp-v-pi');
+    if (cpPi) cpPi.textContent = p.perfusionIndex !== null ? `PI ${p.perfusionIndex}` : 'PI --';
+    const cpRr = document.getElementById('cp-v-rr');
+    if (cpRr) cpRr.textContent = p.rr !== null ? `${p.rr}` : '--';
+    const cpBp = document.getElementById('cp-v-bp');
+    if (cpBp) {
+      cpBp.textContent = cuff ? `${cuff.cuffPressure}` : p.bp ? p.bp.join('/') : '---/--';
+    }
+    const cpAge = document.getElementById('cp-v-age');
+    if (cpAge) {
+      cpAge.textContent = cuff
+        ? 'CUFF INFLATING'
+        : p.measurementAge !== null
+          ? `${p.measurementAge}s ago`
+          : 'NO NIBP';
+    }
   }
 
   const confirmEl = document.getElementById('cl-confirm');
-  if (confirmEl) {
+  if (confirmEl && x) {
     if (s.lastAction && s.lastAction.scene === x.id) {
       confirmEl.hidden = false;
       confirmEl.textContent = `✓ ${s.lastAction.text}`;
@@ -293,7 +367,9 @@ function updateClinicalLive(s, x) {
   if (progressEl) {
     const parts = [];
     if (s.pending) parts.push(`You: ${s.pending.label} (${Math.ceil(s.pending.remaining)}s)`);
-    if (s.partnerPending) parts.push(`${s.partnerPending.actor}: ${s.partnerPending.label} (${s.partnerPending.remaining}s)`);
+    if (s.partnerPending) {
+      parts.push(`${s.partnerPending.actor}: ${s.partnerPending.label} (${Math.ceil(s.partnerPending.remaining)}s)`);
+    }
     if (parts.length) {
       progressEl.hidden = false;
       progressEl.textContent = parts.join(' · ');
@@ -303,11 +379,328 @@ function updateClinicalLive(s, x) {
   }
 }
 
+function updateClinicalLive(s, x) {
+  const cl = document.getElementById('clinical');
+  if (!cl) return;
+  const hasPatient = Boolean(s.patient);
+  const hasTasks = x.tasks.length > 0;
+  // Compact permanent monitor NEVER disappears during active patient care!
+  cl.hidden = !hasPatient && (!clinicalOpen || !hasTasks);
+  if (cl.hidden) return;
+
+  region('clinical-live', JSON.stringify([hasPatient, clinicalOpen, corpulsExpanded]), () => {
+    const head = el('div', undefined, 'clinical-title');
+    const left = el('div', undefined, 'clinical-heading');
+    left.append(el('h3', hasPatient ? 'Corpuls C3' : 'Crew tasks'));
+    if (hasPatient) {
+      left.append(el('span', 'Sim', 'sim-tag'));
+      const alarmPill = el('span', '', 'alarm-pill');
+      alarmPill.id = 'cl-alarm-pill';
+      alarmPill.hidden = true;
+      left.append(alarmPill);
+    }
+
+    const headBtns = el('div', undefined, 'clinical-head-btns');
+    if (hasPatient) {
+      const expBtn = keyed(
+        btn(
+          corpulsExpanded ? 'Compact' : 'Expand ⤢',
+          () => {
+            corpulsExpanded = !corpulsExpanded;
+            render();
+          },
+          false,
+          'ghost'
+        ),
+        'expand-corpuls'
+      );
+      expBtn.setAttribute('aria-expanded', String(corpulsExpanded));
+      headBtns.append(expBtn);
+    }
+
+    const toggleBtn = keyed(
+      btn(
+        clinicalOpen ? '−' : '+',
+        () => {
+          clinicalOpen = !clinicalOpen;
+          render();
+        },
+        false,
+        'ghost'
+      ),
+      'clinical-collapse'
+    );
+    toggleBtn.setAttribute('aria-label', clinicalOpen ? 'Collapse clinical actions drawer' : 'Open clinical actions drawer');
+    toggleBtn.setAttribute('aria-expanded', String(clinicalOpen));
+    headBtns.append(toggleBtn);
+    head.append(left, headBtns);
+
+    const nodes = [head];
+    if (hasPatient) {
+      const meta = el('div', undefined, 'clinical-meta-row');
+      const clockEl = el('span', '');
+      clockEl.id = 'cl-clock';
+      const bpAgeEl = el('span', '');
+      bpAgeEl.id = 'cl-bp-age';
+      meta.append(clockEl, bpAgeEl);
+
+      const traceWrap = el('div', undefined, 'trace-canvas-wrap');
+      traceWrap.setAttribute('aria-hidden', 'true');
+      const canvas = el('canvas');
+      canvas.id = 'compact-ecg-canvas';
+      traceWrap.append(canvas, el('em', 'simulated · schematic', 'trace-tag'));
+      queueMicrotask(() => waveforms.attachCompact(canvas));
+
+      const stats = el('div', undefined, 'stats');
+      for (const [key, label] of [
+        ['hr', 'HR'],
+        ['spo2', 'SpO₂'],
+        ['rr', 'RR'],
+        ['bp', 'NIBP']
+      ]) {
+        const box = el('div', undefined, 'stat');
+        box.dataset.vital = key;
+        const val = el('b', '—');
+        val.id = 'cl-v-' + key;
+        box.append(el('small', label), val);
+        stats.append(box);
+      }
+
+      const nibpRow = el('div', undefined, 'compact-nibp-bar');
+      const quickNibp = keyed(
+        btn('▶ Start NIBP cuff', () => perform('monitor_control', { control: 'trigger_nibp' }), false, 'ghost'),
+        'quick-nibp'
+      );
+      quickNibp.id = 'cl-quick-nibp';
+      nibpRow.append(quickNibp);
+
+      const cueEl = el('p', '', 'notice');
+      cueEl.id = 'cl-cue';
+
+      const confirmEl = el('div', '', 'action-confirm');
+      confirmEl.id = 'cl-confirm';
+      confirmEl.hidden = true;
+
+      const progressEl = el('p', '', 'panel-note');
+      progressEl.id = 'cl-progress';
+      progressEl.hidden = true;
+
+      nodes.push(meta, traceWrap, stats, nibpRow, cueEl, confirmEl, progressEl);
+    } else {
+      const confirmEl = el('div', '', 'action-confirm');
+      confirmEl.id = 'cl-confirm';
+      confirmEl.hidden = true;
+      const progressEl = el('p', '', 'panel-note');
+      progressEl.id = 'cl-progress';
+      progressEl.hidden = true;
+      nodes.push(confirmEl, progressEl);
+    }
+    return nodes;
+  });
+
+  waveforms.updateParams(s.patient?.waveform || null, Boolean(s.paused || !s.partnerOnline));
+  syncTelemetryDomInPlace(s);
+}
+
+function renderCorpulsModal(s, x) {
+  const root = document.getElementById('corpuls-root');
+  if (!root) return;
+  const p = s.patient;
+  const open = Boolean(corpulsExpanded && p);
+  root.hidden = !open;
+
+  const eq = p?.equipment || {};
+  region(
+    'corpuls-root',
+    JSON.stringify([
+      open,
+      x.id,
+      eq.ecgConnected,
+      eq.spo2Connected,
+      eq.nibpCuffApplied,
+      eq.autoNibpSeconds,
+      eq.alarmPaused,
+      Boolean(eq.nibpCycle),
+      p?.observations,
+      Boolean(s.pending),
+      s.joined
+    ]),
+    () => {
+      if (!open) return [];
+      const modal = el('section', undefined, 'corpuls-modal');
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-label', 'Corpuls C3 Interactive Monitor (Simulated)');
+
+      const top = el('div', undefined, 'corpuls-topbar');
+      const brand = el('div', undefined, 'corpuls-brand');
+      brand.append(
+        el('strong', `Corpuls C3 · ${p.name || 'Patient'}${p.patientAge ? `, ${p.patientAge}` : ''}`),
+        el('span', 'Simulated / Schematic Telemetry', 'sim-tag')
+      );
+
+      const sensors = el('div', undefined, 'corpuls-sensors');
+      sensors.append(
+        el('span', eq.ecgConnected ? 'ECG 4-Lead: LIVE' : 'ECG: LEADS OFF', 'sensor-chip' + (eq.ecgConnected ? ' live' : '')),
+        el('span', eq.spo2Connected ? 'SpO₂ Sensor: LIVE' : 'SpO₂: SENSOR OFF', 'sensor-chip' + (eq.spo2Connected ? ' live' : '')),
+        el('span', eq.nibpCuffApplied ? 'NIBP Cuff: READY' : 'NIBP Cuff: STANDBY', 'sensor-chip' + (eq.nibpCuffApplied ? ' live' : ''))
+      );
+
+      const closeBtn = keyed(
+        btn(
+          'Close ✕',
+          () => {
+            corpulsExpanded = false;
+            render();
+          },
+          false,
+          'ghost'
+        ),
+        'close-corpuls'
+      );
+      top.append(brand, sensors, closeBtn);
+
+      const screenGrid = el('div', undefined, 'corpuls-screen');
+      const wavePane = el('div', undefined, 'corpuls-wave-pane');
+      const fullCanvas = el('canvas');
+      fullCanvas.id = 'corpuls-full-canvas';
+      wavePane.append(fullCanvas);
+      queueMicrotask(() => waveforms.attachFull(fullCanvas));
+
+      const digits = el('div', undefined, 'corpuls-digits');
+      const makeDigit = (label, id, valText, color, subId = '', subText = '') => {
+        const b = el('div', undefined, 'corpuls-digit-box');
+        const leftCol = el('div');
+        leftCol.append(el('span', label));
+        if (subId) {
+          const sub = el('small', subText);
+          sub.id = subId;
+          sub.style.display = 'block';
+          sub.style.fontSize = '10px';
+          leftCol.append(sub);
+        }
+        const st = el('strong', valText);
+        st.id = id;
+        st.style.color = color;
+        b.append(leftCol, st);
+        return b;
+      };
+
+      digits.append(
+        makeDigit('HR (bpm)', 'cp-v-hr', p.hr !== null ? `${p.hr}` : '---', '#84f0a8'),
+        makeDigit('SpO₂ (%)', 'cp-v-spo2', p.spo2 !== null ? `${p.spo2}%` : '---', '#74d9f5', 'cp-v-pi', p.perfusionIndex !== null ? `PI ${p.perfusionIndex}` : 'PI --'),
+        makeDigit('RR (/min)', 'cp-v-rr', p.rr !== null ? `${p.rr}` : '--', '#e8d882'),
+        makeDigit(
+          'NIBP (mmHg)',
+          'cp-v-bp',
+          eq.nibpCycle ? `${eq.nibpCycle.cuffPressure}` : p.bp ? p.bp.join('/') : '---/--',
+          '#f5c984',
+          'cp-v-age',
+          eq.nibpCycle ? 'CUFF INFLATING' : p.measurementAge !== null ? `${p.measurementAge}s ago` : 'NO NIBP'
+        )
+      );
+      screenGrid.append(wavePane, digits);
+
+      // Softkey controls
+      const softkeys = el('div', undefined, 'corpuls-softkeys');
+      softkeys.append(
+        keyed(
+          btn(
+            eq.nibpCycle ? 'Cuff inflating…' : '▶ Start NIBP',
+            () => perform('monitor_control', { control: 'trigger_nibp' }),
+            !s.joined || Boolean(eq.nibpCycle),
+            'primary'
+          ),
+          'cp-start-nibp'
+        )
+      );
+      for (const [sec, lbl] of [
+        [0, 'NIBP Manual'],
+        [60, 'Auto 60s'],
+        [120, 'Auto 120s']
+      ]) {
+        softkeys.append(
+          keyed(
+            btn(
+              lbl,
+              () => perform('monitor_control', { control: 'set_auto_nibp', intervalSeconds: sec }),
+              !s.joined,
+              eq.autoNibpSeconds === sec ? 'active-softkey' : ''
+            ),
+            'cp-auto-' + sec
+          )
+        );
+      }
+      softkeys.append(
+        keyed(
+          btn(
+            eq.alarmPaused ? '🔇 Audio Paused (60s)' : '🔔 Pause Audio 60s',
+            () => perform('monitor_control', { control: 'ack_alarm' }),
+            !s.joined,
+            eq.alarmPaused ? 'active-softkey' : ''
+          ),
+          'cp-ack-alarm'
+        )
+      );
+
+      // Contextual sensor hookup buttons if still disconnected on scene
+      if (!eq.spo2Connected && x.tasks.some(t => t.id === 'attach_spo2')) {
+        softkeys.append(
+          keyed(
+            btn('Attach SpO₂ Clip', () => perform('task', { task: 'attach_spo2' }), Boolean(s.pending)),
+            'cp-attach-spo2'
+          )
+        );
+      }
+      if (!eq.ecgConnected && x.tasks.some(t => t.id === 'attach_ecg')) {
+        softkeys.append(
+          keyed(
+            btn('Attach 4-Lead ECG', () => perform('task', { task: 'attach_ecg' }), Boolean(s.pending)),
+            'cp-attach-ecg'
+          )
+        );
+      }
+
+      // NIBP & Observation Trend Table
+      const trend = el('div', undefined, 'corpuls-trend');
+      if (p.observations?.length) {
+        const tbl = el('table');
+        const thead = el('thead');
+        const hrRow = el('tr');
+        for (const h of ['Time', 'NIBP', 'HR', 'SpO₂', 'PI', 'Crew']) hrRow.append(el('th', h));
+        thead.append(hrRow);
+        const tbody = el('tbody');
+        for (const o of [...p.observations].reverse()) {
+          const tr = el('tr');
+          for (const val of [
+            `${o.at}s`,
+            o.bp.join('/'),
+            `${o.hr}`,
+            `${o.spo2}%`,
+            o.perfusionIndex !== undefined ? `${o.perfusionIndex}` : '—',
+            o.actor
+          ]) {
+            tr.append(el('td', val));
+          }
+          tbody.append(tr);
+        }
+        tbl.append(thead, tbody);
+        trend.append(tbl);
+      } else {
+        trend.append(el('p', 'No recorded oscillometric NIBP measurements in memory yet.', 'muted'));
+      }
+
+      modal.append(top, screenGrid, softkeys, trend);
+      return [modal];
+    }
+  );
+}
+
 function render() {
   if (!state) return;
   const s = state;
   if (s.finished) {
     clearTimeout(lineTimer);
+    waveforms.updateParams(null, true);
     renderReview(s);
     return;
   }
@@ -319,6 +712,7 @@ function render() {
     sceneKey = nextKey;
     lineIndex = 0;
     treatmentOpen = false;
+    corpulsExpanded = false;
     activeAgent = '';
     activeAmount = '';
     activeRoute = '';
@@ -333,19 +727,32 @@ function render() {
   document.body.classList.toggle('in-care', Boolean(s.patient));
   document.body.classList.toggle('critical', Boolean(s.patient?.critical));
 
-  const activeLine = s.beat?.filter(b => b.kind !== 'reaction').at(-1) || x.dialogue[lineIndex];
+  const historyLines = x.multiNode ? s.conv?.history || x.dialogue || [] : x.dialogue || [];
+  const spokenLines = historyLines.filter(b => b.kind !== 'reaction');
+  const activeLine = spokenLines.at(-1) || historyLines.at(-1);
+
   director.setScene({
     assetId: x.asset,
-    title: x.title,
+    title: x.location?.name || x.title,
     sceneId: x.id,
-    speaker: activeLine?.speaker,
+    nodeId: s.conv?.nodeId || '',
+    phase: x.phase || '',
+    locationId: x.location?.id || '',
+    speaker: activeLine?.speaker || '',
     critical: Boolean(s.patient?.critical),
+    alarmPaused: Boolean(s.patient?.equipment?.alarmPaused),
     paused: Boolean(s.paused || !s.partnerOnline)
   });
-  director.handleActionFeedback(s.lastAction, s.pending?.task || s.partnerPending?.task || null);
+  director.handleActionFeedback(
+    s.lastAction,
+    s.pending?.task || s.partnerPending?.task || null,
+    Boolean(s.patient?.equipment?.nibpCycle)
+  );
 
+  const missingSubtitle = document.getElementById('missing-subtitle');
+  if (missingSubtitle) missingSubtitle.textContent = x.location?.subtitle || '';
   const missingDesc = document.getElementById('missing-desc');
-  if (missingDesc) missingDesc.textContent = x.description || 'Location reference pending · cooperative scene active';
+  if (missingDesc) missingDesc.textContent = x.description || 'Temporary location card · cooperative scene active';
 
   const progressBar = document.querySelector('#progress span');
   if (progressBar) {
@@ -364,6 +771,7 @@ function render() {
     JSON.stringify([
       x.id,
       x.title,
+      x.phaseLabel,
       x.chapter,
       x.chapterTitle,
       x.clock,
@@ -373,6 +781,7 @@ function render() {
       s.paused,
       menuOpen,
       clinicalOpen,
+      corpulsExpanded,
       Boolean(s.patient),
       Boolean(x.tasks.length),
       audioActive
@@ -381,10 +790,15 @@ function render() {
       const left = el('div', undefined, 'chapter');
       const meta = el('div', undefined, 'chapter-meta');
       const topRow = el('div', undefined, 'chapter-top-row');
+      if (x.phaseLabel) {
+        topRow.append(el('span', x.phaseLabel, 'phase-badge'));
+      } else {
+        topRow.append(el('span', 'FRANKFURT · EPISODE 02', 'eyebrow'));
+      }
       const sceneInline = el('span', `${x.id} · ${x.title}`, 'scene-inline');
       sceneInline.id = 'scene-label';
-      topRow.append(el('span', 'FRANKFURT · EPISODE 02', 'eyebrow'), sceneInline);
-      meta.append(topRow, el('div', x.chapterTitle, 'chapter-title'));
+      topRow.append(sceneInline);
+      meta.append(topRow, el('div', x.location?.name || x.chapterTitle, 'chapter-title'));
       left.append(el('span', x.chapter, 'chapter-no'), meta);
 
       const right = el('div', undefined, 'hud-right');
@@ -419,10 +833,27 @@ function render() {
       soundBtn.setAttribute('aria-pressed', String(audioActive));
       right.append(soundBtn);
 
+      if (s.patient) {
+        const monBtn = keyed(
+          btn(
+            corpulsExpanded ? 'Close C3' : 'Corpuls C3',
+            () => {
+              corpulsExpanded = !corpulsExpanded;
+              render();
+            },
+            false,
+            'icon-btn'
+          ),
+          'hud-corpuls'
+        );
+        monBtn.setAttribute('aria-expanded', String(corpulsExpanded));
+        right.append(monBtn);
+      }
+
       if (s.patient || x.tasks.length) {
         const toolsBtn = keyed(
           btn(
-            clinicalOpen ? 'Hide tools' : 'Clinical tools',
+            clinicalOpen ? 'Hide actions' : 'Actions & chart',
             () => {
               clinicalOpen = !clinicalOpen;
               render();
@@ -455,7 +886,7 @@ function render() {
     }
   );
 
-  // Permanent monitor + non-destructive live update + contextual tools drawer
+  // Mode 1: Permanent compact monitor + collapsible clinical actions/record drawer
   updateClinicalLive(s, x);
 
   const drawer = document.getElementById('clinical-drawer');
@@ -475,7 +906,8 @@ function render() {
         Boolean(s.patient?.treatment),
         s.patient?.findings,
         s.patient?.observations,
-        s.patient?.interventions
+        s.patient?.interventions,
+        s.patient?.patientDialogue
       ]),
       () => {
         if (!clinicalOpen) return [];
@@ -501,7 +933,7 @@ function render() {
             ),
             keyed(
               btn(
-                `Record (${findingCount})`,
+                `Chart (${findingCount})`,
                 () => {
                   clinicalTab = 'record';
                   render();
@@ -531,14 +963,14 @@ function render() {
             tasks.append(b);
           }
           if (!x.tasks.length) {
-            tasks.append(el('p', 'Monitoring active · no extra actions in this beat.', 'empty-tasks'));
+            tasks.append(el('p', 'Continuous monitoring active.', 'empty-tasks'));
           }
           nodes.push(tasks);
 
           if (s.patient?.treatment) {
             const txBtn = keyed(
               btn(
-                treatmentOpen ? 'Close test formulary' : 'Formulary · coded test options',
+                treatmentOpen ? 'Close protocol formulary' : 'Protocol formulary (Lead)',
                 () => {
                   treatmentOpen = !treatmentOpen;
                   render();
@@ -561,7 +993,7 @@ function render() {
           if (s.patient.observations?.length) {
             const obsRow = el('div', undefined, 'finding-row');
             obsRow.append(
-              el('strong', 'Timestamped BP & Pulse Log'),
+              el('strong', 'Corpuls NIBP & Pulse Log'),
               el(
                 'span',
                 s.patient.observations
@@ -574,13 +1006,13 @@ function render() {
           for (const iv of s.patient.interventions || []) {
             const row = el('div', undefined, 'finding-row');
             row.append(
-              el('strong', `Simulated Entry · ${iv.actor} (${iv.at}s)`),
-              el('span', `${iv.label} (${iv.amount} · ${iv.route})`)
+              el('strong', `Protocol (${iv.phase || 'care'}) · ${iv.actor} (${iv.at}s)`),
+              el('span', `${iv.label} (${iv.amount} · ${iv.route})${iv.adverse ? ' ⚠ ' + iv.adverse : ''}`)
             );
             rec.append(row);
           }
           if (!rec.childElementCount) {
-            rec.append(el('p', 'No history, physical findings or BP recorded yet.', 'empty-tasks'));
+            rec.append(el('p', 'No history, exam findings or NIBP logged yet.', 'empty-tasks'));
           }
           nodes.push(rec);
         }
@@ -589,7 +1021,10 @@ function render() {
     );
   }
 
-  // Separate contextual formulary overlay (Liv in 08.09) — preserves <select> focus across changes & polls
+  // Mode 2: Expanded Interactive Corpuls C3 Console
+  renderCorpulsModal(s, x);
+
+  // Contextual Formulary Overlay (Liv in Phase D 08.04 AND Phase E 08.05–08.09)
   const tr = document.querySelector('#treatment-root');
   tr.hidden = !treatmentOpen || !s.patient?.treatment;
   region(
@@ -612,7 +1047,7 @@ function render() {
 
       const head = el('div', undefined, 'formulary-head');
       head.append(
-        el('h3', 'Test formulary'),
+        el('h3', 'Protocol formulary'),
         keyed(
           btn(
             'Close',
@@ -626,7 +1061,7 @@ function render() {
           'formulary-close'
         )
       );
-      box.append(head, el('p', 'Fictional agents & dose codes. Not clinical guidance.', 'panel-note'));
+      box.append(head, el('p', 'Fictional test agents & codes pending German/Frankfurt review.', 'panel-note'));
 
       const makeSelect = (label, focusKey, items, value, cb) => {
         const wrap = el('label', label, 'form-field');
@@ -660,7 +1095,7 @@ function render() {
 
       if (selectedSpec) {
         box.append(
-          el('p', selectedSpec.reference, 'panel-note'),
+          el('p', selectedSpec.indicationsSummary || selectedSpec.reference, 'panel-note'),
           makeSelect('Dose / code', 'formulary-amount', selectedSpec.amounts, activeAmount, v => {
             activeAmount = v;
             render();
@@ -671,7 +1106,7 @@ function render() {
           }),
           keyed(
             btn(
-              'Record simulated entry',
+              'Prepare & administer (sim)',
               () => perform('treatment', { agent: activeAgent, amount: activeAmount, route: activeRoute }),
               !activeAmount || !activeRoute || Boolean(s.pending) || !s.joined,
               'primary'
@@ -684,12 +1119,20 @@ function render() {
     }
   );
 
-  // Bottom Cinematic Dialogue + Choice Cards
+  // Bottom Cinematic Dialogue Trail, Expression Portrait & Choice Cards
+  const bottomEl = document.getElementById('bottom');
+  const isWaitingTurn = Boolean(x.turnBased && s.turn && s.turn !== s.role && s.turn !== 'joint');
+  if (bottomEl) {
+    bottomEl.classList.toggle('partner-turn', isWaitingTurn || Boolean(s.conv?.quiet));
+  }
+
   region(
     'bottom',
     JSON.stringify([
       x.id,
+      x.multiNode,
       x.dialogue,
+      x.choices,
       x.joint,
       x.jointPartnerChoice,
       lineIndex,
@@ -700,36 +1143,107 @@ function render() {
       Boolean(s.pending),
       s.turn,
       s.beat,
+      s.conv?.nodeId,
+      s.conv?.nodeRev,
+      s.conv?.quiet,
+      s.conv?.history,
       director.prefs.subtitles
     ]),
     () => {
       const d = el('section', undefined, 'dialogue-wrap');
-      const spokenBeats = (s.beat || []).filter(b => b.kind !== 'reaction');
-      const reactionBeat = (s.beat || []).find(b => b.kind === 'reaction');
 
-      if (spokenBeats.length > 1) {
-        const prev = spokenBeats[0];
-        const hist = el('div', undefined, 'beat-history');
-        hist.append(el('strong', prev.speaker), el('span', prev.text));
-        d.append(hist);
-      }
+      if (x.multiNode) {
+        const hist = s.conv?.history || [];
+        const reactions = hist.filter(h => h.kind === 'reaction' || h.kind === 'interrupt');
+        const spoken = hist.filter(h => h.kind !== 'reaction' && h.kind !== 'interrupt');
+        const recentReaction = hist.at(-1)?.kind === 'reaction' || hist.at(-1)?.kind === 'interrupt' ? hist.at(-1) : null;
 
-      const currentLine = spokenBeats.at(-1) || x.dialogue[lineIndex];
-      if (currentLine) {
-        const spkLower = currentLine.speaker.toLowerCase();
-        const spkCls = 'speaker' + (spkLower === 'michael' ? ' michael' : spkLower === 'scene' ? ' scene' : '');
-        d.append(el('span', currentLine.speaker, spkCls), el('p', currentLine.text, 'line'));
-        if (currentLine.translation && director.prefs.subtitles) {
-          d.append(el('p', currentLine.translation, 'translation'));
+        // Show up to 3 preceding spoken lines so rapid banter & automatic micro-exchanges flow naturally
+        const trail = spoken.slice(-4, -1);
+        if (trail.length) {
+          const trailBox = el('div', undefined, 'exchange-trail');
+          for (const item of trail) {
+            const row = el('div', undefined, 'trail-line');
+            const spLow = item.speaker.toLowerCase();
+            const tagCls =
+              spLow === 'michael'
+                ? 'michael'
+                : spLow.includes('katja') || spLow.includes('lindner') || spLow.includes('patient')
+                  ? 'patient'
+                  : '';
+            row.append(el('strong', item.speaker, tagCls), el('span', item.text));
+            if (item.translation && director.prefs.subtitles) {
+              row.append(el('span', item.translation, 'trail-sub'));
+            }
+            trailBox.append(row);
+          }
+          d.append(trailBox);
         }
-      }
 
-      if (reactionBeat) {
-        d.append(el('p', reactionBeat.text, 'reaction-banner'));
+        const currentLine = spoken.at(-1) || reactions.at(-1);
+        if (currentLine) {
+          const spLow = currentLine.speaker.toLowerCase();
+          const expr = director.resolveExpression(currentLine.speaker, currentLine.text, {
+            critical: Boolean(s.patient?.critical),
+            serious: x.phase === 'hospital_handover' && Boolean(s.patient?.critical)
+          });
+
+          const speechRow = el('div', undefined, 'active-speech-row');
+          if (expr) {
+            const badge = el('div', undefined, 'expr-badge' + (spLow === 'michael' ? ' michael' : ''));
+            badge.style.backgroundImage = `url("${expr.url}")`;
+            badge.style.backgroundPosition = `${expr.posX} ${expr.posY}`;
+            badge.setAttribute('aria-hidden', 'true');
+            speechRow.append(badge);
+          }
+
+          const body = el('div', undefined, 'active-speech-body');
+          const spkCls =
+            'speaker' +
+            (spLow === 'michael'
+              ? ' michael'
+              : spLow === 'scene' || spLow.includes('corpuls')
+                ? ' scene'
+                : spLow !== 'liv'
+                  ? ' clinical-npc'
+                  : '');
+          body.append(el('span', currentLine.speaker, spkCls), el('p', currentLine.text, 'line'));
+          if (currentLine.translation && director.prefs.subtitles) {
+            body.append(el('p', currentLine.translation, 'translation'));
+          }
+          speechRow.append(body);
+          d.append(speechRow);
+        }
+
+        if (recentReaction && recentReaction !== currentLine) {
+          d.append(el('p', recentReaction.text, 'reaction-banner'));
+        }
+      } else {
+        // Legacy Ch 01-07 / 09-10 dialogue presentation
+        const spokenBeats = (s.beat || []).filter(b => b.kind !== 'reaction');
+        const reactionBeat = (s.beat || []).find(b => b.kind === 'reaction');
+        if (spokenBeats.length > 1) {
+          const prev = spokenBeats[0];
+          const trailBox = el('div', undefined, 'exchange-trail');
+          const row = el('div', undefined, 'trail-line');
+          row.append(el('strong', prev.speaker), el('span', prev.text));
+          trailBox.append(row);
+          d.append(trailBox);
+        }
+        const currentLine = spokenBeats.at(-1) || x.dialogue[lineIndex];
+        if (currentLine) {
+          const spLow = currentLine.speaker.toLowerCase();
+          const spkCls = 'speaker' + (spLow === 'michael' ? ' michael' : spLow === 'scene' ? ' scene' : '');
+          d.append(el('span', currentLine.speaker, spkCls), el('p', currentLine.text, 'line'));
+          if (currentLine.translation && director.prefs.subtitles) {
+            d.append(el('p', currentLine.translation, 'translation'));
+          }
+        }
+        if (reactionBeat) d.append(el('p', reactionBeat.text, 'reaction-banner'));
       }
 
       const tools = el('div', undefined, 'dialogue-tools');
-      if (x.dialogue.length > 1 && !spokenBeats.length) {
+      if (!x.multiNode && x.dialogue.length > 1 && !(s.beat || []).length) {
         tools.append(
           keyed(
             btn(
@@ -744,7 +1258,7 @@ function render() {
             ),
             'prev-line'
           ),
-          el('span', `${lineIndex + 1} / ${x.dialogue.length}`, 'counter'),
+          el('span', `${lineIndex + 1} / ${x.dialogue.length}`, 'muted'),
           keyed(
             btn(
               'Next ›',
@@ -775,64 +1289,88 @@ function render() {
           'transcript'
         )
       );
-      d.append(tools);
-
-      const p = el('section', undefined, 'choices-panel');
-      if (x.turnBased) {
-        const own = s.turn === s.role;
-        const label = el('div', undefined, 'turn-label');
-        const statusWrap = el('span', undefined, 'turn-status');
-        statusWrap.append(
-          el('span', undefined, 'turn-dot'),
-          el(
-            'span',
-            own
-              ? 'Your turn to respond'
-              : s.turn
-                ? `${s.turn === 'liv' ? 'Liv' : 'Michael'} is choosing`
-                : 'Moment playing out…'
+      if (x.phase === 'hospital_handover' && s.patient) {
+        tools.append(
+          keyed(
+            btn(
+              clinicalOpen && clinicalTab === 'record' ? 'Hide chart' : 'Consult Corpuls chart',
+              () => {
+                clinicalOpen = true;
+                clinicalTab = 'record';
+                render();
+              },
+              false,
+              'ghost'
+            ),
+            'consult-chart'
           )
         );
-        label.append(statusWrap);
-        p.append(label);
+      }
+      d.append(tools);
 
-        if (own) {
+      // Right-hand Choice Cards / Minimal Partner Indicator
+      const p = el('section', undefined, 'choices-panel');
+      if (x.turnBased) {
+        const own = s.turn === s.role || s.turn === 'joint';
+        if (own && x.choices.length > 0) {
+          const label = el('div', undefined, 'turn-label');
+          const statusWrap = el('span', undefined, 'turn-status');
+          statusWrap.append(
+            el('span', undefined, 'turn-dot'),
+            el('span', x.phase === 'hospital_handover' ? 'Your handover response' : 'Your response')
+          );
+          label.append(statusWrap);
+          p.append(label);
+
           const opts = el('div', undefined, 'choices');
           x.choices.forEach((o, i) => {
             const b = keyed(
-              btn('', () => perform('reply', { choice: o.id }), !s.joined || Boolean(s.pending), 'choice cinematic-choice'),
+              btn(
+                '',
+                () =>
+                  perform('reply', {
+                    choice: o.id,
+                    ...(s.conv ? { nodeId: s.conv.nodeId, nodeRev: s.conv.nodeRev } : {})
+                  }),
+                !s.joined || (!x.multiNode && Boolean(s.pending)),
+                'choice cinematic-choice'
+              ),
               'choice-' + o.id
             );
             b.append(el('span', String(i + 1), 'key'), el('span', o.text));
-            b.style.setProperty('--stagger', `${i * 55}ms`);
+            b.style.setProperty('--stagger', `${i * 45}ms`);
             opts.append(b);
           });
           p.append(opts);
-          if (s.pending) p.append(el('p', 'Completing your clinical action…', 'hint'));
-        } else if (s.turn) {
-          p.append(
+        } else {
+          // Clean, unobtrusive minimal indicator when partner is choosing or scene is in quiet ambient lull
+          p.classList.add('waiting-minimal');
+          const label = el('div', undefined, 'turn-label');
+          const statusWrap = el('span', undefined, 'turn-status');
+          statusWrap.append(
+            el('span', undefined, 'turn-dot'),
             el(
-              'p',
-              s.patient ? 'Clinical monitor and actions remain available while your partner responds.' : '',
-              'hint'
+              'span',
+              s.turn
+                ? `${s.turn === 'liv' ? 'Liv' : 'Michael'}…`
+                : s.conv?.quiet
+                  ? 'Scene continuing…'
+                  : 'Transitioning…'
             )
           );
+          label.append(statusWrap);
+          p.append(label);
         }
         return [d, p];
       }
 
-      // Simultaneous or Joint Decision scene
+      // Legacy Simultaneous or Joint Decision scene (Chapters 01-07 & 09-10)
       const heading = el('div', undefined, 'choices-heading');
       heading.append(
         el('span', x.joint ? 'Joint decision · shared options' : s.ready ? 'Response locked' : 'Your response'),
         el('span', s.otherReady ? 'Partner confirmed' : '')
       );
       p.append(heading);
-
-      if (x.joint && x.jointPartnerChoice) {
-        const partnerName = s.role === 'liv' ? 'Michael' : 'Liv';
-        p.append(el('div', `${partnerName} proposes: “${x.jointPartnerChoice}”`, 'joint-proposal'));
-      }
 
       const choices = el('div', undefined, 'choices');
       x.choices.forEach((o, i) => {
@@ -851,7 +1389,7 @@ function render() {
           'choice-' + o.id
         );
         b.setAttribute('aria-pressed', String(selected));
-        b.style.setProperty('--stagger', `${i * 55}ms`);
+        b.style.setProperty('--stagger', `${i * 45}ms`);
         b.append(el('span', String(i + 1), 'key'), el('span', o.text));
         choices.append(b);
       });
@@ -867,16 +1405,11 @@ function render() {
         'confirm'
       );
       p.append(confirm);
-      if (!s.joined || s.pending) {
-        p.append(
-          el('p', !s.joined ? 'Invite your partner to begin.' : 'Completing clinical action before advancing…', 'hint')
-        );
-      }
       return [d, p];
     }
   );
 
-  // Shift Menu (Accessibility, Pause, Framing, Reading Speed, Reduced Motion, Subtitles, Adaptive Audio Mix)
+  // Shift Menu
   const menu = document.querySelector('#menu');
   menu.hidden = !menuOpen;
   region(
@@ -940,7 +1473,6 @@ function render() {
         )
       ];
 
-      // Reading speed controls
       const speedSec = el('div', undefined, 'menu-section');
       speedSec.append(el('div', 'Dialogue reading pace', 'panel-note'));
       const speedRow = el('div', undefined, 'speed-row');
@@ -968,7 +1500,6 @@ function render() {
       speedSec.append(speedRow);
       nodes.push(speedSec);
 
-      // Opt-in Procedural Audio & Volume Sliders
       const audioSec = el('div', undefined, 'menu-section');
       audioSec.append(
         keyed(
@@ -1016,27 +1547,31 @@ function render() {
 
       nodes.push(
         keyed(
-          btn('Transcript & shared events', () => {
+          btn('Full shift transcript & clinical log', () => {
             transcriptOpen = !transcriptOpen;
             menuOpen = false;
             render();
           }),
           'open-log'
         ),
-        el('p', `Reference asset: ${x.asset || 'location placeholder'} · Fictional simulation`, 'panel-note')
+        el(
+          'p',
+          `Asset: ${x.asset || 'temporary location card'} · Temporary expression stills & schematic waveforms`,
+          'panel-note'
+        )
       );
       return nodes;
     }
   );
 
-  // Scene Transcript & Shared Log
+  // Full Shift Transcript & Shared Log
   const trLog = document.querySelector('#transcript');
   trLog.hidden = !transcriptOpen;
-  region('transcript', JSON.stringify([transcriptOpen, x.id, x.dialogue, s.beat, s.journal]), () => {
+  region('transcript', JSON.stringify([transcriptOpen, x.id, s.transcript, x.dialogue, s.journal]), () => {
     if (!transcriptOpen) return [];
     const head = el('div', undefined, 'transcript-head');
     head.append(
-      el('h3', 'Scene transcript'),
+      el('h3', 'Shift dialogue transcript'),
       keyed(
         btn(
           'Close',
@@ -1051,18 +1586,17 @@ function render() {
       )
     );
     const a = [head];
-    for (const l of x.dialogue) {
-      a.push(el('p', `${l.speaker}: ${l.text}`));
-      if (l.translation) a.push(el('p', l.translation, 'muted'));
+    const lines = s.transcript?.length ? s.transcript : x.dialogue;
+    for (const l of lines) {
+      const prefix = l.scene ? `[${l.scene}] ` : '';
+      a.push(el('p', `${prefix}${l.speaker}: ${l.text}`));
+      if (l.translation) a.push(el('p', `↳ ${l.translation}`, 'muted'));
     }
-    for (const b of s.beat || []) {
-      a.push(el('p', `${b.speaker}: ${b.text}`));
-    }
-    a.push(el('h3', 'Recent shared events'));
+    a.push(el('h3', 'Clinical & operational log'));
     for (const j of s.journal) {
       a.push(el('p', `[${j.time}s] ${j.text}`));
     }
-    if (!s.journal.length) a.push(el('p', 'No shared events yet.', 'muted'));
+    if (!s.journal.length) a.push(el('p', 'No logged events yet.', 'muted'));
     return a;
   });
 
@@ -1076,7 +1610,7 @@ function render() {
     p.append(
       el('div', 'PRIVATE LOCAL SESSION', 'eyebrow'),
       el('h2', 'Invite Liv'),
-      el('p', 'Open this single-use link in a separate private browser window to play Liv alongside Michael.')
+      el('p', 'Open this single-use link in a second browser window to play Liv alongside Michael.')
     );
     const input = el('input', undefined, 'invite');
     input.readOnly = true;
@@ -1110,7 +1644,7 @@ function render() {
 }
 
 function renderReview(s) {
-  const reviewSig = JSON.stringify([s.id, s.role, s.nextReplayId, s.outcomes]);
+  const reviewSig = JSON.stringify([s.id, s.role, s.nextReplayId, s.outcomes, s.personalHighlights]);
   if (screen === 'review' && signatures.get('review') === reviewSig) return;
   screen = 'review';
   sceneKey = s.id;
@@ -1126,24 +1660,27 @@ function renderReview(s) {
     critical: false,
     paused: false
   });
-  director.handleActionFeedback(null, null);
+  director.handleActionFeedback(null, null, false);
 
+  const seriousOutcome = Boolean(s.personalHighlights?.seriousClinicalTone);
   const p = el('section', undefined, 'review');
   p.append(
-    el('div', s.mode === 'pilot' ? 'PILOT COMPLETE · CHAPTER 08' : 'END OF SHIFT · EPISODE 02', 'eyebrow'),
-    el('h1', 'Well… relatively normal.'),
+    el('div', s.mode === 'pilot' ? 'PILOT COMPLETE · CHAPTER 08 (V0.4)' : 'END OF SHIFT · EPISODE 02', 'eyebrow'),
+    el('h1', seriousOutcome ? 'Shift call under review.' : 'Well… relatively normal.'),
     el(
       'p',
-      'End-of-sequence summary. Clinical outcomes below reflect a fictional prototype state model pending qualified clinical review.'
+      'End-of-incident review. Clinical states and coded treatments below come from a fictional prototype simulation pending qualified German/Frankfurt medical review.'
     )
   );
 
-  const details = el('details');
-  details.append(el('summary', 'Optional clinical & teamwork debrief'));
+  // 1. Optional Clinical & Teamwork Debrief
+  const clinicalDetails = el('details');
+  clinicalDetails.open = true;
+  clinicalDetails.append(el('summary', 'Optional clinical & teamwork debrief'));
   const severityLabels = {
-    stable_baseline: 'Stable underlying course',
-    variable: 'Variable / recurring symptom course',
-    progressive_instability: 'Progressive underlying deterioration',
+    stable_baseline: 'Benign / haemodynamically stable baseline',
+    variable: 'Intermittent / recurring positional drift',
+    progressive_instability: 'Progressive underlying preload & vasomotor decline',
     overwhelming: 'Overwhelming underlying severity'
   };
 
@@ -1152,39 +1689,85 @@ function renderReview(s) {
     card.append(
       el(
         'p',
-        `Case (${o.kind}): ${o.outcome} · Underlying course: ${severityLabels[o.underlyingSeverity] || o.underlyingSeverity}`
+        `Patient (${o.patientName || o.kind}): ${o.outcome} · Handover classification: ${(o.handoverStyle || 'standard').replaceAll('_', ' ')}`
       ),
       el(
         'p',
-        `Process & teamwork: ${o.observationCount ?? 0} BP check(s) logged · Handover: ${(o.handoverStyle || 'standard').replaceAll('_', ' ')}`
+        `Underlying illness severity: ${severityLabels[o.underlyingSeverity] || o.underlyingSeverity}`
       )
     );
-    const notes = [];
-    if (o.delay) notes.push('delayed reassessment interval (>35s during change)');
-    if (o.missedPriorities?.includes('mentioned_cue_not_verified')) notes.push('spoken cue went unverified');
-    if (o.missedPriorities?.includes('escalation_not_pre_alerted')) notes.push('receiving escalation not pre-alerted');
-    if (o.omissions?.length) notes.push(`omitted: ${o.omissions.join(', ')}`);
-    if (o.complaint) notes.push('patient noted crew distraction during delayed check');
-    card.append(
-      el(
-        'p',
-        notes.length
-          ? `Avoidable process gaps: ${notes.join(' · ')}`
-          : 'No delayed reassessment or omitted core tasks recorded.'
-      )
-    );
+
+    if (o.observationTimeline?.length) {
+      const timelineStr = o.observationTimeline.map(ob => `${ob.at}s: ${ob.bp.join('/')} (HR ${ob.hr})`).join(' → ');
+      const intervalStr = o.reassessmentIntervals?.length ? ` · Reassessment intervals: ${o.reassessmentIntervals.map(i => i + 's').join(', ')}` : '';
+      card.append(el('p', `Measured NIBP timeline: ${timelineStr}${intervalStr}`));
+    } else {
+      card.append(el('p', 'Measured NIBP timeline: No blood pressure cuff measurements documented.'));
+    }
+
+    if (o.enquiriesAsked?.length) {
+      card.append(el('p', `Clinical enquiries & exams completed: ${o.enquiriesAsked.join(', ')}`));
+    }
+
     for (const t of o.treatmentLog || []) {
       card.append(
         el(
           'p',
-          `Simulated formulary (${t.label || t.agent} · ${t.amount} · ${t.route}): ${t.reviewNote || (t.appropriate ? 'matched fictional test rules' : 'did not match fictional test rules')}`
+          `Protocol entry (${t.phase || 'care'} · ${t.label || t.agent} · ${t.amount} · ${t.route}): ${t.reviewNote || (t.appropriate ? 'matched fictional rules' : 'did not match fictional rules')}`
         )
       );
     }
-    details.append(card);
+
+    if (o.avoidableFactors?.length) {
+      card.append(el('p', `Potentially avoidable process factors: ${o.avoidableFactors.join(' ')}`));
+    } else {
+      card.append(el('p', 'Process review: Attentive monitoring, complete history and accurate receiving handover.'));
+    }
+    clinicalDetails.append(card);
   }
-  details.append(el('p', 'Fictional test model and coded placeholder options · not medical advice.', 'muted'));
-  p.append(details);
+  clinicalDetails.append(el('p', 'Fictional test model and placeholder agents · not medical advice.', 'muted'));
+  p.append(clinicalDetails);
+
+  // 2. Separate Optional Personal Highlights Section (ungraded, never frames neglect as achievement)
+  const ph = s.personalHighlights;
+  if (ph) {
+    const personalDetails = el('details', undefined, 'personal-details');
+    personalDetails.append(el('summary', 'Optional personal & crew highlights'));
+    const list = el('div', undefined, 'highlight-list');
+
+    if (ph.seriousClinicalTone) {
+      list.append(
+        el(
+          'p',
+          'Earlier banter aside, the crew left Notaufnahme focused on the patient outcome and clinical handover review.',
+          'muted'
+        )
+      );
+    }
+
+    for (const h of ph.highlights || []) {
+      list.append(el('div', h.summary, 'highlight-item'));
+    }
+    for (const touch of ph.touches || []) {
+      if (!ph.highlights?.some(h => h.summary.includes(touch.summary))) {
+        list.append(el('div', `Physical comedy: ${touch.summary}`, 'highlight-item'));
+      }
+    }
+    if (ph.jokes?.length) {
+      list.append(
+        el(
+          'p',
+          `Remembered running jokes & callbacks: ${ph.jokes.map(j => j.replaceAll('_', ' ')).join(' · ')}`,
+          'muted'
+        )
+      );
+    }
+    if (!list.childElementCount) {
+      list.append(el('p', 'Kept things strictly business on this call.', 'muted'));
+    }
+    personalDetails.append(list);
+    p.append(personalDetails);
+  }
 
   if (s.role === 'michael') {
     const select = el('select');
@@ -1274,8 +1857,8 @@ function renderReview(s) {
   app.append(p);
 }
 
-async function refresh() {
-  if (!auth || busy || polling) return;
+async function fallbackRefresh() {
+  if (!auth || busy || polling || streamConnected) return;
   polling = true;
   const mark = epoch;
   try {
@@ -1297,6 +1880,12 @@ document.addEventListener('keydown', e => {
   const inFormField = ['INPUT', 'SELECT', 'TEXTAREA'].includes(tag);
 
   if (e.key === 'Escape') {
+    if (corpulsExpanded) {
+      corpulsExpanded = false;
+      render();
+      document.querySelector('[data-focus="expand-corpuls"]')?.focus();
+      return;
+    }
     if (treatmentOpen) {
       treatmentOpen = false;
       render();
@@ -1324,16 +1913,20 @@ document.addEventListener('keydown', e => {
     if (cards.length) {
       e.preventDefault();
       const idx = cards.indexOf(document.activeElement);
-      const nextIdx =
-        e.key === 'ArrowDown'
-          ? (idx + 1) % cards.length
-          : (idx - 1 + cards.length) % cards.length;
+      const nextIdx = e.key === 'ArrowDown' ? (idx + 1) % cards.length : (idx - 1 + cards.length) % cards.length;
       cards[nextIdx].focus();
       return;
     }
   }
 
   if (menuOpen || transcriptOpen) return;
+
+  if ((e.key === 'c' || e.key === 'C') && tag !== 'BUTTON' && state.patient) {
+    e.preventDefault();
+    corpulsExpanded = !corpulsExpanded;
+    render();
+    return;
+  }
 
   if ((e.key === 'm' || e.key === 'M') && tag !== 'BUTTON') {
     e.preventDefault();
@@ -1353,13 +1946,16 @@ document.addEventListener('keydown', e => {
   }
 
   if (/^[1-9]$/.test(e.key) && tag !== 'BUTTON') {
-    const o = state.scene.choices[Number(e.key) - 1];
+    const o = state.scene?.choices?.[Number(e.key) - 1];
     if (o && !state.ready) {
       e.preventDefault();
-      clearTimeout(lineTimer);
-      lineIndex = Math.max(0, state.scene.dialogue.length - 1);
       if (state.scene.turnBased) {
-        if (state.turn === state.role && !state.pending) perform('reply', { choice: o.id });
+        if (state.turn === state.role || state.turn === 'joint') {
+          perform('reply', {
+            choice: o.id,
+            ...(state.conv ? { nodeId: state.conv.nodeId, nodeRev: state.conv.nodeRev } : {})
+          });
+        }
       } else {
         perform('choose', { choice: o.id });
       }
@@ -1367,7 +1963,7 @@ document.addEventListener('keydown', e => {
   } else if (
     e.key === 'Enter' &&
     tag !== 'BUTTON' &&
-    !state.scene.turnBased &&
+    !state.scene?.turnBased &&
     state.choice &&
     !state.ready &&
     !state.pending
@@ -1415,5 +2011,8 @@ for (const [id, mode] of [
   });
 }
 
-if (auth) await refresh();
-setInterval(refresh, 1000);
+if (auth) {
+  await fallbackRefresh();
+  connectStream();
+}
+setInterval(fallbackRefresh, 2500);

@@ -2622,6 +2622,15 @@
               "next": "pF_03_l_timeline_q"
             },
             {
+              "id": "m_full_verified_concise_handoff",
+              "when": { "hasEnquiry": ["onset", "meds_allergies"] },
+              "text": "Onset earlier this evening, NKDA, intake and medication history confirmed ({{flag}}). Liv's got the Corpuls numbers from there.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "history_meds", "quality": "accurate_detailed", "detail": "Delivered concise verified onset and medication summary before handing trend to Liv." }
+              },
+              "next": "pF_03_l_timeline_q"
+            },
+            {
               "id": "m_partial_onset_only",
               "when": { "hasEnquiry": "onset", "missingEnquiry": "meds_allergies" },
               "text": "We got how the dizziness came on, though Ill be straight with u — neither of us confirmed his medications or allergies before leaving.",
@@ -2671,6 +2680,15 @@
               "next": "pF_04_m_treatment_q"
             },
             {
+              "id": "l_confident_trend_symptom_context",
+              "when": { "obsCountMin": 2, "hasDelay": false },
+              "text": "Tracked him across {{obsCount}} cuff cycles — {{firstBp}} on baseline to {{lastBp}} arriving (HR {{lastHr}}), lying flat kept his head much calmer.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "timeline_obs", "quality": "accurate_detailed", "detail": "Reported multi-point NIBP trend alongside positional symptom tolerance." }
+              },
+              "next": "pF_04_m_treatment_q"
+            },
+            {
               "id": "l_delayed_realization",
               "when": { "hasDelay": true },
               "text": "We had {{firstBp}} earlier, and then— wait. Michael, when DID we run the next cuff?",
@@ -2685,11 +2703,20 @@
               "next": "pF_03b_m_after_realization"
             },
             {
-              "id": "l_single_or_zero_bp_honest",
-              "when": { "obsCountMax": 1, "hasDelay": false },
-              "text": "Checking the C3 memory — we only have {{obsCount}} recorded cuff pressure ({{lastBp}}), so I cant give u a verified trend line across transport.",
+              "id": "l_zero_bp_honest",
+              "when": { "obsCount": 0, "hasDelay": false },
+              "text": "Checking the C3 memory — we actually didnt complete a cuff pressure before rolling in, so he needs an immediate baseline on ur monitor.",
               "clinicalEffect": {
-                "handoverClaim": { "question": "timeline_obs", "quality": "honest_uncertainty", "detail": "Consulted Corpuls log and honestly reported limited NIBP trend." }
+                "handoverClaim": { "question": "timeline_obs", "quality": "honest_uncertainty", "detail": "Consulted Corpuls log and honestly admitted zero recorded NIBP measurements." }
+              },
+              "next": "pF_04_m_treatment_q"
+            },
+            {
+              "id": "l_single_or_zero_bp_honest",
+              "when": { "obsCount": 1, "hasDelay": false },
+              "text": "Checking the C3 memory — we have one baseline reading ({{lastBp}}), though we didnt cycle a repeat cuff check across transport.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "timeline_obs", "quality": "honest_uncertainty", "detail": "Consulted Corpuls log and honestly reported single NIBP measurement." }
               },
               "next": "pF_04_m_treatment_q"
             },
@@ -2747,11 +2774,29 @@
               "next": "pF_05_l_nurse_verdict"
             },
             {
+              "id": "m_report_recorded_tx_protocol_sheet",
+              "when": { "treated": true },
+              "text": "Logged {{lastTx}} on our protocol sheet — tolerated well, observations tracked right up to bay arrival.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "interventions", "quality": "accurate_detailed", "detail": "Reported protocol intervention and patient tolerance." }
+              },
+              "next": "pF_05_l_nurse_verdict"
+            },
+            {
               "id": "m_report_no_tx",
               "when": { "treated": false },
               "text": "No active formulary agent given — positioning and monitoring only; protocol sheet ready to sign.",
               "clinicalEffect": {
                 "handoverClaim": { "question": "interventions", "quality": "honest_uncertainty", "detail": "Reported no pharmacological intervention recorded." }
+              },
+              "next": "pF_05_l_nurse_verdict"
+            },
+            {
+              "id": "m_report_conservative_hold",
+              "when": { "treated": false },
+              "text": "Kept it conservative — flat positioning and continuous C3 monitoring without active medication.",
+              "clinicalEffect": {
+                "handoverClaim": { "question": "interventions", "quality": "honest_uncertainty", "detail": "Reported conservative positioning and monitoring approach." }
               },
               "next": "pF_05_l_nurse_verdict"
             }
@@ -2777,6 +2822,11 @@
               "id": "l_apologise_accountable",
               "text": "Youre right, Katja — Im sorry. Here's the raw Corpuls printout; well log the discrepancy properly.",
               "next": "pF_06_m_sober_exit"
+            },
+            {
+              "id": "l_hand_raw_chart_sober",
+              "text": "No excuses — that's on us. Here is the exact C3 log without assumptions.",
+              "next": "pF_06_m_sober_exit"
             }
           ]
         },
@@ -2797,7 +2847,13 @@
               "translation": "Thanks for being upfront about the monitoring gap en route — hooking him straight onto our monitor."
             },
             {
-              "when": { "patientCritical": false, "hasDelay": false },
+              "when": { "patientCritical": false, "hasDelay": false, "incompleteWorkup": true },
+              "speaker": "Schwester Katja",
+              "text": "Danke für die Offenheit — aber ohne vollständige Basiswerte und Medikationsliste müssen wir das hier jetzt direkt selbst nachholen.",
+              "translation": "Thanks for being candid — though without complete baseline pressures and a medication list well need to run all of that right away ourselves."
+            },
+            {
+              "when": { "patientCritical": false, "hasDelay": false, "incompleteWorkup": false },
               "speaker": "Schwester Katja",
               "text": "Sauber strukturiert, danke euch beiden. Unterschrift aufs Protokoll, dann seid ihr frei.",
               "translation": "Clean and well structured, thank you both. Signature on the protocol and youre clear."
@@ -2811,15 +2867,33 @@
               "next": "pF_06_m_sober_exit"
             },
             {
+              "id": "l_serious_assist_transfer",
+              "when": { "patientCritical": true },
+              "text": "Understood — well help slide him across and leave the full C3 strip with ur doctor.",
+              "next": "pF_06_m_sober_exit"
+            },
+            {
               "id": "l_delayed_reflective_close",
               "when": { "patientCritical": false, "hasDelay": true },
               "text": "Appreciate it, Katja. Protocol signed. — (Quietly to Michael) That got a bit too loose back there.",
               "next": "pF_06_m_reflective_exit"
             },
             {
+              "id": "l_incomplete_reflective_close",
+              "when": { "patientCritical": false, "hasDelay": false, "incompleteWorkup": true },
+              "text": "Fair call, Katja — protocol signed. — (Quietly to Michael) We definitely rushed our baseline back there.",
+              "next": "pF_06_m_reflective_exit"
+            },
+            {
               "id": "l_clean_professional_close",
-              "when": { "patientCritical": false, "hasDelay": false },
+              "when": { "patientCritical": false, "hasDelay": false, "incompleteWorkup": false },
               "text": "Danke Katja. Herr Lindner, alles Gute Ihnen! — Right, curtain closed, job done.",
+              "next": "pF_06_m_playful_exit"
+            },
+            {
+              "id": "l_clean_cheeky_close",
+              "when": { "patientCritical": false, "hasDelay": false, "incompleteWorkup": false },
+              "text": "Vielen Dank, Katja. — See? Told u we clean up nicely when it counts.",
               "next": "pF_06_m_playful_exit"
             }
           ]
@@ -2832,6 +2906,11 @@
               "id": "m_sober_acknowledge",
               "text": "Yea. No jokes on that one — lets sign off the transfer record and debrief properly.",
               "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_sober_quiet_reset",
+              "text": "Our focus slipped when it shouldnt have. Lets reset properly before we clear.",
+              "next": "ADVANCE_SCENE"
             }
           ]
         },
@@ -2842,6 +2921,11 @@
             {
               "id": "m_reflective_acknowledge",
               "text": "Agreed. Glad hes in good hands — next call my eyes stay on that cuff timer.",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_reflective_lesson",
+              "text": "Yea, Katja caught every gap. Next call we lock baseline and meds before we even touch the stairs.",
               "next": "ADVANCE_SCENE"
             }
           ]
