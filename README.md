@@ -1,9 +1,9 @@
-# A Perfectly Normal Shift — V0.3
+# A Perfectly Normal Shift — V0.3 (Chapter 8 Polished Vertical Slice)
 
-A self-contained local development starter plus Chapter 8 vertical slice. All 72 main scenes and 3 optional epilogue scenes retained. This is not the finished 45–60 minute game. Earlier chapters still use legacy UI flow and provisional clinical gameplay. Read docs/DEFINITIVE_V03_DESIGN.md for the full locked design, and ANTIGRAVITY_PROMPT.md for the next development phase.
+A dependency-free local cooperative medical drama starter and polished **Chapter 8 vertical slice**. All 72 main scenes, 3 optional epilogue scenes, 10 case variants, and 115 frozen reference catalogue entries are preserved. Earlier/later chapters (`01`–`07`, `09`–`10`) remain traversable placeholders awaiting chapter-by-chapter expansion after pilot approval. See `docs/DEFINITIVE_V03_DESIGN.md` for locked creative and technical rules.
 
-## Start (Windows PowerShell, Node.js 20+)
-Extract this ZIP into a NEW directory, then open the `A_Perfectly_Normal_Shift` subfolder. Do not overwrite the old project. From this subfolder:
+## Quick Start (Windows PowerShell, Node.js 20+)
+From this project directory:
 
 ```powershell
 node scripts/validate.mjs
@@ -11,13 +11,24 @@ npm test
 node src/server.mjs
 ```
 
-Open http://127.0.0.1:4173 and choose **Play Chapter 8 pilot** (recommended). Copy the invite into a private browser window. Control Michael in one, Liv in the other. On the first two beats, select and confirm; subsequent beats have direct turn-based responses. Use the clinical tools when available, including repeat observations. The monitor stays visible while a patient is active. Only Liv can record the fictional treatment in the review scene. End-of-pilot debrief is optional; replay the same case, a random seed or explicitly select a variant after finishing. Full shift is available from the other start button. Use Ctrl+C to stop. If 4173 is occupied, stop previous server before launching. New sessions are separate from V0.1/V0.2; old saves are not migrated.
+1. Open `http://127.0.0.1:4173` and click **Play Chapter 8 pilot →**.
+2. Copy the single-use invitation link into a separate private/incognito browser window to join as **Liv** (host plays **Michael**).
+3. `08.01`–`08.02` establish dispatch and initial scene assessment; `08.03`–`08.09` use explicit turn-based responses with varied initiators, conditional partner replies, and parallel clinical actions; `08.10` uses a coordinated **joint handover decision**.
+4. The compact **Patient Monitor** stays permanently visible on the upper-left during patient care (collapsing tools hides only the action/record drawer, never the observations). In `08.09`, Liv can open the separate **Test formulary** overlay alongside the live monitor.
+5. After `08.10`, expand the optional clinical & teamwork debrief if desired, or launch a replay (same case, new case, or explicit variant selection: *Stable transport*, *Recurring symptoms*, *Unexpected deterioration*). Liv can click **Join host replay →** directly from her review screen.
+6. Keyboard shortcuts: `1`–`4` or `ArrowUp`/`ArrowDown` to navigate choices, `Enter` to confirm simultaneous/joint choices, `M` to toggle opt-in synthesized sound, `T` for transcript, `Escape` to close overlays or open **☰ Menu** (pause clock, letterbox/fill framing, reduced motion, English subtitles, reading pace, and Master/Ambience/Monitor volume sliders).
 
-## Assets
-Six bundled WebP previews are supplied conversation attachments, not byte-identical canonical PNGs. They are convenience fallbacks only, kept in public/preview. To use exact canonical references, run `node scripts/assets.mjs` then `node scripts/assets.mjs --apply` only after 115/115 verification. If multiple folders, give exact folder path as first argument. Script copies approved 64 primary and seven night anchors; never overwrites source or differing target. Restricted night variants remain excluded. Restart/refresh after import. No paid generation. Missing assets intentionally show placeholders. Optional loop mapping: see docs/DEFINITIVE_V03_DESIGN.md. No actual videos included.
+## Canonical Reference Assets
+Six convenience `.webp` previews ship in `public/preview/`. To verify all `115/115` SHA-256 hashes against the immutable local reference library and copy the 71 approved stills (64 primary + 7 night anchors `X01`–`X07`) into gitignored `public/references/`:
 
-## Clinical and privacy limitations
-Fictional observations, simple scalar patient state and test agents/dose codes are not medical guidance or validated training. Do not use in patient care. Real medication content requires clinician review. Private invitation is local testing only; localhost will not work remotely for Liv. No raw Discord history, API keys or previous sessions included. No external dependencies or installation calls required (npm is bundled with Node). Git checkpoints are recommended, not pre-created.
+```powershell
+node scripts/assets.mjs
+node scripts/assets.mjs --apply
+```
 
-## Handover
-Open this project folder in Antigravity and supply ANTIGRAVITY_PROMPT.md. Do not use the obsolete unrestricted simulator brief. Prioritise the polished pilot; do not commission media or rewrite the entire shift yet. See docs/TEST_REPORT.md for actual checks and blockers.
+If multiple `Medical_Shift_Definitive_References_*` folders exist in `Downloads`, pass the exact source directory path as the first argument. Restricted night variants (`X05P`–`X05W`, `X05M`) and prohibited kissing assets (`X05V`) are never imported or served. Do **not** run legacy `content/build_content.py`.
+
+## Clinical, Media & Hosting Caveats
+- **Fictional Prototype Clinical Model**: Case drift, multi-finding records, decorative monitor trace, and coded formulary options (`Simulation agent A`, `Simulation agent B`, `Continued monitoring`) are unvalidated test abstractions — **not** clinical instruction or medical advice. Real drug names, doses, and German/Frankfurt SOP logic require documented review by qualified clinicians before replacement.
+- **Placeholder Motion & Synthesized Audio**: `public/media.json` supports optional muted inline video loops (`null` by default, falling back to verified canonical stills, dual-buffer film dissolves, and approved equipment cutaways `C04`/`C08`/`C09`). Opt-in audio uses local procedural Web Audio synthesis with zero external audio samples and zero character voices. No paid media generation has been performed.
+- **Local Loopback Testing Only**: `src/server.mjs` listens on `127.0.0.1:4173` and persists local dev state to `.local/sessions-v03.json`. Do not expose directly to the public internet without production authentication, TLS, durable storage, and privacy review. See `docs/TEST_REPORT.md` for full verification evidence.
