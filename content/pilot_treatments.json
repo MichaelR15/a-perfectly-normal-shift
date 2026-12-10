@@ -1,7 +1,63 @@
 {
-  "notice": "Fictional test formulary, no real drugs, doses, clinical indications or clinical efficacy. Replace only after qualified review of German local protocols.",
+  "notice": "Fictional test formulary — no real drugs, doses, clinical indications or clinical efficacy. Replace only after qualified clinical review of German and Frankfurt protocols.",
+  "freshObservationWindowSeconds": 40,
   "options": [
-    {"id":"support_a","label":"Simulation agent A","amounts":["A1","A2","A3"],"routeOptions":["Route X","Route Y"],"reference":"Test record A: requires documented current assessment; incompatible with test flag F2. Test configuration A2 / Route X.","requiredFlag":"F1","blockedFlag":"F2","amount":"A2","route":"Route X"},
-    {"id":"support_b","label":"Simulation agent B","amounts":["B1","B2","B3"],"routeOptions":["Route X","Route Y"],"reference":"Test record B: requires documented current assessment; incompatible with test flag F1. Test configuration B1 / Route Y.","requiredFlag":"F2","blockedFlag":"F1","amount":"B1","route":"Route Y"}
+    {
+      "id": "support_a",
+      "kind": "active_agent",
+      "label": "Simulation agent A",
+      "amounts": ["A1", "A2", "A3"],
+      "routeOptions": ["Route X", "Route Y"],
+      "reference": "Test record A: requires documented BP check within 40s and history flag F1; contraindicated with flag F2. Reference configuration: A2 / Route X.",
+      "requiredFlag": "F1",
+      "blockedFlag": "F2",
+      "amount": "A2",
+      "route": "Route X",
+      "effects": {
+        "appropriate": { "stabilityDelta": 10, "driftFactor": 0.35, "note": "Matched F1 fictional test criteria with current observations." },
+        "contraindicated": { "stabilityDelta": -9, "driftFactor": 1.15, "note": "Recorded against blocked fictional test flag F2." },
+        "unindicated": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Active test agent recorded without matching F1 test indication." },
+        "staleObservation": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Recorded without a current BP reassessment (<40s)." },
+        "wrongConfig": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Dose code or route did not match test record A2 / Route X." }
+      }
+    },
+    {
+      "id": "support_b",
+      "kind": "active_agent",
+      "label": "Simulation agent B",
+      "amounts": ["B1", "B2", "B3"],
+      "routeOptions": ["Route X", "Route Y"],
+      "reference": "Test record B: requires documented BP check within 40s and history flag F2; contraindicated with flag F1. Reference configuration: B1 / Route Y.",
+      "requiredFlag": "F2",
+      "blockedFlag": "F1",
+      "amount": "B1",
+      "route": "Route Y",
+      "effects": {
+        "appropriate": { "stabilityDelta": 12, "driftFactor": 0.3, "note": "Matched F2 fictional test criteria with current observations." },
+        "contraindicated": { "stabilityDelta": -9, "driftFactor": 1.15, "note": "Recorded against blocked fictional test flag F1." },
+        "unindicated": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Active test agent recorded without matching F2 test indication." },
+        "staleObservation": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Recorded without a current BP reassessment (<40s)." },
+        "wrongConfig": { "stabilityDelta": -7, "driftFactor": 1.0, "note": "Dose code or route did not match test record B1 / Route Y." }
+      }
+    },
+    {
+      "id": "monitor_hold",
+      "kind": "conservative_plan",
+      "label": "Continued monitoring (no active agent)",
+      "amounts": ["M0"],
+      "routeOptions": ["Observation only"],
+      "reference": "Conservative test record: documents deliberate decision not to administer active test agent when observations are current (<40s) and flag is none.",
+      "requiredFlag": "none",
+      "blockedFlag": "F2",
+      "amount": "M0",
+      "route": "Observation only",
+      "effects": {
+        "appropriate": { "stabilityDelta": 2, "driftFactor": 1.0, "note": "Documented conservative monitoring on stable test case with current observations." },
+        "contraindicated": { "stabilityDelta": -5, "driftFactor": 1.0, "note": "Observation-only logged while test flag F2 deterioration criteria were active." },
+        "unindicated": { "stabilityDelta": -3, "driftFactor": 1.0, "note": "Observation-only logged while test flag F1 criteria were present." },
+        "staleObservation": { "stabilityDelta": -4, "driftFactor": 1.0, "note": "Conservative hold logged without current BP verification (<40s)." },
+        "wrongConfig": { "stabilityDelta": -3, "driftFactor": 1.0, "note": "Invalid conservative record parameters." }
+      }
+    }
   ]
 }

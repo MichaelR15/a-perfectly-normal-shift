@@ -1,6 +1,208 @@
 {
- "notice":"Fictional, unvalidated gameplay state model. Not medical training, no real treatment algorithms or outcome predictions.",
- "fall":[{"id":"fall_a","label":"Dizziness before fall","stability":86,"drift":0.035,"hr":88,"bp":[108,68],"spo2":97,"rr":17},{"id":"fall_b","label":"Reduced fluid intake history","stability":78,"drift":0.055,"hr":94,"bp":[104,65],"spo2":97,"rr":18},{"id":"fall_c","label":"Additional injury concern","stability":72,"drift":0.05,"hr":98,"bp":[106,66],"spo2":96,"rr":20}],
- "trauma":[{"id":"trauma_a","label":"Severe bleeding","stability":62,"drift":0.20,"hr":118,"bp":[96,62],"spo2":95,"rr":26},{"id":"trauma_b","label":"Internal injury concern","stability":48,"drift":0.24,"hr":126,"bp":[90,55],"spo2":94,"rr":28},{"id":"trauma_c","label":"Combined injury concern","stability":42,"drift":0.27,"hr":134,"bp":[84,50],"spo2":92,"rr":30},{"id":"trauma_d","label":"Overwhelming injuries","stability":32,"drift":0.45,"hr":140,"bp":[78,45],"spo2":91,"rr":32,"unsurvivable":true}],
- "evening":[{"id":"evening_a","label":"Stable transport","stability":90,"drift":0,"hr":82,"bp":[122,78],"spo2":98,"rr":16},{"id":"evening_b","label":"Recurring symptoms","stability":80,"drift":0.10,"hr":88,"bp":[116,75],"spo2":97,"rr":17},{"id":"evening_c","label":"Unexpected deterioration","stability":76,"drift":0.22,"hr":94,"bp":[112,72],"spo2":97,"rr":18}]
+  "notice": "Fictional, unvalidated gameplay state model. Not medical training, no real treatment algorithms, drug protocols or outcome predictions. Replace only after qualified clinical review of German and Frankfurt protocols.",
+  "fall": [
+    {
+      "id": "fall_a",
+      "label": "Dizziness before fall",
+      "stability": 86,
+      "drift": 0.035,
+      "hr": 88,
+      "bp": [108, 68],
+      "spo2": 97,
+      "rr": 17,
+      "course": "mild_drift",
+      "treatmentFlag": "none",
+      "escalationNeeded": false,
+      "symptomHistory": "Brief lightheadedness on turning toward hallway; no loss of consciousness reported.",
+      "examFindings": [
+        "Alert, oriented, speaking full sentences",
+        "Superficial forearm abrasion; no obvious long-bone deformity"
+      ]
+    },
+    {
+      "id": "fall_b",
+      "label": "Reduced fluid intake history",
+      "stability": 78,
+      "drift": 0.055,
+      "hr": 94,
+      "bp": [104, 65],
+      "spo2": 97,
+      "rr": 18,
+      "course": "moderate_drift",
+      "treatmentFlag": "F1",
+      "escalationNeeded": false,
+      "symptomHistory": "Minimal fluid intake since morning; recurrent postural dizziness on standing.",
+      "examFindings": [
+        "Dry mucous membranes; mild postural lightheadedness",
+        "Radial pulse regular, mildly rapid on exertion"
+      ]
+    },
+    {
+      "id": "fall_c",
+      "label": "Additional injury concern",
+      "stability": 72,
+      "drift": 0.05,
+      "hr": 98,
+      "bp": [106, 66],
+      "spo2": 96,
+      "rr": 20,
+      "course": "injury_concern",
+      "treatmentFlag": "F1",
+      "escalationNeeded": true,
+      "symptomHistory": "Dizziness prior to fall with localized hip and flank discomfort on movement.",
+      "examFindings": [
+        "Guarding on hip movement; requires careful movement planning",
+        "Mild tachypnoea related to discomfort"
+      ]
+    }
+  ],
+  "trauma": [
+    {
+      "id": "trauma_a",
+      "label": "Severe bleeding",
+      "stability": 62,
+      "drift": 0.2,
+      "hr": 118,
+      "bp": [96, 62],
+      "spo2": 95,
+      "rr": 26,
+      "course": "unstable",
+      "treatmentFlag": "F2",
+      "escalationNeeded": true,
+      "symptomHistory": "Multiple penetrating injuries; police-secured scene; significant external blood loss.",
+      "examFindings": [
+        "Pale, cool skin; rapid radial pulse",
+        "Active external haemorrhage requiring immediate priority control"
+      ]
+    },
+    {
+      "id": "trauma_b",
+      "label": "Internal injury concern",
+      "stability": 48,
+      "drift": 0.24,
+      "hr": 126,
+      "bp": [90, 55],
+      "spo2": 94,
+      "rr": 28,
+      "course": "rapid_deterioration",
+      "treatmentFlag": "F2",
+      "escalationNeeded": true,
+      "symptomHistory": "Penetrating torso trauma; police-secured scene; progressive weakness.",
+      "examFindings": [
+        "Marked pallor and restlessness; shallow rapid breathing",
+        "Weak peripheral pulse suggesting progressive shock (fictional model)"
+      ]
+    },
+    {
+      "id": "trauma_c",
+      "label": "Combined injury concern",
+      "stability": 42,
+      "drift": 0.27,
+      "hr": 134,
+      "bp": [84, 50],
+      "spo2": 92,
+      "rr": 30,
+      "course": "critical_deterioration",
+      "treatmentFlag": "F2",
+      "escalationNeeded": true,
+      "symptomHistory": "High-severity penetrating injuries; NEF and receiving trauma centre coordination priority.",
+      "examFindings": [
+        "Laboured breathing, cool clammy periphery, narrow pulse pressure",
+        "Requires rapid coordinated team handover and urgent transport"
+      ]
+    },
+    {
+      "id": "trauma_d",
+      "label": "Overwhelming injuries",
+      "stability": 32,
+      "drift": 0.45,
+      "hr": 140,
+      "bp": [78, 45],
+      "spo2": 91,
+      "rr": 32,
+      "unsurvivable": true,
+      "course": "overwhelming",
+      "treatmentFlag": "F2",
+      "escalationNeeded": true,
+      "symptomHistory": "Catastrophic penetrating trauma; critical condition on arrival despite rapid response.",
+      "examFindings": [
+        "Profound haemodynamic collapse on initial contact",
+        "Severe underlying injury severity independent of crew effort"
+      ]
+    }
+  ],
+  "evening": [
+    {
+      "id": "evening_a",
+      "label": "Stable transport",
+      "stability": 90,
+      "drift": 0,
+      "hr": 82,
+      "bp": [122, 78],
+      "spo2": 98,
+      "rr": 16,
+      "course": "stable",
+      "treatmentFlag": "none",
+      "escalationNeeded": false,
+      "symptomHistory": "Brief evening dizziness after standing up quickly; settled once resting flat.",
+      "examFindings": [
+        "Warm periphery, steady regular pulse, unlaboured breathing",
+        "Conversational and comfortable on the stretcher"
+      ],
+      "cuesByStage": {
+        "calm": "Patient rests comfortably; breathing even.",
+        "mild": "Patient shifts position slightly to get comfortable.",
+        "moderate": "Patient looks toward the crew, mildly uneasy.",
+        "urgent": "URGENT: Patient condition has changed significantly."
+      }
+    },
+    {
+      "id": "evening_b",
+      "label": "Recurring symptoms",
+      "stability": 80,
+      "drift": 0.1,
+      "hr": 88,
+      "bp": [116, 75],
+      "spo2": 97,
+      "rr": 17,
+      "course": "recurring",
+      "treatmentFlag": "F1",
+      "escalationNeeded": false,
+      "symptomHistory": "Recurrent waves of dizziness and weakness over the past hour.",
+      "examFindings": [
+        "Mild facial pallor; pulse regular with gradual upward trend",
+        "Reports wave of lightheadedness returning during movement"
+      ],
+      "cuesByStage": {
+        "calm": "Patient rests quietly under the blanket.",
+        "mild": "Patient shifts slightly beneath the blanket and closes eyes briefly.",
+        "moderate": "Patient looks paler and presses a hand lightly to his forehead.",
+        "urgent": "URGENT: Patient condition has changed significantly — marked pallor and weakness."
+      }
+    },
+    {
+      "id": "evening_c",
+      "label": "Unexpected deterioration",
+      "stability": 76,
+      "drift": 0.22,
+      "hr": 94,
+      "bp": [112, 72],
+      "spo2": 97,
+      "rr": 18,
+      "course": "deteriorating",
+      "treatmentFlag": "F2",
+      "escalationNeeded": true,
+      "symptomHistory": "Progressive weakness and dizziness this evening; feels noticeably fainter when upright.",
+      "examFindings": [
+        "Cool hands, rising heart rate, subtle tachypnoea on close check",
+        "Unusually subdued responses — fatigue progressing rather than simple sleep"
+      ],
+      "cuesByStage": {
+        "calm": "Patient lies very still, answering briefly.",
+        "mild": "Patient shifts slightly beneath the blanket; breathing subtly shallower.",
+        "moderate": "Patient appears increasingly unwell — pale, unusually quiet, faster respiratory effort.",
+        "urgent": "URGENT: Patient condition has changed significantly — acute instability requiring immediate review."
+      }
+    }
+  ]
 }
