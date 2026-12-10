@@ -1,0 +1,8 @@
+# Mandatory project instructions
+Read docs/DEFINITIVE_V03_DESIGN.md first, then ANTIGRAVITY_PROMPT.md and existing docs. V0.3 document wins over all legacy docs, scripts and prompts. Do not implement the abandoned unrestricted sandbox design. The user wants a polished choice-driven cooperative medical drama, not a webpage/dashboard, not a 3D open world.
+
+Work locally in this new directory. Preserve scene IDs, character/vehicle appearance, 115 catalogue entries and source hashes; reference library is read-only. Do not run content/build_content.py: legacy authoring script can overwrite revised chapters.json. Never commit raw personal messages, credentials or .local. Do not generate paid media, install paid services, call paid APIs or deploy publicly. Do not introduce voices, actual kissing, relationship scores or forced intimacy. No explicit sexual dialogue. Respect opt-outs and player agency.
+
+Keep a server-authoritative engine and private options. No client-supplied physiological changes. A patient state is independent from conversation; no reward for neglect. Use contextual clinical menus and clinical leadership. No real drug doses/treatment logic without documented clinical review. Current coded formulary and observations are fictional test data, not medical advice.
+
+Prioritise the Chapter 8 pilot, not a mass rewrite. Run node scripts/validate.mjs and npm test; test both browser sessions and all three patient variants, then review UI screenshots. Commit small tested checkpoints if Git is available. Preserve original files or use a new branch; report limitations precisely. Do not claim finished media or clinical validation. Stop after the polished pilot and report remaining tasks for user approval before expanding other chapters.

@@ -1,0 +1,1037 @@
+[
+  {
+    "ID": "A01",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\02_Exterior\\FRT_A01_Exterior_Front_Right_Master.png",
+    "SHA256": "4135FFEA96DF78DCDE32F80C88BADB4E76DFA10C0E190CF699B4FDFA72A83134",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "A02",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\02_Exterior\\FRT_A02_Exterior_Front_Left.png",
+    "SHA256": "E58A29B087EB270D572F11C2FDD35014F13958C6622665197E1D3A7DBFD2AC55",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "A03",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\02_Exterior\\FRT_A03_Exterior_Rear_Left.png",
+    "SHA256": "7A11CBB68DD29A0CF2B74E8AFD23A9B75D8BC75244A510F230746AFA9D9D8758",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "A04",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\02_Exterior\\FRT_A04_Exterior_Rear_Right.png",
+    "SHA256": "DDA787D8A78BC0217D148F9794153BBFFC4FB564C607E1701D6D33983166424A",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "A05",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\02_Exterior\\FRT_A05_Exterior_Right_Side_Profile.png",
+    "SHA256": "16D20EA02C52833A280B4BF9C7A9AF1E940CDE59E22B36531BE4C3F8ED7A4A5D",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "A06",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\02_Exterior\\FRT_A06_Exterior_Left_Side_Profile.png",
+    "SHA256": "E8C741EAA7E9F17BEAD73328B0FF8906426F607F7F9FFA7EF9863F309B5173BA",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "A07",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\02_Exterior\\FRT_A07_Exterior_Straight_Front.png",
+    "SHA256": "FF54FFB34FB491DF797DFC4CB7CACE4B3E9254F831A7254F2D7BB0B72C5047F4",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "A08",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\02_Exterior\\FRT_A08_Exterior_Straight_Rear.png",
+    "SHA256": "BC6164A1CF07C6D6D020ED592681C8611F5F2261420022659890F25EEB0A86A9",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B01",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B01_Interior_Rear_To_Front_Master.png",
+    "SHA256": "EA3ECDAB48C9A5F6A809DC1C2C6C6C0631DBBA9B8CC1A09BF8E3407D592C289F",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B02",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B02_Interior_Front_To_Rear.png",
+    "SHA256": "3BF93C11615B9279B5DAFED1EDEC424B85BB77C3E845A2A05F425E53432D4CD0",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B03",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B03_Interior_Side_Door_Access.png",
+    "SHA256": "90D084B3B46DEC4F153B4F50428AA09897275A1E55BECA969D50C4FE7B1EBE49",
+    "Use": "Restricted visual reference",
+    "Notes": "Side-door geometry: prefer F03/F04 V32 for composition and occlusion.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B04",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B04_Interior_Equipment_Wall.png",
+    "SHA256": "72EC595896501647127FAA083EEE611FA830D5B3FC41E851F7AF7307D02741C0",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B05",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B05_Interior_Crew_Seating_Wall.png",
+    "SHA256": "379FAB7225AF1BB8C7921D004E52A6C35A9A30D6A176A172EF7ED8420BBAA4D2",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B06",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B06_Interior_Head_End_Clinical.png",
+    "SHA256": "D9FB8A2F972FAF3FAEEC0572C14DDA5E254450674F0A2BB69B6F0A2571545F45",
+    "Use": "Preferred visual reference",
+    "Notes": "Head-end environment; equipment details approximate.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B07",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B07_Interior_Patient_Perspective.png",
+    "SHA256": "B54F87D9CA8BD3DE9E94F15FA9CE738E9BEB061460BF29C18372569D90512D60",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B08",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B08_Interior_Low_Rear_Loading.png",
+    "SHA256": "482D56B073F59BB87D866628F76FD4CD5CE3B50E1980D9A16F2248B04AF6130A",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B09",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B09_Interior_Drivers_Cab_Wide.png",
+    "SHA256": "185E125DAE6B8C6AE26457A2971FF292933CAA4A0A69422FFF86009A8F982B72",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "B10",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\03_Interior\\FRT_B10_Interior_Drivers_Perspective.png",
+    "SHA256": "A2DCF677061E9D5DB68027B0A71C63C8B24ECAF02A715B2C22D772DFD70E016B",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C01",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C01_Equip_Kartsana_Stretcher_Transport.png",
+    "SHA256": "2E6E472CB17574F20807792B5F9AB4FE0431D3883B9B981E6202AAE23BEA18CB",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C02",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C02_Equip_Kartsana_Stretcher_Loading.png",
+    "SHA256": "4707AC4EBD4C156EA14644C4D531198F691A91FA98D3038CFFFAB78E94F63706",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C03",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C03_Equip_Stretcher_Docking_System.png",
+    "SHA256": "CA7C66AC3327501174ABF6D5C4723A39E4DC514D9FCA0D0D78FEC5CAA19724CF",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C04",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C04_Equip_Corpuls_C3_Mounted.png",
+    "SHA256": "EF4CB74193948AE6DF00B04B9C66A2F2B0BDBCE22DA5964592755ECC4EBBE8DC",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C05",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C05_Equip_Corpuls_C3_Portable.png",
+    "SHA256": "AF3422F44211AB55AFDADE3D08E1F29F825EBF64E27A9AEAA1258F04312CB7FB",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C06",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C06_Equip_Accuvac_Rescue_Suction.png",
+    "SHA256": "DD2E057FA96D47D1601964C2C156E7FB8B4CF685B650E83A4F5910174E26B52B",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C07",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C07_Equip_Medumat_Standard.png",
+    "SHA256": "62CFED2376068D1A9C5274D6A81571524B49622AF567B27193C16325CA108B4B",
+    "Use": "Restricted visual reference",
+    "Notes": "Appearance only; use manufacturer reference for readable controls.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C08",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C08_Equip_Oxygen_Delivery_System.png",
+    "SHA256": "B91E1F0F21F1F527522D4B9D80C3BD1F53FA75F9A9576166278AF5515059D7F2",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C09",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C09_Equip_PAX_Circulation_Backpack.png",
+    "SHA256": "3E83612E7F784F1908F19C819A69B408CC2C77FEBC3E56CB1F6B39069BED0F8F",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C10",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C10_Equip_PAX_Airway_Oxygen_Backpack.png",
+    "SHA256": "27E336678A3805742F8B4D0662C9799BD6212792F611455D8D53DDF7325688F6",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C11",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C11_Equip_Trauma_Immobilisation.png",
+    "SHA256": "CBC948AB18868C90E668AF62BD40C49986F0EFFDE942B44444811214FBCEA62E",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "C12",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\04_Medical_Equipment\\FRT_C12_Equip_Stryker_STAIRPro_Chair.png",
+    "SHA256": "BCD8F45258AE91FC135C2E2875B6A8C2275F17ACAEB7FC8CD02F2D96E9C37E0F",
+    "Use": "Equipment appearance reference only",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D01",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D01_Ops_Station_Garage.png",
+    "SHA256": "B78A717988F80E2612CC35DD9631B7422FBBF99092A8482DC1E242DB71B081CB",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D02",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D02_Ops_Station_Afternoon.png",
+    "SHA256": "4E88512EEA7A08CA71946B3EB1D6B1F1B08FE0FD2159B8CDEEE1451B27DEF2EB",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D03",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D03_Ops_Departing_Lights_On.png",
+    "SHA256": "9ABD8261262C8CC3D34FFFB1A30542D14F66E734DBE6C4B34662FD3CF1C3EAE0",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D04",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D04_Ops_Frankfurt_Street_Normal.png",
+    "SHA256": "0EA1C3DF5F982E168DFE9504DAB9A7104D2361F98A24BA210CE4859478AF45B5",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D05",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D05_Ops_Urban_Response_Blue_Lights.png",
+    "SHA256": "4EF3231FE0864D72B085220A5CD711A98C9DD4D7EC84FB3C14213CE8C7DCD068",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D06",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D06_Ops_Hospital_Entrance.png",
+    "SHA256": "C305C01E214AD4925ABF7CF0A94960E123EBE23326416C65B4DEB051371682E6",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D07",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D07_Ops_Wet_Evening_Rain.png",
+    "SHA256": "FFEE64B10F7D6FDE11400E22E6616C8A741225E02F84B861F7CE30BC44CEFE81",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D08",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D08_Ops_Interior_Clinical_White.png",
+    "SHA256": "8A7E69B811AAF8A3D7C9515294C01FD7A7C30B98BD946CABB9484DD36DFC3277",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D09",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D09_Ops_Interior_Evening_Break.png",
+    "SHA256": "B363AED250E4FBB3F8F9EE52302A368129D1E9E631DCD2EAC83BA4615361FBD9",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "D10",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\05_Operational_States\\FRT_D10_Ops_Interior_Night_Response.png",
+    "SHA256": "F2B7327D81B7CAD1D6B48E1E1B746DFC11FEA04ECE3207DB68E5AE62AB5E0C1A",
+    "Use": "Preferred visual reference",
+    "Notes": "Reverse camera orientation master; not measured engineering geometry.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "E01",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E01_Scene_Station_Arrival.png",
+    "SHA256": "D2668791820F1514A79E180389DD84A7A9DC0CBE0872BCA9DE29C921183EFABC",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "E02",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E02_Scene_Walking_Toward_RTW.png",
+    "SHA256": "1343E76A6322F2010BDA9F386BF11601D62873A066C1C8D81FDACCC25B8D65CD",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "E03",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E03_Scene_Entering_Side_Door.png",
+    "SHA256": "860DF4049B209CA458B8A3255E899003D524F8D6E676B254B5BD1C00B9BB1B37",
+    "Use": "Restricted visual reference",
+    "Notes": "Original entry pose; use F03/F04 V32 for exterior and doorway geometry.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E04",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E04_Scene_Seated_PreShift_Pilot.png",
+    "SHA256": "2EF189E0B4D77E06D594C46AC4AFADC069E8EF3C0E48F4FCC7F72EBD52C9EF7B",
+    "Use": "Preferred visual reference",
+    "Notes": "Retained existing visual reference; not an engineering or clinical specification.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "E05",
+    "Version": "V29",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E05_Scene_Equipment_Inventory.png",
+    "SHA256": "4FBBA292F3BE9DB0271EA7A5E78EC84840EAE2095AC4280855488BF3F63BA77A",
+    "Use": "Preferred visual reference",
+    "Notes": "Inventory and geometry; minor hand scale and inactive monitor.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E06",
+    "Version": "V31",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E06_Scene_Clinical_Prep_PPE.png",
+    "SHA256": "BA1A94E97C733F3BFD17EC413A85A9D6EBF9D050FDD17A5BE9A61F995EE93D4C",
+    "Use": "Preferred visual reference",
+    "Notes": "Standard PPE: clear glasses and blue gloves; no mask or apron. Equipment controls approximate.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E07",
+    "Version": "V32",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E07_Scene_Stretcher_Deployment.png",
+    "SHA256": "5379C28EED82A59E564840E3E981D970ECA742F8F45C55E5687EFD1531BF3E5C",
+    "Use": "Restricted visual reference",
+    "Notes": "Fully deployed inspection state, not active unloading or a mechanical instruction.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E08",
+    "Version": "V32",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E08_Scene_Stretcher_Loading.png",
+    "SHA256": "F28877772F036F9CB31E8F9594C278C78CF927ECF6CF641F22AD7A16EF9BF8F3",
+    "Use": "Restricted visual reference",
+    "Notes": "Completed loading state; not active loading. Do not invent mechanisms.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E09",
+    "Version": "V30",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E09_Scene_Travelling_Restrained.png",
+    "SHA256": "10A98B2DC89AF0AACF9622C97F64C1B2DDE06FC53473B85DC007385427BBF906",
+    "Use": "Preferred visual reference",
+    "Notes": "Day transport, empty stretcher; Michael rearward side seat; doors outside frame.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E10",
+    "Version": "V30",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E10_Scene_Clinical_Discussion.png",
+    "SHA256": "6692EC7509B6135FEF0384BDE4E7AB5297AAA49CB69DB629C62ED7A294106E49",
+    "Use": "Preferred visual reference",
+    "Notes": "Clinical discussion composition; inactive monitor, equipment controls approximate.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E11",
+    "Version": "V29",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E11_Scene_PostHandover_Cleanup.png",
+    "SHA256": "C9F48B76F50F535989F31B49CC1C593A29595EC45F758CB51C11809AE99D27CE",
+    "Use": "Preferred visual reference",
+    "Notes": "Cleanup and restocking; minor details may vary.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E12",
+    "Version": "V30",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E12_Scene_Warm_Afternoon_Break.png",
+    "SHA256": "E84776D4D62A61558D660AEFCC78B2DA8D890F2487E374A4F69161B34B6D0E1C",
+    "Use": "Preferred visual reference",
+    "Notes": "Parked afternoon conversation; uncross legs before movement.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E13",
+    "Version": "V29",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E13_Scene_Evening_Break_Closed.png",
+    "SHA256": "A628935D4B03B88D3C75CC72C309D38B4A09D3F08FFE8F526657D53A4489A1FF",
+    "Use": "Preferred visual reference",
+    "Notes": "Evening wide geometry; check seat assignment and accessory continuity.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "E14",
+    "Version": "V30",
+    "RelativePath": "01_Main_64\\06_Character_Integration\\FRT_E14_Scene_Close_Conversation.png",
+    "SHA256": "1D83D7AB433997BC492FAF05C954231ECAD42ABE9EB0B999E79E3F7A1B56E5F3",
+    "Use": "Restricted visual reference",
+    "Notes": "Face and mood close-up; seat mounts and hands outside frame.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "F01",
+    "Version": "V31",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F01_Trans_Pair1_RearDoors_Closed.png",
+    "SHA256": "2C4E60AF952B0E1ED28094496AE6886A63EB97FFFCC356C9096E2DCBA1528430",
+    "Use": "Preferred visual reference",
+    "Notes": "Straight rear closed-door anchor; paired only with V31 F02.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "F02",
+    "Version": "V31",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F02_Trans_Pair1_RearDoors_Open.png",
+    "SHA256": "540DE6D615AE72D82C71469D0DA54387C3F907A056FC649D80875A6845F975EA",
+    "Use": "Preferred visual reference",
+    "Notes": "Straight rear open-door anchor; paired with V31 F01.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "F03",
+    "Version": "V32",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F03_Trans_Pair2_SideDoor_Outside.png",
+    "SHA256": "6A066D92F5BE77251E645473569321DBFE1B3D998988FF9463F7BF68364F643B",
+    "Use": "Preferred visual reference",
+    "Notes": "Side-door start; upper decal locally composited; approximate real livery.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "F04",
+    "Version": "V32",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F04_Trans_Pair2_SideDoor_Inside.png",
+    "SHA256": "7F249EB9F349A0433ECC9454381DAD23C80A950704B29493C964490F902FEC8B",
+    "Use": "Preferred visual reference",
+    "Notes": "Side-door end; paired only with V32 F03; cabinet numbers may drift.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "F05",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F05_Trans_Pair3_Stretcher_Docked.png",
+    "SHA256": "9560E9102846286E299E1D161AB77E08B51E5ED539E18147C7BEFDAD88A99402",
+    "Use": "Preferred visual reference",
+    "Notes": "Corrected straight rear docked anchor; preserve geometry.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "F06",
+    "Version": "Original",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F06_Trans_Pair3_Stretcher_At_Loading.png",
+    "SHA256": "1A8D593C745A8E283FBC1767BB5956CAD4F219CDFEC1FD435EB89FA20746F83F",
+    "Use": "Restricted visual reference",
+    "Notes": "Corrected threshold anchor; wheel support and hand contact not mechanically verified.",
+    "Integrity": "Original generation log hash matched"
+  },
+  {
+    "ID": "F07",
+    "Version": "V29",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F07_Trans_Pair4_HairRelease_Before.png",
+    "SHA256": "F43869498EFC2461C792AEACA4B9CE743188CCB344AAD05B9B40225459EBD72D",
+    "Use": "Preferred visual reference",
+    "Notes": "Hair transition start; correct reverse layout; check Michael stethoscope and seat mount.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "F08",
+    "Version": "V29",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F08_Trans_Pair4_HairRelease_After.png",
+    "SHA256": "AF32F7955D6EB5356A0FC0600A2202B6D108A389FCCC6E6AD91C4EB16306D030",
+    "Use": "Preferred visual reference",
+    "Notes": "Matched hair release; inherit F07 restrictions.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "F09",
+    "Version": "V29",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F09_Trans_Pair5_Jackets_Open.png",
+    "SHA256": "AE485F51BA3018375A50AA7C212B05AF9DDA744C3B440F98D6362A5729E3E1B9",
+    "Use": "Preferred visual reference",
+    "Notes": "Jackets open; check stair-chair position and accessories.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "F10",
+    "Version": "V29",
+    "RelativePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F10_Trans_Pair5_Jackets_Removed.png",
+    "SHA256": "51DDB529DD8B315528160050BB43F92E92097E139F453A9E538B890159ACFD63",
+    "Use": "Preferred visual reference",
+    "Notes": "Matched jacket removal; establish where radios and jackets are stowed.",
+    "Integrity": "Exact reviewed ZIP hash matched"
+  },
+  {
+    "ID": "CORR_Liv_L01_Clean_Ungloved",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\CORR_Liv_L01_Clean_Ungloved.webp",
+    "SHA256": "A226693EFE013DD97362688686EB01E12783EED7960376C687FC6848F5C5A493",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "CORR_Liv_L05_Before_Hair_Release_Clean",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\CORR_Liv_L05_Before_Hair_Release_Clean.webp",
+    "SHA256": "B37518A706FD414B003DA65815A11789BE13071470D99F8F98CB5AA8A872D163",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "CORR_Liv_L06_After_Hair_Release_Clean",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\CORR_Liv_L06_After_Hair_Release_Clean.webp",
+    "SHA256": "E21673DE06CC6CA1204BF5BD367C2EFCAC57C672F379EE45D108FB40E38AB5AC",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "CORR_Liv_L08_Jacket_Gone_Clean",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\CORR_Liv_L08_Jacket_Gone_Clean.webp",
+    "SHA256": "F82068C033C48B99D8039F3753DDE71A1CF12CC8B8E04CC659BFC8C8A79CD782",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "CORR_Michael_M01_Clean_Ungloved",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\CORR_Michael_M01_Clean_Ungloved.webp",
+    "SHA256": "4505582EBDEC9B9BD47683EDD0E67CD36B0CCDE08C1BFA7612FCE21530777CB1",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "CORR_Michael_M05_Open_Jacket_Clean",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\CORR_Michael_M05_Open_Jacket_Clean.webp",
+    "SHA256": "E08CFA1F7AFA37AE726C33B9A2FF1022F29EE6C58B6858EDBC604F45CFDB878F",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "JOINT_PPE_01_Clinical_Configurations",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\JOINT_PPE_01_Clinical_Configurations.webp",
+    "SHA256": "B0B37426643E5E4914DF639C595E7D63430390965BF34D0229D6820D933CEB51",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "JOINT_Scale_01_Professional_Uniform",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\JOINT_Scale_01_Professional_Uniform.webp",
+    "SHA256": "F39E38D21EB24611F1047CBB3771D6788F224383E8395FB758F47C77AA3571AB",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "JOINT_Scale_02_Clean_White_TShirts",
+    "Version": "Curated package",
+    "RelativePath": "02_Supplementary\\01_Characters\\JOINT_Scale_02_Clean_White_TShirts.webp",
+    "SHA256": "A5961709C0D8068F9839F33C1BCD2D22F8467E4D0890B270D6BA2FF1CC71E498",
+    "Use": "Character appearance only",
+    "Notes": "Identity, wardrobe, hair or PPE state only; never override vehicle geometry.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "REVIEWED_Kartsana_TG1000",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\REVIEWED_Kartsana_TG1000.jpg",
+    "SHA256": "56A6CD18509F6C78A7D81F7661513F7D7908836D988805555CF3896BAB46CA09",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "REVIEWED_Corpuls_C3",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\REVIEWED_Corpuls_C3.jpg",
+    "SHA256": "5C7C9994D7DDEB6C65F93C2242D3DEC9F2B530DEA435FCCF1E50EF37830DA080",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "REVIEWED_Accuvac_Rescue",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\REVIEWED_Accuvac_Rescue.jpg",
+    "SHA256": "17FE313A8703029A43803081C5DBD60645B459172DFD996D7569FA1D99F583EF",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "REVIEWED_Medumat_Standard",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\REVIEWED_Medumat_Standard.jpg",
+    "SHA256": "D18D38CF453B8A05142156D39C212631829AFEA20E1511AA483909E9F61D0D8B",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "REVIEWED_PAX_Circulation",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\REVIEWED_PAX_Circulation.jpg",
+    "SHA256": "A80B9C463D93C10ABE6A74AF5A5D944BD358E25E449D2377BFB5CEC90FFD121E",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "REVIEWED_PAX_Airway",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\REVIEWED_PAX_Airway.jpg",
+    "SHA256": "02702942F16E93C5562D06C867FE249EDE539581B9DF0DAD04BB4570F92BCD7F",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "REVIEWED_Stryker_STAIRPro",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\REVIEWED_Stryker_STAIRPro.jpg",
+    "SHA256": "576362C4236F5BB8A3A0A0DD8471793414CEAEC050CCB15BB56953CB89A1BEA1",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "FAHRTEC_INTERIOR_REVIEWED",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\FAHRTEC_INTERIOR_REVIEWED.jpg",
+    "SHA256": "76314DB168AEAA3D923A0655676D608623EB7588AFA20CF81E619EB6F78327B1",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "REVIEWED_Sprinter_VS30_Cab",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\REVIEWED_Sprinter_VS30_Cab.jpg",
+    "SHA256": "CF0A3E7C2BA7A7706C860CB75356F2EA12EE3143070315199EF18AF5358F3D85",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "Frankfurt_Fahrtec_Official_Rear",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\Frankfurt_Fahrtec_Official_Rear.jpg",
+    "SHA256": "5D82DB588768203890EBB1CE2D289771660158D86A0459C23C07F306AEC798A0",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "DRK_Frankfurt_NKTW_Rear_Reference",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\DRK_Frankfurt_NKTW_Rear_Reference.jpg",
+    "SHA256": "B219C72FEF0FE5DC8B4F11C4206E4CD9856ACAC7C7F01B4A029E173D49F6F619",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "maxresdefault",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\maxresdefault.webp",
+    "SHA256": "5A2772D83ABA9FAE60FB06D3A2005718C7C201E45EC549BE682BB1DE05F4E2AC",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "csm__R2A8706_SophieSchueler_6e0e9ba1d8",
+    "Version": "Reviewed package",
+    "RelativePath": "02_Supplementary\\02_Real_Equipment_and_Vehicle\\csm__R2A8706_SophieSchueler_6e0e9ba1d8.webp",
+    "SHA256": "AC9B8D91D89692EA511556480950273C6047D94547988A5D0FA68680EA5F7E90",
+    "Use": "Appearance and comparison reference",
+    "Notes": "Comparable vehicles can differ; do not override canonical fictional layout without review.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "EXPR_Michael_01_Master",
+    "Version": "Continuity Corrections V1",
+    "RelativePath": "02_Supplementary\\03_Expressions\\EXPR_Michael_01_Master.png",
+    "SHA256": "5DD2A0E3DEF3BB627732C651738D40B29E3EF025EB3BA97224A0F861D3D0F0D9",
+    "Use": "Expression reference only",
+    "Notes": "Use facial expression style, not sheet layout or scene composition.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "EXPR_Liv_01_Master",
+    "Version": "Continuity Corrections V1",
+    "RelativePath": "02_Supplementary\\03_Expressions\\EXPR_Liv_01_Master.png",
+    "SHA256": "F0221C693614609B7051C48500C7A4220C0649A0E132A1B1D89F0666FB90B2FA",
+    "Use": "Expression reference only",
+    "Notes": "Use facial expression style, not sheet layout or scene composition.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X01",
+    "Version": "Night expansion",
+    "RelativePath": "02_Supplementary\\04_Night_Anchors\\X01.png",
+    "SHA256": "6793CD00FCA1EB5C87BC1DE6A1E4D33E48366C7E40F5BEF31A345DCC99ACC595",
+    "Use": "Night scene reference",
+    "Notes": "Fictional narrative; keep patient attention and consequences explicit. Lighting/seat/monitor details are visual references only.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X02",
+    "Version": "Night expansion",
+    "RelativePath": "02_Supplementary\\04_Night_Anchors\\X02.png",
+    "SHA256": "AE3BD7D842D55FB3A63F25F1C7D200F999E188B9937546AEC7C2BE6AED0946D3",
+    "Use": "Night scene reference",
+    "Notes": "Fictional narrative; keep patient attention and consequences explicit. Lighting/seat/monitor details are visual references only.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X03",
+    "Version": "Night expansion",
+    "RelativePath": "02_Supplementary\\04_Night_Anchors\\X03.png",
+    "SHA256": "A40D139CC25536983CCE0759442DC6CA7A7550B6773D2E3C646122E467A3E206",
+    "Use": "Night scene reference",
+    "Notes": "Fictional narrative; keep patient attention and consequences explicit. Lighting/seat/monitor details are visual references only.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X04",
+    "Version": "Night expansion",
+    "RelativePath": "02_Supplementary\\04_Night_Anchors\\X04.png",
+    "SHA256": "8DB263E216B57FF7C8CCD1A1BA6C24E9AB85FC7CDBB4799407996F17EC183A92",
+    "Use": "Night scene reference",
+    "Notes": "Fictional narrative; keep patient attention and consequences explicit. Lighting/seat/monitor details are visual references only.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05",
+    "Version": "Night expansion",
+    "RelativePath": "02_Supplementary\\04_Night_Anchors\\X05.png",
+    "SHA256": "2E788DC9F967E7C977414D6253666D33DF896CA2CF1D02A50598CBA823596C48",
+    "Use": "Night scene reference",
+    "Notes": "Fictional narrative; keep patient attention and consequences explicit. Lighting/seat/monitor details are visual references only.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X06",
+    "Version": "Night expansion",
+    "RelativePath": "02_Supplementary\\04_Night_Anchors\\X06.png",
+    "SHA256": "B2E07C1C55D7C75E395EE3612461F26C5317C7920630F2F124F7B4F1F31B377A",
+    "Use": "Night scene reference",
+    "Notes": "Fictional narrative; keep patient attention and consequences explicit. Lighting/seat/monitor details are visual references only.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X07",
+    "Version": "Night expansion",
+    "RelativePath": "02_Supplementary\\04_Night_Anchors\\X07.png",
+    "SHA256": "FE1F9551430E6C6FFF2313DF7D57EA5F6E614177F21476B77F968BB383F827C8",
+    "Use": "Night scene reference",
+    "Notes": "Fictional narrative; keep patient attention and consequences explicit. Lighting/seat/monitor details are visual references only.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05P",
+    "Version": "Night subtests V6",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05P_01_Subtle_Flirting.png",
+    "SHA256": "EA87788DA44F575BF4744F3326E86E45917E7745F77986AD578DFFA2A0A6A2D0",
+    "Use": "Restricted pose or expression candidate",
+    "Notes": "Not a geometry master. Check seat angles, hand contact and patient response before shot use.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05Q",
+    "Version": "Night subtests V6",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05Q_02_Confident_Teasing.png",
+    "SHA256": "12E5A5276AB99435B91838A791538574A41A3DFED8791568FF0FB5ADB0CAC1CA",
+    "Use": "Restricted pose or expression candidate",
+    "Notes": "Not a geometry master. Check seat angles, hand contact and patient response before shot use.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05R",
+    "Version": "Night subtests V6",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05R_03_Corrected_Hand_Holding.png",
+    "SHA256": "3596BF76AF15088CE3D0D8488222C68352B53E3100425E92D7BB83F07621C5DC",
+    "Use": "Restricted pose or expression candidate",
+    "Notes": "Not a geometry master. Check seat angles, hand contact and patient response before shot use.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05S",
+    "Version": "Night subtests V6",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05S_04_Whispered_Conversation.png",
+    "SHA256": "EAB823CFFEDBEC314AE266BAC0B98ECB2F8A5219480FE346A468030D90FB5CFE",
+    "Use": "Restricted pose or expression candidate",
+    "Notes": "Not a geometry master. Check seat angles, hand contact and patient response before shot use.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05T",
+    "Version": "Night subtests V6",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05T_05_Corrected_Bold_Affection.png",
+    "SHA256": "A9530D30E687ACD86294A8AFC987ECEA46FA69BD6B06C5B636A5EF2CBD83C360",
+    "Use": "Restricted pose or expression candidate",
+    "Notes": "Not a geometry master. Check seat angles, hand contact and patient response before shot use.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05U",
+    "Version": "Night subtests V6",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05U_06_Affectionate_Forehead_Contact.png",
+    "SHA256": "82BD61DCA396DA912942ADFD766105A28C3CBA9278C5DF4A05D36DC94FAED7F2",
+    "Use": "Restricted pose or expression candidate",
+    "Notes": "Not a geometry master. Check seat angles, hand contact and patient response before shot use.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05V",
+    "Version": "Night subtests V6",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05V_07_Natural_Mutual_Kiss.png",
+    "SHA256": "CBABB6921C06802FC95E6BCFF3200DE7B6F7B3B8ED8A7F6BCF64C2C94F933B81",
+    "Use": "Restricted pose or expression candidate",
+    "Notes": "Not a geometry master. Check seat angles, hand contact and patient response before shot use.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05W",
+    "Version": "Night subtests V6",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05W_08_Caught_And_Interrupted.png",
+    "SHA256": "298B2F761C61FE2CD3E107E5B0A69D08399B1C507C84FBA270861EC59B434DA4",
+    "Use": "Restricted pose or expression candidate",
+    "Notes": "Not a geometry master. Check seat angles, hand contact and patient response before shot use.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "X05M",
+    "Version": "Night subtests V5",
+    "RelativePath": "02_Supplementary\\05_Night_Variants_Restricted\\X05M_01_Sleeping_Patient_Reference.png",
+    "SHA256": "D11ABD036F3A8BB422633AE7D01AAC21245A26A15EC706E086BB18087767CCEF",
+    "Use": "Restricted patient-state candidate",
+    "Notes": "Natural sleep reference only; maintain clinically appropriate monitoring.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "GEO_ambulance_blockout",
+    "Version": "V30 blockout",
+    "RelativePath": "02_Supplementary\\06_Geometry\\ambulance_blockout.obj",
+    "SHA256": "879B902A793EE4F529393ADE8D3AD245ACF3EA0D7F09636573976B8CC8BA5B12",
+    "Use": "Conceptual spatial guide",
+    "Notes": "Approximate dimensions; not measured vehicle or equipment engineering.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "GEO_closed_transport",
+    "Version": "V30 blockout",
+    "RelativePath": "02_Supplementary\\06_Geometry\\closed_transport.png",
+    "SHA256": "86CB74B2964796E2807D468BA64B6EA2520863AEA1368D8005024D97761FC73E",
+    "Use": "Conceptual spatial guide",
+    "Notes": "Approximate dimensions; not measured vehicle or equipment engineering.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "GEO_rear_deployed",
+    "Version": "V30 blockout",
+    "RelativePath": "02_Supplementary\\06_Geometry\\rear_deployed.png",
+    "SHA256": "50089D3728E172F7391C6E96FE089AC8751FB369053A659B9FBA936A6AFAD65E",
+    "Use": "Conceptual spatial guide",
+    "Notes": "Approximate dimensions; not measured vehicle or equipment engineering.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "GEO_rear_loading",
+    "Version": "V30 blockout",
+    "RelativePath": "02_Supplementary\\06_Geometry\\rear_loading.png",
+    "SHA256": "0C10B208EEDAD5A3707D3E72503B4C95219343D64AE48E65A887B7A327657E8A",
+    "Use": "Conceptual spatial guide",
+    "Notes": "Approximate dimensions; not measured vehicle or equipment engineering.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "GEO_rear_open",
+    "Version": "V30 blockout",
+    "RelativePath": "02_Supplementary\\06_Geometry\\rear_open.png",
+    "SHA256": "020369B7E25A661F307173059EF2B741159BE953F1D7B29AAC4E14BA629DDF1D",
+    "Use": "Conceptual spatial guide",
+    "Notes": "Approximate dimensions; not measured vehicle or equipment engineering.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "GEO_reverse_interior",
+    "Version": "V30 blockout",
+    "RelativePath": "02_Supplementary\\06_Geometry\\reverse_interior.png",
+    "SHA256": "9855E49614C3E14CCB5C68CA9CD6D5E104D277FE3FC32104C343AC57C8F4CCD2",
+    "Use": "Conceptual spatial guide",
+    "Notes": "Approximate dimensions; not measured vehicle or equipment engineering.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "GEO_side_cutaway",
+    "Version": "V30 blockout",
+    "RelativePath": "02_Supplementary\\06_Geometry\\side_cutaway.png",
+    "SHA256": "80F3C3F3714BDD9F012DAE831D2F10E8EDBFB117BB3D06902D3AFAE1416BB187",
+    "Use": "Conceptual spatial guide",
+    "Notes": "Approximate dimensions; not measured vehicle or equipment engineering.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "GEO_side_entry",
+    "Version": "V30 blockout",
+    "RelativePath": "02_Supplementary\\06_Geometry\\side_entry.png",
+    "SHA256": "6314A8ADBA468B2CBAE8F3F67280337BF6B44139DA9D18E7096CABD1C65383A0",
+    "Use": "Conceptual spatial guide",
+    "Notes": "Approximate dimensions; not measured vehicle or equipment engineering.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "E07_V31",
+    "Version": "V31",
+    "RelativePath": "02_Supplementary\\07_Alternates_Restricted\\FRT_E07_Scene_Stretcher_Deployment.png",
+    "SHA256": "BA2EC0C1644AF66FB5689D144B76B3B9FBFAC92AE97BA127597EECA2BFBF4ABD",
+    "Use": "Restricted movement concept",
+    "Notes": "Earlier handling posture; mechanical contact and footing unverified. Primary V32 remains preferred.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "E08_V31",
+    "Version": "V31",
+    "RelativePath": "02_Supplementary\\07_Alternates_Restricted\\FRT_E08_Scene_Stretcher_Loading.png",
+    "SHA256": "647E40407CE533431291542C65B568D67717BC16161BC5747F5229A321490C62",
+    "Use": "Restricted movement concept",
+    "Notes": "Earlier handling posture; mechanical contact and footing unverified. Primary V32 remains preferred.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  },
+  {
+    "ID": "E06_V30",
+    "Version": "V30",
+    "RelativePath": "02_Supplementary\\07_Alternates_Restricted\\FRT_E06_Scene_Clinical_Prep_PPE.png",
+    "SHA256": "213C1B6AC7FE615C988C1A8F26B845B6E27C17F4D236D3B848E839ABA3CA92BE",
+    "Use": "Alternate enhanced PPE only",
+    "Notes": "Masks/apron intentionally outside the standard PPE sequence; not the default.",
+    "Integrity": "Source SHA256 captured; visual restrictions apply"
+  }
+]

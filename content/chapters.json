@@ -1,0 +1,3135 @@
+[
+  {
+    "id": "01",
+    "title": "You're stuck with me",
+    "clock": "13:45",
+    "targetMinutes": 4,
+    "scenes": [
+      {
+        "id": "01.01",
+        "title": "Station arrival",
+        "description": "A crisp autumn afternoon. Liv waits beside F-RK 9202.",
+        "asset": "E01",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Oh god."
+          },
+          {
+            "speaker": "Michael",
+            "text": "Whattt?"
+          },
+          {
+            "speaker": "Liv",
+            "text": "They gave me the tea boy."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "You could at least pretend ur happy to see meee.",
+              "event": "tea_boy"
+            },
+            {
+              "id": "c2",
+              "text": "And they gave me the professional RV crasher.",
+              "event": "rv_crasher"
+            },
+            {
+              "id": "c3",
+              "text": "Guten Morgen, Princess Ego."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "U wish."
+            },
+            {
+              "id": "c2",
+              "text": "Its afternoon u idiot."
+            },
+            {
+              "id": "c3",
+              "text": "At least ur early."
+            }
+          ]
+        }
+      },
+      {
+        "id": "01.02",
+        "title": "Who's in charge?",
+        "description": "They walk towards the ambulance.",
+        "asset": "E02",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "U actually know anything about this job?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Enough to know ur gonna bully me."
+            },
+            {
+              "id": "c2",
+              "text": "Teach me a few things."
+            },
+            {
+              "id": "c3",
+              "text": "Obviously. Im basically German."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets start simple."
+            },
+            {
+              "id": "c2",
+              "text": "Say something German then."
+            },
+            {
+              "id": "c3",
+              "text": "Dont get over urself."
+            }
+          ]
+        }
+      },
+      {
+        "id": "01.03",
+        "title": "Vehicle reveal",
+        "description": "Rear doors open; equipment and seats remain in their fixed positions.",
+        "asset": "F02",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Okayyy thats actually quite nice."
+          },
+          {
+            "speaker": "Liv",
+            "text": "Better than ur British ones."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "DONT START."
+            },
+            {
+              "id": "c2",
+              "text": "Fair enough."
+            },
+            {
+              "id": "c3",
+              "text": "Show me around?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ofc."
+            },
+            {
+              "id": "c2",
+              "text": "Look at this."
+            },
+            {
+              "id": "c3",
+              "text": "Thought so."
+            }
+          ]
+        }
+      },
+      {
+        "id": "01.04",
+        "title": "Side door",
+        "description": "The pair enter the parked vehicle.",
+        "asset": "F04",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Moveee. Thats my seat."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Is ur name written on it?"
+            },
+            {
+              "id": "c2",
+              "text": "Fineeee."
+            },
+            {
+              "id": "c3",
+              "text": "After you."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "It should be."
+            },
+            {
+              "id": "c2",
+              "text": "Thank u."
+            },
+            {
+              "id": "c3",
+              "text": "Other seat, tea boy."
+            }
+          ]
+        }
+      },
+      {
+        "id": "01.05",
+        "title": "Shift status",
+        "description": "The supporting crew member confirms the vehicle is available for checks.",
+        "asset": "E04",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Right. Checks first."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Yes boss."
+            },
+            {
+              "id": "c2",
+              "text": "Lets gooo."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Dont call me that."
+            },
+            {
+              "id": "c2",
+              "text": "Good."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "02",
+    "title": "Questionable qualifications",
+    "clock": "14:00",
+    "targetMinutes": 5,
+    "scenes": [
+      {
+        "id": "02.01",
+        "title": "Monitor challenge",
+        "description": "Identify the ECG monitoring device.",
+        "asset": "C01",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Which one monitors the ECG?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Already know this one."
+            },
+            {
+              "id": "c2",
+              "text": "Gimme a sec."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Show me."
+            },
+            {
+              "id": "c2",
+              "text": "No pressure."
+            }
+          ]
+        },
+        "tasks": [
+          "monitor_check"
+        ]
+      },
+      {
+        "id": "02.02",
+        "title": "Connection status",
+        "description": "A simulated readiness indicator needs checking. No real device repair.",
+        "asset": "E10",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "IT person, remember?"
+          },
+          {
+            "speaker": "Liv",
+            "text": "U fixed Minecraft once calm down."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Still counts."
+            },
+            {
+              "id": "c2",
+              "text": "Fineeee."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Check it then."
+            },
+            {
+              "id": "c2",
+              "text": "Need a hand?"
+            }
+          ]
+        },
+        "tasks": [
+          "connection_check"
+        ]
+      },
+      {
+        "id": "02.03",
+        "title": "Supplies",
+        "description": "Check the inventory and flag missing supplies.",
+        "asset": "E05",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Ill do this side. U do that one."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "On it."
+            },
+            {
+              "id": "c2",
+              "text": "Race u."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "No races."
+            },
+            {
+              "id": "c2",
+              "text": "Deal."
+            }
+          ]
+        },
+        "tasks": [
+          "supply_check",
+          "restock"
+        ]
+      },
+      {
+        "id": "02.04",
+        "title": "Knowledge competition",
+        "description": "Optional revision callback, no clinical qualifications awarded.",
+        "asset": "E10",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "One more question."
+          },
+          {
+            "speaker": "Liv",
+            "text": "If its IgM again ima cry."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "IGM!!",
+              "event": "igm"
+            },
+            {
+              "id": "c2",
+              "text": "Okay okay, different topic."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "NOOOO."
+            },
+            {
+              "id": "c2",
+              "text": "Ur so mature."
+            },
+            {
+              "id": "c3",
+              "text": "Try me."
+            }
+          ]
+        }
+      },
+      {
+        "id": "02.05",
+        "title": "PPE readiness",
+        "description": "Check protective supplies before leaving.",
+        "asset": "E06",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Ready?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Nearly."
+            },
+            {
+              "id": "c2",
+              "text": "Yep."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Double check."
+            },
+            {
+              "id": "c2",
+              "text": "Good."
+            }
+          ]
+        },
+        "tasks": [
+          "ppe_check"
+        ]
+      },
+      {
+        "id": "02.06",
+        "title": "Ready for dispatch",
+        "description": "Both confirm preparation.",
+        "asset": "B01",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Soooo when do I get promoted?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Today?"
+            },
+            {
+              "id": "c2",
+              "text": "Next year?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Never."
+            },
+            {
+              "id": "c2",
+              "text": "After u pass checks."
+            }
+          ]
+        }
+      },
+      {
+        "id": "02.07",
+        "title": "First call",
+        "description": "Radio notification interrupts the conversation.",
+        "asset": "D01",
+        "dialogue": [
+          {
+            "speaker": "Leitstelle",
+            "text": "Sturz in Wohnung. Männlicher Patient, 74 Jahre, ansprechbar.",
+            "translation": "Fall at home. Male patient, 74, responsive."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Here we gooo."
+            },
+            {
+              "id": "c2",
+              "text": "Review dispatch."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Dont sound too excited."
+            },
+            {
+              "id": "c2",
+              "text": "Lets go."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "03",
+    "title": "The first patient",
+    "clock": "14:27",
+    "targetMinutes": 8,
+    "scenes": [
+      {
+        "id": "03.01",
+        "title": "Responding",
+        "description": "Cinematic city journey, review the call.",
+        "asset": "A01",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "First patient of the dayyy."
+          },
+          {
+            "speaker": "Liv",
+            "text": "Dont jinx it."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Review the details."
+            },
+            {
+              "id": "c2",
+              "text": "Im ready."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets see."
+            },
+            {
+              "id": "c2",
+              "text": "Get the kit ready."
+            }
+          ]
+        }
+      },
+      {
+        "id": "03.02",
+        "title": "Arrival",
+        "description": "Apartment exterior and concerned neighbour; new scene art required.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Neighbour",
+            "text": "Gott sei Dank, dass Sie da sind.",
+            "translation": "Thank goodness you are here."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Bring the monitor."
+            },
+            {
+              "id": "c2",
+              "text": "Ask about access."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Speak to the neighbour."
+            },
+            {
+              "id": "c2",
+              "text": "Confirm access."
+            }
+          ]
+        },
+        "caseStart": "fall",
+        "tasks": [
+          "scene_check",
+          "equipment_ready"
+        ]
+      },
+      {
+        "id": "03.03",
+        "title": "Meet Herr Weber",
+        "description": "Older patient on the living-room floor.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Herr Weber",
+            "text": "Das ist mir wirklich peinlich.",
+            "translation": "This is really embarrassing."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Introduce yourself."
+            },
+            {
+              "id": "c2",
+              "text": "Ask what happened."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Reassure him."
+            },
+            {
+              "id": "c2",
+              "text": "Start assessment."
+            }
+          ]
+        },
+        "tasks": [
+          "history",
+          "assessment"
+        ]
+      },
+      {
+        "id": "03.04",
+        "title": "Initial assessment",
+        "description": "Divide history, assessment and observation work.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Can u get the observations?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Already on ittt."
+            },
+            {
+              "id": "c2",
+              "text": "What have u found?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ill check the injury."
+            },
+            {
+              "id": "c2",
+              "text": "Tell me when ur ready."
+            }
+          ]
+        },
+        "tasks": [
+          "measure",
+          "assessment"
+        ]
+      },
+      {
+        "id": "03.05",
+        "title": "Before the fall",
+        "description": "Discover the symptoms preceding the injury.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Herr Weber",
+            "text": "Mir war vorher schwindelig.",
+            "translation": "I felt dizzy beforehand."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Hang on, before the fall?"
+            },
+            {
+              "id": "c2",
+              "text": "Tell Liv what he said."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ask for more detail."
+            },
+            {
+              "id": "c2",
+              "text": "Review observations."
+            }
+          ]
+        },
+        "tasks": [
+          "history",
+          "share_findings"
+        ]
+      },
+      {
+        "id": "03.06",
+        "title": "Patient conversation",
+        "description": "The patient asks about the crew.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Herr Weber",
+            "text": "Arbeiten Sie beide immer zusammen?",
+            "translation": "Do you two always work together?"
+          },
+          {
+            "speaker": "Liv",
+            "text": "Heute leider schon."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "OI."
+            },
+            {
+              "id": "c2",
+              "text": "Im the favourite colleague."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Unfortunately."
+            },
+            {
+              "id": "c2",
+              "text": "Hes not that bad."
+            }
+          ]
+        },
+        "tasks": [
+          "reassess"
+        ]
+      },
+      {
+        "id": "03.07",
+        "title": "Clinical plan",
+        "description": "Review findings and agree a supervised plan.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "What have we got so far?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Share the history."
+            },
+            {
+              "id": "c2",
+              "text": "Raise a concern."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Review findings."
+            },
+            {
+              "id": "c2",
+              "text": "Ask for a repeat check."
+            }
+          ]
+        },
+        "tasks": [
+          "share_findings",
+          "lead_review"
+        ]
+      },
+      {
+        "id": "03.08",
+        "title": "Moving the patient",
+        "description": "Coordinate safe transfer; image is a static reference only.",
+        "asset": "E07",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "This isnt RV Cooked."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "I KNOWWW."
+            },
+            {
+              "id": "c2",
+              "text": "Ready when u are."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Good."
+            },
+            {
+              "id": "c2",
+              "text": "Lets coordinate."
+            }
+          ]
+        },
+        "tasks": [
+          "movement_plan"
+        ]
+      },
+      {
+        "id": "03.09",
+        "title": "Transport",
+        "description": "Continue observations during travel.",
+        "asset": "E09",
+        "dialogue": [
+          {
+            "speaker": "Herr Weber",
+            "text": "Danke für Ihre Hilfe.",
+            "translation": "Thank you for your help."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Alles gut?"
+            },
+            {
+              "id": "c2",
+              "text": "Check the monitor."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Keep him comfortable."
+            },
+            {
+              "id": "c2",
+              "text": "Repeat observations."
+            }
+          ]
+        },
+        "tasks": [
+          "reassess"
+        ]
+      },
+      {
+        "id": "03.10",
+        "title": "Hospital handover",
+        "description": "Provide the recorded information to hospital staff.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Ready to give the handover?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ill do it."
+            },
+            {
+              "id": "c2",
+              "text": "Help me with it?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Go on."
+            },
+            {
+              "id": "c2",
+              "text": "Ill fill in anything missing."
+            }
+          ]
+        },
+        "tasks": [
+          "handover"
+        ],
+        "caseEnd": true
+      }
+    ]
+  },
+  {
+    "id": "04",
+    "title": "Not completely useless",
+    "clock": "15:25",
+    "targetMinutes": 4,
+    "scenes": [
+      {
+        "id": "04.01",
+        "title": "Back at the ambulance",
+        "description": "The empty stretcher is back inside.",
+        "asset": "F05",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Well. How do u think that went?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Not too bad?"
+            },
+            {
+              "id": "c2",
+              "text": "A lot to learn."
+            },
+            {
+              "id": "c3",
+              "text": "Was that nearly a compliment?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "U did good."
+            },
+            {
+              "id": "c2",
+              "text": "We can improve a few things."
+            },
+            {
+              "id": "c3",
+              "text": "Dont ruin it."
+            }
+          ]
+        }
+      },
+      {
+        "id": "04.02",
+        "title": "Cleanup",
+        "description": "Restore used supplies and readiness.",
+        "asset": "E11",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Lets get cleaned up."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "On it."
+            },
+            {
+              "id": "c2",
+              "text": "Ill do the equipment."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ill do the supplies."
+            },
+            {
+              "id": "c2",
+              "text": "Thanks."
+            }
+          ]
+        },
+        "tasks": [
+          "restock"
+        ]
+      },
+      {
+        "id": "04.03",
+        "title": "Feedback",
+        "description": "The pair exchange feedback.",
+        "asset": "E10",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Soooo out of ten?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Be niceee."
+            },
+            {
+              "id": "c2",
+              "text": "Actually tell me what to improve."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "3."
+            },
+            {
+              "id": "c2",
+              "text": "Fine, 4."
+            },
+            {
+              "id": "c3",
+              "text": "Lets talk about the assessment."
+            }
+          ]
+        }
+      },
+      {
+        "id": "04.04",
+        "title": "Delegation",
+        "description": "Liv determines responsibilities within the supervised role.",
+        "asset": "E10",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "U can take a bit more responsibility next time."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Sounds good."
+            },
+            {
+              "id": "c2",
+              "text": "Help me if I get stuck."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ofc."
+            },
+            {
+              "id": "c2",
+              "text": "We work together."
+            }
+          ]
+        }
+      },
+      {
+        "id": "04.05",
+        "title": "Back in service",
+        "description": "A quiet interval follows.",
+        "asset": "E12",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Coffee?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Tea for me."
+            },
+            {
+              "id": "c2",
+              "text": "Lets gooo."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "YES."
+            },
+            {
+              "id": "c2",
+              "text": "Finally."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "05",
+    "title": "You’re very distracting",
+    "clock": "16:35",
+    "targetMinutes": 7,
+    "scenes": [
+      {
+        "id": "05.01",
+        "title": "Break",
+        "description": "Parked vehicle, no patient, warmer sunlight.",
+        "asset": "E12",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Working with u is exhausting."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "And here I was gonna get u a drink."
+            },
+            {
+              "id": "c2",
+              "text": "Rudeee."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Get it anyway."
+            },
+            {
+              "id": "c2",
+              "text": "Ill get yours too."
+            }
+          ]
+        }
+      },
+      {
+        "id": "05.02",
+        "title": "Revision callback",
+        "description": "The medical quiz becomes a silly conversation.",
+        "asset": "E14",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "IgM or IgG?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "NOT AGAINNN.",
+              "event": "igm"
+            },
+            {
+              "id": "c2",
+              "text": "Im on my BREAK."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Education is important."
+            },
+            {
+              "id": "c2",
+              "text": "Gihihi."
+            }
+          ]
+        }
+      },
+      {
+        "id": "05.03",
+        "title": "Innocence competition",
+        "description": "Liv introduces a cheeky double meaning; both can change topic.",
+        "asset": "E14",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Ur supposed to be the innocent one."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "I ammm."
+            },
+            {
+              "id": "c2",
+              "text": "Coming from YOU?"
+            },
+            {
+              "id": "c3",
+              "text": "What are we having for food?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Nice try."
+            },
+            {
+              "id": "c2",
+              "text": "I am very innocent."
+            },
+            {
+              "id": "c3",
+              "text": "Good question actually."
+            }
+          ]
+        }
+      },
+      {
+        "id": "05.04",
+        "title": "Hair release",
+        "description": "Liv loosens her hair in the parked compartment.",
+        "asset": "F08",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "What."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Your hair actually looks really niceee."
+            },
+            {
+              "id": "c2",
+              "text": "Nothinggg Princess Ego."
+            },
+            {
+              "id": "c3",
+              "text": "How am I supposed to concentrate now?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Aww thanks."
+            },
+            {
+              "id": "c2",
+              "text": "Skill issue."
+            },
+            {
+              "id": "c3",
+              "text": "Dont exaggerate."
+            }
+          ]
+        }
+      },
+      {
+        "id": "05.05",
+        "title": "Catch each other off guard",
+        "description": "A playful challenge, not a romance test.",
+        "asset": "E14",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Bet I could embarrass u."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Go on thennn."
+            },
+            {
+              "id": "c2",
+              "text": "All talk apparently."
+            },
+            {
+              "id": "c3",
+              "text": "Lets just enjoy the break."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Too easy."
+            },
+            {
+              "id": "c2",
+              "text": "Nice try."
+            },
+            {
+              "id": "c3",
+              "text": "Fair."
+            }
+          ]
+        }
+      },
+      {
+        "id": "05.06",
+        "title": "Dropped item",
+        "description": "Both reach for a dropped item only if both choose it; optional accidental proximity, no kiss.",
+        "asset": "E12",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Oops."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ill get it.",
+              "event": "reach"
+            },
+            {
+              "id": "c2",
+              "text": "Leave it for now."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ill get it.",
+              "event": "reach"
+            },
+            {
+              "id": "c2",
+              "text": "U get it."
+            }
+          ]
+        },
+        "mutual": "near_collision"
+      },
+      {
+        "id": "05.07",
+        "title": "Something nice",
+        "description": "A short genuine exchange.",
+        "asset": "E14",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Actually glad I got to work with u today."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ur quite fun sometimes."
+            },
+            {
+              "id": "c2",
+              "text": "Dont let that go to ur head."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "For a brit ur pretty nice."
+            },
+            {
+              "id": "c2",
+              "text": "Dont exaggerate."
+            },
+            {
+              "id": "c3",
+              "text": "Thanks."
+            }
+          ]
+        }
+      },
+      {
+        "id": "05.08",
+        "title": "Quiet moment",
+        "description": "Optional brief hug while parked; either can decline without penalty.",
+        "asset": "E12",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Got a few minutes."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Hug?",
+              "event": "hug"
+            },
+            {
+              "id": "c2",
+              "text": "Keep chatting."
+            },
+            {
+              "id": "c3",
+              "text": "Enjoy the quiet."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Hug?",
+              "event": "hug"
+            },
+            {
+              "id": "c2",
+              "text": "Keep chatting."
+            },
+            {
+              "id": "c3",
+              "text": "Enjoy the quiet."
+            }
+          ]
+        },
+        "mutual": "hug"
+      },
+      {
+        "id": "05.09",
+        "title": "Dispatch interruption",
+        "description": "The break ends; restore operational clothing and hair.",
+        "asset": "D03",
+        "dialogue": [
+          {
+            "speaker": "Leitstelle",
+            "text": "Mehrere Stichverletzungen. Starke Blutung. Polizei vor Ort. Notarzt auf Anfahrt.",
+            "translation": "Multiple stab wounds. Severe bleeding. Police on scene. Emergency physician en route."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Right. Ready."
+            },
+            {
+              "id": "c2",
+              "text": "Review the call."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets go."
+            },
+            {
+              "id": "c2",
+              "text": "Get the kit ready."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "06",
+    "title": "This one's different",
+    "clock": "17:48",
+    "targetMinutes": 15,
+    "scenes": [
+      {
+        "id": "06.01",
+        "title": "Emergency response",
+        "description": "Drive to the incident. No assault shown.",
+        "asset": "A01",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Review the dispatch."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        }
+      },
+      {
+        "id": "06.02",
+        "title": "Approach",
+        "description": "Police confirm access to the fictional courtyard.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Police",
+            "text": "Die Einsatzstelle ist gesichert.",
+            "translation": "The scene is secured."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "scene_check"
+        ],
+        "caseStart": "trauma"
+      },
+      {
+        "id": "06.03",
+        "title": "First contact",
+        "description": "Heavily blood-stained clothing; no graphic anatomical detail.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Patient",
+            "text": "Bitte... helfen Sie mir.",
+            "translation": "Please... help me."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "assessment"
+        ]
+      },
+      {
+        "id": "06.04",
+        "title": "Immediate priorities",
+        "description": "Recognise urgent threats; use abstract reviewed-later action categories.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "We need to work together."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "assessment",
+          "urgent_support"
+        ]
+      },
+      {
+        "id": "06.05",
+        "title": "Divide workload",
+        "description": "Avoid duplicating tasks and share information.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "What do u need?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "equipment_ready",
+          "share_findings"
+        ]
+      },
+      {
+        "id": "06.06",
+        "title": "Observations",
+        "description": "Obtain and record available observations.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Tell me the readings."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "measure"
+        ]
+      },
+      {
+        "id": "06.07",
+        "title": "Change in condition",
+        "description": "The patient may become less responsive.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Liv. Something has changed."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "reassess",
+          "share_findings"
+        ]
+      },
+      {
+        "id": "06.08",
+        "title": "Additional challenge",
+        "description": "Review the case-specific complication.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Lets review what we know."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "assessment",
+          "urgent_support"
+        ]
+      },
+      {
+        "id": "06.09",
+        "title": "Notarzt arrival",
+        "description": "Emergency physician requests findings.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Notarzt",
+            "text": "Was wissen wir bisher?",
+            "translation": "What do we know so far?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "share_findings",
+          "lead_review"
+        ]
+      },
+      {
+        "id": "06.10",
+        "title": "Coordinated care",
+        "description": "Assist the physician; no unvalidated procedure steps.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Ill coordinate with the doctor."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "urgent_support",
+          "equipment_ready"
+        ]
+      },
+      {
+        "id": "06.11",
+        "title": "Prepare to move",
+        "description": "Review movement plan.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Notarzt",
+            "text": "Wir bereiten den Transport vor.",
+            "translation": "We are preparing transport."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "movement_plan"
+        ]
+      },
+      {
+        "id": "06.12",
+        "title": "Loading",
+        "description": "Static stretcher reference only; patient artwork pending.",
+        "asset": "E08",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Ready?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "equipment_ready"
+        ]
+      },
+      {
+        "id": "06.13",
+        "title": "Destination",
+        "description": "Prepare a pre-alert from recorded findings.",
+        "asset": "E10",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "We need to let them know."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "share_findings"
+        ]
+      },
+      {
+        "id": "06.14",
+        "title": "Critical transport",
+        "description": "Monitor and reassess continuously.",
+        "asset": "E09",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Ill keep an eye on the readings."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "reassess",
+          "urgent_support"
+        ]
+      },
+      {
+        "id": "06.15",
+        "title": "Decisive branch",
+        "description": "Outcome depends on injury variant and timely abstract actions.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Lets reassess."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "reassess",
+          "lead_review"
+        ]
+      },
+      {
+        "id": "06.16",
+        "title": "Trauma handover",
+        "description": "Hospital team receives the patient.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Notarzt",
+            "text": "Übergabe, bitte.",
+            "translation": "Handover, please."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        },
+        "tasks": [
+          "handover"
+        ],
+        "caseEnd": true
+      },
+      {
+        "id": "06.17",
+        "title": "Silence",
+        "description": "After handover, the crew stands beside the empty stretcher.",
+        "asset": "F05",
+        "dialogue": [],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready."
+            },
+            {
+              "id": "c2",
+              "text": "What do u need?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lets coordinate."
+            },
+            {
+              "id": "c2",
+              "text": "Ill review the findings."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "07",
+    "title": "You alright?",
+    "clock": "18:45",
+    "targetMinutes": 4,
+    "scenes": [
+      {
+        "id": "07.01",
+        "title": "Getting clean",
+        "description": "Post-trauma equipment and clothing cleanup. New PPE shots required.",
+        "asset": "E11",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Lets get cleaned up."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ill do the kit."
+            },
+            {
+              "id": "c2",
+              "text": "Need a hand?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Thanks."
+            },
+            {
+              "id": "c2",
+              "text": "Ill handle this side."
+            }
+          ]
+        },
+        "tasks": [
+          "restock"
+        ]
+      },
+      {
+        "id": "07.02",
+        "title": "Checking in",
+        "description": "Tone depends on the trauma outcome.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "U alright?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Yeah. Just thinking."
+            },
+            {
+              "id": "c2",
+              "text": "Need a minute."
+            },
+            {
+              "id": "c3",
+              "text": "Are u okay?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Same."
+            },
+            {
+              "id": "c2",
+              "text": "Take ur time."
+            },
+            {
+              "id": "c3",
+              "text": "Im okay."
+            }
+          ]
+        }
+      },
+      {
+        "id": "07.03",
+        "title": "Recognition",
+        "description": "Professional trust, without automatic romance.",
+        "asset": "E10",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "We worked well together."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "U did really well."
+            },
+            {
+              "id": "c2",
+              "text": "Glad we had help."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "U did good back there."
+            },
+            {
+              "id": "c2",
+              "text": "We did what we could."
+            },
+            {
+              "id": "c3",
+              "text": "Dont ruin it."
+            }
+          ]
+        }
+      },
+      {
+        "id": "07.04",
+        "title": "A moment together",
+        "description": "Optional mutual hug, only in the parked vehicle.",
+        "asset": "E12",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Got a minute?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Hug?",
+              "event": "hug"
+            },
+            {
+              "id": "c2",
+              "text": "Talk for a bit."
+            },
+            {
+              "id": "c3",
+              "text": "Sit quietly."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Hug?",
+              "event": "hug"
+            },
+            {
+              "id": "c2",
+              "text": "Talk for a bit."
+            },
+            {
+              "id": "c3",
+              "text": "Sit quietly."
+            }
+          ]
+        },
+        "mutual": "hug"
+      },
+      {
+        "id": "07.05",
+        "title": "Ready again",
+        "description": "If the outcome was difficult, the story includes a debrief and time skip.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Lets make sure were ready before we go back."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ready after the break."
+            },
+            {
+              "id": "c2",
+              "text": "Lets take more time."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Same."
+            },
+            {
+              "id": "c2",
+              "text": "Debrief first."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "08",
+    "title": "A perfectly normal transport",
+    "clock": "19:35",
+    "targetMinutes": 8,
+    "scenes": [
+      {
+        "id": "08.01",
+        "title": "Third dispatch",
+        "description": "Stable adult requires hospital assessment.",
+        "asset": "D10",
+        "dialogue": [
+          {
+            "speaker": "Leitstelle",
+            "text": "Patient mit Schwindel und allgemeiner Schwäche. Ansprechbar.",
+            "translation": "Patient with dizziness and weakness. Responsive."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Surely this ones simple."
+            },
+            {
+              "id": "c2",
+              "text": "Review dispatch."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Dont jinx it."
+            },
+            {
+              "id": "c2",
+              "text": "Lets go."
+            }
+          ]
+        }
+      },
+      {
+        "id": "08.02",
+        "title": "Assessment",
+        "description": "An initially stable adult, with a case-specific condition.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Patient",
+            "text": "Mir ist etwas schwindelig.",
+            "translation": "I feel a little dizzy."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ask about symptoms."
+            },
+            {
+              "id": "c2",
+              "text": "Introduce yourself."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ill assess."
+            },
+            {
+              "id": "c2",
+              "text": "Get observations."
+            }
+          ]
+        },
+        "caseStart": "evening",
+        "tasks": [
+          "history",
+          "assessment",
+          "measure"
+        ]
+      },
+      {
+        "id": "08.03",
+        "title": "Loading and departure",
+        "description": "Separate driver; crew safely restrained. Normal clinical lighting.",
+        "asset": "X03",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "All set? Try not to make a fool of yourself."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Rudeee. Everything in its place?",
+              "event": "banter",
+              "action": "equipment_ready"
+            },
+            {
+              "id": "c2",
+              "text": "Obviouslyyy. Lets see how he is before we go.",
+              "event": "banter",
+              "action": "reassess"
+            },
+            {
+              "id": "c3",
+              "text": "Just wait till u see how professional I ammm.",
+              "event": "banter"
+            },
+            {
+              "id": "c4",
+              "text": "After you, boss."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Dont call me that.",
+              "event": "banter"
+            },
+            {
+              "id": "c2",
+              "text": "Yea lets have another look.",
+              "event": "banter",
+              "action": "reassess"
+            },
+            {
+              "id": "c3",
+              "text": "Very convincing."
+            },
+            {
+              "id": "c4",
+              "text": "Ill check the equipment then.",
+              "event": "banter",
+              "action": "equipment_ready"
+            }
+          ]
+        },
+        "tasks": [
+          "equipment_ready",
+          "reassess"
+        ],
+        "turnFirst": "michael"
+      },
+      {
+        "id": "08.04",
+        "title": "Ordinary banter",
+        "description": "Patient care continues while the crew talks.",
+        "asset": "X04",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "His pressure was a little lower earlier. Maybe ur stressing him out."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Rude. Lets see if its any better nowww.",
+              "event": "banter",
+              "action": "reassess"
+            },
+            {
+              "id": "c2",
+              "text": "Maybe he needs a break from your bullying too.",
+              "event": "banter"
+            },
+            {
+              "id": "c3",
+              "text": "Ohhh, wasnt it around that earlier anyway?",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Swap jobs with me thennn, clearly Im the distracting one.",
+              "event": "delegate"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Lemme see what hes doing then.",
+              "event": "banter",
+              "action": "reassess"
+            },
+            {
+              "id": "c2",
+              "text": "Ur the one causing problems here.",
+              "event": "banter"
+            },
+            {
+              "id": "c3",
+              "text": "Hes probably fine.",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Fine, ill do it.",
+              "event": "banter",
+              "action": "reassess"
+            }
+          ]
+        },
+        "tasks": [
+          "reassess",
+          "history"
+        ],
+        "turnFirst": "michael"
+      },
+      {
+        "id": "08.05",
+        "title": "Innocence argument",
+        "description": "Liv initiates a playful challenge.",
+        "asset": "X05",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "U keep looking at meee. Something interesting?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Maybeee. Although that number behind you wasnt doing that earlier.",
+              "event": "notice",
+              "action": "share_findings"
+            },
+            {
+              "id": "c2",
+              "text": "Just checking whether youve finally stopped bullying me.",
+              "event": "banter"
+            },
+            {
+              "id": "c3",
+              "text": "Ohhh, I thought you were keeping an eye on everything.",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Fineeee, swap with me. Lets see how well you concentrate.",
+              "event": "delegate"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "What numberrr?",
+              "event": "notice",
+              "action": "reassess"
+            },
+            {
+              "id": "c2",
+              "text": "As u should.",
+              "event": "banter"
+            },
+            {
+              "id": "c3",
+              "text": "I was like a minute ago.",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Aight, my turn then.",
+              "event": "banter",
+              "action": "reassess"
+            }
+          ]
+        },
+        "tasks": [
+          "reassess",
+          "share_findings"
+        ],
+        "turnFirst": "michael"
+      },
+      {
+        "id": "08.06",
+        "title": "Trying not to laugh",
+        "description": "Both can continue the joke or turn to clinical tasks.",
+        "asset": "X05",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Bet I could make u forget what ur doing."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ohhh, youve already made me forget what I was gonna ask himmm.",
+              "event": "banter"
+            },
+            {
+              "id": "c2",
+              "text": "Look what youve doneee, even he cant get comfortable around you.",
+              "event": "notice"
+            },
+            {
+              "id": "c3",
+              "text": "Hes been pretty quiet, hasnt he? Think hes fallen asleep. Guess that gives us a lil more time to ourselves thennn. 🤭",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Youre awfully confident for someone whos just as distracted as meee.",
+              "event": "banter"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "GIHIHI ur so easy.",
+              "event": "banter"
+            },
+            {
+              "id": "c2",
+              "text": "Wait, did he? Lemme see.",
+              "event": "banter",
+              "action": "reassess"
+            },
+            {
+              "id": "c3",
+              "text": "Good, at least someone is getting peace.",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Neither of us is complaininggg.",
+              "event": "banter"
+            }
+          ]
+        },
+        "tasks": [
+          "reassess"
+        ],
+        "turnFirst": "michael"
+      },
+      {
+        "id": "08.07",
+        "title": "Quiet joke",
+        "description": "Mutual quiet joke or brief hand brush where safe; no exclusive intimacy unlocked by neglect.",
+        "asset": "X05",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Admit it. U cant concentrate around me."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ohhh, and youre doing a much better job, are youuu?",
+              "event": "quiet_joke"
+            },
+            {
+              "id": "c2",
+              "text": "Poor guy is probably wondering how he ended up with us two.",
+              "event": "notice"
+            },
+            {
+              "id": "c3",
+              "text": "At least hes getting some resttt. Now, where were we? 🤭",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "All that confidence and you havent even remembered what you were doing beforeee.",
+              "event": "notice"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Neither of us is complaining tho.",
+              "event": "quiet_joke"
+            },
+            {
+              "id": "c2",
+              "text": "Oh shushhh. What was I doing again?",
+              "event": "notice",
+              "action": "reassess"
+            },
+            {
+              "id": "c3",
+              "text": "Hes fineee.",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Ur impossible. Lemme look.",
+              "event": "banter",
+              "action": "reassess"
+            }
+          ]
+        },
+        "mutual": "quiet_joke",
+        "tasks": [
+          "reassess"
+        ],
+        "turnFirst": "michael"
+      },
+      {
+        "id": "08.08",
+        "title": "Background cues",
+        "description": "Patient cues reflect actual simulated state.",
+        "asset": "X06",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "See? Told u Id win."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ohhh, come a little closer and say that againnn.",
+              "event": "banter"
+            },
+            {
+              "id": "c2",
+              "text": "Even the monitors getting jealous of all the attention youre getting.",
+              "event": "notice"
+            },
+            {
+              "id": "c3",
+              "text": "Shushhh, youll wake him up. Besides, you can whisper it to meee.",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Something tells me youve forgotten more than I have, Princess Ego.",
+              "event": "notice"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "In ur dreams tea boy.",
+              "event": "banter"
+            },
+            {
+              "id": "c2",
+              "text": "What did it do this timeee?",
+              "event": "notice",
+              "action": "reassess"
+            },
+            {
+              "id": "c3",
+              "text": "Fine but dont make me laugh.",
+              "event": "banter"
+            },
+            {
+              "id": "c4",
+              "text": "Wait. Gimme a sec.",
+              "event": "notice",
+              "action": "reassess"
+            }
+          ]
+        },
+        "tasks": [
+          "reassess",
+          "share_findings"
+        ],
+        "turnFirst": "michael"
+      },
+      {
+        "id": "08.09",
+        "title": "Consequences",
+        "description": "Routine monitoring or urgent reassessment depending on the case.",
+        "asset": "X07",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Right, lets see how hes doing."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ill get the latest observations.",
+              "event": "care",
+              "action": "reassess"
+            },
+            {
+              "id": "c2",
+              "text": "I can get the equipment ready.",
+              "event": "care",
+              "action": "equipment_ready"
+            },
+            {
+              "id": "c3",
+              "text": "His earlier readings were fine.",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Lets tell the driver what we have.",
+              "event": "care",
+              "action": "share_findings"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ill review what we know.",
+              "event": "care",
+              "action": "lead_review"
+            },
+            {
+              "id": "c2",
+              "text": "Lemme check again.",
+              "event": "care",
+              "action": "reassess"
+            },
+            {
+              "id": "c3",
+              "text": "We can wait till handover.",
+              "event": "assumption"
+            },
+            {
+              "id": "c4",
+              "text": "Ill request more help if needed.",
+              "event": "care",
+              "action": "urgent_support"
+            }
+          ]
+        },
+        "tasks": [
+          "reassess",
+          "lead_review",
+          "urgent_support",
+          "equipment_ready",
+          "share_findings",
+          "history"
+        ],
+        "turnFirst": "michael"
+      },
+      {
+        "id": "08.10",
+        "title": "Final handover",
+        "description": "Report actual clinical and professional events.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Lets give a clear handover."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ill share my notes."
+            },
+            {
+              "id": "c2",
+              "text": "Can u help?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ofc."
+            },
+            {
+              "id": "c2",
+              "text": "Lets include the changes."
+            }
+          ]
+        },
+        "tasks": [
+          "handover"
+        ],
+        "caseEnd": true
+      }
+    ]
+  },
+  {
+    "id": "09",
+    "title": "Just five more minutes",
+    "clock": "21:10",
+    "targetMinutes": 4,
+    "scenes": [
+      {
+        "id": "09.01",
+        "title": "Back at station",
+        "description": "Final checks and any required professional review.",
+        "asset": "E01",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Finally."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Ill do the paperwork."
+            },
+            {
+              "id": "c2",
+              "text": "Lets finish the checks."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Ill help."
+            },
+            {
+              "id": "c2",
+              "text": "We need to review what happened."
+            }
+          ]
+        },
+        "tasks": [
+          "restock"
+        ]
+      },
+      {
+        "id": "09.02",
+        "title": "Reflection",
+        "description": "Discuss actual recorded outcomes and shared jokes.",
+        "asset": "E10",
+        "dialogue": [],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "We did well together."
+            },
+            {
+              "id": "c2",
+              "text": "What a shifttt."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Might work with u again."
+            },
+            {
+              "id": "c2",
+              "text": "Lets talk about what happened."
+            }
+          ]
+        }
+      },
+      {
+        "id": "09.03",
+        "title": "Quiet goodbye",
+        "description": "No patient responsibilities. Optional mutually accepted hand holding.",
+        "asset": "E12",
+        "dialogue": [
+          {
+            "speaker": "Michael",
+            "text": "Ngl that was quite a day."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Hold hands?",
+              "event": "hold_hands"
+            },
+            {
+              "id": "c2",
+              "text": "Sit and chat."
+            },
+            {
+              "id": "c3",
+              "text": "Get ready to go."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Hold hands?",
+              "event": "hold_hands"
+            },
+            {
+              "id": "c2",
+              "text": "Sit and chat."
+            },
+            {
+              "id": "c3",
+              "text": "Get ready to go."
+            }
+          ]
+        },
+        "mutual": "hold_hands"
+      },
+      {
+        "id": "09.04",
+        "title": "Finish or continue",
+        "description": "Either player can end the story without penalty.",
+        "asset": "E01",
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Ur free to go."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Five more minutes?",
+              "event": "epilogue"
+            },
+            {
+              "id": "c2",
+              "text": "Same time tomorrow?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Five more minutes?",
+              "event": "epilogue"
+            },
+            {
+              "id": "c2",
+              "text": "Goodnight tea boy."
+            }
+          ]
+        },
+        "mutual": "epilogue"
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "title": "Its not even 10 pm",
+    "clock": "21:20",
+    "targetMinutes": 4,
+    "scenes": [
+      {
+        "id": "10.01",
+        "title": "Crew room",
+        "description": "Off duty. New location and clothing artwork pending.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Its almost 10."
+          },
+          {
+            "speaker": "Michael",
+            "text": "Anddd?"
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Im gonna behave for once."
+            },
+            {
+              "id": "c2",
+              "text": "Ur gonna call me corny again."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "U?"
+            },
+            {
+              "id": "c2",
+              "text": "Nice try."
+            }
+          ]
+        }
+      },
+      {
+        "id": "10.02",
+        "title": "Favourite bully",
+        "description": "A last quiet conversation, no dating declarations.",
+        "asset": null,
+        "dialogue": [
+          {
+            "speaker": "Liv",
+            "text": "Ur actually ridiculous."
+          }
+        ],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Hug before we go?",
+              "event": "hug"
+            },
+            {
+              "id": "c2",
+              "text": "Same time tomorrow?"
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Hug before we go?",
+              "event": "hug"
+            },
+            {
+              "id": "c2",
+              "text": "Ill consider it."
+            }
+          ]
+        },
+        "mutual": "hug"
+      },
+      {
+        "id": "10.03",
+        "title": "Credits",
+        "description": "Fade out. Well... relatively normal.",
+        "asset": null,
+        "dialogue": [],
+        "choices": {
+          "michael": [
+            {
+              "id": "c1",
+              "text": "Goodnighttt."
+            }
+          ],
+          "liv": [
+            {
+              "id": "c1",
+              "text": "Nightyyy."
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

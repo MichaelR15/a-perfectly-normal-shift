@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.local/
+node_modules/
+public/references/
+*.log
+
+.local/
+node_modules/
+public/references/
+.env

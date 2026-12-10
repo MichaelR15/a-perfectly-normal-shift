@@ -1,0 +1,6 @@
+{
+ "notice":"Fictional, unvalidated gameplay state model. Not medical training, no real treatment algorithms or outcome predictions.",
+ "fall":[{"id":"fall_a","label":"Dizziness before fall","stability":86,"drift":0.035,"hr":88,"bp":[108,68],"spo2":97,"rr":17},{"id":"fall_b","label":"Reduced fluid intake history","stability":78,"drift":0.055,"hr":94,"bp":[104,65],"spo2":97,"rr":18},{"id":"fall_c","label":"Additional injury concern","stability":72,"drift":0.05,"hr":98,"bp":[106,66],"spo2":96,"rr":20}],
+ "trauma":[{"id":"trauma_a","label":"Severe bleeding","stability":62,"drift":0.20,"hr":118,"bp":[96,62],"spo2":95,"rr":26},{"id":"trauma_b","label":"Internal injury concern","stability":48,"drift":0.24,"hr":126,"bp":[90,55],"spo2":94,"rr":28},{"id":"trauma_c","label":"Combined injury concern","stability":42,"drift":0.27,"hr":134,"bp":[84,50],"spo2":92,"rr":30},{"id":"trauma_d","label":"Overwhelming injuries","stability":32,"drift":0.45,"hr":140,"bp":[78,45],"spo2":91,"rr":32,"unsurvivable":true}],
+ "evening":[{"id":"evening_a","label":"Stable transport","stability":90,"drift":0,"hr":82,"bp":[122,78],"spo2":98,"rr":16},{"id":"evening_b","label":"Recurring symptoms","stability":80,"drift":0.10,"hr":88,"bp":[116,75],"spo2":97,"rr":17},{"id":"evening_c","label":"Unexpected deterioration","stability":76,"drift":0.22,"hr":94,"bp":[112,72],"spo2":97,"rr":18}]
+}

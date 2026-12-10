@@ -1,0 +1,7 @@
+{
+  "notice": "Fictional test formulary, no real drugs, doses, clinical indications or clinical efficacy. Replace only after qualified review of German local protocols.",
+  "options": [
+    {"id":"support_a","label":"Simulation agent A","amounts":["A1","A2","A3"],"routeOptions":["Route X","Route Y"],"reference":"Test record A: requires documented current assessment; incompatible with test flag F2. Test configuration A2 / Route X.","requiredFlag":"F1","blockedFlag":"F2","amount":"A2","route":"Route X"},
+    {"id":"support_b","label":"Simulation agent B","amounts":["B1","B2","B3"],"routeOptions":["Route X","Route Y"],"reference":"Test record B: requires documented current assessment; incompatible with test flag F1. Test configuration B1 / Route Y.","requiredFlag":"F2","blockedFlag":"F1","amount":"B1","route":"Route Y"}
+  ]
+}
