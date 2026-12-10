@@ -32,3 +32,15 @@ If multiple `Medical_Shift_Definitive_References_*` folders exist in `Downloads`
 - **Fictional Prototype Clinical Model**: Case drift, multi-finding records, decorative monitor trace, and coded formulary options (`Simulation agent A`, `Simulation agent B`, `Continued monitoring`) are unvalidated test abstractions — **not** clinical instruction or medical advice. Real drug names, doses, and German/Frankfurt SOP logic require documented review by qualified clinicians before replacement.
 - **Placeholder Motion & Synthesized Audio**: `public/media.json` supports optional muted inline video loops (`null` by default, falling back to verified canonical stills, dual-buffer film dissolves, and approved equipment cutaways `C04`/`C08`/`C09`). Opt-in audio uses local procedural Web Audio synthesis with zero external audio samples and zero character voices. No paid media generation has been performed.
 - **Local Loopback Testing Only**: `src/server.mjs` listens on `127.0.0.1:4173` and persists local dev state to `.local/sessions-v03.json`. Do not expose directly to the public internet without production authentication, TLS, durable storage, and privacy review. See `docs/TEST_REPORT.md` for full verification evidence.
+
+## Documentation Index
+- [`AGENTS.md`](./AGENTS.md) — Mandatory project rules, privacy/clinical guardrails, and pilot gate constraints
+- [`docs/DEFINITIVE_V03_DESIGN.md`](./docs/DEFINITIVE_V03_DESIGN.md) — Authoritative V0.3 creative & technical design specification (50-question traceability)
+- [`ANTIGRAVITY_PROMPT.md`](./ANTIGRAVITY_PROMPT.md) — V0.3 vertical slice handover specification (Stages A, B, and C)
+- [`docs/PILOT_WALKTHROUGH.md`](./docs/PILOT_WALKTHROUGH.md) — Stage C visual UI audit (`1920x1080` & `1366x768` screenshots) and pilot completion report
+- [`docs/TEST_REPORT.md`](./docs/TEST_REPORT.md) — Automated (`21/21`) and live two-browser multi-viewport verification report
+- [`docs/STORY_BIBLE.md`](./docs/STORY_BIBLE.md) — Episode 02 narrative structure, character dynamics, and tone guidelines
+- [`docs/GAME_DESIGN.md`](./docs/GAME_DESIGN.md) — Systems architecture and staged implementation roadmap
+- [`docs/CLINICAL_SPEC.md`](./docs/CLINICAL_SPEC.md) — Provisional clinical case notes and future German/Frankfurt protocol review requirements
+- [`docs/CONTINUITY.md`](./docs/CONTINUITY.md) — Canonical Frankfurt DRK RTW (`F-RK 9202`) geometry, wardrobe, and asset restrictions
+- [`docs/ACCEPTANCE.md`](./docs/ACCEPTANCE.md) — Acceptance criteria and pre-production test plan
