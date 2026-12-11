@@ -1,5 +1,5 @@
 {
-  "notice": "Fictional, unvalidated multi-variable gameplay physiology model (V0.4). Not medical training, clinical decision support, real treatment algorithms or outcome predictions. Replace only after qualified clinical review of German and Frankfurt protocols.",
+  "notice": "Fictional, unvalidated multi-variable gameplay physiology model (V0.5). Not medical training, clinical decision support, real treatment algorithms or outcome predictions. Replace only after qualified clinical review of German and Frankfurt protocols.",
   "fall": [
     {
       "id": "fall_a",
@@ -164,6 +164,13 @@
         "variability": 1.6
       },
       "symptomHistory": "Brief positional lightheadedness after standing up quickly from his desk at 19:10; settled once seated.",
+      "handoverFacts": {
+        "onset": "brief positional dizziness standing quickly from his desk around 19:10 that settled once seated",
+        "symptoms": "no chest pain, dyspnoea or syncope",
+        "meds": "no regular medications, NKDA, only two coffees all day (flag none)",
+        "prior": "no prior episodes, prolonged desk work today",
+        "exam": "warm periphery and steady regular radial pulse"
+      },
       "enquiries": {
         "onset": {
           "de": "Ich saß den ganzen Nachmittag am Schreibtisch, bin schnell aufgestanden, und kurz wurde mir schwarz vor Augen.",
@@ -180,8 +187,13 @@
           "en": "No regular medications, no allergies. Honestly I only had two coffees all day.",
           "summary": "No regular meds, NKDA; low oral intake today (two coffees). Fictional protocol flag: none."
         },
+        "prior_episodes": {
+          "de": "Nein, sowas hatte ich noch nie — ich sitze nur seit acht Stunden ohne Pause vor Tabellen.",
+          "en": "No, Ive never had anything like this before — Ive just been staring at spreadsheets for eight hours straight.",
+          "summary": "No prior syncope or cardiac history; eight hours of uninterrupted sedentary desk work."
+        },
         "environment": {
-          "summary": "Tidy 2nd-floor study; cold half-finished espresso on desk, narrow stairwell suitable for walking assist or carry chair."
+          "summary": "Tidy 2nd-floor study; cold half-finished espresso on desk, narrow stairwell suitable for assisted carry chair."
         },
         "perfusion": {
           "summary": "Warm dry hands, strong regular radial pulse, brisk capillary refill, normal facial colour."
@@ -236,6 +248,13 @@
         "variability": 2.1
       },
       "symptomHistory": "Recurrent waves of lightheadedness and nausea since 18:30 with poor fluid intake; episodes return when upright.",
+      "handoverFacts": {
+        "onset": "three recurrent presyncopal waves since 18:30 in the kitchen, returning whenever upright",
+        "symptoms": "intermittent nausea and postural dizziness without chest pain",
+        "meds": "NKDA, overnight GI bug with minimal water retained today (flag F1)",
+        "prior": "two earlier dizzy spells gripping the doorframe this afternoon",
+        "exam": "mild pallor, dry mucous membranes and upward-drifting radial pulse"
+      },
       "enquiries": {
         "onset": {
           "de": "Gegen halb sieben fing es in der Küche an — erst nur leicht schwummrig, aber es kam jetzt schon dreimal wieder.",
@@ -251,6 +270,11 @@
           "de": "Keine Allergien. Ich hatte gestern Abend Magen-Darm und heute kaum Wasser drin behalten.",
           "en": "No allergies. I had a stomach bug last night and barely kept any water down today.",
           "summary": "Recent GI fluid loss, minimal hydration today, NKDA. Fictional protocol flag: F1."
+        },
+        "prior_episodes": {
+          "de": "Heute Nachmittag musste ich mich schon zweimal am Türrahmen festhalten, sonst kenne ich das gar nicht.",
+          "en": "Twice this afternoon I already had to grab the doorframe — otherwise Ive never had this before.",
+          "summary": "Two postural near-fainting episodes earlier today; otherwise healthy baseline."
         },
         "environment": {
           "summary": "2nd-floor flat; herbal tea mug untouched by sofa, warm stuffy room; narrow stairwell — carry chair safer than walking."
@@ -312,6 +336,13 @@
         "variability": 2.4
       },
       "symptomHistory": "Sudden unexplained weakness and cold sweat 35 minutes ago; compensating initially but progressively decompensating.",
+      "handoverFacts": {
+        "onset": "abrupt unprovoked weakness and cold sweat ~35 minutes ago",
+        "symptoms": "cold clammy hands, dull epigastric pressure and greying peripheral vision",
+        "meds": "NKDA, recent back-pain analgesic tablets (flag F2)",
+        "prior": "normally runs three times a week, zero prior episodes",
+        "exam": "cool clammy periphery, narrowing pulse pressure and dampened pleth"
+      },
       "enquiries": {
         "onset": {
           "de": "Vor etwa einer halben Stunde kam das ganz plötzlich — als würde mir jemand den Stecker ziehen.",
@@ -327,6 +358,11 @@
           "de": "Ich nehme seit kurzem Tabletten gegen Rückenschmerzen... Allergien habe ich keine.",
           "en": "Ive recently been taking tablets for back pain... no allergies.",
           "summary": "Recent NSAID/analgesic use, sudden weakness + epigastric discomfort, NKDA. Fictional protocol flag: F2."
+        },
+        "prior_episodes": {
+          "de": "Noch nie. Sonst jogge ich dreimal die Woche am Main — deshalb macht mir diese Schwäche gerade echt Sorgen.",
+          "en": "Never before. Normally I jog along the Main three times a week — thats why feeling this weak is really worrying me.",
+          "summary": "Fit regular runner with zero prior history; sudden unprovoked collapse of stamina."
         },
         "environment": {
           "summary": "Analgesic blister pack on kitchen counter; chair pulled out hastily where he had to sit down mid-step. Strict horizontal transfer indicated."

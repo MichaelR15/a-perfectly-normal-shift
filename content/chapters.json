@@ -2343,6 +2343,7 @@
           ]
         },
         "tasks": [
+          "check_access_route",
           "grab_corpuls",
           "grab_pax_bags",
           "ring_buzzer_enter"
@@ -2374,6 +2375,7 @@
           "ask_onset",
           "ask_symptoms",
           "ask_meds_allergies",
+          "ask_prior_episodes",
           "check_environment",
           "attach_spo2",
           "attach_ecg",
@@ -2408,9 +2410,11 @@
         },
         "tasks": [
           "position_supine",
+          "verify_contraindications",
           "prep_access_kit",
           "nibp_measure",
           "ask_meds_allergies",
+          "ask_prior_episodes",
           "exam_perfusion",
           "prep_carry_transfer"
         ],
@@ -2442,6 +2446,7 @@
           "nibp_measure",
           "check_patient_verbal",
           "position_supine",
+          "verify_contraindications",
           "share_findings"
         ],
         "allowTreatment": true,
@@ -2473,6 +2478,7 @@
           "nibp_measure",
           "check_patient_verbal",
           "exam_perfusion",
+          "verify_contraindications",
           "share_findings"
         ],
         "allowTreatment": true
@@ -2566,6 +2572,7 @@
           "lead_review",
           "pre_alert_hospital",
           "urgent_support",
+          "verify_contraindications",
           "prep_access_kit",
           "share_findings",
           "check_patient_verbal"

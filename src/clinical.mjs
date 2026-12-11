@@ -30,15 +30,17 @@ export const taskSpecs = {
   review_mdt_notes: { label: 'Read MDT dispatch details & previous call notes', duration: 2.5, passengerOnly: true },
   prep_gloves_radio: { label: 'Check portable radio channel & nitrile gloves', duration: 2.0, passengerOnly: true },
 
-  // V0.4 Phase B — Arrival & Approach
+  // V0.5 Phase B — Arrival & Approach
+  check_access_route: { label: 'Inspect street curb clearance & Altbau stairwell', duration: 2.3 },
   grab_corpuls: { label: 'Unlatch portable Corpuls C3 monitor', duration: 2.8 },
   grab_pax_bags: { label: 'Shoulder PAX circulation & airway packs', duration: 3.2 },
-  ring_buzzer_enter: { label: 'Check street entrance & stairwell access', duration: 2.4 },
+  ring_buzzer_enter: { label: 'Check street entrance & buzz 2. OG', duration: 2.4 },
 
-  // V0.4 Phase C — Granular Interactive Patient Assessment & Corpuls Hookup
+  // V0.5 Phase C — Granular Interactive Patient Assessment & Corpuls Hookup
   ask_onset: { label: 'Ask how and when symptoms started', duration: 3.0 },
   ask_symptoms: { label: 'Ask about chest pain, breathing, nausea or vision', duration: 3.4 },
   ask_meds_allergies: { label: 'Ask medications, allergies & today’s fluid intake', duration: 3.8 },
+  ask_prior_episodes: { label: 'Ask about prior episodes & baseline health', duration: 3.3 },
   check_environment: { label: 'Inspect room & bedside clues', duration: 2.6 },
   attach_spo2: { label: 'Attach SpO₂ finger sensor', duration: 3.2 },
   attach_ecg: { label: 'Attach 4-lead ECG electrodes', duration: 4.8 },
@@ -46,9 +48,10 @@ export const taskSpecs = {
   exam_perfusion: { label: 'Check radial pulse quality, skin warmth & colour', duration: 3.6, repeatable: true },
   exam_orthostatic: { label: 'Focused neuro & positional tolerance check', duration: 4.2 },
 
-  // V0.4 Phase D & E — On-Scene & Transport Care
+  // V0.5 Phase D & E — On-Scene & Transport Care
   position_supine: { label: 'Position flat / elevate legs for preload', duration: 2.8 },
-  prep_access_kit: { label: 'Prepare treatment kit & line (fictional)', duration: 4.4 },
+  verify_contraindications: { label: 'Cross-check protocol flag & NIBP currency', duration: 2.2, repeatable: true },
+  prep_access_kit: { label: 'Prepare treatment kit & line (fictional)', duration: 4.0 },
   prep_carry_transfer: { label: 'Prepare transfer & coordinate with driver Jonas', duration: 4.0 },
   check_patient_verbal: { label: 'Ask Herr Lindner how he feels right now', duration: 2.8, repeatable: true },
   pre_alert_hospital: { label: 'Radio pre-alert to receiving Notaufnahme', duration: 3.5 }
@@ -123,12 +126,30 @@ export function createPatientState(seed, kind, overrideId = null, startSensorsCo
       nibpCycle: null, // { actor, elapsed, duration, cuffPressure }
       alarmPausedUntil: 0,
       kitPrepared: false,
+      kitPreparedBy: null,
       supinePositioned: false
+    },
+
+    // V0.5 Multi-stage cooperative treatment workflow state
+    treatmentWorkflow: {
+      selectedAgent: null,
+      selectedAmount: null,
+      selectedRoute: null,
+      contraVerified: false,
+      contraVerifiedBy: null,
+      contraVerifiedAt: null,
+      preparedAgent: null,
+      preparedBy: null,
+      preparedAt: null,
+      lastAdminAt: null,
+      reassessedAfterAdmin: false,
+      adverseRecognised: false
     },
 
     activeEffects: [], // gradual treatment ramps
     adverseEvents: [],
-    enquiriesAsked: [], // ['onset', 'symptoms', 'meds_allergies', 'environment', 'perfusion', 'orthostatic']
+    enquiriesAsked: [], // ['onset', 'symptoms', 'meds_allergies', 'prior_episodes', 'environment', 'perfusion', 'orthostatic']
+    actorStats: { michael: 0, liv: 0 },
     patientDialogueLog: [],
     observationLog: [],
     findings: [],
@@ -185,6 +206,7 @@ export function computeLivePhysiology(p) {
 
   const sys = Math.round(clamp(sysRaw, 42, 195));
   const dia = Math.round(clamp(Math.min(sys - 12, diaRaw), 24, 118));
+  const map = Math.round(dia + (sys - dia) / 3);
   const pulsePressure = Math.max(10, sys - dia);
 
   // Perfusion index (0.15 .. 1.0) drives SpO2 plethysmogram amplitude
@@ -228,6 +250,7 @@ export function computeLivePhysiology(p) {
   return {
     hr,
     bp: [sys, dia],
+    map,
     spo2,
     rr,
     pulsePressure,
@@ -272,6 +295,27 @@ export function computeAlarms(p, live) {
   return alarms;
 }
 
+export function canAdministerMoreTreatments(p) {
+  if (!p) return { allowed: false, reason: 'No active patient' };
+  if (p.activeEffects.length > 0) {
+    return { allowed: false, reason: 'Monitor active physiological response before repeating intervention' };
+  }
+  if (p.treatmentLog.length >= 3) {
+    return { allowed: false, reason: 'Case protocol ceiling reached for this transport' };
+  }
+  const activeAppropriate = p.treatmentLog.filter(t => t.appropriate && t.agent !== 'monitor_hold');
+  if (activeAppropriate.length >= 1) {
+    const driftedAgain = p.stability < p.initial - 6;
+    if (!driftedAgain || !p.treatmentWorkflow?.reassessedAfterAdmin) {
+      return {
+        allowed: false,
+        reason: 'Patient stabilised on active protocol — complete repeat reassessment before further intervention'
+      };
+    }
+  }
+  return { allowed: true, reason: 'eligible' };
+}
+
 export function stepClinicalPhysiology(p, dt, onNibpComplete = null) {
   if (!p || dt <= 0) return;
   p.age += dt;
@@ -298,17 +342,14 @@ export function stepClinicalPhysiology(p, dt, onNibpComplete = null) {
     // Stable patient: zero artificial deterioration
     p.stability = clamp(p.stability, 0, 100);
   } else {
-    // Allow legacy tests that mutate p.drift directly to scale drift coherently
     const baseDrift = p.base.drift || 0.1;
     const scale = baseDrift > 0 ? p.drift / baseDrift : p.drift * 10;
     ph.preload = clamp(ph.preload + ph.preloadDrift * scale * dt, 5, 100);
     ph.tone = clamp(ph.tone + ph.toneDrift * scale * dt, 5, 100);
     ph.oxygenation = clamp(ph.oxygenation + (ph.oxygenDrift || 0) * scale * dt, 65, 100);
 
-    // Derive coherent overall stability summary from coupled physiological reserves
     const reserveScore = ph.preload * 0.52 + ph.tone * 0.36 + (ph.oxygenation - 85) * 0.8;
     const targetStability = clamp(reserveScore, 0, 100);
-    // Smoothly track both direct p.drift (for exact deterministic unit tests) and coupled physiology
     const directNext = clamp(p.stability - dt * p.drift, 0, 100);
     p.stability = Number(clamp(directNext * 0.65 + targetStability * 0.35, 0, 100).toFixed(3));
   }
@@ -335,16 +376,23 @@ export function stepClinicalPhysiology(p, dt, onNibpComplete = null) {
       const source = eq.nibpCycle.source;
       eq.nibpCycle = null;
       const obs = computeLivePhysiology(p);
-      p.measured = { hr: obs.hr, bp: obs.bp, spo2: obs.spo2, rr: obs.rr };
+      p.measured = { hr: obs.hr, bp: obs.bp, map: obs.map, spo2: obs.spo2, rr: obs.rr };
       p.lastCheck = p.age;
       p.noticed = true;
       p.lastCueAt = null;
+      if (actor === 'Michael') p.actorStats.michael = (p.actorStats.michael || 0) + 1;
+      else if (actor === 'Liv') p.actorStats.liv = (p.actorStats.liv || 0) + 1;
+      if (p.treatmentWorkflow && p.treatmentWorkflow.lastAdminAt !== null && p.age > p.treatmentWorkflow.lastAdminAt) {
+        p.treatmentWorkflow.reassessedAfterAdmin = true;
+        if (p.adverseEvents.length > 0) p.treatmentWorkflow.adverseRecognised = true;
+      }
       p.observationLog.push({
         at: Math.floor(p.age),
         actor,
         type: source,
         hr: obs.hr,
         bp: obs.bp,
+        map: obs.map,
         spo2: obs.spo2,
         rr: obs.rr,
         perfusionIndex: obs.perfusionIndex
@@ -395,13 +443,34 @@ export function startNibpCycle(p, actorLabel, source = 'nibp_measure', duration 
 
 export function recordFinding(p, key, label, detail, actor) {
   const who = typeof actor === 'string' && ['Liv', 'Michael', 'Auto-NIBP'].includes(actor) ? actor : roleLabel(actor);
+  if (who === 'Michael' && p.actorStats) p.actorStats.michael = (p.actorStats.michael || 0) + 1;
+  if (who === 'Liv' && p.actorStats) p.actorStats.liv = (p.actorStats.liv || 0) + 1;
   const existing = p.findings.find(f => f.key === key);
   const item = { key, label, detail, actor: who, at: Math.floor(p.age) };
   if (existing) Object.assign(existing, item);
   else p.findings.push(item);
 }
 
-export function evaluateAndApplyTreatment(p, cfg, actorRole, phaseId) {
+export function verifyTreatmentContraindications(p, actorRole) {
+  const who = roleLabel(actorRole);
+  const freshObs = Boolean(p.measured && p.age - p.lastCheck < freshWindow);
+  const flagKnown = p.enquiriesAsked.includes('meds_allergies') || p.completed.includes('history');
+  const wf = p.treatmentWorkflow;
+  wf.contraVerified = true;
+  wf.contraVerifiedBy = who;
+  wf.contraVerifiedAt = Math.floor(p.age);
+
+  const obsText = freshObs
+    ? `NIBP ${p.measured.bp.join('/')} current (${Math.floor(p.age - p.lastCheck)}s old)`
+    : 'NIBP missing or stale (>55s)';
+  const flagText = flagKnown ? `flag ${p.treatmentFlag} confirmed (NKDA)` : 'meds/allergy flag NOT yet queried';
+  const summary = `Protocol cross-check: ${flagText}; ${obsText}.`;
+  recordFinding(p, 'contra_check', 'Contraindication Cross-Check', summary, who);
+  p.communications.push({ type: 'contra_check', actor: who, at: Math.floor(p.age) });
+  return { freshObs, flagKnown, summary };
+}
+
+export function evaluateAndApplyTreatment(p, cfg, actorRole, phaseId, provenance = {}) {
   const f = formulary.find(a => a.id === cfg.id);
   if (!f) throw Error('Unknown formulary option');
   const freshObs = Boolean(p.measured && p.age - p.lastCheck < freshWindow);
@@ -429,7 +498,6 @@ export function evaluateAndApplyTreatment(p, cfg, actorRole, phaseId) {
   };
 
   if (!p.base.unsurvivable) {
-    // Immediate partial response + smooth physiological ramp over responseDelaySec
     const immediateStep = ef.stabilityDelta * 0.55;
     p.stability = clamp(p.stability + immediateStep, 0, p.initial + 10);
     p.physiology.preload = clamp(p.physiology.preload + (ef.preloadDelta || 0) * 0.45, 10, 100);
@@ -461,8 +529,32 @@ export function evaluateAndApplyTreatment(p, cfg, actorRole, phaseId) {
 
   if (phaseId === 'on_scene_care') p.onSceneTreated = true;
 
+  const wf = p.treatmentWorkflow || {};
+  const preparedBy =
+    provenance.preparedBy ||
+    (wf.preparedAgent === cfg.id ? wf.preparedBy : null) ||
+    p.equipment?.kitPreparedBy ||
+    roleLabel(actorRole);
+  const contraVerified = Boolean(provenance.contraVerified ?? wf.contraVerified);
+  const contraVerifiedBy = provenance.contraVerifiedBy || wf.contraVerifiedBy || null;
+  const obsAgeAtAdmin = p.measured ? Math.floor(p.age - p.lastCheck) : null;
+  const bpAtAdmin = p.measured?.bp ? [...p.measured.bp] : null;
+
+  if (p.treatmentWorkflow) {
+    p.treatmentWorkflow.lastAdminAt = Math.floor(p.age);
+    p.treatmentWorkflow.reassessedAfterAdmin = false;
+    p.treatmentWorkflow.preparedAgent = null;
+    p.treatmentWorkflow.preparedBy = null;
+  }
+
   const entry = {
     actor: actorRole,
+    administeredBy: roleLabel(actorRole),
+    preparedBy,
+    contraVerified,
+    contraVerifiedBy,
+    bpAtAdmin,
+    obsAgeAtAdmin,
     phase: phaseId || 'review',
     agent: cfg.id,
     label: f.label,
@@ -489,6 +581,7 @@ export function runPatientEnquiry(p, enquiryKey, actorRole) {
     onset: 'Onset & Trigger',
     symptoms: 'Associated Symptoms',
     meds_allergies: 'Meds, Allergies & Intake',
+    prior_episodes: 'Prior Episodes & Baseline',
     environment: 'Scene & Access Clues',
     perfusion: 'Perfusion & Radial Pulse',
     orthostatic: 'Neuro & Positional Check'
@@ -497,13 +590,23 @@ export function runPatientEnquiry(p, enquiryKey, actorRole) {
   if (spec) {
     recordFinding(p, enquiryKey, titles[enquiryKey] || enquiryKey, spec.summary, who);
     if (spec.de) {
+      let deText = spec.de;
+      let enText = spec.en;
+      // Subtle personality nuance without altering clinical facts
+      if (enquiryKey === 'prior_episodes' && p.personality === 'anxious' && p.base.course !== 'stable') {
+        deText += ' Hoffentlich ist das nichts Ernstes.';
+        enText += ' Hopefully its nothing serious.';
+      } else if (enquiryKey === 'onset' && p.personality === 'cheerful' && p.base.course === 'stable') {
+        deText += ' Mein Stolz hat wahrscheinlich den meisten Schaden genommen.';
+        enText += ' My pride probably took most of the damage.';
+      }
       const line = {
         at: Math.floor(p.age),
         askedBy: who,
         topic: enquiryKey,
         speaker: p.name || 'Patient',
-        text: spec.de,
-        translation: spec.en
+        text: deText,
+        translation: enText
       };
       p.patientDialogueLog.push(line);
       return { summary: spec.summary, spokenLine: line };
@@ -519,6 +622,9 @@ export function runPatientEnquiry(p, enquiryKey, actorRole) {
 export function runLiveVerbalCheck(p, actorRole) {
   const who = roleLabel(actorRole);
   p.physiology.motionArtefact = Math.max(p.physiology.motionArtefact, 0.2);
+  if (p.treatmentWorkflow && p.treatmentWorkflow.lastAdminAt !== null && p.adverseEvents.length > 0) {
+    p.treatmentWorkflow.adverseRecognised = true;
+  }
   const stage =
     p.stability < p.initial - 14
       ? 'moderate'

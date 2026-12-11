@@ -9,9 +9,11 @@ import {
   createPatientState,
   computeLivePhysiology,
   computeAlarms,
+  canAdministerMoreTreatments,
   stepClinicalPhysiology,
   startNibpCycle,
   recordFinding,
+  verifyTreatmentContraindications,
   evaluateAndApplyTreatment,
   runPatientEnquiry,
   runLiveVerbalCheck
@@ -34,7 +36,7 @@ export const chapters = read('chapters.json');
 export const scenes = chapters.flatMap(c =>
   c.scenes.map(s => ({ ...s, chapter: c.id, chapterTitle: c.title, clock: c.clock }))
 );
-export const chapter8Spec = read('chapter8_v04.json');
+export const chapter8Spec = read('chapter8_v05.json');
 export const chapter8Conversations = chapter8Spec.scenes;
 export { cases, taskSpecs, taskNames };
 export const roles = ['michael', 'liv'];
@@ -95,7 +97,7 @@ function orderLegacyChoices(s, x, r) {
 
 export function create(seed = Number.parseInt(randomBytes(4).toString('hex'), 16), now = Date.now(), mode = 'full') {
   const s = {
-    version: 4,
+    version: 5,
     mode: mode === 'pilot' ? 'pilot' : 'full',
     id: randomBytes(5).toString('hex'),
     seed,
@@ -122,6 +124,7 @@ export function create(seed = Number.parseInt(randomBytes(4).toString('hex'), 16
     outcomes: [],
     patient: null,
     clockSeconds: 0,
+    phaseDurations: {},
     paused: {},
     finished: false,
     checkpoints: {},
@@ -140,8 +143,11 @@ export function join(s, invite, now = Date.now()) {
   s.invite = null;
   s.presence.liv = now;
   s.lastTick = now;
-  // Reset active conversation start timer when second player joins so Phase A doesn't time out before join
-  if (s.conv) s.conv.startedAt = now;
+  if (s.conv) {
+    s.conv.startedAt = now;
+    s.conv.elapsedSeconds = 0;
+    s.conv.idleSeconds = 0;
+  }
   s.actionRev++;
   s.rev++;
   return s.tokens.liv;
@@ -165,12 +171,13 @@ function syncConvHistoryToTranscript(s, syncedFromIndex = 0) {
       text: item.text,
       ...(item.translation ? { translation: item.translation } : {}),
       kind: item.kind || 'speech',
+      ...(item.expression ? { expression: item.expression } : {}),
       ...(item.choiceId ? { choiceId: item.choiceId } : {}),
       ...(item.nodeId ? { nodeId: item.nodeId } : {}),
       time: item.time
     });
   }
-  if (s.transcript.length > 600) s.transcript.splice(0, s.transcript.length - 600);
+  if (s.transcript.length > 700) s.transcript.splice(0, s.transcript.length - 700);
 }
 
 function setFeedback(s, actor, kind, text) {
@@ -226,7 +233,8 @@ function enter(s, now) {
         equipment: s.equipment,
         appearance: s.appearance,
         nearCount: s.nearCount,
-        clockSeconds: s.clockSeconds
+        clockSeconds: s.clockSeconds,
+        phaseDurations: s.phaseDurations || {}
       })
     );
   }
@@ -267,7 +275,7 @@ function enter(s, now) {
 function isRepeatableTask(t) {
   return Boolean(
     taskSpecs[t]?.repeatable ||
-      ['reassess', 'measure', 'nibp_measure', 'check_patient_verbal', 'exam_perfusion'].includes(t)
+      ['reassess', 'measure', 'nibp_measure', 'check_patient_verbal', 'exam_perfusion', 'verify_contraindications'].includes(t)
   );
 }
 
@@ -280,16 +288,34 @@ function completeTask(s, r, task) {
   delete s.pending[r];
   s.actionRev++;
 
-  if (task === 'treatment') {
+  if (task === 'treatment_prepare') {
+    if (!p) return;
+    const cfg = pending.config;
+    const f = formulary.find(a => a.id === cfg.id);
+    p.equipment.kitPrepared = true;
+    p.equipment.kitPreparedBy = who;
+    if (p.treatmentWorkflow) {
+      p.treatmentWorkflow.preparedAgent = cfg.id;
+      p.treatmentWorkflow.preparedBy = who;
+      p.treatmentWorkflow.preparedAt = Math.floor(p.age);
+    }
+    recordFinding(p, 'protocol_prep', 'Protocol Preparation', `${f ? f.label : cfg.id} prepared & line ready`, who);
+    setFeedback(s, who, 'treatment_prep', `${who} prepared ${f ? f.label : cfg.id} ready for lead administration.`);
+    log(s, `${who}: prepared ${f ? f.label : cfg.id}.`);
+    return;
+  }
+
+  if (task === 'treatment' || task === 'treatment_administer') {
     if (!p) return;
     const cfg = pending.config;
     const phaseId = convSpec?.phase || x?.phase || 'review';
-    const { f, entry } = evaluateAndApplyTreatment(p, cfg, r, phaseId);
+    const { f, entry } = evaluateAndApplyTreatment(p, cfg, r, phaseId, pending.provenance || {});
+    const prepCredit = entry.preparedBy && entry.preparedBy !== who ? ` (prepped by ${entry.preparedBy})` : '';
     const msg = entry.adverse
-      ? `${who} recorded ${f.label} (${cfg.amount} · ${cfg.route}) — note patient response.`
-      : `${who} recorded simulated formulary entry: ${f.label} (${cfg.amount} · ${cfg.route}).`;
+      ? `${who} administered ${f.label} (${cfg.amount} · ${cfg.route})${prepCredit} — monitor response closely.`
+      : `${who} recorded simulated protocol: ${f.label} (${cfg.amount} · ${cfg.route})${prepCredit}.`;
     setFeedback(s, who, 'treatment', msg);
-    log(s, `${r}: simulated treatment recorded (${f.label}).`);
+    log(s, `${r}: simulated treatment recorded (${f.label}, prepped by ${entry.preparedBy}).`);
     return;
   }
 
@@ -311,6 +337,9 @@ function completeTask(s, r, task) {
     } else if (task === 'prep_gloves_radio') {
       s.convMemory.clinicalNotes.push('radio_gloves_ready');
       setFeedback(s, who, task, `${who} switched portable TETRA radio to tactical talkgroup & laid out gloves.`);
+    } else if (task === 'check_access_route') {
+      s.convMemory.clinicalNotes.push('access_checked');
+      setFeedback(s, who, task, `${who} verified curb space for Jonas and checked the curving 2nd-floor Altbau oak stairwell.`);
     } else if (task === 'grab_corpuls') {
       setFeedback(s, who, task, `${who} unlatched portable Corpuls C3 unit and checked battery (94%).`);
     } else if (task === 'grab_pax_bags') {
@@ -331,6 +360,7 @@ function completeTask(s, r, task) {
     ask_onset: 'onset',
     ask_symptoms: 'symptoms',
     ask_meds_allergies: 'meds_allergies',
+    ask_prior_episodes: 'prior_episodes',
     check_environment: 'environment',
     exam_perfusion: 'perfusion',
     exam_orthostatic: 'orthostatic'
@@ -354,6 +384,9 @@ function completeTask(s, r, task) {
       syncConvHistoryToTranscript(s, beforeLen);
     }
     setFeedback(s, who, task, `${who}: ${summary}`);
+  } else if (task === 'verify_contraindications') {
+    const { summary } = verifyTreatmentContraindications(p, r);
+    setFeedback(s, who, task, `${who}: ${summary}`);
   } else if (task === 'attach_spo2') {
     p.equipment.spo2Connected = true;
     const live = computeLivePhysiology(p);
@@ -365,20 +398,24 @@ function completeTask(s, r, task) {
     recordFinding(p, 'ecg_leads', '4-Lead ECG', `Connected · HR ${live.hr} bpm, RR ${live.rr}/min`, who);
     setFeedback(s, who, task, `${who} connected 4-lead ECG — Lead II live (HR ${live.hr} bpm).`);
   } else if (task === 'nibp_measure' || task === 'measure' || task === 'reassess') {
-    // Legacy fast-complete if cycle wasn't already started, or confirm cuff inflating
     if (!p.equipment.nibpCycle) {
       const obs = computeLivePhysiology(p);
       p.equipment.nibpCuffApplied = true;
-      p.measured = { hr: obs.hr, bp: obs.bp, spo2: obs.spo2, rr: obs.rr };
+      p.measured = { hr: obs.hr, bp: obs.bp, map: obs.map, spo2: obs.spo2, rr: obs.rr };
       p.lastCheck = p.age;
       p.noticed = true;
       p.lastCueAt = null;
+      if (p.treatmentWorkflow && p.treatmentWorkflow.lastAdminAt !== null && p.age > p.treatmentWorkflow.lastAdminAt) {
+        p.treatmentWorkflow.reassessedAfterAdmin = true;
+        if (p.adverseEvents.length > 0) p.treatmentWorkflow.adverseRecognised = true;
+      }
       p.observationLog.push({
         at: Math.floor(p.age),
         actor: who,
         type: task,
         hr: obs.hr,
         bp: obs.bp,
+        map: obs.map,
         spo2: obs.spo2,
         rr: obs.rr,
         perfusionIndex: obs.perfusionIndex
@@ -418,6 +455,12 @@ function completeTask(s, r, task) {
     setFeedback(s, who, task, `${who} positioned ${p.name} flat with lower limbs supported.`);
   } else if (task === 'prep_access_kit' || task === 'equipment_ready') {
     p.equipment.kitPrepared = true;
+    p.equipment.kitPreparedBy = who;
+    if (p.treatmentWorkflow && p.treatmentWorkflow.selectedAgent) {
+      p.treatmentWorkflow.preparedAgent = p.treatmentWorkflow.selectedAgent;
+      p.treatmentWorkflow.preparedBy = who;
+      p.treatmentWorkflow.preparedAt = Math.floor(p.age);
+    }
     recordFinding(p, 'equipment', 'Equipment & Kit', 'Treatment line & monitoring kit prepared in reach', who);
     setFeedback(s, who, task, `${who} prepared clinical kit and treatment line ready.`);
   } else if (task === 'prep_carry_transfer') {
@@ -476,6 +519,26 @@ function completeTask(s, r, task) {
 function stepSlice(s, dt) {
   s.clockSeconds += dt;
   const x = scenes[s.index];
+  const convSpec = getConvSpec(x);
+
+  // Measure active unpaused duration per incident phase (V0.5 Section 7 & 17D)
+  if (x) {
+    const phaseKey = convSpec?.phase || x.phase || 'other';
+    if (!s.phaseDurations) s.phaseDurations = {};
+    s.phaseDurations[phaseKey] = Number(((s.phaseDurations[phaseKey] || 0) + dt).toFixed(3));
+  }
+
+  // Advance pause-safe conversation/journey timers separately from raw wall-clock Date.now()
+  if (s.conv) {
+    s.conv.elapsedSeconds = (s.conv.elapsedSeconds || 0) + dt;
+    s.conv.idleSeconds = (s.conv.idleSeconds || 0) + dt;
+    if (s.conv.quiet && s.conv.advanceHoldSeconds === null) {
+      s.conv.quietElapsedSeconds = (s.conv.quietElapsedSeconds || 0) + dt;
+    }
+    if (typeof s.conv.advanceHoldSeconds === 'number') {
+      s.conv.advanceHoldSeconds = Math.max(0, s.conv.advanceHoldSeconds - dt);
+    }
+  }
 
   if (s.patient) {
     const p = s.patient;
@@ -600,29 +663,31 @@ export function tick(s, now = Date.now()) {
     return;
   }
 
-  // V0.4 Multi-Node Conversation scene progression
+  // V0.5 Multi-Node Conversation scene progression (pause-safe & slow-reader-safe!)
   if (convSpec && s.conv) {
-    if (s.conv.advanceReadyAt !== null && now >= s.conv.advanceReadyAt && !anyPending && !cuffRunning) {
+    if (typeof s.conv.advanceHoldSeconds === 'number' && s.conv.advanceHoldSeconds <= 0 && !anyPending && !cuffRunning) {
       advanceScene(s, now);
       return;
     }
     if (
       s.conv.quiet &&
-      s.conv.quietSince !== null &&
-      s.conv.advanceReadyAt === null &&
-      (now - s.conv.quietSince) / 1000 >= (convSpec.quietAdvanceSeconds ?? 10) &&
+      s.conv.advanceHoldSeconds === null &&
+      (s.conv.quietElapsedSeconds ?? 0) >= (convSpec.quietAdvanceSeconds ?? 10) &&
       !anyPending &&
       !cuffRunning
     ) {
       advanceScene(s, now);
       return;
     }
-    if (
-      convSpec.maxDurationSeconds &&
-      (now - s.conv.startedAt) / 1000 >= convSpec.maxDurationSeconds &&
-      !anyPending &&
-      !cuffRunning
-    ) {
+
+    const idleSec = s.conv.idleSeconds ?? 0;
+    const elapsedSec = s.conv.elapsedSeconds ?? 0;
+    const shouldArriveInterrupt = convSpec.flexibleWhileActive
+      ? idleSec >= (convSpec.idleArrivalSeconds ?? 95) ||
+        (convSpec.maxDurationSeconds && elapsedSec >= convSpec.maxDurationSeconds)
+      : Boolean(convSpec.maxDurationSeconds && elapsedSec >= convSpec.maxDurationSeconds && idleSec >= 18);
+
+    if (shouldArriveInterrupt && !anyPending && !cuffRunning) {
       const beforeLen = s.conv.history.length;
       interruptActiveConversation(s, convSpec, 'environmental_progression', convSpec.interruptOnTimeout || null);
       syncConvHistoryToTranscript(s, beforeLen);
@@ -833,7 +898,7 @@ export function act(s, role, input, now = Date.now()) {
 
   const convSpec = getConvSpec(x);
 
-  // V0.4 Multi-Node Conversation Reply
+  // V0.5 Multi-Node Conversation Reply
   if (input.type === 'reply' && convSpec && s.conv) {
     if (s.conv.quiet || !s.conv.nodeId) {
       throw Error('Conversation is currently quiet');
@@ -859,19 +924,25 @@ export function act(s, role, input, now = Date.now()) {
     s.conv.prevChoiceId = opt.id;
     s.conv.prevSpeaker = role;
     s.conv.exchangeCount++;
+    s.conv.idleSeconds = 0;
 
     appendConvLine(
       s,
-      { speaker: roleLabel(role), text: opt.text, kind: 'speech' },
+      {
+        speaker: roleLabel(role),
+        text: opt.text,
+        kind: 'speech',
+        ...(opt.expression ? { expression: opt.expression } : {})
+      },
       { choiceId: opt.id, nodeId: s.conv.nodeId }
     );
     log(s, `${role}: ${opt.renderedText}`);
 
     applyMemoryEffects(s, opt, x.id);
 
-    if (s.patient && opt.clinicalEffect) {
+    if (opt.clinicalEffect) {
       const ce = opt.clinicalEffect;
-      if (ce.assumption) {
+      if (s.patient && ce.assumption) {
         s.patient.attention++;
         s.patient.clinicalEvents.push({
           type: 'unverified_assumption',
@@ -880,7 +951,7 @@ export function act(s, role, input, now = Date.now()) {
           at: Math.floor(s.patient.age)
         });
       }
-      if (ce.mentionCue) {
+      if (s.patient && ce.mentionCue) {
         s.patient.lastCueAt = s.patient.age;
         s.patient.clinicalEvents.push({
           type: 'cue_mentioned',
@@ -904,6 +975,8 @@ export function act(s, role, input, now = Date.now()) {
           speaker: autoLine.speaker,
           text: autoLine.text,
           ...(autoLine.translation ? { translation: autoLine.translation } : {}),
+          ...(autoLine.expression ? { expression: autoLine.expression } : {}),
+          ...(typeof autoLine.delayMs === 'number' ? { delayMs: autoLine.delayMs } : {}),
           kind: autoLine.kind || 'auto'
         });
         log(s, `${autoLine.speaker.toLowerCase()}: ${autoLine.text}`);
@@ -959,6 +1032,7 @@ export function act(s, role, input, now = Date.now()) {
   if (input.type === 'monitor_control') {
     if (!s.patient) throw Error('No active patient monitor');
     if (convSpec?.location?.driverRole === role) throw Error('Driver cannot operate clinical monitor while driving');
+    if (s.conv) s.conv.idleSeconds = 0;
     const p = s.patient;
     const who = roleLabel(role);
 
@@ -989,28 +1063,129 @@ export function act(s, role, input, now = Date.now()) {
     return;
   }
 
-  // Contextual Medication / Formulary Administration (Phase D on-scene AND Phase E transport)
+  // V0.5 Multi-Stage Cooperative Treatment Workflow (Select -> Verify Contra -> Prepare -> Administer -> Monitor/Note)
+  if (input.type === 'treatment_stage') {
+    const treatmentAllowed = Boolean(convSpec?.allowTreatment || x.allowTreatment || x.id === '08.09');
+    if (!s.patient || !treatmentAllowed) throw Error('Treatment workflow unavailable');
+    if (s.pending[role]) throw Error('Finish current hands-on action first');
+    if (s.conv) s.conv.idleSeconds = 0;
+
+    const p = s.patient;
+    const wf = p.treatmentWorkflow;
+    const who = roleLabel(role);
+    const stage = input.stage;
+
+    if (stage === 'select') {
+      if (role !== 'liv') throw Error('Clinical lead selects protocol option');
+      const f = formulary.find(a => a.id === input.agent);
+      if (!f) throw Error('Unknown protocol option');
+      wf.selectedAgent = f.id;
+      wf.selectedAmount = input.amount && f.amounts.includes(input.amount) ? input.amount : (f.amounts.length === 1 ? f.amounts[0] : wf.selectedAmount || '');
+      wf.selectedRoute = input.route && f.routeOptions.includes(input.route) ? input.route : (f.routeOptions.length === 1 ? f.routeOptions[0] : wf.selectedRoute || '');
+      if (p.equipment.kitPrepared && !wf.preparedAgent) {
+        wf.preparedAgent = f.id;
+        wf.preparedBy = p.equipment.kitPreparedBy || 'Michael';
+      }
+      setFeedback(s, who, 'treatment_select', `Liv selected ${f.label} for protocol review.`);
+    } else if (stage === 'verify_contra') {
+      const { summary } = verifyTreatmentContraindications(p, role);
+      setFeedback(s, who, 'verify_contra', `${who} verified protocol checks: ${summary}`);
+    } else if (stage === 'prepare') {
+      const targetId = input.agent || wf.selectedAgent;
+      const f = formulary.find(a => a.id === targetId);
+      if (!f) throw Error('Select a protocol option to prepare first');
+      if (!f.prepRequired) {
+        wf.preparedAgent = f.id;
+        wf.preparedBy = who;
+        wf.preparedAt = Math.floor(p.age);
+        setFeedback(s, who, 'treatment_prep', `${who} confirmed conservative monitoring plan ready.`);
+      } else {
+        if (roles.some(k => s.pending[k]?.task === 'treatment_prepare')) {
+          throw Error('Protocol preparation already in progress');
+        }
+        const dur = f.prepDurationSeconds ?? 2.8;
+        s.pending[role] = { task: 'treatment_prepare', remaining: dur, config: { id: f.id } };
+        setFeedback(s, who, 'treatment_prep', `${who} preparing ${f.label} kit & line...`);
+        if (typeof s.conv?.advanceHoldSeconds === 'number') {
+          s.conv.advanceHoldSeconds = Math.max(s.conv.advanceHoldSeconds, dur + 0.8);
+        }
+      }
+    } else if (stage === 'administer') {
+      if (role !== 'liv') throw Error('Clinical lead authorises and administers protocol');
+      const elig = canAdministerMoreTreatments(p);
+      if (!elig.allowed) throw Error(elig.reason);
+      const agentId = input.agent || wf.selectedAgent;
+      const amount = input.amount || wf.selectedAmount;
+      const route = input.route || wf.selectedRoute;
+      const f = formulary.find(a => a.id === agentId);
+      if (!f || !f.amounts.includes(amount) || !f.routeOptions.includes(route)) {
+        throw Error('Invalid protocol dose/route configuration');
+      }
+      if (f.prepRequired && wf.preparedAgent !== f.id && !p.equipment.kitPrepared) {
+        throw Error('Complete kit & agent preparation stage before administration');
+      }
+      const dur = f.adminDurationSeconds ?? 2.0;
+      s.pending[role] = {
+        task: 'treatment_administer',
+        remaining: dur,
+        config: { id: f.id, amount, route },
+        provenance: {
+          preparedBy: (wf.preparedAgent === f.id ? wf.preparedBy : null) || p.equipment.kitPreparedBy || 'Liv',
+          contraVerified: wf.contraVerified,
+          contraVerifiedBy: wf.contraVerifiedBy
+        }
+      };
+      setFeedback(s, 'Liv', 'treatment_admin', `Liv administering ${f.label} (${amount} · ${route})...`);
+      if (typeof s.conv?.advanceHoldSeconds === 'number') {
+        s.conv.advanceHoldSeconds = Math.max(s.conv.advanceHoldSeconds, dur + 0.8);
+      }
+    } else if (stage === 'note_response') {
+      wf.adverseRecognised = true;
+      p.communications.push({ type: 'treatment_response_review', actor: who, at: Math.floor(p.age) });
+      const detail =
+        p.adverseEvents.length > 0
+          ? `Adverse effect noted & flagged (${p.adverseEvents.at(-1).detail})`
+          : 'Post-protocol physiological response reviewed';
+      recordFinding(p, 'tx_response', 'Protocol Response Review', detail, who);
+      setFeedback(s, who, 'tx_response', `${who}: ${detail}.`);
+    } else {
+      throw Error('Unknown treatment stage');
+    }
+
+    s.actionRev++;
+    s.rev++;
+    return;
+  }
+
+  // Backwards-compatible combined Medication / Formulary Administration (Phase D on-scene AND Phase E transport)
   if (input.type === 'treatment') {
     const treatmentAllowed = Boolean(convSpec?.allowTreatment || x.allowTreatment || x.id === '08.09');
     if (!s.patient || !treatmentAllowed || role !== 'liv' || s.pending[role]) {
       throw Error('Treatment unavailable');
     }
-    if (s.patient.treatmentLog.length >= 2) {
-      throw Error('Maximum pilot interventions already recorded');
+    const elig = canAdministerMoreTreatments(s.patient);
+    if (!elig.allowed) {
+      throw Error(elig.reason);
     }
     const f = formulary.find(a => a.id === input.agent);
     if (!f || !f.amounts.includes(input.amount) || !f.routeOptions.includes(input.route)) {
       throw Error('Invalid test configuration');
     }
-    const dur = formularySpec.preparationDurationSeconds ?? 4.2;
+    if (s.conv) s.conv.idleSeconds = 0;
+    const dur = formularySpec.preparationDurationSeconds ?? 3.4;
     s.pending[role] = {
       task: 'treatment',
       remaining: dur,
-      config: { id: f.id, amount: input.amount, route: input.route }
+      config: { id: f.id, amount: input.amount, route: input.route },
+      provenance: {
+        preparedBy: s.patient.treatmentWorkflow?.preparedBy || s.patient.equipment?.kitPreparedBy || 'Liv',
+        contraVerified: s.patient.treatmentWorkflow?.contraVerified ?? false,
+        contraVerifiedBy: s.patient.treatmentWorkflow?.contraVerifiedBy ?? null
+      }
     };
     setFeedback(s, 'Liv', 'treatment_prep', `Liv preparing ${f.label} (${input.amount} · ${input.route})...`);
-    if (s.conv?.advanceReadyAt) {
-      s.conv.advanceReadyAt = Math.max(s.conv.advanceReadyAt, now + dur * 1000 + 800);
+    if (typeof s.conv?.advanceHoldSeconds === 'number') {
+      s.conv.advanceHoldSeconds = Math.max(s.conv.advanceHoldSeconds, dur + 0.8);
     }
     s.actionRev++;
     s.rev++;
@@ -1032,6 +1207,7 @@ export function act(s, role, input, now = Date.now()) {
     if ((s.tasks[t] && !repeatable) || roles.some(r => s.pending[r]?.task === t)) {
       throw Error('Task already completed or in progress');
     }
+    if (s.conv) s.conv.idleSeconds = 0;
     if (['nibp_measure', 'measure', 'reassess'].includes(t) && s.patient) {
       if (s.patient.equipment.nibpCycle) throw Error('NIBP cuff is already inflating');
       const cuffDuration = t === 'nibp_measure' ? 5.5 : 2.3;
@@ -1040,8 +1216,8 @@ export function act(s, role, input, now = Date.now()) {
     } else {
       s.pending[role] = { task: t, remaining: spec.duration ?? 2.8 };
     }
-    if (s.conv?.advanceReadyAt) {
-      s.conv.advanceReadyAt = Math.max(s.conv.advanceReadyAt, now + (s.pending[role].remaining + 1) * 1000);
+    if (typeof s.conv?.advanceHoldSeconds === 'number') {
+      s.conv.advanceHoldSeconds = Math.max(s.conv.advanceHoldSeconds, s.pending[role].remaining + 1.0);
     }
     s.actionRev++;
     s.rev++;
@@ -1077,6 +1253,14 @@ export function act(s, role, input, now = Date.now()) {
   throw Error('Unknown action');
 }
 
+function pendingTaskLabel(pendingObj) {
+  if (!pendingObj) return '';
+  if (pendingObj.task === 'treatment_prepare') return 'Preparing protocol agent & line';
+  if (pendingObj.task === 'treatment_administer') return 'Administering & logging protocol';
+  if (pendingObj.task === 'treatment') return 'Preparing & recording simulated formulary entry';
+  return taskNames[pendingObj.task] || pendingObj.task;
+}
+
 function buildLegacySceneDialogue(s, x) {
   if (!x) return [];
   const lines = [...(x.dialogue || [])];
@@ -1110,15 +1294,35 @@ function buildPatientView(s, x, convSpec, r) {
   const live = computeLivePhysiology(p);
   const alarms = computeAlarms(p, live);
   const eq = p.equipment;
+  const wf = p.treatmentWorkflow || {};
   const treatmentAllowed = Boolean(convSpec?.allowTreatment || x?.allowTreatment || x?.id === '08.09');
+  const elig = canAdministerMoreTreatments(p);
+
+  const mapVal = p.measured?.map ?? (p.measured?.bp ? Math.round(p.measured.bp[1] + (p.measured.bp[0] - p.measured.bp[1]) / 3) : null);
+
+  const formularyCatalog = formulary.map(
+    ({ id, kind, label, amounts, routeOptions, prepRequired, reference, indicationsSummary, contraCheckSummary }) => ({
+      id,
+      kind,
+      label,
+      amounts,
+      routeOptions,
+      prepRequired: Boolean(prepRequired),
+      reference,
+      indicationsSummary,
+      contraCheckSummary
+    })
+  );
 
   return {
     name: p.name,
     patientAge: p.patientAge,
+    personality: p.personality,
     hr: eq.ecgConnected ? live.hr : null,
     spo2: eq.spo2Connected ? live.spo2 : null,
     rr: eq.ecgConnected ? live.rr : null,
     bp: p.measured?.bp ?? null,
+    map: mapVal,
     measurementAge: p.measured ? Math.floor(p.age - p.lastCheck) : null,
     perfusionIndex: eq.spo2Connected ? live.perfusionIndex : null,
     equipment: {
@@ -1135,6 +1339,7 @@ function buildPatientView(s, x, convSpec, r) {
         : null,
       alarmPaused: p.age < eq.alarmPausedUntil,
       kitPrepared: eq.kitPrepared,
+      kitPreparedBy: eq.kitPreparedBy || null,
       supinePositioned: eq.supinePositioned
     },
     waveform: {
@@ -1162,29 +1367,48 @@ function buildPatientView(s, x, convSpec, r) {
           ? p.findings.find(f => f.key === 'onset')?.detail ?? null
           : null,
     findings: p.findings,
-    observations: p.observationLog.slice(-8),
+    observations: p.observationLog.slice(-10),
     patientDialogue: p.patientDialogueLog.slice(-6),
-    interventions: p.treatmentLog.map(({ label, agent, amount, route, at, actor, phase, adverse }) => ({
-      actor: roleLabel(actor),
-      phase,
-      label: label || agent,
-      amount,
-      route,
-      at,
-      adverse: adverse || null
-    })),
+    interventions: p.treatmentLog.map(
+      ({ label, agent, amount, route, at, actor, administeredBy, preparedBy, contraVerified, contraVerifiedBy, bpAtAdmin, phase, adverse, appropriate }) => ({
+        actor: administeredBy || roleLabel(actor),
+        preparedBy: preparedBy || null,
+        contraVerified: Boolean(contraVerified),
+        contraVerifiedBy: contraVerifiedBy || null,
+        bpAtAdmin: bpAtAdmin || null,
+        phase,
+        label: label || agent,
+        amount,
+        route,
+        at,
+        appropriate: Boolean(appropriate),
+        adverse: adverse || null
+      })
+    ),
     adverseEvents: p.adverseEvents,
-    treatment:
-      treatmentAllowed && r === 'liv' && p.treatmentLog.length < 2
-        ? formulary.map(({ id, label, amounts, routeOptions, reference, indicationsSummary }) => ({
-            id,
-            label,
-            amounts,
-            routeOptions,
-            reference,
-            indicationsSummary
-          }))
-        : null
+    treatmentWorkflow: treatmentAllowed
+      ? {
+          selectedAgent: wf.selectedAgent || null,
+          selectedAmount: wf.selectedAmount || '',
+          selectedRoute: wf.selectedRoute || '',
+          contraVerified: Boolean(wf.contraVerified),
+          contraVerifiedBy: wf.contraVerifiedBy || null,
+          preparedAgent: wf.preparedAgent || (eq.kitPrepared && wf.selectedAgent ? wf.selectedAgent : null),
+          preparedBy: wf.preparedBy || eq.kitPreparedBy || null,
+          kitPrepared: Boolean(eq.kitPrepared),
+          freshObservation: Boolean(p.measured && p.age - p.lastCheck < 55),
+          flagKnown: Boolean(p.enquiriesAsked.includes('meds_allergies') || p.completed.includes('history')),
+          knownFlag: p.enquiriesAsked.includes('meds_allergies') || p.completed.includes('history') ? p.treatmentFlag : null,
+          activeRampRemaining: p.activeEffects[0] ? Number(p.activeEffects[0].remaining.toFixed(1)) : 0,
+          lastAdminAt: wf.lastAdminAt ?? null,
+          reassessedAfterAdmin: Boolean(wf.reassessedAfterAdmin),
+          adverseRecognised: Boolean(wf.adverseRecognised),
+          canAdminister: elig.allowed,
+          eligibilityNote: elig.reason,
+          options: formularyCatalog
+        }
+      : null,
+    treatment: treatmentAllowed && r === 'liv' && elig.allowed ? formularyCatalog : null
   };
 }
 
@@ -1192,7 +1416,10 @@ function buildPersonalHighlights(s) {
   if (!s.finished) return null;
   const mem = s.convMemory;
   const anySeriousHarm = s.outcomes.some(
-    o => o.outcome.includes('critical') || o.handoverStyle === 'clinical_concern_incident_review'
+    o =>
+      o.outcome.includes('critical') ||
+      o.handoverStyle === 'professional_concern' ||
+      o.handoverStyle === 'clinical_concern_incident_review'
   );
   return {
     seriousClinicalTone: anySeriousHarm,
@@ -1200,7 +1427,10 @@ function buildPersonalHighlights(s) {
     jokes: mem.jokes,
     touches: mem.touches,
     compliments: mem.compliments,
-    challenges: mem.challenges
+    challenges: mem.challenges,
+    promises: mem.promises || [],
+    achievements: mem.achievements || [],
+    funnyMistakes: mem.funnyMistakes || []
   };
 }
 
@@ -1213,15 +1443,13 @@ export function telemetryView(s, r, now = Date.now()) {
     rev: s.rev,
     actionRev: s.actionRev,
     clockSeconds: Math.floor(s.clockSeconds),
+    phaseDurations: s.phaseDurations || {},
     partnerOnline: now - s.presence[partnerRole] < 12000,
     paused: roles.some(k => s.paused[k]),
     pending: s.pending[r]
       ? {
           task: s.pending[r].task,
-          label:
-            s.pending[r].task === 'treatment'
-              ? 'Preparing & recording simulated formulary entry'
-              : taskNames[s.pending[r].task] || s.pending[r].task,
+          label: pendingTaskLabel(s.pending[r]),
           remaining: Number(Math.max(0, s.pending[r].remaining).toFixed(1))
         }
       : null,
@@ -1229,10 +1457,7 @@ export function telemetryView(s, r, now = Date.now()) {
       ? {
           actor: roleLabel(partnerRole),
           task: s.pending[partnerRole].task,
-          label:
-            s.pending[partnerRole].task === 'treatment'
-              ? 'Preparing & recording simulated formulary entry'
-              : taskNames[s.pending[partnerRole].task] || s.pending[partnerRole].task,
+          label: pendingTaskLabel(s.pending[partnerRole]),
           remaining: Number(Math.max(0, s.pending[partnerRole].remaining).toFixed(1))
         }
       : null,
@@ -1252,10 +1477,7 @@ export function view(s, r, now = Date.now()) {
     ? {
         actor: roleLabel(partnerRole),
         task: s.pending[partnerRole].task,
-        label:
-          s.pending[partnerRole].task === 'treatment'
-            ? 'Preparing & recording simulated formulary entry'
-            : taskNames[s.pending[partnerRole].task] || s.pending[partnerRole].task,
+        label: pendingTaskLabel(s.pending[partnerRole]),
         remaining: Number(Math.max(0, s.pending[partnerRole].remaining).toFixed(1))
       }
     : null;
@@ -1275,7 +1497,8 @@ export function view(s, r, now = Date.now()) {
     isJoint = activeNode?.speaker === 'joint';
     renderedChoices = getAvailableNodeChoices(s, convSpec, r).map(o => ({
       id: o.id,
-      text: o.renderedText
+      text: o.renderedText,
+      ...(o.expression ? { expression: o.expression } : {})
     }));
     sceneDialogue = s.conv.history;
     convPayload = {
@@ -1286,6 +1509,8 @@ export function view(s, r, now = Date.now()) {
       nodeId: s.conv.nodeId,
       nodeRev: s.conv.nodeRev,
       speaker: activeTurn,
+      choiceStyle: activeNode?.choiceStyle || 'banter',
+      topic: activeNode?.topic || null,
       quiet: s.conv.quiet,
       exchangeCount: s.conv.exchangeCount,
       history: s.conv.history
@@ -1316,17 +1541,18 @@ export function view(s, r, now = Date.now()) {
 
   return {
     id: s.id,
-    version: s.version ?? 4,
+    version: s.version ?? 5,
     role: r,
     mode: s.mode ?? 'full',
     turn: activeTurn,
     beat: s.beat ?? [],
     conv: convPayload,
-    holdRemainingMs: s.conv?.advanceReadyAt
-      ? Math.max(0, s.conv.advanceReadyAt - now)
-      : s.advanceAt
-        ? Math.max(0, s.advanceAt - now)
-        : 0,
+    holdRemainingMs:
+      typeof s.conv?.advanceHoldSeconds === 'number'
+        ? Math.max(0, Math.round(s.conv.advanceHoldSeconds * 1000))
+        : s.advanceAt
+          ? Math.max(0, s.advanceAt - now)
+          : 0,
     lastAction: s.lastAction ?? null,
     rev: s.rev,
     actionRev: s.actionRev,
@@ -1374,10 +1600,7 @@ export function view(s, r, now = Date.now()) {
     pending: s.pending[r]
       ? {
           task: s.pending[r].task,
-          label:
-            s.pending[r].task === 'treatment'
-              ? 'Preparing & recording simulated formulary entry'
-              : taskNames[s.pending[r].task] || s.pending[r].task,
+          label: pendingTaskLabel(s.pending[r]),
           remaining: Number(Math.max(0, s.pending[r].remaining).toFixed(1))
         }
       : undefined,
@@ -1385,9 +1608,10 @@ export function view(s, r, now = Date.now()) {
     paused: roles.some(k => s.paused[k]),
     ownPause: Boolean(s.paused[r]),
     clockSeconds: Math.floor(s.clockSeconds),
+    phaseDurations: s.phaseDurations || {},
     patient: buildPatientView(s, x, convSpec, r),
-    transcript: s.transcript.slice(-160),
-    journal: s.journal.slice(-18),
+    transcript: s.transcript.slice(-180),
+    journal: s.journal.slice(-20),
     outcomes: s.finished ? s.outcomes : [],
     personalHighlights: buildPersonalHighlights(s),
     finished: s.finished,

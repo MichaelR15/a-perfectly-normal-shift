@@ -181,7 +181,7 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
 
     // Walk full Chapter 8 multi-node pilot 08.01 -> 08.10 over HTTP, verifying 500ms telemetry in 08.03
     let checked500msTelemetry = false;
-    let safety = 120;
+    let safety = 400;
     while (safety-- > 0) {
       const mState = (await req(`/api/state?id=${id}`, { token: mToken })).json;
       const lState = (await req(`/api/state?id=${id}`, { token: lToken })).json;
@@ -208,12 +208,14 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
 
       const activeTok = mState.turn === 'michael' ? mToken : lToken;
       const activeState = mState.turn === 'michael' ? mState : lState;
+      const usable = activeState.scene.choices.filter(c => !['m_ill_start_watch_me', 'l_u_start_it_test'].includes(c.id));
+      const pool = usable.length ? usable : activeState.scene.choices;
       const pickChoice =
-        activeState.scene.choices.find(c =>
+        pool.find(c =>
           /handbrake|pull in|heading_up|After u|talk plan|Down to the ambulance|Smooth road|One-nil|wheel him in|sign off|back to the truck|curtain closed/i.test(
             c.text
           )
-        ) || activeState.scene.choices[0];
+        ) || pool[0];
       assert(pickChoice, `Missing choice on ${activeState.scene.id}:${activeState.conv.nodeId}`);
 
       const actRes = await req(`/api/action?id=${id}`, {

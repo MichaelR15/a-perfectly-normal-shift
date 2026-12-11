@@ -74,58 +74,90 @@ const bannedAuditPhrases = [
   'Decorative AND clinically thorough',
   'Clocked it — his trend shifted a touch',
   'Princess Ego',
-  'tea boy'
+  'tea boy',
+  'four pretzels',
+  'apologised to a door',
+  'assessment panel',
+  'missed on the panel'
 ];
+
+const validExpressions = new Set([
+  'calm',
+  'serious',
+  'concerned',
+  'glare',
+  'talking',
+  'cheeky',
+  'smirk',
+  'laugh',
+  'surprised',
+  'flustered',
+  'deadpan',
+  'warm'
+]);
+
+const validChoiceStyles = new Set(['banter', 'rapid', 'personal', 'clinical', 'handover']);
 
 const entrySpeakers = new Set();
 let totalAuthoredNodes = 0;
+let totalAuthoredChoices = 0;
 
-// Build synthetic test contexts to guarantee zero conditional dead-ends across any clinical/memory state
+// Build synthetic test contexts to guarantee zero conditional dead-ends across any clinical/memory/handover state
 const syntheticContexts = [];
 for (const course of ['stable', 'recurring', 'deteriorating']) {
   for (const obsCount of [0, 1, 3]) {
-    for (const enquiries of [[], ['onset'], ['onset', 'meds_allergies', 'perfusion']]) {
+    for (const enquiries of [[], ['onset'], ['onset', 'meds_allergies', 'prior_episodes', 'perfusion']]) {
       for (const delay of [false, true]) {
         for (const treated of [false, true]) {
           for (const critical of [false, true]) {
-            const obsLog = Array.from({ length: obsCount }, (_, idx) => ({
-              at: idx * 20,
-              bp: [118 - idx * 6, 74 - idx * 4],
-              hr: 80 + idx * 4,
-              spo2: 98,
-              rr: 16
-            }));
-            syntheticContexts.push({
-              memory: {
-                jokes: [],
-                subjects: [],
-                compliments: [],
-                touches: [],
-                challenges: [],
-                clinicalNotes: [],
-                unfinishedTopics: [],
-                declined: [],
-                highlights: [],
-                committedChoices: [],
-                handoverClaims: []
-              },
-              patient: {
-                initial: 80,
-                stability: critical ? 30 : delay ? 68 : 78,
-                delay,
-                interrupted: critical,
-                escalated: false,
-                onSceneTreated: false,
-                attention: 0,
-                base: { course },
-                enquiriesAsked: enquiries,
-                observationLog: obsLog,
-                treatmentLog: treated ? [{ label: 'Test-Agent Alpha', amount: '1 unit', route: 'Route A' }] : [],
-                communications: []
-              },
-              conv: { prevChoiceId: null },
-              state: { memories: [] }
-            });
+            for (const handoverLead of ['liv', 'michael']) {
+              for (const temptedRush of [false, true]) {
+                const obsLog = Array.from({ length: obsCount }, (_, idx) => ({
+                  at: idx * 20,
+                  bp: [118 - idx * 6, 74 - idx * 4],
+                  hr: 80 + idx * 4,
+                  spo2: 98,
+                  rr: 16
+                }));
+                syntheticContexts.push({
+                  memory: {
+                    jokes: [],
+                    subjects: [],
+                    compliments: [],
+                    touches: [],
+                    challenges: [],
+                    promises: [],
+                    funnyMistakes: [],
+                    achievements: [],
+                    clinicalNotes: [],
+                    unfinishedTopics: [],
+                    declined: [],
+                    highlights: [],
+                    committedChoices: [],
+                    handoverPlan: { leadSpeaker: handoverLead, style: temptedRush ? 'tempted_rush' : 'standard', temptedRush },
+                    handoverClaims: []
+                  },
+                  patient: {
+                    initial: 80,
+                    stability: critical ? 30 : delay ? 68 : 78,
+                    delay,
+                    interrupted: critical,
+                    escalated: false,
+                    onSceneTreated: false,
+                    attention: 0,
+                    base: { course },
+                    enquiriesAsked: enquiries,
+                    completed: [],
+                    observationLog: obsLog,
+                    adverseEvents: treated && critical ? [{ detail: 'adverse dip' }] : [],
+                    treatmentLog: treated ? [{ label: 'Simulation agent A', amount: 'A2', route: 'Route X' }] : [],
+                    communications: []
+                  },
+                  conv: { prevChoiceId: null, exchangeCount: 4 },
+                  state: { memories: [] }
+                });
+              }
+            }
           }
         }
       }
@@ -144,17 +176,17 @@ for (const sceneId of ch8Ids) {
   }
 
   const nodeKeys = Object.keys(sc.nodes);
-  assert(nodeKeys.length >= 6, `Scene ${sceneId} must have a rich multi-node graph (found ${nodeKeys.length})`);
+  assert(nodeKeys.length >= 8, `Scene ${sceneId} must have a rich multi-node graph (found ${nodeKeys.length})`);
   totalAuthoredNodes += nodeKeys.length;
 
-  const entryTargets = extractTargets(sc.entryNode, `${sceneId}.entryNode`);
+  const entryTargets = [...new Set(extractTargets(sc.entryNode, `${sceneId}.entryNode`))];
   for (const et of entryTargets) {
     assert(sc.nodes[et], `entryNode target "${et}" missing in ${sceneId}`);
     entrySpeakers.add(sc.nodes[et].speaker);
   }
 
   const reachable = new Set(entryTargets);
-  const queue = [...reachable];
+  const queue = [...entryTargets];
   const seenChoiceIds = new Set();
   let hasTerminalExit = false;
 
@@ -163,6 +195,18 @@ for (const sceneId of ch8Ids) {
     const node = sc.nodes[nid];
     assert(node, `Missing target node "${nid}" in ${sceneId}`);
     assert(['michael', 'liv', 'joint', 'auto'].includes(node.speaker), `Invalid speaker "${node.speaker}" on ${sceneId}:${nid}`);
+    if (node.choiceStyle) {
+      assert(validChoiceStyles.has(node.choiceStyle), `Invalid choiceStyle "${node.choiceStyle}" on ${sceneId}:${nid}`);
+    }
+
+    if (Array.isArray(node.opening)) {
+      for (const op of node.opening) {
+        if (op.expression) assert(validExpressions.has(op.expression), `Invalid opening expression "${op.expression}" on ${sceneId}:${nid}`);
+        for (const banned of bannedAuditPhrases) {
+          assert(!op.text.includes(banned), `Banned phrasing "${banned}" in opening of ${sceneId}:${nid}`);
+        }
+      }
+    }
 
     if (node.speaker === 'auto') {
       const targets = extractTargets(node.next, `${sceneId}:${nid}.next`);
@@ -184,6 +228,7 @@ for (const sceneId of ch8Ids) {
     const textsInNode = new Set();
 
     for (const c of node.choices) {
+      totalAuthoredChoices++;
       assert(c.id && typeof c.id === 'string' && !/\s/.test(c.id), `Invalid choice ID "${c.id}" in ${sceneId}:${nid}`);
       assert(!seenChoiceIds.has(c.id), `Duplicate choice ID "${c.id}" within ${sceneId}`);
       seenChoiceIds.add(c.id);
@@ -192,11 +237,24 @@ for (const sceneId of ch8Ids) {
       assert(!textsInNode.has(c.text), `Duplicate choice text on ${sceneId}:${nid}`);
       textsInNode.add(c.text);
 
-      // Reject legacy event-keyed generic reply maps
-      assert(!c.replies, `Generic event-bucket replies prohibited in V0.4 (${sceneId}:${nid}:${c.id})`);
+      if (c.expression) {
+        assert(validExpressions.has(c.expression), `Invalid choice expression "${c.expression}" on ${sceneId}:${nid}:${c.id}`);
+      }
+      if (Array.isArray(c.autoExchange)) {
+        for (const ae of c.autoExchange) {
+          if (ae.expression) {
+            assert(validExpressions.has(ae.expression), `Invalid autoExchange expression "${ae.expression}" on ${sceneId}:${nid}:${c.id}`);
+          }
+          for (const banned of bannedAuditPhrases) {
+            assert(!ae.text.includes(banned), `Banned phrasing "${banned}" in autoExchange of ${sceneId}:${nid}:${c.id}`);
+          }
+        }
+      }
+
+      assert(!c.replies, `Generic event-bucket replies prohibited in V0.5 (${sceneId}:${nid}:${c.id})`);
 
       for (const banned of bannedAuditPhrases) {
-        assert(!c.text.includes(banned), `Banned legacy phrasing "${banned}" found in ${sceneId}:${nid}:${c.id}`);
+        assert(!c.text.includes(banned), `Banned phrasing "${banned}" found in ${sceneId}:${nid}:${c.id}`);
       }
 
       const targets = extractTargets(c.next, `${sceneId}:${nid}:${c.id}.next`);
@@ -213,19 +271,17 @@ for (const sceneId of ch8Ids) {
       }
     }
 
-    // Check that under EVERY synthetic clinical context where this node is reachable, at least 1 choice is available
     for (const ctx of syntheticContexts) {
       const avail = node.choices.filter(opt => checkCondition(opt.when, ctx));
       assert(
         avail.length >= 1,
-        `Unintended dead-end: 0 choices available on ${sceneId}:${nid} for state course=${ctx.patient.base.course}, obs=${ctx.patient.observationLog.length}, enq=[${ctx.patient.enquiriesAsked}], delay=${ctx.patient.delay}, tx=${ctx.patient.treatmentLog.length}, crit=${ctx.patient.interrupted}`
+        `Unintended dead-end: 0 choices available on ${sceneId}:${nid} for state course=${ctx.patient.base.course}, obs=${ctx.patient.observationLog.length}, enq=[${ctx.patient.enquiriesAsked}], delay=${ctx.patient.delay}, tx=${ctx.patient.treatmentLog.length}, crit=${ctx.patient.interrupted}, lead=${ctx.memory.handoverPlan.leadSpeaker}`
       );
     }
   }
 
   assert(hasTerminalExit, `Scene ${sceneId} has no reachable exit (ADVANCE_SCENE or QUIET)`);
 
-  // Verify no dangling/unreachable nodes exist in this scene
   for (const nid of nodeKeys) {
     assert(
       reachable.has(nid) || allResumeTargets.has(nid),
@@ -235,7 +291,7 @@ for (const sceneId of ch8Ids) {
 }
 
 assert(entrySpeakers.has('michael') && entrySpeakers.has('liv'), 'Chapter 8 conversations must vary initiators across both Michael and Liv');
-assert(Object.keys(chapter8Conversations['08.01'].nodes).length >= 20, 'Phase A (08.01) must support extended multi-branch cab conversation');
+assert(Object.keys(chapter8Conversations['08.01'].nodes).length >= 35, 'Phase A (08.01) must support deep multi-subject cab conversation');
 
 assert(Array.isArray(treatments.options) && treatments.options.length >= 2, 'Formulary options missing');
 for (const opt of treatments.options) {
@@ -257,5 +313,5 @@ for (const a of assets) {
 }
 
 console.log(
-  `PASS: 72 main scenes, 3 epilogue scenes, 10 case variants, 115 unique reference IDs, and ${totalAuthoredNodes} V0.4 multi-node Chapter 8 conversation nodes validated (0 dangling nodes, 0 dead ends across ${syntheticContexts.length} clinical permutations, 0 prohibited assets).`
+  `PASS: 72 main scenes, 3 epilogue scenes, 10 case variants, 115 unique reference IDs, and ${totalAuthoredNodes} V0.5 Chapter 8 nodes (${totalAuthoredChoices} choices) validated (0 dangling nodes, 0 dead ends across ${syntheticContexts.length} clinical/handover permutations, 0 banned/fourth-wall phrases, 0 prohibited assets).`
 );

@@ -1,6 +1,4 @@
-// V0.4 Reusable Multi-Node Conversation Resolver, Structured Memory & Handover Evaluator
-
-const roleLabel = r => (r === 'liv' ? 'Liv' : 'Michael');
+// V0.5 Reusable Multi-Node Conversation Resolver, Structured Memory, Presentation Metadata & Handover Evaluator
 
 function pick(seed, key, n) {
   let h = seed >>> 0;
@@ -15,12 +13,20 @@ export function createConversationMemory() {
     compliments: [],
     touches: [],
     challenges: [],
+    promises: [],
+    funnyMistakes: [],
+    achievements: [],
     clinicalNotes: [],
     unfinishedTopics: [], // [{ topic, resumeNode, interruptedBy, sceneId, resolved }]
     declined: [],
     highlights: [], // [{ category, summary, quote, scene }]
     committedChoices: [], // exact choice IDs committed across the shift
-    handoverClaims: [] // [{ question, stance, quality, detail }]
+    handoverPlan: {
+      leadSpeaker: 'liv', // 'liv' | 'michael'
+      style: 'standard', // 'standard' | 'tempted_rush' | 'thorough_first' | 'memory_dare'
+      temptedRush: false
+    },
+    handoverClaims: [] // [{ question, stance, quality, detail, actor, choiceId }]
   };
 }
 
@@ -40,11 +46,38 @@ export function checkCondition(cond, ctx) {
   if (cond.hasJoke && !memory.jokes.includes(cond.hasJoke)) return false;
   if (cond.notJoke && memory.jokes.includes(cond.notJoke)) return false;
   if (cond.hasSubject && !memory.subjects.includes(cond.hasSubject)) return false;
+  if (cond.notSubject && memory.subjects.includes(cond.notSubject)) return false;
   if (cond.hasChallenge && !memory.challenges.includes(cond.hasChallenge)) return false;
+  if (cond.notChallenge && memory.challenges.includes(cond.notChallenge)) return false;
+  if (cond.hasPromise && !(memory.promises || []).includes(cond.hasPromise)) return false;
+  if (cond.hasFunnyMistake && !(memory.funnyMistakes || []).includes(cond.hasFunnyMistake)) return false;
   if (cond.hasTouch && !memory.touches.some(t => t.id === cond.hasTouch || cond.hasTouch === '*')) return false;
+  if (cond.hasCompliment) {
+    const match = memory.compliments.some(
+      c => cond.hasCompliment === '*' || c.id === cond.hasCompliment || c.from === cond.hasCompliment
+    );
+    if (!match) return false;
+  }
+  if (cond.hasDeclined) {
+    const match = cond.hasDeclined === '*' ? memory.declined.length > 0 : memory.declined.includes(cond.hasDeclined);
+    if (!match) return false;
+  }
+  if (cond.notDeclined) {
+    const match = cond.notDeclined === '*' ? memory.declined.length === 0 : !memory.declined.includes(cond.notDeclined);
+    if (!match) return false;
+  }
   if (cond.hasMemory && !state.memories.includes(cond.hasMemory) && !memory.jokes.includes(cond.hasMemory)) {
     return false;
   }
+
+  if (cond.handoverLead && (memory.handoverPlan?.leadSpeaker || 'liv') !== cond.handoverLead) return false;
+  if (cond.handoverStyle && (memory.handoverPlan?.style || 'standard') !== cond.handoverStyle) return false;
+  if (cond.temptedRush !== undefined && Boolean(memory.handoverPlan?.temptedRush) !== cond.temptedRush) {
+    return false;
+  }
+
+  if (cond.exchangeCountMin !== undefined && (conv?.exchangeCount ?? 0) < cond.exchangeCountMin) return false;
+  if (cond.exchangeCountMax !== undefined && (conv?.exchangeCount ?? 0) > cond.exchangeCountMax) return false;
 
   if (cond.hasUnfinishedTopic) {
     const match = memory.unfinishedTopics.some(
@@ -105,6 +138,14 @@ export function checkCondition(cond, ctx) {
     if (incomplete !== cond.incompleteWorkup) return false;
   }
 
+  if (cond.hasCompleteBaseline !== undefined) {
+    const hasBp = (patient?.observationLog?.length ?? 0) >= 1;
+    const hasOnset = Boolean(patient?.enquiriesAsked?.includes('onset') || patient?.completed?.includes('history'));
+    const hasMeds = Boolean(patient?.enquiriesAsked?.includes('meds_allergies') || patient?.completed?.includes('history'));
+    const complete = hasBp && hasOnset && hasMeds;
+    if (complete !== cond.hasCompleteBaseline) return false;
+  }
+
   if (cond.hasDelay !== undefined) {
     if (Boolean(patient?.delay) !== cond.hasDelay) return false;
   }
@@ -112,6 +153,11 @@ export function checkCondition(cond, ctx) {
   if (cond.treated !== undefined) {
     const hasTx = Boolean(patient && patient.treatmentLog.length > 0);
     if (hasTx !== cond.treated) return false;
+  }
+
+  if (cond.adverseOccurred !== undefined) {
+    const hasAdv = Boolean(patient && (patient.adverseEvents?.length ?? 0) > 0);
+    if (hasAdv !== cond.adverseOccurred) return false;
   }
 
   if (cond.onSceneTreated !== undefined) {
@@ -141,6 +187,13 @@ export function interpolateDialogueText(text, state) {
   const firstObs = p?.observationLog?.[0];
   const lastObs = p?.observationLog?.at(-1);
   const lastTx = p?.treatmentLog?.at(-1);
+  const hf = p?.base?.handoverFacts || {};
+
+  const askedOnset = Boolean(p?.enquiriesAsked?.includes('onset') || p?.completed?.includes('history'));
+  const askedSymptoms = Boolean(p?.enquiriesAsked?.includes('symptoms'));
+  const askedMeds = Boolean(p?.enquiriesAsked?.includes('meds_allergies') || p?.completed?.includes('history'));
+  const askedPrior = Boolean(p?.enquiriesAsked?.includes('prior_episodes'));
+  const askedExam = Boolean(p?.enquiriesAsked?.includes('perfusion') || p?.completed?.includes('assessment'));
 
   return text
     .replaceAll('{{firstBp}}', firstObs ? firstObs.bp.join('/') : 'unrecorded')
@@ -148,7 +201,12 @@ export function interpolateDialogueText(text, state) {
     .replaceAll('{{lastHr}}', lastObs ? String(lastObs.hr) : p?.measured ? String(p.measured.hr) : 'unrecorded')
     .replaceAll('{{obsCount}}', String(p?.observationLog?.length ?? 0))
     .replaceAll('{{lastTx}}', lastTx ? `${lastTx.label} (${lastTx.amount}, ${lastTx.route})` : 'no active agent')
-    .replaceAll('{{flag}}', p?.enquiriesAsked?.includes('meds_allergies') ? p.treatmentFlag : 'unverified');
+    .replaceAll('{{flag}}', askedMeds ? p.treatmentFlag : 'unverified')
+    .replaceAll('{{onsetSummary}}', askedOnset ? hf.onset || p.base?.enquiries?.onset?.summary || 'confirmed evening onset' : 'onset unverified')
+    .replaceAll('{{symptomsSummary}}', askedSymptoms ? hf.symptoms || p.base?.enquiries?.symptoms?.summary || 'associated symptoms checked' : 'symptoms not separately queried')
+    .replaceAll('{{medsSummary}}', askedMeds ? hf.meds || p.base?.enquiries?.meds_allergies?.summary || `NKDA, flag ${p.treatmentFlag}` : 'medications and allergies unverified')
+    .replaceAll('{{priorSummary}}', askedPrior ? hf.prior || p.base?.enquiries?.prior_episodes?.summary || 'prior baseline checked' : 'prior episodes not queried')
+    .replaceAll('{{examSummary}}', askedExam ? hf.exam || p.base?.enquiries?.perfusion?.summary || 'peripheral perfusion checked' : 'peripheral exam unrecorded');
 }
 
 export function startSceneConversation(state, convSpec, now) {
@@ -164,8 +222,12 @@ export function startSceneConversation(state, convSpec, now) {
     exchangeCount: 0,
     quiet: false,
     quietSince: null,
+    quietElapsedSeconds: 0,
     advanceReadyAt: null,
+    advanceHoldSeconds: null,
     startedAt: now,
+    elapsedSeconds: 0,
+    idleSeconds: 0,
     history: []
   };
   state.conv = conv;
@@ -193,12 +255,16 @@ export function appendConvLine(state, line, meta = {}) {
   if (!state.conv) return;
   const text = interpolateDialogueText(line.text, state);
   const translation = line.translation ? interpolateDialogueText(line.translation, state) : undefined;
+  const expression = line.expression || meta.expression || undefined;
+  const delayMs = typeof line.delayMs === 'number' ? line.delayMs : meta.delayMs;
   const item = {
     seq: state.conv.history.length + 1,
     speaker: line.speaker,
     text,
     ...(translation ? { translation } : {}),
     kind: line.kind || 'speech',
+    ...(expression ? { expression } : {}),
+    ...(typeof delayMs === 'number' ? { delayMs } : {}),
     ...(meta.choiceId ? { choiceId: meta.choiceId } : {}),
     ...(meta.nodeId ? { nodeId: meta.nodeId } : {}),
     time: Math.floor(state.clockSeconds)
@@ -215,6 +281,7 @@ export function enterConversationNode(state, convSpec, targetId, now) {
     conv.nodeId = null;
     conv.quiet = true;
     conv.quietSince = now;
+    conv.quietElapsedSeconds = 0;
     return;
   }
 
@@ -222,6 +289,7 @@ export function enterConversationNode(state, convSpec, targetId, now) {
     conv.nodeId = null;
     conv.quiet = true;
     conv.advanceReadyAt = now + 1100;
+    conv.advanceHoldSeconds = 1.1;
     return;
   }
 
@@ -230,12 +298,14 @@ export function enterConversationNode(state, convSpec, targetId, now) {
     conv.nodeId = null;
     conv.quiet = true;
     conv.quietSince = now;
+    conv.quietElapsedSeconds = 0;
     return;
   }
 
   conv.nodeId = targetId;
   conv.quiet = false;
   conv.quietSince = null;
+  conv.quietElapsedSeconds = 0;
 
   const ctx = { memory: state.convMemory, patient: state.patient, conv, state };
   if (Array.isArray(node.opening)) {
@@ -263,11 +333,7 @@ export function getAvailableNodeChoices(state, convSpec, role) {
   if (node.speaker !== 'joint' && node.speaker !== role) return [];
 
   const ctx = { memory: state.convMemory, patient: state.patient, conv, state };
-  const rawChoices =
-    node.speaker === 'joint'
-      ? node.choices || []
-      : (node.choices || []);
-
+  const rawChoices = node.choices || [];
   const filtered = rawChoices.filter(opt => checkCondition(opt.when, ctx));
 
   const ordered = [...filtered].sort((a, b) => {
@@ -292,8 +358,18 @@ export function applyMemoryEffects(state, opt, sceneId) {
   }
   if (eff.addSubject) pushUnique(mem.subjects, eff.addSubject);
   if (eff.addChallenge) pushUnique(mem.challenges, eff.addChallenge);
+  if (eff.addPromise) pushUnique(mem.promises, eff.addPromise);
+  if (eff.addFunnyMistake) pushUnique(mem.funnyMistakes, eff.addFunnyMistake);
+  if (eff.addAchievement) pushUnique(mem.achievements, eff.addAchievement);
   if (eff.decline) pushUnique(mem.declined, eff.decline);
   if (eff.clinicalNote) pushUnique(mem.clinicalNotes, eff.clinicalNote);
+
+  if (eff.handoverPlan) {
+    mem.handoverPlan = {
+      ...(mem.handoverPlan || { leadSpeaker: 'liv', style: 'standard', temptedRush: false }),
+      ...eff.handoverPlan
+    };
+  }
 
   if (eff.compliment) {
     mem.compliments.push({ ...eff.compliment, scene: sceneId });
@@ -369,6 +445,7 @@ export function interruptActiveConversation(state, convSpec, reason, spokenInter
   conv.nodeRev++;
 }
 
+// V0.5 Section 12 — 8-Outcome State-Dependent Handover Evaluator
 export function evaluateHandoverSummary(state) {
   const p = state.patient;
   const mem = state.convMemory;
@@ -377,37 +454,58 @@ export function evaluateHandoverSummary(state) {
 
   const obsCount = p.observationLog.length;
   const hasHistory = p.enquiriesAsked.includes('onset') || p.completed.includes('history');
-  const hasMeds = p.enquiriesAsked.includes('meds_allergies');
+  const hasMeds = p.enquiriesAsked.includes('meds_allergies') || p.completed.includes('history');
   const hasExam = p.enquiriesAsked.includes('perfusion') || p.completed.includes('assessment');
-  const bluffedCount = claims.filter(c => c.quality === 'bluffed_or_conflicting').length;
-  const honestGapCount = claims.filter(c => c.quality === 'honest_uncertainty').length;
+
+  const unverifiedCount = claims.filter(c => c.quality === 'unverified_claim').length;
+  const conflictCount = claims.filter(
+    c => c.quality === 'conflicting_account' || c.quality === 'bluffed_or_conflicting'
+  ).length;
+  const partnerRecoveryCount = claims.filter(c => c.quality === 'partner_recovery').length;
+  const uncertaintyCount = claims.filter(c => c.quality === 'uncertainty_clarified').length;
+  const honestIncompleteCount = claims.filter(
+    c => c.quality === 'incomplete_honest' || c.quality === 'honest_uncertainty'
+  ).length;
   const accurateCount = claims.filter(c => c.quality === 'accurate_detailed').length;
   const conciseChoice = claims.some(c => c.quality === 'concise_appropriate');
   const rushedInappropriate = claims.some(c => c.quality === 'rushed_incomplete');
 
-  let classification = 'concise_accurate';
-  if (bluffedCount > 0) {
-    classification = 'conflicting_accounts_clarified';
-  } else if (rushedInappropriate || (!hasHistory && obsCount === 0)) {
-    classification = p.stability < 55 ? 'clinical_concern_incident_review' : 'significant_omissions';
-  } else if (p.delay && p.stability < 48 && !p.escalated) {
-    classification = 'clinical_concern_incident_review';
-  } else if (honestGapCount > 0) {
-    classification = 'uncertainty_honestly_acknowledged';
-  } else if (conciseChoice && p.base.conciseHandoverAppropriate && obsCount >= 1 && hasHistory) {
-    classification = 'concise_accurate';
-  } else if (accurateCount >= 2 && obsCount >= 2 && hasHistory && hasMeds && hasExam) {
+  const bluffedCount = unverifiedCount + conflictCount;
+  const honestGapCount = uncertaintyCount + honestIncompleteCount;
+
+  let classification = 'concise_sufficient';
+  if (
+    (p.stability < 48 && (p.delay || p.adverseEvents.length > 0 || (p.base.escalationNeeded && !p.escalated))) ||
+    (rushedInappropriate && partnerRecoveryCount === 0 && p.stability < 58)
+  ) {
+    classification = 'professional_concern';
+  } else if (conflictCount > 0) {
+    classification = 'conflicting_accounts';
+  } else if (unverifiedCount > 0) {
+    classification = 'unverified_claims';
+  } else if ((rushedInappropriate && partnerRecoveryCount === 0) || (!hasHistory && obsCount === 0)) {
+    classification = 'significant_omissions';
+  } else if (uncertaintyCount > 0 || (p.delay && honestGapCount > 0)) {
+    classification = 'uncertainty_requiring_clarification';
+  } else if (conciseChoice && p.base.conciseHandoverAppropriate && obsCount >= 1 && hasHistory && hasMeds) {
+    classification = 'concise_sufficient';
+  } else if ((accurateCount + partnerRecoveryCount) >= 2 && obsCount >= 2 && hasHistory && hasMeds && hasExam && !p.delay) {
     classification = 'excellent_detailed';
-  } else if (obsCount < 2 || !hasMeds) {
-    classification = 'incomplete_with_questioning';
+  } else if (honestIncompleteCount > 0 || obsCount < 2 || !hasMeds || !hasHistory) {
+    classification = 'incomplete_honest';
   } else {
-    classification = 'concise_accurate';
+    classification = 'concise_sufficient';
   }
 
   return {
     classification,
+    leadSpeaker: mem.handoverPlan?.leadSpeaker || 'liv',
+    plannedStyle: mem.handoverPlan?.style || 'standard',
     accurateCount,
+    partnerRecoveryCount,
     honestGapCount,
+    unverifiedCount,
+    conflictCount,
     bluffedCount,
     obsCount,
     hasHistory,

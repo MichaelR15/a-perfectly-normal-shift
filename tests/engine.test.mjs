@@ -37,6 +37,8 @@ function wait(s, t, seconds) {
 }
 
 // Step any scene (legacy Ch 1-7/9-10 OR V0.4 multi-node Ch 8) cleanly to the next scene
+const MICHAEL_LEAD_CHOICES = new Set(['m_ill_start_watch_me', 'l_u_start_it_test']);
+
 function stepScene(s, t, legacyChoices = { michael: 'c1', liv: 'c1' }) {
   const x = scenes[s.index];
   const id = x.id;
@@ -61,12 +63,15 @@ function stepScene(s, t, legacyChoices = { michael: 'c1', liv: 'c1' }) {
       }
       const activeView = activeRole === 'michael' ? mv : lv;
       // Prefer choice that advances faster during generic scene-skipping helper, or first choice
+      // Default helper keeps Liv as handover lead; Michael-lead tests select those choices explicitly.
+      const pool = activeView.scene.choices.filter(c => !MICHAEL_LEAD_CHOICES.has(c.id));
+      const usable = pool.length ? pool : activeView.scene.choices;
       const pickChoice =
-        activeView.scene.choices.find(c =>
+        usable.find(c =>
           /handbrake|pull in|heading_up|After u|talk plan|Down to the ambulance|Smooth road|One-nil|wheel him in|sign off|back to the truck|curtain closed/i.test(
             c.text
           )
-        ) || activeView.scene.choices[0];
+        ) || usable[0];
       assert(pickChoice, `Expected available choice for ${activeRole} in ${id} node ${activeView.conv?.nodeId}`);
       act(
         s,
@@ -330,7 +335,7 @@ test('11. Liv-initiated scenes, cross-scene memory callbacks, and interrupted co
   assert(view(s, 'liv', t).scene.choices.some(c => c.id === 'l_german_reminder'));
   chooseById(s, 'liv', 'l_german_reminder', t);
   chooseById(s, 'michael', 'm_rehearsing_german', t);
-  chooseById(s, 'liv', 'l_door_buzzed', t);
+  chooseById(s, 'liv', 'l_promise_no_snigger', t);
   chooseById(s, 'michael', 'm_heading_up', t);
   t = wait(s, t, 2);
 
@@ -539,7 +544,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     t = wait(s, t, 3);
 
     assert(s.finished);
-    assert.equal(s.outcomes[0].handoverStyle, 'conflicting_accounts_clarified');
+    assert.equal(s.outcomes[0].handoverStyle, 'unverified_claims');
   }
 
   // Outcome 3: Concise handover on verified stable patient succeeds cleanly as concise_accurate
@@ -560,7 +565,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     t = wait(s, t, 3);
 
     assert(s.finished);
-    assert.equal(s.outcomes[0].handoverStyle, 'concise_accurate');
+    assert.equal(s.outcomes[0].handoverStyle, 'concise_sufficient');
   }
 
   // Outcome 4: Distracted transport delay triggers "when DID we run the next cuff? / Oh. / Oh nooo." realization & honest uncertainty acknowledgement
@@ -589,6 +594,6 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     t = wait(s, t, 3);
 
     assert(s.finished);
-    assert.equal(s.outcomes[0].handoverStyle, 'uncertainty_honestly_acknowledged');
+    assert.equal(s.outcomes[0].handoverStyle, 'uncertainty_requiring_clarification');
   }
 });
