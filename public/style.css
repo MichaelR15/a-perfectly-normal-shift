@@ -1537,7 +1537,8 @@ body[data-phase="hospital_handover"] .choice {
   .clinical { width: 246px; }
   .treatment-root {
     left: calc(var(--pad) + 246px + 8px);
-    width: 232px;
+    width: 274px;
+    overflow-x: hidden;
   }
 }
 
@@ -1729,10 +1730,12 @@ body.reduced-motion *::after {
 .tx-step.current { opacity: 1; border-color: var(--accent); box-shadow: 0 0 0 1px rgba(157, 226, 239, 0.25); }
 .tx-step.done { opacity: 0.9; border-color: rgba(132, 240, 168, 0.45); }
 .tx-step.busy { opacity: 1; border-color: #f5c984; }
-.tx-step-head { display: flex; align-items: center; gap: 8px; }
+.tx-step-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.tx-step-head strong { font-size: 12px; min-width: 0; overflow-wrap: anywhere; }
 .tx-step-num {
   width: 20px;
   height: 20px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: inline-grid;
   place-items: center;
@@ -1742,10 +1745,11 @@ body.reduced-motion *::after {
 .tx-step.done .tx-step-num { background: #2f7a4a; }
 .tx-step-who {
   margin-left: auto;
-  font-size: 11px;
-  padding: 1px 8px;
+  font-size: 10px;
+  padding: 1px 6px;
   border-radius: 10px;
   background: rgba(157, 226, 239, 0.15);
+  white-space: nowrap;
 }
 .tx-step-detail { display: block; opacity: 0.8; margin-top: 2px; }
 .tx-progress {

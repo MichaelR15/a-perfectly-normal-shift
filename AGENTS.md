@@ -1,5 +1,5 @@
 # Mandatory project instructions
-Read docs/DEFINITIVE_V03_DESIGN.md first, then ANTIGRAVITY_PROMPT.md and existing docs. V0.3 document wins over all legacy docs, scripts and prompts. Do not implement the abandoned unrestricted sandbox design. The user wants a polished choice-driven cooperative medical drama, not a webpage/dashboard, not a 3D open world.
+Read docs/DEFINITIVE_V05_DESIGN.md first (which supersedes conflicting V0.4/V0.3 rules while preserving compatible requirements), then docs/DEFINITIVE_V04_DESIGN.md, docs/DEFINITIVE_V03_DESIGN.md, ANTIGRAVITY_PROMPT.md and existing docs. Do not implement the abandoned unrestricted sandbox design. The user wants a polished choice-driven cooperative medical drama, not a webpage/dashboard, not a 3D open world.
 
 Work locally in this new directory. Preserve scene IDs, character/vehicle appearance, 115 catalogue entries and source hashes; reference library is read-only. Do not run content/build_content.py: legacy authoring script can overwrite revised chapters.json. Never commit raw personal messages, credentials or .local. Do not generate paid media, install paid services, call paid APIs or deploy publicly. Do not introduce voices, actual kissing, relationship scores or forced intimacy. No explicit sexual dialogue. Respect opt-outs and player agency.
 

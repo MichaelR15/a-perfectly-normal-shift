@@ -1,129 +1,48 @@
-# V0.4 Chapter 8 Corrective Vertical Slice — Visual Walkthrough & Transcript Evidence
+# Chapter 8 Pilot Walkthrough — V0.5
 
-> [!IMPORTANT]
-> **Chapter 8 Pilot Approval Gate**: Passing automated and two-browser tests does **not** mean the pilot is approved. Development stops here so the user can personally playtest and evaluate the V0.4 Chapter 8 experience before any expansion of Chapters `01`–`07` or `09`–`10`.
+> **Gate Notice:** This walkthrough documents the V0.5 Chapter 8 pilot candidate across both player perspectives (**Michael** and **Liv**) and three tested desktop viewports (`1920×1080`, `1600×900`, `1366×768`). The pilot is **not** approved until personally playtested by the user.
 
----
+## 1. Phase-by-Phase Visual & Gameplay Walkthrough
 
-## 1. Complete 6-Phase Incident Lifecycle & Both Player Perspectives
+### Phase A (`08.01`) — Extended Dispatch & Response Journey (`1920×1080`)
+- Liv drives `F-RK 9202` across the Main (`D05`); Michael is passenger. No patient monitor is active yet.
+- Five distinct openers branch into up to **15 player turns (21+ spoken lines)** across three optional mid-drive sub-threads (innocence trial, Minecraft/gaming disasters, IgM/IgG pop quiz) separated by natural environmental beats (Untermainbrücke tram signal).
+- `data-choice-style="banter"` renders rounded conversational chips; only the active speaker sees choices while the partner watches with zero exposure of private options.
+- Staged reveal displays automatic micro-reactions (`Impossible.`, `WOWWWW.`) one beat at a time with explicit character expression portraits.
 
-### Phase A (`08.01`) — Extended Response Journey Across the Main (`1920×1080`)
-Liv drives safely (distracting MDT/radio tasks blocked for the driver) while Michael sits in the passenger seat. Only the active speaker sees response choices; the waiting partner watches the cinematic scene with a multi-line exchange trail, expression portrait badge, and minimal turn pill (`• LIV...`) with zero leakage of private upcoming replies.
+![08.01 Phase A Liv Banter Choices (1920x1080)](./screenshots/v05_0801_phaseA_liv_choices_1920.png)
 
-| Michael's Browser (Waiting after automatic `Impossible.` / `WOWWWW.` micro-exchange) | Liv's Browser (Active turn — 4 contextual responses, no *Confirm* button) |
-|---|---|
-| ![Phase A Michael waiting](./screenshots/v04_0801_phaseA_michael_waiting_1920.png) | ![Phase A Liv choosing](./screenshots/v04_0801_phaseA_liv_choices_1920.png) |
+### Phase B (`08.02`) — Rain-Slicked Curbside Arrival (`1600×900`)
+- Arrival at Schweizer Straße 14 (`D07`); unlatching the portable Corpuls C3 & PAX jump bag triggers natural accidental hand contact (`pB_02_m_curb_brush`) with varied follow-up reactions before entering the Altbau stairwell.
 
----
+![08.02 Phase B Curbside Arrival (1600x900)](./screenshots/v05_0802_phaseB_curbside_1600.png)
 
-### Phase B (`08.02`) — Curbside Arrival & Equipment Unlatching (`1600×900`)
-Arriving at rain-slicked Schweizer Straße 14 (`D07`), the crew unlatches the portable Corpuls C3 (`C05` cutaway) and PAX packs before entering the Altbau stairwell, with an optional accidental hand brush on the locker handle.
+### Phase C (`08.03`) — Flat Contact, Case-Specific Assessment & Corpuls Monitor (`1920×1080`)
+- Clearly labelled temporary residential staging card (no RTW interior substituted).
+- Patient starts **leads-off** (`HR/SpO₂/BP = null`); Michael and Liv independently connect SpO₂, 4-lead ECG, cycle NIBP, and ask granular German/English enquiries (`onset`, `symptoms`, `meds_allergies`, `prior_episodes`, `perfusion`).
+- Compact permanent Corpuls C3 remains docked upper-left; expanding it reveals **MAP**, live 60 FPS waveforms (`SIMULATED · SCHEMATIC`), and **Monitor / Trends / Sensors** tabs.
 
-![Phase B curbside 1600x900](./screenshots/v04_0802_phaseB_curbside_1600.png)
+![08.03 Phase C Expanded Corpuls Monitor with MAP (1920x1080)](./screenshots/v05_0803_corpuls_monitor_map_1920.png)
+![08.03 Phase C Corpuls Trends Tab (1920x1080)](./screenshots/v05_0803_corpuls_trends_1920.png)
 
----
+### Phase D (`08.04`) — On-Scene Care & Five-Stage Cooperative Treatment (`1366×768`)
+- `data-choice-style="clinical"` switches to compact tactical monospace choices.
+- Both crew members participate in the **Five-Stage Treatment Workflow** (`Select` → `Verify contraindications` → `Prepare` → `Administer` → `Note response`): Liv selects the fictional protocol, Michael verifies contraindications and prepares the kit, and Liv authorises administration with full provenance logged.
+- Supporting driver **Jonas** announces curbside arrival over radio (off-camera) before transport.
 
-### Phase C (`08.03`) — Second-Floor Flat Assessment & Dual-Mode Corpuls C3 (`1920×1080`)
-Inside Herr Markus Lindner's flat (`2. OG`), sensors begin `LEADS OFF` until attached. Each enquiry (`ask_onset`, `ask_symptoms`, `ask_meds_allergies`, `check_environment`, `exam_perfusion`, `exam_orthostatic`) elicits case-specific German replies with English subtitles rather than dumping the whole case via one button. Pressing **Expand ⤢** (or `C`) opens the **Expanded Interactive Corpuls Console** with three `60 FPS` simulated sweep waveforms (ECG Lead II, SpO₂ Plethysmogram scaled by Perfusion Index, Impedance Respiration), manual/Auto-NIBP (`60s`/`120s`) controls, and trend memory while the compact monitor stays permanently mounted on the left.
+![08.04 Phase D Multi-Stage Treatment Stepper (1366x768)](./screenshots/v05_0804_phaseD_treatment_stepper_1366.png)
 
-| Flat Contact & Granular Enquiries | Expanded Interactive Corpuls C3 Console (`60 FPS` 3-Channel Sweep) |
-|---|---|
-| ![Phase C flat assessment](./screenshots/v04_0803_phaseC_flat_assessment_1920.png) | ![Phase C Expanded Corpuls C3](./screenshots/v04_0803_corpuls_expanded_1920.png) |
+### Phase E (`08.05`–`08.09`) — Rear-Compartment Transport, Proximity & Blurred Choices (`1366×768`)
+- Resumes interrupted cab subjects (`08.05`), introduces natural seated accidental contact (`08.06`), and moves into `08.07` where **all conversational choices are personal** (`data-choice-style="personal"`) while clinical tools and the compact Corpuls C3 remain independently usable.
+- On deteriorating cases (`evening_c`), crossing critical stability `< 36` interrupts banter into `08.09`.
+- Pre-bay teasing in `08.09` sets `handoverPlan.leadSpeaker` (`liv` or `michael`), genuinely changing who leads `08.10`.
 
----
+![08.07 Phase E Blurred Personal Choices (1366x768)](./screenshots/v05_0807_phaseE_blurred_1366.png)
 
-### Phase D (`08.04`) — On-Scene Care, Contextual Formulary & Jonas Arrival (`1366×768`)
-Treatment is no longer artificially delayed until `08.09`. Supporting driver **Jonas** radios from downstairs while Liv can open the lead-gated **Protocol Formulary** right inside the flat alongside the permanent compact monitor (`0` focus loss across `500 ms` SSE telemetry updates).
+### Phase F (`08.10`) — Interactive Notaufnahme Handover & End-of-Shift Review (`1920×1080`)
+- `data-choice-style="handover"` presents a paper-style `HANDOVER · SBAR` clipboard with **Consult Corpuls chart** access.
+- Case-exact `handoverFacts` only appear if genuinely asked; bluffing is caught immediately by Herr Lindner and Schwester Katja (`unverified_claims`), while attentive partners can recover a rushed opening (`partner_recovery`).
+- Concludes with both **Optional Clinical & Teamwork Debrief** (distinguishing underlying case severity from avoidable process gaps) and **Optional Personal & Crew Highlights** (ungraded, reflecting actual playthrough events).
 
-![Phase D on-scene formulary 1366x768](./screenshots/v04_0804_phaseD_onscene_formulary_1366.png)
-
----
-
-### Phase E (`08.05`–`08.09`) — Rear-Compartment Physical Comedy & Blurred Distraction (`1920×1080` & `1366×768`)
-With Jonas driving up front, both crew members work belted in the right-hand attendant seats (`X03`–`X07`). Interrupted cab arguments resume naturally on departure (`08.05`), accidental clipboard/shoulder collisions develop across multiple turns (`08.06`), and peak distraction beats (`08.07`–`08.08`) present **100% personal/conversational dialogue options** while independent clinical tools and the permanent left monitor remain live (`0` face or patient-cue obstruction at `1920×1080` and `1366×768`).
-
-| `08.06` Multi-Turn Clipboard Collision (`1920×1080`, Liv View) | `08.07` All-Personal Blurred Distraction (`1366×768`, Michael View) |
-|---|---|
-| ![08.06 clipboard collision](./screenshots/v04_0806_phaseE_collision_1920.png) | ![08.07 blurred priorities 1366x768](./screenshots/v04_0807_phaseE_blurred_1366.png) |
-
----
-
-### Phase F (`08.10`) — Interactive Hospital Handover & End-of-Shift Review (`1920×1080`)
-Receiving Nurse `Schwester Katja` conducts a multi-question German/English handover shaped by what the crew actually asked, measured, and recorded (`Consult Corpuls chart` stays accessible throughout). Afterwards, players can inspect both the **Optional Clinical & Teamwork Debrief** (separating underlying case severity from avoidable omissions) and the ungraded **Optional Personal & Crew Highlights**.
-
-| `08.10` Interactive Nurse Katja Handover (`1920×1080`) | End-of-Pilot Clinical Debrief & Personal Highlights (`1920×1080`) |
-|---|---|
-| ![08.10 interactive handover](./screenshots/v04_0810_phaseF_handover_1920.png) | ![End of pilot review and highlights](./screenshots/v04_review_debrief_highlights_1920.png) |
-
----
-
-## 2. Representative Branching Conversation Transcripts
-
-### Excerpt A — Extended Multi-Turn Cab Banter (`08.01`, Truce & Five-Minute Nice Challenge)
-> - **Leitstelle**: RTW 92/02: Einsatz Sachsenhausen, Schweizer Straße 14, zweiter Stock. 46-jähriger Patient, Schwindel und Schwächegefühl, ansprechbar. *(“Unit 92/02: Call in Sachsenhausen, Schweizer Straße 14, 2nd floor. 46-year-old male, dizziness and weakness, responsive.”)*
-> - **Michael**: Surely this ones actually normal for once.
-> - **Liv**: Define normal.
-> - **Michael**: A shift where u dont bully me every five seconds.
-> - **Liv** *(auto)*: Impossible.
-> - **Michael** *(auto)*: WOWWWW.
-> - **Liv**: Fineee. Ill be nice for five minutes. Starting now.
-> - **Michael**: 19:37. Im timing this. Say one nice thing right now to prove it.
-> - **Liv**: Ur... hair looks slightly less ridiculous than usual today. There. Happy?
-> - **Michael**: Watch out, its not even 10pm and ur nearly giving me compliments. Lets go meet Herr Lindner.
-
-### Excerpt B — Distinct Alternate Cab Opener (`08.01`, Four-Pretzel Bakery German Callback)
-> - **Michael**: Schwindel. Second floor. Didnt even need u to translate that one.
-> - **Liv**: Last time u freestyled German u accidentally ordered four pretzels and apologised to a door.
-> - **Michael** *(auto)*: IT WAS A GLASS DOOR.
-> - **Liv** *(auto)*: GIHIHI.
-> - **Michael**: U still ate two of those pretzels, zero complaints at the time.
-> - **Liv**: Ten seconds in hes gonna switch to English out of pure sympathy, watch.
-
-### Excerpt C — Interrupted Cab Argument (`08.01`) Automatically Resumed on Ambulance Departure (`08.05`)
-> - **[08.01] Liv**: Excuse me, Im literally an angel to work with.
-> - **[08.01] Michael**: Yea, pure angel — except when were revising immunoglobulins and u argue for forty minutes.
-> - **[08.01] Liv**: Were NOT done with this conversation by the way. Pulling in right here.
-> - *(Phases B, C, and D play out curbside and upstairs in Herr Lindner's flat...)*
-> - **[08.05] Markus Lindner**: Danke Ihnen beiden... hier drin ist es wenigstens schön warm. *(“Thank you both... at least its nice and warm in here.”)*
-> - **[08.05] Liv**: All strapped in. Now — before the street sign saved u earlier, u were admitting u look forward to our shifts.
-> - **[08.05] Michael**: I mean... shifts with anyone else ARE considerably more boring.
-> - **[08.05] Liv** *(auto)*: Oh?
-> - **[08.05] Liv**: Careful, that almost sounded sincere and its nowhere near 10pm.
-
-### Excerpt D — Blurred Distraction & Upside-Down Pen Catch (`08.07`)
-> - **Liv**: Bet I could make u forget what ur doing.
-> - **Michael**: Youre awfully confident for someone whos just as distracted as meee.
-> - **Liv**: Bold accusation. Whats your evidence?
-> - **Michael**: Evidence: uve been holding that pen upside down for two streets.
-> - **Liv** *(auto)*: ...No I havent.
-> - **Michael** *(auto)*: U literally just flipped it round.
-> - **Liv** *(auto)*: SHUT UP.
-
----
-
-## 3. Examples of State-Dependent Handover Outcomes (`08.10`)
-
-1. **`excellent_detailed` (Attentive Workup + Multi-Point NIBP + On-Scene Protocol)**:
-   - **Michael**: *"We took full history on scene: confirmed onset pattern, no allergies, intake/medication check logged (protocol note F1), plus physical check."*
-   - **Liv**: *"Tracked him across 2 cuff cycles — 112/73 on baseline to 114/74 arriving (HR 83), lying flat kept his head much calmer."*
-   - **Schwester Katja**: *"Sauber strukturiert, danke euch beiden. Unterschrift aufs Protokoll, dann seid ihr frei."* -> unlocks playful post-handover callback (`08.01` coffee debt or rematch tease).
-2. **`uncertainty_honestly_acknowledged` (Distracted Transport Monitoring Gap)**:
-   - **Liv**: *"We had 114/74 earlier, and then— wait. Michael, when DID we run the next cuff?"*
-   - **Michael** *(auto)*: *"Uhhh... wasnt that before the tunnel?"* / **Liv** *(auto)*: *"Oh."* / **Michael** *(auto)*: *"Oh nooo."*
-   - **Michael**: *"Katja — looking at the C3 timestamps, there was a gap between checks while he went quiet, and when we rechecked he'd drifted to 98/62. Our delay."*
-3. **`significant_omissions` (Rushed Shortcut Without Baseline BP or Medication List)**:
-   - **Schwester Katja**: *"Moment — so schnell kommst du mir nicht davon. Seit wann besteht der Schwindel, und nimmt er Medikamente?"*
-   - **Liv**: *"Checking the C3 memory — we actually didnt complete a cuff pressure before rolling in, so he needs an immediate baseline on ur monitor."*
-   - **Schwester Katja**: *"Danke für die Offenheit — aber ohne vollständige Basiswerte und Medikationsliste müssen wir das hier jetzt direkt selbst nachholen."* -> reflective crew debrief (`"Next call we lock baseline and meds before we even touch the stairs."`).
-4. **`conflicting_accounts_clarified` (Attempted Fabrication Caught by Patient & Corpuls Memory)**:
-   - **Michael**: *"Gradual evening dizziness, no medications or allergies of note."*
-   - **Markus Lindner**: *"Ähm... danach hatten Sie mich vorhin eigentlich gar nicht gefragt..."* *(“Um... you didnt actually ask me about that earlier...”)*
-   - **Schwester Katja**: *"Moment mal — im Corpuls-Speicher steht auch was anderes. Bitte nur übergeben, was ihr wirklich erhoben habt. Wir übernehmen ihn jetzt sofort."* -> sober accountability (`"Yea. No jokes on that one — lets sign off the transfer record and debrief properly."`).
-
----
-
-## 4. Remaining Limitations
-
-- **Clinical**: Physiological dynamics, schematic waveforms, and coded formulary options are fictional test placeholders — **not** clinically validated medical algorithms.
-- **Cinematic**: Interior flat (`08.03`, `08.04`) and Notaufnahme (`08.10`) scenes use clearly marked temporary location cards; character expressions use static approved 4×3 portrait sheets; audio uses procedural Web Audio synthesis without character voices.
-- **Scope**: Chapters `01`–`07` and `09`–`10` remain unexpanded pending the user's personal playtest approval of Chapter 8.
+![08.10 Phase F Handover Clipboard (1920x1080)](./screenshots/v05_0810_phaseF_handover_1920.png)
+![V0.5 End-of-Shift Review & Highlights (1920x1080)](./screenshots/v05_review_debrief_highlights_1920.png)
