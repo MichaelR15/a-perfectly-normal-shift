@@ -1,0 +1,1037 @@
+{
+  "version": "0.6.0",
+  "chapter": 5,
+  "title": "Chapter 5 — You’re very distracting",
+  "scenes": {
+    "05.01": {
+      "id": "conv_05_01",
+      "sceneId": "05.01",
+      "phase": "ch5_break_open",
+      "phaseLabel": "Chapter 05 · Afternoon Break",
+      "location": {
+        "id": "parked_rtw_main_break",
+        "name": "F-RK 9202 · Parked by the Main Embankment",
+        "subtitle": "Side door slid open · golden late-afternoon light · paper coffee cups on the step",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E12",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 240,
+      "maxDurationSeconds": 420,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p501_01_l_open",
+      "nodes": {
+        "p501_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "afternoon_break_coffee",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "F-RK 9202 sits parked in the shade near the embankment. No patient, no alarms — just warm breeze and two steaming cups.",
+              "delayMs": 980
+            },
+            {
+              "speaker": "Liv",
+              "expression": "warm",
+              "text": "Finally. Ten minutes where nobody needs a blood pressure cuff.",
+              "delayMs": 900
+            }
+          ],
+          "choices": [
+            {
+              "id": "l501_tea_roast",
+              "text": "Still cant believe u ordered hot tea in 22-degree sunshine. Peak British behaviour.",
+              "expression": "cheeky",
+              "memory": {
+                "addSubject": "break_tea_banter"
+              },
+              "next": "p501_02_m_tea"
+            },
+            {
+              "id": "l501_resume_date_story",
+              "when": {
+                "hasUnfinishedTopic": "liv_chaotic_date_story"
+              },
+              "text": "You wanted my chaotic date story on the break — still sure u can handle it?",
+              "expression": "smirk",
+              "memory": {
+                "resolveTopic": "liv_chaotic_date_story"
+              },
+              "next": "p501_02_m_story"
+            },
+            {
+              "id": "l501_unexpected_hypothetical",
+              "text": "Important break question: if we quit paramedicine tomorrow and opened a terrible café together, whats our first health-code violation?",
+              "expression": "laugh",
+              "memory": {
+                "addSubject": "terrible_cafe_hypothetical"
+              },
+              "next": "p501_02_m_cafe"
+            }
+          ]
+        },
+        "p501_02_m_tea": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "break_tea_banter",
+          "choices": [
+            {
+              "id": "m501_hydration_science",
+              "text": "Hot drinks actually cool u down faster, scientifically speaking. Look it up, doctor.",
+              "expression": "smirk",
+              "next": "p501_03_l_banter"
+            },
+            {
+              "id": "m501_sip_test",
+              "text": "Try one sip and tell me its not elite. Unless ur scared of flavour that isnt burnt espresso.",
+              "expression": "cheeky",
+              "next": "p501_03_l_banter"
+            }
+          ]
+        },
+        "p501_02_m_story": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "liv_chaotic_date_story",
+          "choices": [
+            {
+              "id": "m501_spill_everything",
+              "text": "Zero filtering, maximum chaos. Tell me everything.",
+              "expression": "laugh",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "expression": "smirk",
+                  "text": "He brought his mum’s laminated personality quiz to a cocktail bar. I rated myself a ten on \"exit speed\" and left.",
+                  "delayMs": 1150
+                }
+              ],
+              "next": "p501_03_l_banter"
+            },
+            {
+              "id": "m501_beat_my_fire",
+              "text": "Hard to beat me literally setting an Italian menu on fire, so impress me.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "expression": "laugh",
+                  "text": "Okay fair, arson still leads on points.",
+                  "delayMs": 880
+                }
+              ],
+              "next": "p501_03_l_banter"
+            }
+          ]
+        },
+        "p501_02_m_cafe": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "terrible_cafe_hypothetical",
+          "choices": [
+            {
+              "id": "m501_you_yelling_customers",
+              "text": "Definitely you intimidating customers who take more than four seconds to order.",
+              "expression": "laugh",
+              "next": "p501_03_l_banter"
+            },
+            {
+              "id": "m501_me_forgetting_labels",
+              "text": "Me accidentally labelling the oat milk in broken German and starting a neighbourhood feud.",
+              "expression": "smirk",
+              "next": "p501_03_l_banter"
+            }
+          ]
+        },
+        "p501_03_l_banter": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "break_flow",
+          "choices": [
+            {
+              "id": "l501_actually_nice_break",
+              "text": "Not gonna lie, shifts go way faster when ur actually talking instead of staring at the MDT.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l501_gaming_pivot",
+              "text": "Speaking of disasters — remember when u tried to fix my Minecraft server for two hours and broke the whole world?",
+              "expression": "cheeky",
+              "memory": {
+                "addSubject": "minecraft_callback"
+              },
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "05.02": {
+      "id": "conv_05_02",
+      "sceneId": "05.02",
+      "phase": "ch5_callbacks",
+      "phaseLabel": "Chapter 05 · Callbacks & Gaming",
+      "location": {
+        "id": "parked_rtw_rear_bench",
+        "name": "F-RK 9202 · Rear Bench (Parked)",
+        "subtitle": "Relaxed downtime · callbacks to Minecraft troubleshooting & revision",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E14",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 240,
+      "maxDurationSeconds": 420,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p502_01_m_open",
+      "nodes": {
+        "p502_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "minecraft_and_revision",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "expression": "smirk",
+              "text": "Two hours of \"trust me, I know networking\" and somehow my sheep ended up in the Void.",
+              "delayMs": 1000
+            }
+          ],
+          "choices": [
+            {
+              "id": "m502_defend_minecraft",
+              "text": "That was a port-forwarding miracle and ONE rogue mod! Your house was completely intact!",
+              "expression": "surprised",
+              "next": "p502_02_l_roast"
+            },
+            {
+              "id": "m502_counter_rv_cooked",
+              "text": "Bold coming from the person who turned a campervan holiday into \"RV Cooked\" in under twelve minutes.",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "rv_cooked_break_cb"
+              },
+              "next": "p502_02_l_roast"
+            },
+            {
+              "id": "m502_own_it_smoothly",
+              "text": "Alright, I owed u new sheep. In my defence, I was distracted listening to u complain in voice chat.",
+              "expression": "smirk",
+              "next": "p502_02_l_smooth"
+            }
+          ]
+        },
+        "p502_02_l_roast": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "gaming_roast",
+          "choices": [
+            {
+              "id": "l502_never_living_it_down",
+              "text": "Never living that down. You owe me a brand-new barn AND a functioning router.",
+              "expression": "laugh",
+              "next": "p502_03_m_turn"
+            },
+            {
+              "id": "l502_revision_deal",
+              "text": "Tell u what — I forgive the sheep if u let me grill u on pharmacology next week. Deal?",
+              "expression": "cheeky",
+              "memory": {
+                "addPromise": "pharmacology_revision_later"
+              },
+              "next": "p502_03_m_turn"
+            }
+          ]
+        },
+        "p502_02_l_smooth": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "voice_chat_tease",
+          "choices": [
+            {
+              "id": "l502_blaming_my_voice",
+              "text": "Oh, so now my voice is why u crashed a server? Very convenient excuse.",
+              "expression": "cheeky",
+              "next": "p502_03_m_turn"
+            },
+            {
+              "id": "l502_u_liked_complaining",
+              "text": "Admit it, u only stayed on that call till midnight because u enjoyed winding me up.",
+              "expression": "smirk",
+              "next": "p502_03_m_turn"
+            }
+          ]
+        },
+        "p502_03_m_turn": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "gaming_to_bold",
+          "choices": [
+            {
+              "id": "m502_guilty_as_charged",
+              "text": "One hundred percent guilty. Winding u up is practically a cardio workout.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m502_wait_till_next_subject",
+              "text": "Fair trade — though since were being brutally honest on break, I have a question for u.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "05.03": {
+      "id": "conv_05_03",
+      "sceneId": "05.03",
+      "phase": "ch5_mature_banter",
+      "phaseLabel": "Chapter 05 · Bold Break Banter",
+      "location": {
+        "id": "parked_rtw_rear_break_deep",
+        "name": "F-RK 9202 · Rear Compartment (Break)",
+        "subtitle": "Extended mature comedy & unexpected reversals · zero clinical pressure",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E14",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 260,
+      "maxDurationSeconds": 480,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p503_01_l_open",
+      "nodes": {
+        "p503_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "adult_humour_reversal",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "expression": "cheeky",
+              "text": "Okay, serious sociological question. Why do guys always act shocked when a girl makes the first filthy joke?",
+              "delayMs": 1050
+            }
+          ],
+          "choices": [
+            {
+              "id": "l503_push_the_point",
+              "text": "Like, u literally freeze for half a second every time I beat u to a double meaning. Its hilarious.",
+              "expression": "smirk",
+              "memory": {
+                "addSubject": "double_meaning_showdown"
+              },
+              "next": "p503_02_m_counter"
+            },
+            {
+              "id": "l503_ask_his_type_joke",
+              "text": "And while were here — whats the line between playful flirting and actual dating in ur head? Because half of Britain seems confused.",
+              "expression": "cheeky",
+              "memory": {
+                "addSubject": "flirting_vs_dating"
+              },
+              "next": "p503_02_m_flirting"
+            }
+          ]
+        },
+        "p503_02_m_counter": {
+          "speaker": "michael",
+          "choiceStyle": "rapid",
+          "topic": "double_meaning_showdown",
+          "choices": [
+            {
+              "id": "m503_not_shocked_calculating",
+              "text": "Im not shocked — Im calculating whether the comeback in my head gets us both reported to HR.",
+              "expression": "smirk",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "expression": "laugh",
+                  "text": "Okay, THAT explains the two-second buffer face.",
+                  "delayMs": 920
+                }
+              ],
+              "memory": {
+                "addJoke": "hr_buffer_face"
+              },
+              "next": "p503_03_l_escalation"
+            },
+            {
+              "id": "m503_turn_tables_confident",
+              "text": "Please, u only think u win because Im polite. Take the filter off and u wouldnt survive five minutes.",
+              "expression": "cheeky",
+              "memory": {
+                "addChallenge": "no_filter_dare"
+              },
+              "next": "p503_03_l_caught_out"
+            },
+            {
+              "id": "m503_admit_she_is_quick",
+              "text": "Credit where its due: ur timing is lethal. Half the time I walk straight into it.",
+              "expression": "laugh",
+              "next": "p503_03_l_escalation"
+            }
+          ]
+        },
+        "p503_02_m_flirting": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "flirting_vs_dating",
+          "choices": [
+            {
+              "id": "m503_flirting_is_sport",
+              "text": "Banter and cheeky jokes are a contact sport — fun with zero strings. Dating is when u actually have to share ur fries.",
+              "expression": "smirk",
+              "memory": {
+                "addJoke": "fries_dating_rule"
+              },
+              "next": "p503_03_l_escalation"
+            },
+            {
+              "id": "m503_direct_honest",
+              "text": "Honestly? You can roast someone, make outrageous jokes, and still just enjoy their company without making it weird.",
+              "expression": "warm",
+              "next": "p503_03_l_escalation"
+            }
+          ]
+        },
+        "p503_03_l_caught_out": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "no_filter_dare",
+          "choices": [
+            {
+              "id": "l503_prove_it_then",
+              "text": "Big talk for someone who blushed when I said \"nimble fingers\" during the cable check.",
+              "expression": "cheeky",
+              "next": "p503_04_m_reversal"
+            },
+            {
+              "id": "l503_bold_challenge",
+              "text": "Alright, Prince Corny — hit me with ur best unfiltered line. No backing out.",
+              "expression": "smirk",
+              "next": "p503_04_m_reversal"
+            }
+          ]
+        },
+        "p503_03_l_escalation": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "mature_humour_comfort",
+          "choices": [
+            {
+              "id": "l503_zero_fries_sharing",
+              "text": "First of all, Im never sharing fries with anyone. Second of all, agreed — way better when u can actually joke like adults.",
+              "expression": "laugh",
+              "next": "p503_04_m_reversal"
+            },
+            {
+              "id": "l503_tease_confidence",
+              "text": "Look at u sounding all composed and mature. Give it ten minutes before u say something wildly questionable.",
+              "expression": "cheeky",
+              "next": "p503_04_m_reversal"
+            }
+          ]
+        },
+        "p503_04_m_reversal": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "break_confidence_reversal",
+          "choices": [
+            {
+              "id": "m503_unexpected_smooth",
+              "text": "Careful, Liv. Keep challenging me like that and ull realise the \"polite British guy\" act was just a warm-up.",
+              "expression": "smirk",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "expression": "flustered",
+                  "text": "...Okay, where did THAT tone come from?",
+                  "delayMs": 920
+                }
+              ],
+              "memory": {
+                "addJoke": "british_warmup_reversal",
+                "highlight": {
+                  "category": "banter",
+                  "summary": "Michael reversed Liv’s break challenge with unexpected confidence",
+                  "quote": "The polite British guy act was just a warm-up."
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m503_laugh_and_pivot",
+              "text": "Ten minutes? Generous. Also it is boiling in this jacket — how are u still zipped up?",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "05.04": {
+      "id": "conv_05_04",
+      "sceneId": "05.04",
+      "phase": "ch5_hair_release",
+      "phaseLabel": "Chapter 05 · Hair Release & Jackets Open",
+      "location": {
+        "id": "parked_rtw_open_jackets",
+        "name": "F-RK 9202 · Parked Embankment",
+        "subtitle": "Jackets unzipped · Liv lets her hair down while off-call",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "F08",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 220,
+      "maxDurationSeconds": 380,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p504_01_m_open",
+      "nodes": {
+        "p504_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "hair_release_moment",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Liv unzips her high-vis jacket, pulls the hair tie free, and shakes her hair loose over her shoulders with a quiet sigh of relief.",
+              "delayMs": 1100
+            }
+          ],
+          "choices": [
+            {
+              "id": "m504_notice_genuinely",
+              "text": "Honestly, looks way more comfortable than the duty ponytail. Good call.",
+              "expression": "warm",
+              "memory": {
+                "shiftFlag": {
+                  "hairLoose": true,
+                  "jacketOpen": true
+                },
+                "compliment": {
+                  "id": "hair_down_compliment",
+                  "from": "michael",
+                  "summary": "Noticed Liv letting her hair down on break"
+                }
+              },
+              "next": "p504_02_l_react"
+            },
+            {
+              "id": "m504_tease_dramatic_shake",
+              "text": "Whoa, full shampoo-commercial slow-motion shake. Did we hire a wind machine?",
+              "expression": "cheeky",
+              "memory": {
+                "shiftFlag": {
+                  "hairLoose": true,
+                  "jacketOpen": true
+                },
+                "addJoke": "shampoo_commercial_break"
+              },
+              "next": "p504_02_l_roast"
+            },
+            {
+              "id": "m504_unzip_too",
+              "text": "Smart move — unzipping mine too before I melt into the stretcher bench.",
+              "expression": "calm",
+              "memory": {
+                "shiftFlag": {
+                  "hairLoose": true,
+                  "jacketOpen": true
+                }
+              },
+              "next": "p504_02_l_react"
+            }
+          ]
+        },
+        "p504_02_l_react": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "relaxed_uniform",
+          "choices": [
+            {
+              "id": "l504_headache_gone",
+              "text": "Instant headache relief. Hair ties after four hours should be illegal.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l504_dont_get_used_to_it",
+              "text": "Enjoy the relaxed version while it lasts — one radio tone and the ponytail goes straight back up.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+        "p504_02_l_roast": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "shampoo_commercial",
+          "choices": [
+            {
+              "id": "l504_jealous_of_volume",
+              "text": "Dont be jealous just because ur hair takes two seconds and a prayer.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l504_flick_hair_joke",
+              "text": "Careful, keep roasting me and Ill flick it right into ur precious tea.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "05.05": {
+      "id": "conv_05_05",
+      "sceneId": "05.05",
+      "phase": "ch5_off_guard",
+      "phaseLabel": "Chapter 05 · Catch Each Other Off Guard",
+      "location": {
+        "id": "parked_rtw_bench_banter",
+        "name": "F-RK 9202 · Rear Bench",
+        "subtitle": "Unfiltered late-afternoon conversation",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E14",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 220,
+      "maxDurationSeconds": 380,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p505_01_l_open",
+      "nodes": {
+        "p505_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "catch_off_guard",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "expression": "smirk",
+              "text": "Quick — say something actually unexpected before I predict ur exact next joke.",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "l505_bet_u_cant",
+              "text": "Because I can already guess its either about my driving, my coffee, or German grammar.",
+              "expression": "cheeky",
+              "next": "p505_02_m_surprise"
+            },
+            {
+              "id": "l505_genuine_curiosity",
+              "text": "Seriously — tell me one thing about u I genuinely wouldnt guess.",
+              "expression": "warm",
+              "next": "p505_02_m_surprise"
+            }
+          ]
+        },
+        "p505_02_m_surprise": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "michael_surprise",
+          "choices": [
+            {
+              "id": "m505_surprisingly_genuine",
+              "text": "Easy: I was actually nervous before today’s shift, and ten minutes with u completely killed it.",
+              "expression": "warm",
+              "memory": {
+                "compliment": {
+                  "id": "killed_shift_nerves",
+                  "from": "michael",
+                  "summary": "Told Liv she completely killed his pre-shift nerves"
+                }
+              },
+              "next": "p505_03_l_off_guard"
+            },
+            {
+              "id": "m505_bold_cheeky_curveball",
+              "text": "Youre way less intimidating than u pretend to be — especially when u try not to laugh at ur own bad jokes.",
+              "expression": "cheeky",
+              "next": "p505_03_l_off_guard"
+            }
+          ]
+        },
+        "p505_03_l_off_guard": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "liv_off_guard",
+          "choices": [
+            {
+              "id": "l505_okay_didnt_expect_that",
+              "text": "...Okay, yeah. Didnt see that one coming. Well played, Britain.",
+              "expression": "flustered",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l505_return_honesty",
+              "text": "Fine, my turn: I actually look forward to shifts with u. Way better than sitting in silence for eight hours.",
+              "expression": "warm",
+              "memory": {
+                "compliment": {
+                  "id": "look_forward_shifts",
+                  "from": "liv",
+                  "summary": "Liv admitted she looks forward to shifts with Michael"
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "05.06": {
+      "id": "conv_05_06",
+      "sceneId": "05.06",
+      "phase": "ch5_dropped_item",
+      "phaseLabel": "Chapter 05 · Dropped Item",
+      "location": {
+        "id": "parked_rtw_aisle_drop",
+        "name": "F-RK 9202 · Rear Aisle (Parked)",
+        "subtitle": "A dropped pen & clipboard · accidental proximity in the narrow aisle",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E12",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 220,
+      "maxDurationSeconds": 380,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p506_01_m_drop",
+      "nodes": {
+        "p506_01_m_drop": {
+          "speaker": "michael",
+          "choiceStyle": "rapid",
+          "topic": "dropped_pen_proximity",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Liv’s pen rolls off the bench and clatters across the floor. Both of them lunge for it at the exact same instant — fingers colliding on the pen, faces suddenly inches apart before both freeze and pull back.",
+              "delayMs": 1200
+            },
+            {
+              "speaker": "Liv",
+              "expression": "surprised",
+              "text": "Whoa—",
+              "delayMs": 680
+            }
+          ],
+          "choices": [
+            {
+              "id": "m506_blame_her_laughing",
+              "text": "THAT was completely ur fault, u dived like it was a World Cup final.",
+              "expression": "laugh",
+              "memory": {
+                "touch": {
+                  "id": "break_pen_near_face",
+                  "nearFace": true,
+                  "summary": "Both lunged for a dropped pen on break, hands colliding and briefly coming unexpectedly close"
+                }
+              },
+              "next": "p506_02_l_aftermath"
+            },
+            {
+              "id": "m506_deadpan_smooth",
+              "text": "And yet neither of us dropped the coffee. Honestly elite reflexes.",
+              "expression": "smirk",
+              "memory": {
+                "touch": {
+                  "id": "break_pen_near_face",
+                  "nearFace": true,
+                  "summary": "Both lunged for a dropped pen on break, hands colliding and briefly coming unexpectedly close"
+                }
+              },
+              "next": "p506_02_l_aftermath"
+            },
+            {
+              "id": "m506_playful_tease",
+              "text": "Careful — two more centimetres and we’d have had to file a very awkward incident report.",
+              "expression": "cheeky",
+              "memory": {
+                "touch": {
+                  "id": "break_pen_near_face",
+                  "nearFace": true,
+                  "summary": "Both lunged for a dropped pen on break, hands colliding and briefly coming unexpectedly close"
+                },
+                "addJoke": "awkward_incident_report"
+              },
+              "next": "p506_02_l_cheeky"
+            }
+          ]
+        },
+        "p506_02_l_aftermath": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "pen_collision_followup",
+          "choices": [
+            {
+              "id": "l506_my_pen_my_reflexes",
+              "text": "It was MY pen! Why were u diving at supersonic speed?!",
+              "expression": "laugh",
+              "next": "p506_03_m_close"
+            },
+            {
+              "id": "l506_not_even_flustered",
+              "text": "Im literally fine. Zero panic. Here — keep the pen, u earned it.",
+              "expression": "smirk",
+              "next": "p506_03_m_close"
+            }
+          ]
+        },
+        "p506_02_l_cheeky": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "pen_collision_cheeky",
+          "choices": [
+            {
+              "id": "l506_imagine_writing_report",
+              "text": "Imagine explaining that to the station chief: \"Pen rolled, British colleague lost all spatial awareness.\"",
+              "expression": "laugh",
+              "next": "p506_03_m_close"
+            },
+            {
+              "id": "l506_didnt_see_u_moving",
+              "text": "Funny, u didnt exactly sprint backwards either.",
+              "expression": "cheeky",
+              "next": "p506_03_m_close"
+            }
+          ]
+        },
+        "p506_03_m_close": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "after_pen_drop",
+          "choices": [
+            {
+              "id": "m506_keep_pen_trophy",
+              "text": "Trophy secured. Honestly, this break is already better than I expected.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m506_laugh_it_off",
+              "text": "Noted: next time something rolls under the bench, Im letting gravity keep it.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "05.07": {
+      "id": "conv_05_07",
+      "sceneId": "05.07",
+      "phase": "ch5_something_nice",
+      "phaseLabel": "Chapter 05 · Something Nice",
+      "location": {
+        "id": "parked_rtw_warmth",
+        "name": "F-RK 9202 · Open Side Door",
+        "subtitle": "Warm late-afternoon breeze · genuine moment without sentimentality",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E14",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p507_01_l_open",
+      "nodes": {
+        "p507_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "genuine_break_moment",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "For a second neither of them reaches for a joke. Sunlight glints off the river beyond the trees.",
+              "delayMs": 980
+            },
+            {
+              "speaker": "Liv",
+              "expression": "warm",
+              "text": "Hey — jokes aside. Glad youre on this rig with me today.",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "l507_easy_to_work_with",
+              "text": "Most people either freeze up or try too hard. With u it just... works.",
+              "expression": "warm",
+              "next": "p507_02_m_reply"
+            },
+            {
+              "id": "l507_keep_it_light_warm",
+              "text": "Even if ur taste in hot drinks is criminally questionable.",
+              "expression": "smirk",
+              "next": "p507_02_m_reply"
+            }
+          ]
+        },
+        "p507_02_m_reply": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "break_warmth_reply",
+          "choices": [
+            {
+              "id": "m507_same_here",
+              "text": "Same here, Liv. Honestly wouldnt want to be stuck in a five-tonne box with anyone else.",
+              "expression": "warm",
+              "memory": {
+                "addUnfinishedTopic": {
+                  "topic": "break_parked_chat",
+                  "interruptedBy": "trauma_dispatch"
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m507_cheeky_warm",
+              "text": "Look at us being wholesome for thirty whole seconds. Dont worry, Ill ruin it shortly.",
+              "expression": "smirk",
+              "memory": {
+                "addUnfinishedTopic": {
+                  "topic": "break_parked_chat",
+                  "interruptedBy": "trauma_dispatch"
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "05.09": {
+      "id": "conv_05_09",
+      "sceneId": "05.09",
+      "phase": "ch5_dispatch_interrupt",
+      "phaseLabel": "Chapter 05 · Urgent Dispatch Interruption",
+      "location": {
+        "id": "leitstelle_to_cab_trauma",
+        "name": "Leitstelle Frankfurt 112 → F-RK 9202 Priority Alarm",
+        "subtitle": "High-priority trauma dispatch · stabbing aftermath · police on scene",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": "liv"
+      },
+      "asset": "D03",
+      "tasks": [],
+      "flexibleWhileActive": false,
+      "maxDurationSeconds": 180,
+      "quietAdvanceSeconds": 4,
+      "entryNode": "p509_01_l_alarm",
+      "nodes": {
+        "p509_01_l_alarm": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_dispatch_interrupt",
+          "opening": [
+            {
+              "speaker": "112 Caller (Witness)",
+              "kind": "dispatch",
+              "text": "Bitte sofort Hilfe! Hier liegt ein Mann im Innenhof, er blutet stark — die Polizei ist schon da!",
+              "translation": "Please send help immediately! There’s a man down in the courtyard, he’s bleeding heavily — police are already here!",
+              "delayMs": 1150
+            },
+            {
+              "speaker": "Leitstelle Frankfurt",
+              "kind": "dispatch",
+              "text": "Polizei meldet Lage gesichert, Täter flüchtig. F-RK 9202, Sonderrechte — Stichverletzung mehrfach, NEF verzögert aus Nordwest.",
+              "translation": "Police report scene secured, suspect fled. F-RK 9202, lights and sirens — multiple stab wounds, emergency physician delayed from Nordwest.",
+              "delayMs": 1200
+            },
+            {
+              "speaker": "MDT",
+              "kind": "env",
+              "text": "PRIORITÄT 1 · STICHVERLETZUNG MEHRFACH · BAHNHOFSVIERTEL INNENHOF · POLIZEI VOR ORT · NEF VERZÖGERT (+8 MIN).",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "l509_switch_operational",
+              "text": "Break’s over. Jackets zipped, hair up, blue lights on — NEF is eight minutes behind us, so first five minutes are all ours.",
+              "expression": "serious",
+              "memory": {
+                "shiftFlag": {
+                  "hairLoose": false,
+                  "jacketOpen": false,
+                  "tone": "focused"
+                }
+              },
+              "next": "p509_02_m_lock_in"
+            },
+            {
+              "id": "l509_check_safety_first",
+              "text": "Police say scene is secured, but we do NOT step in until an officer waves us through. Status 3, go.",
+              "expression": "concerned",
+              "memory": {
+                "shiftFlag": {
+                  "hairLoose": false,
+                  "jacketOpen": false,
+                  "tone": "focused"
+                }
+              },
+              "next": "p509_02_m_lock_in"
+            }
+          ]
+        },
+        "p509_02_m_lock_in": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_rollout",
+          "choices": [
+            {
+              "id": "m509_locked_in",
+              "text": "Belted in, cups stowed, trauma dressings and tourniquet mentally mapped. Im right with u.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m509_steady_breath",
+              "text": "Got it. Eyes on police handoff at the gate — lets get there fast and safe.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

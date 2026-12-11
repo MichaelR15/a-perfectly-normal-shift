@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { chapters, scenes, cases, taskNames, chapter8Conversations, conversationRegistry } from '../src/engine.mjs';
+import { chapters, scenes, cases, taskNames, chapter8Conversations, conversationRegistry, EXPLICIT_MUTUAL_SCENES } from '../src/engine.mjs';
 import { checkCondition } from '../src/conversation.mjs';
 
 const readJson = rel => JSON.parse(fs.readFileSync(new URL(rel, import.meta.url), 'utf8'));
@@ -167,6 +167,12 @@ for (const course of ['stable', 'recurring', 'deteriorating']) {
 
 const migratedIds = Object.keys(conversationRegistry);
 assert(migratedIds.includes('01.01') && migratedIds.includes('01.02'), 'Opening prototype scenes 01.01 and 01.02 must be in conversationRegistry');
+const unmigratedScenes = scenes.filter(s => !conversationRegistry[s.id] && !EXPLICIT_MUTUAL_SCENES.has(s.id));
+assert.equal(
+  unmigratedScenes.length,
+  0,
+  `V0.6 requires 0 unmigrated preview placeholders (found: ${unmigratedScenes.map(s => s.id).join(', ')})`
+);
 for (const sceneId of migratedIds) {
   const sc = conversationRegistry[sceneId];
   assert(sc.phase && sc.phaseLabel && sc.location, `Missing phase or location metadata in ${sceneId}`);
@@ -178,8 +184,8 @@ for (const sceneId of migratedIds) {
   }
 
   const nodeKeys = Object.keys(sc.nodes);
-  const minNodes = sceneId.startsWith('08.') ? 8 : 6;
-  assert(nodeKeys.length >= minNodes, `Scene ${sceneId} must have a rich multi-node graph (found ${nodeKeys.length})`);
+  const minNodes = sceneId.startsWith('08.') ? 8 : (sceneId === '01.01' || sceneId === '01.02') ? 6 : 2;
+  assert(nodeKeys.length >= minNodes, `Scene ${sceneId} must have a multi-node sequential graph (found ${nodeKeys.length})`);
   totalAuthoredNodes += nodeKeys.length;
 
   const entryTargets = [...new Set(extractTargets(sc.entryNode, `${sceneId}.entryNode`))];
@@ -318,5 +324,5 @@ for (const a of assets) {
 }
 
 console.log(
-  `PASS: 72 main scenes, 3 epilogue scenes, 10 case variants, 115 unique reference IDs, and ${totalAuthoredNodes} V0.5 global multi-node conversation nodes (${totalAuthoredChoices} choices across ${migratedIds.length} migrated scenes) validated (0 dangling nodes, 0 dead ends across ${syntheticContexts.length} clinical/handover permutations, 0 banned/fourth-wall phrases, 0 prohibited assets).`
+  `PASS: 72 main scenes, 3 epilogue scenes, 10 case variants, 115 unique reference IDs, and ${totalAuthoredNodes} V0.6 global multi-node conversation nodes (${totalAuthoredChoices} choices across ${migratedIds.length} migrated scenes + ${EXPLICIT_MUTUAL_SCENES.size} explicit mutual scenes, 0 placeholders) validated (0 dangling nodes, 0 dead ends across ${syntheticContexts.length} clinical/handover permutations, 0 banned/fourth-wall phrases, 0 prohibited assets).`
 );

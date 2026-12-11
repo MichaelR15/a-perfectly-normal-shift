@@ -1,0 +1,1436 @@
+{
+  "version": "0.6.0",
+  "chapter": 6,
+  "title": "Chapter 6 — This one's different",
+  "scenes": {
+    "06.01": {
+      "id": "conv_06_01",
+      "sceneId": "06.01",
+      "phase": "ch6_response",
+      "phaseLabel": "Chapter 06 · Emergency Response (Blue Lights)",
+      "location": {
+        "id": "cab_trauma_response",
+        "name": "F-RK 9202 · Priority 1 Response",
+        "subtitle": "Sonderrechte toward Bahnhofsviertel · Liv driving, Michael on radio & prep",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": "liv"
+      },
+      "asset": "A01",
+      "tasks": [
+        "review_mdt_notes",
+        "prep_gloves_radio"
+      ],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p601_01_l_open",
+      "nodes": {
+        "p601_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_en_route",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Martinshorn wails across the Main bridge as traffic parts. Neither of them jokes — eyes forward, hands steady.",
+              "delayMs": 980
+            },
+            {
+              "speaker": "Polizei Funk",
+              "kind": "dispatch",
+              "text": "Polizei an F-RK 9202: Einfahrt Taunusstraße frei, Beamte weisen ein. Verletzter im Innenhof, ansprechbar aber starker Blutverlust.",
+              "translation": "Police to F-RK 9202: Taunusstraße entrance clear, officers guiding you in. Casualty in courtyard, conscious but heavy blood loss.",
+              "delayMs": 1150
+            }
+          ],
+          "choices": [
+            {
+              "id": "l601_plan_cabc",
+              "text": "cABCDE from second one. Massive haemorrhage first — u grab the trauma pouch and pressure dressings, I take airway and rapid scan.",
+              "expression": "serious",
+              "next": "p601_02_m_confirm"
+            },
+            {
+              "id": "l601_check_headspace",
+              "text": "Three minutes out. You good? Tell me straight.",
+              "expression": "concerned",
+              "next": "p601_02_m_headspace"
+            }
+          ]
+        },
+        "p601_02_m_confirm": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_role_split",
+          "choices": [
+            {
+              "id": "m601_trauma_pouch_ready",
+              "text": "Copy — double gloves, safety glasses on, trauma pack and C3 straight out the side door.",
+              "expression": "serious",
+              "next": "p601_03_l_nef_delay"
+            },
+            {
+              "id": "m601_steady_with_you",
+              "text": "Right beside u. Call every step loud and Ill match ur pace.",
+              "expression": "calm",
+              "next": "p601_03_l_nef_delay"
+            }
+          ]
+        },
+        "p601_02_m_headspace": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "trauma_headspace",
+          "choices": [
+            {
+              "id": "m601_heart_fast_focused",
+              "text": "Heart’s hammering, hands are steady. Im good — glad its u leading this one.",
+              "expression": "serious",
+              "next": "p601_03_l_nef_delay"
+            },
+            {
+              "id": "m601_brief_grounding",
+              "text": "Focused. One step at a time, dont let the adrenaline run the call.",
+              "expression": "calm",
+              "next": "p601_03_l_nef_delay"
+            }
+          ]
+        },
+        "p601_03_l_nef_delay": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "nef_delay_update",
+          "opening": [
+            {
+              "speaker": "Leitstelle Frankfurt",
+              "kind": "dispatch",
+              "text": "F-RK 9202, Info: NEF Nordwest im Stau auf der Rosa-Luxemburg — voraussichtlich noch sieben Minuten.",
+              "translation": "F-RK 9202, update: NEF Nordwest stuck in traffic on Rosa-Luxemburg — ETA still seven minutes.",
+              "delayMs": 1100
+            }
+          ],
+          "choices": [
+            {
+              "id": "l601_seven_minutes_ours",
+              "text": "Seven minutes without a doctor. We control bleeding, protect perfusion, and buy him time. Turning in now.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l601_eyes_on_officers",
+              "text": "Police blue lights ahead on the right. Status 4 — wait for the officer’s wave, then move.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.02": {
+      "id": "conv_06_02",
+      "sceneId": "06.02",
+      "phase": "ch6_approach",
+      "phaseLabel": "Chapter 06 · Secured Aftermath Approach",
+      "location": {
+        "id": "courtyard_police_perimeter",
+        "name": "Taunusstraße Courtyard · Police Perimeter",
+        "subtitle": "Aftermath only · two Landespolizei officers holding perimeter · scene secured",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "caseStart": "trauma",
+      "tasks": [
+        "scene_check"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p602_01_l_open",
+      "nodes": {
+        "p602_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "police_handoff",
+          "opening": [
+            {
+              "speaker": "Polizeibeamter",
+              "kind": "patient",
+              "text": "Bereich ist sauber, Täter ist weg. Er liegt hinter dem Torbogen — ein Kollege drückt bereits auf die Wunde am Arm.",
+              "translation": "Area is clear, suspect is gone. He’s behind the archway — a colleague is already pressing on the arm wound.",
+              "delayMs": 1120
+            }
+          ],
+          "choices": [
+            {
+              "id": "l602_thank_police_move",
+              "text": "Danke! Keep the courtyard clear for our stretcher. Michael — double gloves, glasses, lets go.",
+              "expression": "serious",
+              "next": "p602_02_m_enter"
+            },
+            {
+              "id": "l602_confirm_weapons_clear",
+              "text": "Verstanden, keine Waffe mehr am Patienten? Good — moving in now.",
+              "expression": "serious",
+              "next": "p602_02_m_enter"
+            }
+          ]
+        },
+        "p602_02_m_enter": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "entering_courtyard",
+          "choices": [
+            {
+              "id": "m602_ppe_and_bags",
+              "text": "Double gloves, glasses, red trauma pack and C3 in hand. Right behind u.",
+              "expression": "serious",
+              "memory": {
+                "shiftFlag": {
+                  "ppeWorn": true
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m602_clear_exit_noted",
+              "text": "Noted straight exit path back to the rear ramp. Moving in.",
+              "expression": "calm",
+              "memory": {
+                "shiftFlag": {
+                  "ppeWorn": true
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.03": {
+      "id": "conv_06_03",
+      "sceneId": "06.03",
+      "phase": "ch6_first_contact",
+      "phaseLabel": "Chapter 06 · First Contact",
+      "location": {
+        "id": "courtyard_casualty",
+        "name": "Courtyard Archway · Casualty Contact",
+        "subtitle": "Male casualty pale and diaphoretic · multiple penetrating wounds · immediate cABCDE",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "assessment"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p603_01_m_open",
+      "nodes": {
+        "p603_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_first_contact",
+          "opening": [
+            {
+              "speaker": "Patient",
+              "kind": "patient",
+              "text": "Mir ist... so kalt... bitte helfen Sie mir...",
+              "translation": "Im... so cold... please help me...",
+              "delayMs": 1000
+            }
+          ],
+          "choices": [
+            {
+              "id": "m603_talk_calm_patient",
+              "text": "Wir sind der Rettungsdienst, Sie sind jetzt sicher. Bleiben Sie ganz ruhig bei mir — Liv, active bleed on the left forearm and flank.",
+              "expression": "serious",
+              "next": "p603_02_l_triage"
+            },
+            {
+              "id": "m603_call_out_bleed",
+              "text": "Airway’s talking, breathing’s fast — heavy dark bleed on the left side, dressings out now.",
+              "expression": "concerned",
+              "next": "p603_02_l_triage"
+            }
+          ]
+        },
+        "p603_02_l_triage": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_immediate_scan",
+          "choices": [
+            {
+              "id": "l603_direct_pressure_now",
+              "text": "Relieve the officer on the forearm — hard direct pressure, Israeli bandage ready. Im checking torso and back.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l603_check_hidden_wounds",
+              "text": "Never stop at the first wound u see — sweep chest, abdomen, and back while we pack the bleed.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.04": {
+      "id": "conv_06_04",
+      "sceneId": "06.04",
+      "phase": "ch6_priorities",
+      "phaseLabel": "Chapter 06 · Immediate Priorities",
+      "location": {
+        "id": "courtyard_haemorrhage",
+        "name": "Courtyard · Haemorrhage Control",
+        "subtitle": "Critical bleeding control & urgent hospital/NEF coordination",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "assessment",
+        "urgent_support"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p604_01_l_open",
+      "nodes": {
+        "p604_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "haemorrhage_priority",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "when": {
+                "hasVariant": [
+                  "trauma_c",
+                  "trauma_d"
+                ]
+              },
+              "expression": "concerned",
+              "text": "Second wound on the lateral chest wall — bubbling slightly. Need chest seal and pressure dressing immediately.",
+              "delayMs": 1080
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "hasVariant": [
+                  "trauma_a",
+                  "trauma_b"
+                ]
+              },
+              "expression": "serious",
+              "text": "Forearm bleed is brisk and soaking through gauze — tightening pressure bandage and checking abdomen.",
+              "delayMs": 1020
+            }
+          ],
+          "choices": [
+            {
+              "id": "l604_pack_and_seal",
+              "text": "Hold firm pressure there — do NOT lift to peek. Pass me the second trauma dressing and vented seal.",
+              "expression": "serious",
+              "memory": {
+                "consume": {
+                  "item": "dressings",
+                  "amount": 2
+                }
+              },
+              "next": "p604_02_m_assist"
+            },
+            {
+              "id": "l604_push_leitstelle_eta",
+              "text": "Radio Leitstelle for exact NEF ETA and flag Uniklinik Schockraum early.",
+              "expression": "concerned",
+              "memory": {
+                "consume": {
+                  "item": "dressings",
+                  "amount": 2
+                }
+              },
+              "next": "p604_02_m_assist"
+            }
+          ]
+        },
+        "p604_02_m_assist": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_assist",
+          "choices": [
+            {
+              "id": "m604_pressure_locked",
+              "text": "Firm pressure locked, dressings handed straight to u. No lifting.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m604_pre_flag_sent",
+              "text": "Leitstelle notified — NEF still five minutes out. Keeping his eyes on mine so he stays with us.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.05": {
+      "id": "conv_06_05",
+      "sceneId": "06.05",
+      "phase": "ch6_divide_workload",
+      "phaseLabel": "Chapter 06 · Divide Workload",
+      "location": {
+        "id": "courtyard_workload",
+        "name": "Courtyard · Parallel Crew Tasks",
+        "subtitle": "Monitoring, oxygen, thermal protection & IV prep while NEF approaches",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "equipment_ready",
+        "share_findings"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p605_01_m_open",
+      "nodes": {
+        "p605_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_split",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Rain-damp flagstones chill the courtyard; thermal loss accelerates shock.",
+              "delayMs": 900
+            }
+          ],
+          "choices": [
+            {
+              "id": "m605_sensors_and_blanket",
+              "text": "I’ll get C3 leads, SpO₂, and the foil blanket under him while u prep high-flow oxygen and access.",
+              "expression": "serious",
+              "next": "p605_02_l_sync"
+            },
+            {
+              "id": "m605_check_breathing_rate",
+              "text": "Respirations are fast and shallow — getting oxygen mask and monitor up right now.",
+              "expression": "concerned",
+              "next": "p605_02_l_sync"
+            }
+          ]
+        },
+        "p605_02_l_sync": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_sync_good",
+          "choices": [
+            {
+              "id": "l605_good_instinct_warmth",
+              "text": "Good call on the thermal blanket — cold kills trauma patients faster than people think. Call the first numbers as soon as they pop.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l605_keep_moving",
+              "text": "Perfect split. Stay vocal — tell me every number u see.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.06": {
+      "id": "conv_06_06",
+      "sceneId": "06.06",
+      "phase": "ch6_observations",
+      "phaseLabel": "Chapter 06 · Observations",
+      "location": {
+        "id": "courtyard_monitor",
+        "name": "Courtyard · Corpuls C3 Baseline",
+        "subtitle": "Tachycardia & falling perfusion · first haemodynamic snapshot",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "measure"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p606_01_m_open",
+      "nodes": {
+        "p606_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_vitals",
+          "opening": [
+            {
+              "speaker": "Corpuls C3",
+              "kind": "env",
+              "text": "Rapid narrow-complex trace flashing across the C3; cuff hissing tight.",
+              "delayMs": 880
+            }
+          ],
+          "choices": [
+            {
+              "id": "m606_call_vitals_clear",
+              "text": "Sinus tach on Lead II, weak thready radial pulse, NIBP cycling now — definitely compensated shock.",
+              "expression": "serious",
+              "next": "p606_02_l_read"
+            },
+            {
+              "id": "m606_flag_pale_clammy",
+              "text": "Skin’s ice-cold and clammy, cap refill sluggish — he’s burning through his reserve.",
+              "expression": "concerned",
+              "next": "p606_02_l_read"
+            }
+          ]
+        },
+        "p606_02_l_read": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_vitals_plan",
+          "choices": [
+            {
+              "id": "l606_watch_trend_tight",
+              "text": "Auto-NIBP every three minutes. Keep talking to him — if his voice slows down, tell me instantly.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l606_load_and_go_mindset",
+              "text": "We dont stay and play here. The second NEF hits the gate, we load straight to Schockraum.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.07": {
+      "id": "conv_06_07",
+      "sceneId": "06.07",
+      "phase": "ch6_change_in_condition",
+      "phaseLabel": "Chapter 06 · Change in Condition",
+      "location": {
+        "id": "courtyard_deterioration",
+        "name": "Courtyard · Acute Deterioration",
+        "subtitle": "Patient growing quieter · rapid reassessment required",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "reassess",
+        "share_findings"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p607_01_l_open",
+      "nodes": {
+        "p607_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_dip",
+          "opening": [
+            {
+              "speaker": "Patient",
+              "kind": "patient",
+              "text": "Ich... sehe... nichts mehr richtig...",
+              "translation": "I... cant see... properly anymore...",
+              "delayMs": 980
+            }
+          ],
+          "choices": [
+            {
+              "id": "l607_recheck_bleeds",
+              "text": "He’s decompensating — recheck every dressing for breakthrough bleeding and cycle BP now!",
+              "expression": "concerned",
+              "next": "p607_02_m_recheck"
+            },
+            {
+              "id": "l607_airway_and_oxygen",
+              "text": "Eyes on his airway, bump oxygen, keep his head flat — dont let him sit up!",
+              "expression": "serious",
+              "next": "p607_02_m_recheck"
+            }
+          ]
+        },
+        "p607_02_m_recheck": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_dip_action",
+          "choices": [
+            {
+              "id": "m607_reinforce_dressing",
+              "text": "Forearm dressing soaked — stacking a fresh pressure pad directly on top, tightening wrap.",
+              "expression": "serious",
+              "memory": {
+                "consume": {
+                  "item": "dressings",
+                  "amount": 1
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m607_airway_patent",
+              "text": "Airway clear, oxygen mask sealed, cycling repeat BP right now — stay with me, mein Freund!",
+              "expression": "concerned",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.08": {
+      "id": "conv_06_08",
+      "sceneId": "06.08",
+      "phase": "ch6_additional_challenge",
+      "phaseLabel": "Chapter 06 · Additional Challenge",
+      "location": {
+        "id": "courtyard_complication",
+        "name": "Courtyard · Secondary Complication",
+        "subtitle": "Variant-dependent trauma complication before physician arrival",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "assessment",
+        "urgent_support"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p608_01_m_open",
+      "nodes": {
+        "p608_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_complication",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "when": {
+                "hasVariant": [
+                  "trauma_b",
+                  "trauma_c",
+                  "trauma_d"
+                ]
+              },
+              "text": "Abdominal guarding tightens and breath sounds thin on the injured side; the C3 alarm chirps amber.",
+              "delayMs": 1020
+            },
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "when": {
+                "hasVariant": "trauma_a"
+              },
+              "text": "Peripheral pulses fade further as the patient shivers violently beneath the foil blanket.",
+              "delayMs": 960
+            }
+          ],
+          "choices": [
+            {
+              "id": "m608_call_out_change",
+              "text": "Liv — radial pulse just dropped out, carotid still palpable, breathing effort climbing!",
+              "expression": "concerned",
+              "next": "p608_02_l_hold_line"
+            },
+            {
+              "id": "m608_keep_calm_hands",
+              "text": "Monitor’s complaining — keeping manual pressure rock solid and checking the chest seal.",
+              "expression": "serious",
+              "next": "p608_02_l_hold_line"
+            }
+          ]
+        },
+        "p608_02_l_hold_line": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "holding_till_nef",
+          "choices": [
+            {
+              "id": "l608_hear_sirens",
+              "text": "Hold that pressure — hear that? NEF siren turning onto Taunusstraße right now!",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l608_youre_doing_great",
+              "text": "Stay steady, Michael, ur holding him together — doctor’s pulling in!",
+              "expression": "concerned",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.09": {
+      "id": "conv_06_09",
+      "sceneId": "06.09",
+      "phase": "ch6_notarzt_arrival",
+      "phaseLabel": "Chapter 06 · Notarzt Arrival",
+      "location": {
+        "id": "courtyard_nef_arrival",
+        "name": "Courtyard · NEF Physician On Scene",
+        "subtitle": "Concise 20-second trauma briefing to Notärztin Dr. Becker",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "share_findings",
+        "lead_review"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p609_01_l_open",
+      "nodes": {
+        "p609_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "handover",
+          "topic": "nef_briefing",
+          "opening": [
+            {
+              "speaker": "Notärztin (Dr. Becker)",
+              "kind": "patient",
+              "text": "Hallo Team — zwanzig Sekunden Übergabe, was haben wir?",
+              "translation": "Hello team — twenty-second briefing, what do we have?",
+              "delayMs": 960
+            }
+          ],
+          "choices": [
+            {
+              "id": "l609_crisp_brief",
+              "text": "Male approx. 30, multiple stab wounds, direct pressure + dressings in place, high-flow O2, rapid shock trend — ready to scoop to Uniklinik.",
+              "expression": "serious",
+              "next": "p609_02_m_add_obs"
+            },
+            {
+              "id": "l609_include_michael_obs",
+              "text": "Penetrating trauma, haemorrhage packed, Michael has the live C3 trend and airway status.",
+              "expression": "serious",
+              "next": "p609_02_m_add_obs"
+            }
+          ]
+        },
+        "p609_02_m_add_obs": {
+          "speaker": "michael",
+          "choiceStyle": "handover",
+          "topic": "nef_obs_report",
+          "choices": [
+            {
+              "id": "m609_give_exact_trend",
+              "text": "Sinus tach, radial pulse lost two minutes ago, carotid palpable, still responding to voice.",
+              "expression": "serious",
+              "autoExchange": [
+                {
+                  "speaker": "Notärztin (Dr. Becker)",
+                  "kind": "patient",
+                  "text": "Saubere Vorarbeit. Keine Zeit verlieren — Trage rein, wir fahren sofort mit Sonderrechten!",
+                  "translation": "Clean prep work. No time to lose — stretcher in, we transport immediately on lights and sirens!",
+                  "delayMs": 1080
+                }
+              ],
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m609_ready_scoop",
+              "text": "Dressings holding, thermal wrap on, straight exit path clear to our ramp.",
+              "expression": "calm",
+              "autoExchange": [
+                {
+                  "speaker": "Notärztin (Dr. Becker)",
+                  "kind": "patient",
+                  "text": "Perfekt. Zugang läuft, dann sofort laden!",
+                  "translation": "Perfect. Access running, then load immediately!",
+                  "delayMs": 900
+                }
+              ],
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.10": {
+      "id": "conv_06_10",
+      "sceneId": "06.10",
+      "phase": "ch6_coordinated_care",
+      "phaseLabel": "Chapter 06 · Coordinated Care",
+      "location": {
+        "id": "courtyard_team_stabilise",
+        "name": "Courtyard · Coordinated Trauma Packaging",
+        "subtitle": "RTW + NEF crew working in tight rhythm",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "urgent_support",
+        "equipment_ready"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p610_01_m_open",
+      "nodes": {
+        "p610_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "coordinated_trauma_care",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Four pairs of gloved hands move around the casualty in clipped, economical German and English.",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "m610_prep_scoop_board",
+              "text": "Scoop stretcher aligned on the left — clearing monitor cables so nothing snags on the lift.",
+              "expression": "serious",
+              "next": "p610_02_l_ready"
+            },
+            {
+              "id": "m610_check_oxygen_bottle",
+              "text": "Portable oxygen cylinder switched to full flow and clipped to the rail.",
+              "expression": "calm",
+              "next": "p610_02_l_ready"
+            }
+          ]
+        },
+        "p610_02_l_ready": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "ready_to_move_trauma",
+          "choices": [
+            {
+              "id": "l610_count_lift",
+              "text": "Everyone clear on lines? Lift on Dr. Becker’s count — straight to the ambulance.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l610_prealert_uniklinik",
+              "text": "Schockraum Uniklinik pre-alerted. Let’s move him now.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.11": {
+      "id": "conv_06_11",
+      "sceneId": "06.11",
+      "phase": "ch6_prepare_move",
+      "phaseLabel": "Chapter 06 · Prepare to Move",
+      "location": {
+        "id": "courtyard_archway_move",
+        "name": "Courtyard Archway · Coordinated Transfer",
+        "subtitle": "Moving casualty smoothly onto the RTW stretcher",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "movement_plan"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p611_01_l_open",
+      "nodes": {
+        "p611_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_lift",
+          "opening": [
+            {
+              "speaker": "Notärztin (Dr. Becker)",
+              "kind": "patient",
+              "text": "Alle bereit? Eins, zwei, drei — heben!",
+              "translation": "Everyone ready? One, two, three — lift!",
+              "delayMs": 880
+            }
+          ],
+          "choices": [
+            {
+              "id": "l611_watch_lines",
+              "text": "Keep the IV line slack on the doorway turn — nice and level, Michael.",
+              "expression": "serious",
+              "next": "p611_02_m_move"
+            },
+            {
+              "id": "l611_steady_pace",
+              "text": "Smooth steps across the cobbles — ramp is ten metres ahead.",
+              "expression": "calm",
+              "next": "p611_02_m_move"
+            }
+          ]
+        },
+        "p611_02_m_move": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_to_ramp",
+          "choices": [
+            {
+              "id": "m611_got_foot_end",
+              "text": "Got the foot end and C3 cable — zero tension on the line, clearing the kerb now.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m611_straight_to_doors",
+              "text": "Doors are wide open — lining up with the locking rail.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.12": {
+      "id": "conv_06_12",
+      "sceneId": "06.12",
+      "phase": "ch6_loading",
+      "phaseLabel": "Chapter 06 · Loading (Blood-Stained PPE)",
+      "location": {
+        "id": "rtw_rear_trauma_load",
+        "name": "F-RK 9202 · Rear Doors",
+        "subtitle": "Stretcher locked in · blood on gloves and sleeves · NEF driver taking the wheel",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E08",
+      "tasks": [
+        "equipment_ready"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p612_01_m_open",
+      "nodes": {
+        "p612_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_loaded",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "The stretcher locks with a heavy metallic clunk. Both of their sleeves and gloves carry dark smears from the courtyard.",
+              "delayMs": 1020
+            }
+          ],
+          "choices": [
+            {
+              "id": "m612_dock_c3_swap_gloves",
+              "text": "Stretcher locked, C3 docked — stripping outer blood-stained gloves now, clean pair on.",
+              "expression": "serious",
+              "memory": {
+                "shiftFlag": {
+                  "contaminated": true
+                }
+              },
+              "next": "p612_02_l_depart"
+            },
+            {
+              "id": "m612_doors_shut_go",
+              "text": "Dr. Becker’s in, oxygen switched to wall supply — NEF driver’s got the wheel, roll!",
+              "expression": "serious",
+              "memory": {
+                "shiftFlag": {
+                  "contaminated": true
+                }
+              },
+              "next": "p612_02_l_depart"
+            }
+          ]
+        },
+        "p612_02_l_depart": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_departing",
+          "choices": [
+            {
+              "id": "l612_roll_uniklinik",
+              "text": "Doors locked — go, go, go! Uniklinik Schockraum!",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l612_stay_sharp",
+              "text": "Six minutes to the river crossing. Stay glued to that monitor.",
+              "expression": "concerned",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.13": {
+      "id": "conv_06_13",
+      "sceneId": "06.13",
+      "phase": "ch6_destination",
+      "phaseLabel": "Chapter 06 · Destination & Schockraum Alert",
+      "location": {
+        "id": "rtw_rear_trauma_route",
+        "name": "F-RK 9202 · En Route to Uniklinik",
+        "subtitle": "Confirming Level-1 Trauma Centre (Universitätsklinikum Frankfurt)",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": null
+      },
+      "asset": "E10",
+      "tasks": [
+        "share_findings"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p613_01_l_open",
+      "nodes": {
+        "p613_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "schockraum_alert",
+          "opening": [
+            {
+              "speaker": "Leitstelle Frankfurt",
+              "kind": "dispatch",
+              "text": "Uniklinik Schockraum 1 bestätigt und aufnahmebereit. Chirurgie und Anästhesie stehen bereit.",
+              "translation": "University Hospital Trauma Bay 1 confirmed and ready. Surgery and anaesthesia standing by.",
+              "delayMs": 1080
+            }
+          ],
+          "choices": [
+            {
+              "id": "l613_confirm_eta_four",
+              "text": "Schockraum 1 confirmed, four minutes out. Keep the second saline line ready if pressure dips again.",
+              "expression": "serious",
+              "memory": {
+                "consume": {
+                  "item": "salineBags",
+                  "amount": 1
+                }
+              },
+              "next": "p613_02_m_ready"
+            },
+            {
+              "id": "l613_check_patient_eyes",
+              "text": "Talk to him, Michael — tell me if his eyes stop tracking.",
+              "expression": "concerned",
+              "next": "p613_02_m_ready"
+            }
+          ]
+        },
+        "p613_02_m_ready": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_tracking",
+          "choices": [
+            {
+              "id": "m613_still_tracking",
+              "text": "Still blinking on command, pupils equal, saline bag primed and ready.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m613_holding_on",
+              "text": "Hanging in there — keep pushing, four minutes to the ramp.",
+              "expression": "concerned",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.14": {
+      "id": "conv_06_14",
+      "sceneId": "06.14",
+      "phase": "ch6_critical_transport",
+      "phaseLabel": "Chapter 06 · Critical Transport",
+      "location": {
+        "id": "rtw_rear_trauma_critical",
+        "name": "F-RK 9202 · Critical Transport",
+        "subtitle": "Swaying rear compartment · urgent alarms & rapid reassessment",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": null
+      },
+      "asset": "E09",
+      "tasks": [
+        "reassess",
+        "urgent_support"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p614_01_m_open",
+      "nodes": {
+        "p614_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_critical_run",
+          "opening": [
+            {
+              "speaker": "Corpuls C3",
+              "kind": "interrupt",
+              "text": "High-priority tone pulsing as the ambulance leans through the Theodor-Stern-Kai bend.",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "m614_call_alarm_clean",
+              "text": "Pressure dropped another notch — cycling manual NIBP and watching his breathing!",
+              "expression": "concerned",
+              "next": "p614_02_l_steady"
+            },
+            {
+              "id": "m614_brace_and_hold",
+              "text": "Holding the dressing steady through the bend — two minutes to the doors!",
+              "expression": "serious",
+              "next": "p614_02_l_steady"
+            }
+          ]
+        },
+        "p614_02_l_steady": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_final_stretch",
+          "choices": [
+            {
+              "id": "l614_almost_there",
+              "text": "We are pulling onto the Uniklinik ramp right now — stay with him!",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l614_prep_transfer",
+              "text": "Unclip the side strap on stop — straight into Schockraum 1!",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.15": {
+      "id": "conv_06_15",
+      "sceneId": "06.15",
+      "phase": "ch6_decisive_branch",
+      "phaseLabel": "Chapter 06 · Decisive Branch",
+      "location": {
+        "id": "uniklinik_ramp_entry",
+        "name": "Uniklinik Frankfurt · Schockraum Approach",
+        "subtitle": "Outcome-sensitive final minutes before surgical handover",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "reassess",
+        "lead_review"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p615_01_l_open",
+      "nodes": {
+        "p615_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_decisive",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "when": {
+                "hasVariant": "trauma_d"
+              },
+              "text": "Even with textbook speed, his pulse thins dramatically as the trauma bay doors burst open.",
+              "delayMs": 1050
+            },
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "when": {
+                "hasVariant": [
+                  "trauma_a",
+                  "trauma_b",
+                  "trauma_c"
+                ]
+              },
+              "text": "The trauma team swarms the stretcher the instant the wheels clear the threshold.",
+              "delayMs": 960
+            }
+          ],
+          "choices": [
+            {
+              "id": "l615_all_hands_push",
+              "text": "Straight into Bay 1 — stay on the airway and monitor transfer, zero gaps!",
+              "expression": "serious",
+              "next": "p615_02_m_commit"
+            },
+            {
+              "id": "l615_call_final_obs",
+              "text": "Give them the last BP and every intervention time clearly — loud voice!",
+              "expression": "concerned",
+              "next": "p615_02_m_commit"
+            }
+          ]
+        },
+        "p615_02_m_commit": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "trauma_bay_entry",
+          "choices": [
+            {
+              "id": "m615_transfer_clean",
+              "text": "Monitor leads clear, lines clear — rolling straight onto the trauma table!",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m615_voice_steady",
+              "text": "Calling exact times and dressings loud for the trauma lead!",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.16": {
+      "id": "conv_06_16",
+      "sceneId": "06.16",
+      "phase": "ch6_handover",
+      "phaseLabel": "Chapter 06 · Trauma Handover (Schockraum)",
+      "location": {
+        "id": "uniklinik_schockraum",
+        "name": "Uniklinik Frankfurt · Schockraum 1",
+        "subtitle": "ATMIST trauma handover to surgical lead",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "handover"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p616_01_l_open",
+      "nodes": {
+        "p616_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "handover",
+          "topic": "trauma_handover",
+          "opening": [
+            {
+              "speaker": "Schockraum Lead",
+              "kind": "patient",
+              "text": "Ruhe im Raum — Übergabe Rettungsdienst, bitte!",
+              "translation": "Quiet in the room — ambulance handover, please!",
+              "delayMs": 960
+            }
+          ],
+          "choices": [
+            {
+              "id": "l616_atmist_clear",
+              "text": "Male approx. 30, multiple penetrating injuries, haemorrhage controlled with pressure dressings, high-flow O2, IV access with NEF — full vitals trend on printout.",
+              "expression": "serious",
+              "next": "p616_02_m_close"
+            },
+            {
+              "id": "l616_brief_and_step_back",
+              "text": "All dressings timed and documented, Dr. Becker has medication timestamps — Michael is handing over the C3 strip now.",
+              "expression": "serious",
+              "next": "p616_02_m_close"
+            }
+          ]
+        },
+        "p616_02_m_close": {
+          "speaker": "michael",
+          "choiceStyle": "handover",
+          "topic": "trauma_handover_done",
+          "choices": [
+            {
+              "id": "m616_hand_strip",
+              "text": "Printout on the desk, all timings logged. He’s yours.",
+              "expression": "serious",
+              "autoExchange": [
+                {
+                  "speaker": "Schockraum Lead",
+                  "kind": "patient",
+                  "text": "Danke euch — starke Übergabe. Wir übernehmen.",
+                  "translation": "Thank you both — strong handover. We’ve got him.",
+                  "delayMs": 950
+                }
+              ],
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m616_step_out_quietly",
+              "text": "Protocol signed and left with nursing lead. Stepping back out of your way.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "06.17": {
+      "id": "conv_06_17",
+      "sceneId": "06.17",
+      "phase": "ch6_silence",
+      "phaseLabel": "Chapter 06 · Silence",
+      "location": {
+        "id": "uniklinik_bay_outside",
+        "name": "Uniklinik Frankfurt · Outside the Ambulance Bay",
+        "subtitle": "Adrenaline fading · evening chill · quiet after the storm",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "F05",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p617_01_m_open",
+      "nodes": {
+        "p617_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "post_trauma_silence",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "The Schockraum doors swing shut. Suddenly all the noise disappears, leaving only the distant hum of the ambulance engine and the evening air.",
+              "delayMs": 1150
+            }
+          ],
+          "choices": [
+            {
+              "id": "m617_quiet_exhale",
+              "text": "...God. My hands only just started shaking now that its over.",
+              "expression": "concerned",
+              "next": "p617_02_l_reply"
+            },
+            {
+              "id": "m617_check_on_liv",
+              "text": "Hey. You alright?",
+              "expression": "warm",
+              "next": "p617_02_l_reply"
+            }
+          ]
+        },
+        "p617_02_l_reply": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "post_trauma_step_back",
+          "choices": [
+            {
+              "id": "l617_get_clean_first",
+              "text": "Yeah. Just... give me two minutes. Lets strip this contaminated gear and get the rig clean first.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l617_breathe_together",
+              "text": "Take a second. Neither of us is rushing back onto the radio until we’ve washed up.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

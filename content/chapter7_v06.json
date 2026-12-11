@@ -1,0 +1,399 @@
+{
+  "version": "0.6.0",
+  "chapter": 7,
+  "title": "Chapter 7 — You alright?",
+  "scenes": {
+    "07.01": {
+      "id": "conv_07_01",
+      "sceneId": "07.01",
+      "phase": "ch7_cleanup",
+      "phaseLabel": "Chapter 07 · Getting Clean & Restocking",
+      "location": {
+        "id": "uniklinik_decon_bay",
+        "name": "F-RK 9202 · Washdown & Restock Bay",
+        "subtitle": "Stripping contaminated PPE, disinfecting stretcher & replacing trauma supplies",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E11",
+      "tasks": [
+        "restock"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p701_01_l_open",
+      "nodes": {
+        "p701_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "trauma_decon",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Warm water, disinfectant spray, fresh navy tops from the spare lockers, and new pressure dressings clicking into the PAX pouch.",
+              "delayMs": 1050
+            }
+          ],
+          "choices": [
+            {
+              "id": "l701_focus_on_cleanup",
+              "text": "Fresh sleeves, contaminated bags sealed, new dressings stocked. Weird how cleaning the rig actually settles ur head.",
+              "expression": "calm",
+              "memory": {
+                "shiftFlag": {
+                  "contaminated": false,
+                  "ppeWorn": false,
+                  "restocked": true
+                }
+              },
+              "next": "p701_02_m_reply"
+            },
+            {
+              "id": "l701_pass_clean_towel",
+              "text": "Here — clean towel. You still had a smear near ur wrist.",
+              "expression": "warm",
+              "memory": {
+                "shiftFlag": {
+                  "contaminated": false,
+                  "ppeWorn": false,
+                  "restocked": true
+                },
+                "touch": {
+                  "id": "clean_towel_handoff",
+                  "summary": "Liv handed Michael a clean towel during post-trauma washdown"
+                }
+              },
+              "next": "p701_02_m_reply"
+            }
+          ]
+        },
+        "p701_02_m_reply": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "decon_done",
+          "choices": [
+            {
+              "id": "m701_thanks_feel_human",
+              "text": "Thanks. Feels good to get out of those clothes. Rig’s spotless again.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m701_hands_steady_again",
+              "text": "Restocked and disinfected. Funny how checklists help when ur brain’s still loud.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "07.02": {
+      "id": "conv_07_02",
+      "sceneId": "07.02",
+      "phase": "ch7_checking_in",
+      "phaseLabel": "Chapter 07 · Checking In",
+      "location": {
+        "id": "uniklinik_quiet_bench",
+        "name": "F-RK 9202 · Rear Step (Evening)",
+        "subtitle": "Outcome-dependent recovery conversation · no forced sentimentality",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p702_01_l_open",
+      "nodes": {
+        "p702_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "trauma_outcome_reflection",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "when": {
+                "traumaOutcome": "loss"
+              },
+              "expression": "concerned",
+              "text": "Lets take a minute. Even when u do everything right, some injuries are just too much. Dont carry that home by urself.",
+              "delayMs": 1150
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "traumaOutcome": [
+                  "critical",
+                  "concern"
+                ]
+              },
+              "expression": "serious",
+              "text": "That was razor-close. He made it to the surgeons alive because we didnt freeze in that courtyard.",
+              "delayMs": 1050
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "traumaOutcome": "stabilised"
+              },
+              "expression": "warm",
+              "text": "He held on all the way into Schockraum 1. Seriously — textbook haemorrhage control under pressure.",
+              "delayMs": 1020
+            }
+          ],
+          "choices": [
+            {
+              "id": "l702_ask_how_he_is",
+              "text": "Want to talk through it, sit quietly for a minute, or let me distract u with something stupid?",
+              "expression": "warm",
+              "next": "p702_02_m_choose_pace"
+            },
+            {
+              "id": "l702_honest_about_herself",
+              "text": "Even after years on the road, calls like that still sit heavy for twenty minutes. Normal if it hits u.",
+              "expression": "serious",
+              "next": "p702_02_m_choose_pace"
+            }
+          ]
+        },
+        "p702_02_m_choose_pace": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "recovery_choice",
+          "choices": [
+            {
+              "id": "m702_talk_it_through",
+              "text": "Honestly? Talking for two minutes helps. That waiting for the NEF felt like an hour.",
+              "expression": "serious",
+              "next": "p702_03_l_respond"
+            },
+            {
+              "id": "m702_take_quiet_minute",
+              "text": "Just a quiet minute in the evening air is good. Thanks for not making it awkward.",
+              "expression": "calm",
+              "next": "p702_03_l_respond"
+            },
+            {
+              "id": "m702_light_humour_relief",
+              "text": "Give me thirty seconds of stupid distraction before my brain replays every beep.",
+              "expression": "warm",
+              "next": "p702_03_l_light"
+            }
+          ]
+        },
+        "p702_03_l_respond": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "recovery_grounded",
+          "choices": [
+            {
+              "id": "l702_seven_minutes_long",
+              "text": "Seven minutes on a bleed is forever. You kept ur head the whole time.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l702_quiet_company",
+              "text": "Anytime. Good partners know when to shut up too.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+        "p702_03_l_light": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "recovery_light_relief",
+          "choices": [
+            {
+              "id": "l702_stupid_distraction",
+              "text": "Alright: imagine trying to explain Frankfurt traffic to a British driving instructor. Instant comedy.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l702_coffee_promise",
+              "text": "At least we didnt spill the break coffee before the alarm went off. Small victories.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "07.03": {
+      "id": "conv_07_03",
+      "sceneId": "07.03",
+      "phase": "ch7_recognition",
+      "phaseLabel": "Chapter 07 · Recognition",
+      "location": {
+        "id": "rtw_rear_recognition",
+        "name": "F-RK 9202 · Rear Compartment",
+        "subtitle": "Acknowledging real teamwork without over-dramatising",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E10",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p703_01_m_open",
+      "nodes": {
+        "p703_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "crew_recognition",
+          "opening": [
+            {
+              "speaker": "Michael",
+              "expression": "warm",
+              "text": "Hey — u were unreal back there. Didn’t even blink when the NEF got delayed.",
+              "delayMs": 980
+            }
+          ],
+          "choices": [
+            {
+              "id": "m703_genuine_respect",
+              "text": "Seriously. I joke about ur ego all day, but watching u run a real trauma call? Zero doubt why ur clinical lead.",
+              "expression": "warm",
+              "memory": {
+                "compliment": {
+                  "id": "trauma_lead_respect",
+                  "from": "michael",
+                  "summary": "Praised Liv’s calm clinical leadership during the trauma call"
+                }
+              },
+              "next": "p703_02_l_reply"
+            },
+            {
+              "id": "m703_honest_teamwork",
+              "text": "And thanks for trusting me on the bleed and monitor instead of shoving me out of the way.",
+              "expression": "calm",
+              "next": "p703_02_l_reply"
+            }
+          ]
+        },
+        "p703_02_l_reply": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "liv_recognition",
+          "choices": [
+            {
+              "id": "l703_earned_trust",
+              "text": "I dont hand out trust for free, Michael. You earned it in that courtyard.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l703_soft_smirk",
+              "text": "Careful, keep saying nice things and Ill actually have to be polite to u for the rest of the evening.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "07.05": {
+      "id": "conv_07_05",
+      "sceneId": "07.05",
+      "phase": "ch7_ready_again",
+      "phaseLabel": "Chapter 07 · Ready Again",
+      "location": {
+        "id": "rtw_cab_evening_ready",
+        "name": "F-RK 9202 · Back in Service (Evening)",
+        "subtitle": "Dusk settling over Frankfurt · Status 1 · gradual return to lighter mood",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": "liv"
+      },
+      "asset": null,
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p705_01_l_open",
+      "nodes": {
+        "p705_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "returning_to_service",
+          "opening": [
+            {
+              "speaker": "MDT",
+              "kind": "env",
+              "text": "FMS STATUS 1 — EINSATZBEREIT ÜBER FUNK · 19:25 UHR.",
+              "delayMs": 800
+            },
+            {
+              "speaker": "Liv",
+              "expression": "calm",
+              "text": "Two hours left on the clock. Streetlights are coming on across the Main.",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "l705_hope_normal_call",
+              "text": "All I’m asking from the universe is one completely normal, boring, routine evening call to finish.",
+              "expression": "smirk",
+              "memory": {
+                "shiftFlag": {
+                  "tone": "light"
+                }
+              },
+              "next": "p705_02_m_reply"
+            },
+            {
+              "id": "l705_banter_back",
+              "text": "Alright, emotional quota for the year is officially maxed out. Back to roasting u now.",
+              "expression": "cheeky",
+              "memory": {
+                "shiftFlag": {
+                  "tone": "light"
+                }
+              },
+              "next": "p705_02_m_reply"
+            }
+          ]
+        },
+        "p705_02_m_reply": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "into_ch8",
+          "choices": [
+            {
+              "id": "m705_normal_shift_irony",
+              "text": "One completely normal evening call. What could possibly go wrong?",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m705_ready_for_evening",
+              "text": "Glad to have the real Liv back. Lets see what evening Frankfurt sends us.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -12,6 +12,7 @@ export function createConversationMemory() {
     subjects: [],
     compliments: [],
     touches: [],
+    gestures: [], // [{ id, status: 'offered'|'accepted'|'declined', summary, scene }]
     challenges: [],
     promises: [],
     funnyMistakes: [],
@@ -52,6 +53,14 @@ export function checkCondition(cond, ctx) {
   if (cond.hasPromise && !(memory.promises || []).includes(cond.hasPromise)) return false;
   if (cond.hasFunnyMistake && !(memory.funnyMistakes || []).includes(cond.hasFunnyMistake)) return false;
   if (cond.hasTouch && !memory.touches.some(t => t.id === cond.hasTouch || cond.hasTouch === '*')) return false;
+  if (cond.hasGesture) {
+    const gList = memory.gestures || [];
+    const ok =
+      typeof cond.hasGesture === 'string'
+        ? gList.some(g => g.id === cond.hasGesture && g.status !== 'declined')
+        : gList.some(g => g.id === cond.hasGesture.id && (!cond.hasGesture.status || g.status === cond.hasGesture.status));
+    if (!ok) return false;
+  }
   if (cond.hasCompliment) {
     const match = memory.compliments.some(
       c => cond.hasCompliment === '*' || c.id === cond.hasCompliment || c.from === cond.hasCompliment
@@ -68,6 +77,43 @@ export function checkCondition(cond, ctx) {
   }
   if (cond.hasMemory && !state.memories.includes(cond.hasMemory) && !memory.jokes.includes(cond.hasMemory)) {
     return false;
+  }
+
+  // V0.6 Persistent Shift State & Cross-Chapter Outcome Conditions
+  const ss = state?.shiftState;
+  if (cond.hasVariant) {
+    const allowed = Array.isArray(cond.hasVariant) ? cond.hasVariant : [cond.hasVariant];
+    const active = patient?.variant;
+    const selected = ss?.selectedVariants ? Object.values(ss.selectedVariants) : [];
+    if (!allowed.some(v => v === active || selected.includes(v))) return false;
+  }
+  if (cond.traumaOutcome) {
+    const allowed = Array.isArray(cond.traumaOutcome) ? cond.traumaOutcome : [cond.traumaOutcome];
+    const actual = ss?.emotionalContext?.traumaOutcome ?? ss?.patientOutcomes?.trauma ?? null;
+    if (!allowed.includes(actual)) return false;
+  }
+  if (cond.fallOutcome) {
+    const allowed = Array.isArray(cond.fallOutcome) ? cond.fallOutcome : [cond.fallOutcome];
+    const actual = ss?.patientOutcomes?.fall ?? null;
+    if (!allowed.includes(actual)) return false;
+  }
+  if (cond.hasContamination !== undefined) {
+    if (Boolean(ss?.uniform?.contaminated) !== cond.hasContamination) return false;
+  }
+  if (cond.hasRestocked !== undefined) {
+    if (Boolean(ss?.equipment?.restocked ?? state?.equipment?.restocked) !== cond.hasRestocked) return false;
+  }
+  if (cond.hasEquipmentChecked) {
+    const checked = ss?.equipment?.checked ?? state?.equipment?.checked ?? [];
+    if (!checked.includes(cond.hasEquipmentChecked)) return false;
+  }
+  if (cond.hasOutcomeDelay !== undefined) {
+    const hadDelay = Boolean((state?.outcomes || []).some(o => o.delay));
+    if (hadDelay !== cond.hasOutcomeDelay) return false;
+  }
+  if (cond.hasAnyLoss !== undefined) {
+    const hadLoss = Boolean((state?.outcomes || []).some(o => String(o.outcome || '').includes('loss')));
+    if (hadLoss !== cond.hasAnyLoss) return false;
   }
 
   if (cond.handoverLead && (memory.handoverPlan?.leadSpeaker || 'liv') !== cond.handoverLead) return false;
@@ -417,6 +463,50 @@ export function applyMemoryEffects(state, opt, sceneId) {
       if (u.topic === eff.resolveTopic || eff.resolveTopic === '*') {
         u.resolved = true;
       }
+    }
+  }
+
+  if (eff.gesture) {
+    if (!mem.gestures) mem.gestures = [];
+    const existing = mem.gestures.find(g => g.id === eff.gesture.id);
+    if (existing) {
+      existing.status = eff.gesture.status || existing.status;
+      if (eff.gesture.summary) existing.summary = eff.gesture.summary;
+      existing.scene = sceneId;
+    } else {
+      mem.gestures.push({
+        id: eff.gesture.id,
+        status: eff.gesture.status || 'accepted',
+        summary: eff.gesture.summary || eff.gesture.id,
+        scene: sceneId
+      });
+    }
+    if (eff.gesture.status === 'declined') pushUnique(mem.declined, eff.gesture.id);
+  }
+
+  if (eff.shiftFlag && state.shiftState) {
+    const sf = eff.shiftFlag;
+    const ss = state.shiftState;
+    if (sf.hairLoose !== undefined) ss.uniform.hairLoose = Boolean(sf.hairLoose);
+    if (sf.jacketOpen !== undefined) ss.uniform.jacketOpen = Boolean(sf.jacketOpen);
+    if (sf.contaminated !== undefined) ss.uniform.contaminated = Boolean(sf.contaminated);
+    if (sf.ppeWorn !== undefined) ss.uniform.ppeWorn = Boolean(sf.ppeWorn);
+    if (sf.vehicleReady !== undefined) ss.equipment.vehicleReady = Boolean(sf.vehicleReady);
+    if (sf.restocked !== undefined) {
+      ss.equipment.restocked = Boolean(sf.restocked);
+      state.equipment.restocked = Boolean(sf.restocked);
+    }
+    if (sf.tone) ss.emotionalContext.tone = sf.tone;
+    if (sf.delegation) ss.crewExperience.delegations = (ss.crewExperience.delegations || 0) + 1;
+  }
+
+  if (eff.consume && state.shiftState?.equipment?.consumables) {
+    const { item, amount = 1 } = eff.consume;
+    if (typeof state.shiftState.equipment.consumables[item] === 'number') {
+      state.shiftState.equipment.consumables[item] = Math.max(
+        0,
+        state.shiftState.equipment.consumables[item] - amount
+      );
     }
   }
 

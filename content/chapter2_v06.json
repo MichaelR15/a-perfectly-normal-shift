@@ -1,0 +1,1194 @@
+{
+  "version": "0.6.0",
+  "chapter": 2,
+  "title": "Chapter 2 — Questionable qualifications",
+  "scenes": {
+    "02.01": {
+      "id": "conv_02_01",
+      "sceneId": "02.01",
+      "phase": "equip_monitor_check",
+      "phaseLabel": "Chapter 02 · Monitor Challenge",
+      "location": {
+        "id": "rtw_rear_station_check",
+        "name": "F-RK 9202 · Rear Patient Compartment (Station)",
+        "subtitle": "Corpuls C3 wall-docked · daily shift equipment inspection",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "C01",
+      "tasks": [
+        "monitor_check"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p201_01_l_open",
+      "nodes": {
+        "p201_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "corpuls_quiz",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "The Corpuls C3 hums softly on the left wall dock, three modular units locked into place.",
+              "delayMs": 850
+            },
+            {
+              "speaker": "Liv",
+              "expression": "smirk",
+              "text": "Pop quiz, Britain. Tell me what separates this Corpuls C3 from a fancy toaster before we roll.",
+              "delayMs": 960
+            }
+          ],
+          "choices": [
+            {
+              "id": "l201_no_googling",
+              "text": "And no sneaking a look at the label on the side. Use that big technical brain.",
+              "expression": "cheeky",
+              "next": "p201_02_m_answer"
+            },
+            {
+              "id": "l201_actually_curious",
+              "text": "Honestly, if u get the three modules right on the first try I might actually be impressed.",
+              "expression": "warm",
+              "next": "p201_02_m_answer"
+            }
+          ]
+        },
+        "p201_02_m_answer": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "corpuls_modules",
+          "choices": [
+            {
+              "id": "m201_nail_all_three",
+              "text": "Display unit, patient box, defib module — splits wirelessly so we dont drag twenty kilos up a stairwell. Too easy.",
+              "expression": "smirk",
+              "memory": {
+                "addAchievement": "nailed_corpuls_quiz"
+              },
+              "next": "p201_03_l_impressed"
+            },
+            {
+              "id": "m201_cheeky_wrong",
+              "text": "Top bit goes beep, middle bit zaps people, bottom bit definitely makes paninis on night shifts.",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "corpuls_panini_maker"
+              },
+              "next": "p201_03_l_roast"
+            },
+            {
+              "id": "m201_battery_flex",
+              "text": "More importantly, the telemetry battery is at 94% and the printer actually has paper. Youre welcome.",
+              "expression": "calm",
+              "memory": {
+                "addAchievement": "checked_c3_battery"
+              },
+              "next": "p201_03_l_impressed"
+            }
+          ]
+        },
+        "p201_03_l_impressed": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "corpuls_impressed",
+          "choices": [
+            {
+              "id": "l201_annoyingly_competent",
+              "text": "Okay, hate to admit it, that was actually pretty hot— I mean, competent. Competent.",
+              "expression": "flustered",
+              "autoExchange": [
+                {
+                  "speaker": "Michael",
+                  "expression": "cheeky",
+                  "text": "WAIT. Did u just say—",
+                  "delayMs": 760
+                }
+              ],
+              "memory": {
+                "addJoke": "competent_slip",
+                "highlight": {
+                  "category": "banter",
+                  "summary": "Liv slipped while praising Michael’s Corpuls C3 knowledge",
+                  "quote": "Pretty hot— I mean, competent."
+                }
+              },
+              "next": "p201_04_m_tease_slip"
+            },
+            {
+              "id": "l201_show_off",
+              "text": "Alright, alright, gold star for the tech nerd. Dont expect a trophy.",
+              "expression": "smirk",
+              "next": "p201_04_m_normal"
+            }
+          ]
+        },
+        "p201_03_l_roast": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "corpuls_panini",
+          "choices": [
+            {
+              "id": "l201_panini_scandal",
+              "text": "If u ever try to toast bread on a twenty-thousand-euro monitor Im filing the incident report myself.",
+              "expression": "laugh",
+              "next": "p201_04_m_normal"
+            },
+            {
+              "id": "l201_actually_explain",
+              "text": "Display, patient box, defib — and yes, it splits so ur arms dont fall off on fourth-floor Altbaus.",
+              "expression": "calm",
+              "next": "p201_04_m_normal"
+            }
+          ]
+        },
+        "p201_04_m_tease_slip": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "competent_slip_tease",
+          "choices": [
+            {
+              "id": "m201_logging_that_forever",
+              "text": "Oh, Im filing THAT under permanent shift memory. Competence is my love language apparently.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m201_let_her_off_hook",
+              "text": "Ill pretend I only heard \"competent\" if u check the cables next.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+        "p201_04_m_normal": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "to_cables",
+          "choices": [
+            {
+              "id": "m201_check_cables_next",
+              "text": "Monitor passes. Lets check the leads before someone tangles them into modern art.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m201_next_challenge",
+              "text": "One down. Throw the next test at me, Frau Notfallsanitäterin.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "02.02": {
+      "id": "conv_02_02",
+      "sceneId": "02.02",
+      "phase": "equip_connections",
+      "phaseLabel": "Chapter 02 · Connection Status",
+      "location": {
+        "id": "rtw_rear_station_cables",
+        "name": "F-RK 9202 · Monitor Lead Check",
+        "subtitle": "SpO₂ sensor, 4-lead ECG cable & NIBP hose inspection",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E10",
+      "tasks": [
+        "connection_check"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p202_01_m_open",
+      "nodes": {
+        "p202_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "tangled_leads",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Michael pulls the ECG and SpO₂ cables from the pouch; the night crew left them knotted like headphone wires from 2012.",
+              "delayMs": 950
+            },
+            {
+              "speaker": "Liv",
+              "expression": "deadpan",
+              "text": "Night shift strikes again. Pass me the SpO₂ clip.",
+              "delayMs": 820
+            }
+          ],
+          "choices": [
+            {
+              "id": "m202_pass_clip_brush",
+              "text": "Here — careful, my hands are freezing and ur gonna jump.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "expression": "surprised",
+                  "text": "JESUS, why are u literally an ice cube?!",
+                  "delayMs": 820
+                }
+              ],
+              "memory": {
+                "touch": {
+                  "id": "spo2_cold_fingers",
+                  "summary": "Michael’s cold fingers brushed Liv’s hand passing the SpO₂ sensor"
+                },
+                "addJoke": "cold_hands_warning"
+              },
+              "next": "p202_02_l_cold_hands"
+            },
+            {
+              "id": "m202_test_clip_on_her",
+              "text": "Hold still, Im clipping the SpO₂ on u to test if u actually have a resting heart rate.",
+              "expression": "smirk",
+              "next": "p202_02_l_pulse_test"
+            },
+            {
+              "id": "m202_untangle_cleanly",
+              "text": "Give me ten seconds — untangling cables is basically my actual degree.",
+              "expression": "calm",
+              "next": "p202_02_l_cable_nerd"
+            }
+          ]
+        },
+        "p202_02_l_cold_hands": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "cold_hands",
+          "choices": [
+            {
+              "id": "l202_cold_hands_warm_heart",
+              "text": "Do NOT touch a patient with those without warning them first, ull trigger a vagal response.",
+              "expression": "laugh",
+              "next": "p202_03_m_reply"
+            },
+            {
+              "id": "l202_warm_them_up_tease",
+              "text": "How are ur hands that cold in an indoor bay? Do u even have peripheral circulation?",
+              "expression": "cheeky",
+              "next": "p202_03_m_reply"
+            }
+          ]
+        },
+        "p202_02_l_pulse_test": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "liv_pulse_test",
+          "choices": [
+            {
+              "id": "l202_steady_64",
+              "text": "Sixty-four bpm, 99% saturation. Pure German ice-water composure.",
+              "expression": "smirk",
+              "next": "p202_03_m_reply"
+            },
+            {
+              "id": "l202_test_yours_next",
+              "text": "Wait till I clip it on u right after I make one cheeky remark and watch it spike to 110.",
+              "expression": "cheeky",
+              "memory": {
+                "addChallenge": "heart_rate_spike_dare"
+              },
+              "next": "p202_03_m_reply"
+            }
+          ]
+        },
+        "p202_02_l_cable_nerd": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "cable_nerd",
+          "choices": [
+            {
+              "id": "l202_impressed_fingers",
+              "text": "Alright, surprisingly nimble fingers. Good to know for later.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Michael",
+                  "expression": "surprised",
+                  "text": "...For IV lines, right?",
+                  "delayMs": 820
+                },
+                {
+                  "speaker": "Liv",
+                  "expression": "smirk",
+                  "text": "Obviously for cables. What else were u thinking?",
+                  "delayMs": 920
+                }
+              ],
+              "memory": {
+                "addJoke": "nimble_fingers_innuendo"
+              },
+              "next": "p202_03_m_reply"
+            },
+            {
+              "id": "l202_cuff_checked",
+              "text": "NIBP hose clicks in clean. No leaks. Night crew redeemed slightly.",
+              "expression": "calm",
+              "next": "p202_03_m_reply"
+            }
+          ]
+        },
+        "p202_03_m_reply": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "connections_done",
+          "choices": [
+            {
+              "id": "m202_all_green",
+              "text": "All leads green, cuff seated. Ready to raid the PAX bags.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m202_dangerous_woman",
+              "text": "You are genuinely dangerous before coffee. Come on, supplies next.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "02.03": {
+      "id": "conv_02_03",
+      "sceneId": "02.03",
+      "phase": "equip_supplies",
+      "phaseLabel": "Chapter 02 · Supplies & PAX Packs",
+      "location": {
+        "id": "rtw_rear_pax_packs",
+        "name": "F-RK 9202 · PAX Bags & Consumables",
+        "subtitle": "Checking red circulation pack, airway pack & dressing stock",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E05",
+      "tasks": [
+        "supply_check",
+        "restock"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p203_01_l_open",
+      "nodes": {
+        "p203_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "pax_bag_check",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Liv unzips the red PAX circulation backpack on the stretcher bench; a spare roller bandage tumbles straight onto Michael’s boot.",
+              "delayMs": 950
+            },
+            {
+              "speaker": "Liv",
+              "expression": "smirk",
+              "text": "Short two pressure dressings and half a box of medium gloves. Grab spares from the wall locker?",
+              "delayMs": 960
+            }
+          ],
+          "choices": [
+            {
+              "id": "l203_organised_chaos",
+              "text": "And before u judge the pouch layout, I know where everything is by feel.",
+              "expression": "cheeky",
+              "next": "p203_02_m_stock"
+            },
+            {
+              "id": "l203_teamwork_split",
+              "text": "You top up dressings and saline, Ill check airway seals and tourniquets.",
+              "expression": "calm",
+              "next": "p203_02_m_stock"
+            }
+          ]
+        },
+        "p203_02_m_stock": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "restock_banter",
+          "choices": [
+            {
+              "id": "m203_color_coded_dream",
+              "text": "Everything in here is colour-coded and zippered. Honestly its my kind of heaven.",
+              "expression": "warm",
+              "memory": {
+                "shiftFlag": {
+                  "restocked": true
+                }
+              },
+              "next": "p203_03_l_react"
+            },
+            {
+              "id": "m203_dont_drop_saline",
+              "text": "Catch — two saline bags coming in hot. Try not to spike em with ur nails.",
+              "expression": "cheeky",
+              "memory": {
+                "shiftFlag": {
+                  "restocked": true
+                }
+              },
+              "next": "p203_03_l_react"
+            },
+            {
+              "id": "m203_high_five_done",
+              "text": "Dressings topped up, seals intact, zero missing items. That deserves a high-five.",
+              "expression": "laugh",
+              "memory": {
+                "shiftFlag": {
+                  "restocked": true
+                },
+                "gesture": {
+                  "id": "supply_high_five",
+                  "status": "offered",
+                  "summary": "Michael offered a high-five after restocking PAX bags"
+                }
+              },
+              "next": "p203_03_l_highfive"
+            }
+          ]
+        },
+        "p203_03_l_highfive": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "supply_high_five",
+          "choices": [
+            {
+              "id": "l203_accept_highfive",
+              "text": "Cleanest stock check all week. High-five earned.",
+              "expression": "laugh",
+              "memory": {
+                "gesture": {
+                  "id": "supply_high_five",
+                  "status": "accepted",
+                  "summary": "High-five after fast PAX bag restock"
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l203_too_slow_dodge",
+              "text": "Too slow — earn it on an actual call first.",
+              "expression": "cheeky",
+              "memory": {
+                "gesture": {
+                  "id": "supply_high_five",
+                  "status": "declined",
+                  "summary": "Liv teased Michael and held off on the high-five"
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+        "p203_03_l_react": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "packs_zipped",
+          "choices": [
+            {
+              "id": "l203_packs_latched",
+              "text": "Both PAX bags zipped and clipped. Okay, quick brain warm-up while we finish PPE.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l203_surprisingly_useful",
+              "text": "Huh. You might actually be useful today. Dont panic, itll pass.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "02.04": {
+      "id": "conv_02_04",
+      "sceneId": "02.04",
+      "phase": "equip_knowledge_quiz",
+      "phaseLabel": "Chapter 02 · Knowledge Competition",
+      "location": {
+        "id": "rtw_rear_quiz",
+        "name": "F-RK 9202 · Rear Bench",
+        "subtitle": "Quick pre-shift revision banter · IgM/IgG & German terminology",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E10",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p204_01_l_open",
+      "nodes": {
+        "p204_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "revision_competition",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "expression": "cheeky",
+              "text": "Quick revision check before Leitstelle ruins our peace. Remember our immunology flashcards?",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "l204_igm_igg_quiz",
+              "text": "Five seconds: IgM versus IgG. Go. No stuttering.",
+              "expression": "smirk",
+              "memory": {
+                "addSubject": "igm_igg_callback"
+              },
+              "next": "p204_02_m_igm"
+            },
+            {
+              "id": "l204_german_anatomy_trap",
+              "text": "Translate \"Schlüsselbein\" without making it sound like a medieval torture device.",
+              "expression": "laugh",
+              "memory": {
+                "addSubject": "german_anatomy_banter"
+              },
+              "next": "p204_02_m_german"
+            }
+          ]
+        },
+        "p204_02_m_igm": {
+          "speaker": "michael",
+          "choiceStyle": "rapid",
+          "topic": "igm_igg_callback",
+          "choices": [
+            {
+              "id": "m204_nail_igm_igg",
+              "text": "IgM is Immediate first responder, IgG is Gone-past long-term memory. Still undefeated.",
+              "expression": "smirk",
+              "memory": {
+                "addAchievement": "igm_igg_ace"
+              },
+              "next": "p204_03_l_counter"
+            },
+            {
+              "id": "m204_flip_quiz_on_liv",
+              "text": "IgM first, IgG memory — now ur turn: whats a British \"A&E\" versus \"GP\" without guessing?",
+              "expression": "cheeky",
+              "next": "p204_03_l_british_quiz"
+            }
+          ]
+        },
+        "p204_02_m_german": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "german_anatomy_banter",
+          "choices": [
+            {
+              "id": "m204_key_bone_literal",
+              "text": "Key-bone. Clavicle! German literally just glues two nouns together and calls it medicine.",
+              "expression": "laugh",
+              "next": "p204_03_l_counter"
+            },
+            {
+              "id": "m204_pronounce_badly",
+              "text": "Shloo-sel-bine. Wait — why does every German body part sound slightly aggressive?",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "aggressive_german_anatomy"
+              },
+              "next": "p204_03_l_counter"
+            }
+          ]
+        },
+        "p204_03_l_british_quiz": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "british_medical_quiz",
+          "choices": [
+            {
+              "id": "l204_nail_uk_terms",
+              "text": "Accident & Emergency, General Practitioner. Easy. Though \"A&E\" sounds like a home-improvement store.",
+              "expression": "laugh",
+              "next": "p204_04_m_wrap"
+            },
+            {
+              "id": "l204_tease_uk_accent",
+              "text": "Say \"paracetamol\" one more time in that accent and Ill actually give u bonus points.",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "paracetamol_accent"
+              },
+              "next": "p204_04_m_wrap"
+            }
+          ]
+        },
+        "p204_03_l_counter": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "quiz_score",
+          "choices": [
+            {
+              "id": "l204_hate_u_remembered",
+              "text": "Okay, I genuinely thought Id catch u out on that. Annoying.",
+              "expression": "smirk",
+              "next": "p204_04_m_wrap"
+            },
+            {
+              "id": "l204_real_patient_next",
+              "text": "Good. Now keep that energy when a 74-year-old speaks fast Hessian dialect at u.",
+              "expression": "cheeky",
+              "next": "p204_04_m_wrap"
+            }
+          ]
+        },
+        "p204_04_m_wrap": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "to_ppe",
+          "choices": [
+            {
+              "id": "m204_hessian_terror",
+              "text": "If someone speaks full Hessian Im nodding politely and immediately pointing at u.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m204_ppe_check_next",
+              "text": "Fair deal. PPE check next so were actually legal to leave the garage.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "02.05": {
+      "id": "conv_02_05",
+      "sceneId": "02.05",
+      "phase": "equip_ppe",
+      "phaseLabel": "Chapter 02 · PPE Readiness",
+      "location": {
+        "id": "rtw_rear_ppe_locker",
+        "name": "F-RK 9202 · PPE & Glove Dispenser",
+        "subtitle": "Nitrile gloves, safety glasses, FFP2 masks & high-vis jackets",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E06",
+      "tasks": [
+        "ppe_check"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p205_01_m_open",
+      "nodes": {
+        "p205_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "ppe_gloves_banter",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Michael checks the wall dispensers — S, M, and L nitrile boxes clicked into their steel brackets.",
+              "delayMs": 880
+            },
+            {
+              "speaker": "Liv",
+              "expression": "calm",
+              "text": "Safety glasses, FFP2s, spare gloves in pockets. Both of us good?",
+              "delayMs": 860
+            }
+          ],
+          "choices": [
+            {
+              "id": "m205_glove_snap_joke",
+              "text": "Mediums stocked, larges stocked — and if u snap a glove at me like a movie villain Im running.",
+              "expression": "laugh",
+              "next": "p205_02_l_snap"
+            },
+            {
+              "id": "m205_uniform_compliment",
+              "text": "All set. Also, not to inflate ur ego, the red-and-navy jacket actually suits u.",
+              "expression": "warm",
+              "memory": {
+                "compliment": {
+                  "id": "uniform_suits_liv",
+                  "from": "michael",
+                  "summary": "Complimented Liv’s DRK jacket"
+                }
+              },
+              "next": "p205_02_l_jacket"
+            }
+          ]
+        },
+        "p205_02_l_snap": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "glove_snap",
+          "choices": [
+            {
+              "id": "l205_snap_for_drama",
+              "text": "Oh please, half the fun of this job is snapping a nitrile glove dramatically before walking in.",
+              "expression": "cheeky",
+              "next": "p205_03_m_close"
+            },
+            {
+              "id": "l205_glasses_on_collar",
+              "text": "Clip ur safety glasses to ur collar properly. Last thing I need is u blinking helplessly on scene.",
+              "expression": "smirk",
+              "next": "p205_03_m_close"
+            }
+          ]
+        },
+        "p205_02_l_jacket": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "uniform_compliment",
+          "choices": [
+            {
+              "id": "l205_high_vis_flirt",
+              "text": "High-vis reflective stripes doing it for u? Noted. Low standards, very convenient.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Michael",
+                  "expression": "laugh",
+                  "text": "I walked right into that one.",
+                  "delayMs": 800
+                }
+              ],
+              "next": "p205_03_m_close"
+            },
+            {
+              "id": "l205_return_compliment",
+              "text": "Thanks. You dont scrub up too badly in DRK navy yourself, even if ur collar is crooked.",
+              "expression": "warm",
+              "memory": {
+                "compliment": {
+                  "id": "navy_suits_michael",
+                  "from": "liv",
+                  "summary": "Liv returned a warm uniform compliment"
+                }
+              },
+              "next": "p205_03_m_close"
+            }
+          ]
+        },
+        "p205_03_m_close": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "ppe_complete",
+          "choices": [
+            {
+              "id": "m205_all_checked",
+              "text": "PPE signed off, pockets loaded. Front cab till the pager screams?",
+              "expression": "calm",
+              "memory": {
+                "shiftFlag": {
+                  "vehicleReady": true
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m205_ready_to_roll",
+              "text": "Fully geared up. Lets grab five minutes in the cab before Frankfurt remembers we exist.",
+              "expression": "smirk",
+              "memory": {
+                "shiftFlag": {
+                  "vehicleReady": true
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "02.06": {
+      "id": "conv_02_06",
+      "sceneId": "02.06",
+      "phase": "standby_cab_banter",
+      "phaseLabel": "Chapter 02 · Ready for Dispatch",
+      "location": {
+        "id": "drk_cab_standby",
+        "name": "F-RK 9202 · Front Cab (Bay Apron)",
+        "subtitle": "Vehicle ready · sunlight across the windscreen · waiting for first dispatch",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "B01",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p206_01_l_open",
+      "nodes": {
+        "p206_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "standby_random_question",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Engine off, windows cracked half an inch. Distant S-Bahn hum rolls across the station apron.",
+              "delayMs": 920
+            },
+            {
+              "speaker": "Liv",
+              "expression": "cheeky",
+              "text": "Random question while the radio is behaving. Be honest.",
+              "delayMs": 880
+            }
+          ],
+          "choices": [
+            {
+              "id": "l206_ask_worst_date",
+              "text": "Worst first-date disaster youve ever survived — or caused. I want details, not the polite version.",
+              "expression": "smirk",
+              "memory": {
+                "addSubject": "dating_disasters_ch2"
+              },
+              "next": "p206_02_m_date"
+            },
+            {
+              "id": "l206_ask_unpopular_opinion",
+              "text": "Give me ur most unhinged, completely indefensible food or dating opinion.",
+              "expression": "cheeky",
+              "memory": {
+                "addSubject": "unhinged_opinions"
+              },
+              "next": "p206_02_m_opinion"
+            },
+            {
+              "id": "l206_ask_first_impression",
+              "text": "Be brutally honest: what was ur actual first impression of me before u knew Id be this annoying?",
+              "expression": "warm",
+              "memory": {
+                "addSubject": "first_impressions"
+              },
+              "next": "p206_02_m_impression"
+            }
+          ]
+        },
+        "p206_02_m_date": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "dating_disasters_ch2",
+          "choices": [
+            {
+              "id": "m206_restaurant_fire_alarm",
+              "text": "Took someone to a nice Italian place, tried to look smooth pouring wine, and set off the table candle onto the menu.",
+              "expression": "laugh",
+              "memory": {
+                "addFunnyMistake": "flaming_menu_date"
+              },
+              "next": "p206_03_l_date_roast"
+            },
+            {
+              "id": "m206_flip_question_back",
+              "text": "Oh no, u dont get to interrogate me without going first. Whats the most chaotic date Liv has ever walked out of?",
+              "expression": "cheeky",
+              "next": "p206_03_l_her_story"
+            }
+          ]
+        },
+        "p206_02_m_opinion": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "unhinged_opinions",
+          "choices": [
+            {
+              "id": "m206_tea_over_coffee",
+              "text": "People who make \"liking coffee\" their entire personality are just admitting they have no hobbies.",
+              "expression": "smirk",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "expression": "glare",
+                  "text": "I am literally holding an espresso cup right now.",
+                  "delayMs": 840
+                }
+              ],
+              "next": "p206_03_l_her_story"
+            },
+            {
+              "id": "m206_bold_flirt_opinion",
+              "text": "People who pretend they never notice double meanings are always the ones with the worst minds in the room.",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "double_meaning_theory"
+              },
+              "next": "p206_03_l_bold_reply"
+            }
+          ]
+        },
+        "p206_02_m_impression": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "first_impressions",
+          "choices": [
+            {
+              "id": "m206_thought_scary_smart",
+              "text": "Honestly? Thought u were terrifyingly sharp and probably hated everyone. Took about ten minutes to realise u just roast people u like.",
+              "expression": "warm",
+              "memory": {
+                "compliment": {
+                  "id": "sharp_and_funny",
+                  "from": "michael",
+                  "summary": "Told Liv he thought she was terrifyingly sharp"
+                }
+              },
+              "next": "p206_03_l_bold_reply"
+            },
+            {
+              "id": "m206_thought_trouble",
+              "text": "First thought: \"Yeah, shes definitely going to bully me by Friday.\" Turns out it was Tuesday.",
+              "expression": "laugh",
+              "next": "p206_03_l_her_story"
+            }
+          ]
+        },
+        "p206_03_l_date_roast": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "flaming_menu",
+          "choices": [
+            {
+              "id": "l206_arson_romancer",
+              "text": "Wait — u committed minor arson on a first date? Honestly thats more memorable than half the guys in Frankfurt.",
+              "expression": "laugh",
+              "next": "p206_04_m_deepen"
+            },
+            {
+              "id": "l206_keep_u_from_candles",
+              "text": "Note to self: never let u near open flames or oxygen cylinders at the same time.",
+              "expression": "cheeky",
+              "next": "p206_04_m_deepen"
+            }
+          ]
+        },
+        "p206_03_l_her_story": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "liv_chaotic_date",
+          "choices": [
+            {
+              "id": "l206_guy_explained_anatomy",
+              "text": "Guy once spent forty minutes mansplaining basic heart anatomy to me before asking what I did for a living. I ordered dessert, ate it slowly, and then told him.",
+              "expression": "smirk",
+              "memory": {
+                "addJoke": "dessert_revenge_date"
+              },
+              "next": "p206_04_m_deepen"
+            },
+            {
+              "id": "l206_save_for_break",
+              "text": "Oh, my stories are way too unhinged for 14:20. Remind me on the afternoon break when Im off the radio.",
+              "expression": "cheeky",
+              "memory": {
+                "addUnfinishedTopic": {
+                  "topic": "liv_chaotic_date_story",
+                  "interruptedBy": "saved_for_break"
+                }
+              },
+              "next": "p206_04_m_deepen"
+            }
+          ]
+        },
+        "p206_03_l_bold_reply": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "bold_standby_exchange",
+          "choices": [
+            {
+              "id": "l206_calling_me_out",
+              "text": "Careful, u say stuff like that with a straight face and people might actually think u know what ur doing.",
+              "expression": "cheeky",
+              "next": "p206_04_m_deepen"
+            },
+            {
+              "id": "l206_roast_equals_like",
+              "text": "Who said I like u? Maybe ur just an unusually convenient target.",
+              "expression": "smirk",
+              "next": "p206_04_m_deepen"
+            }
+          ]
+        },
+        "p206_04_m_deepen": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "standby_wrap",
+          "choices": [
+            {
+              "id": "m206_hold_you_to_it",
+              "text": "Oh, Im definitely holding u to that later. Right after we—",
+              "expression": "cheeky",
+              "memory": {
+                "addUnfinishedTopic": {
+                  "topic": "cab_standby_chat",
+                  "interruptedBy": "first_dispatch"
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m206_respect_the_petty",
+              "text": "Ordering dessert first is elite-level petty. Honestly, respect.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "02.07": {
+      "id": "conv_02_07",
+      "sceneId": "02.07",
+      "phase": "dispatch_first_call",
+      "phaseLabel": "Chapter 02 · First Call (112 Dispatch)",
+      "location": {
+        "id": "leitstelle_to_cab_01",
+        "name": "Leitstelle Frankfurt 112 → F-RK 9202 MDT",
+        "subtitle": "Emergency call cutaway & first incident dispatch",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": "liv"
+      },
+      "asset": "D01",
+      "tasks": [],
+      "flexibleWhileActive": false,
+      "maxDurationSeconds": 180,
+      "quietAdvanceSeconds": 4,
+      "entryNode": "p207_01_l_dispatch",
+      "nodes": {
+        "p207_01_l_dispatch": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "first_call_dispatch",
+          "opening": [
+            {
+              "speaker": "112 Caller (Frau Weber)",
+              "kind": "dispatch",
+              "text": "Hallo? Bitte kommen Sie schnell — mein Mann ist im Flur ausgerutscht und kommt nicht mehr hoch!",
+              "translation": "Hello? Please come quickly — my husband slipped in the hallway and cant get back up!",
+              "delayMs": 1100
+            },
+            {
+              "speaker": "Leitstelle Frankfurt",
+              "kind": "dispatch",
+              "text": "Rettungsleitstelle Frankfurt, bleiben Sie ruhig. Ist er bei Bewusstsein? Atmet er normal?",
+              "translation": "Frankfurt Emergency Dispatch, stay calm. Is he conscious? Is he breathing normally?",
+              "delayMs": 1050
+            },
+            {
+              "speaker": "112 Caller (Frau Weber)",
+              "kind": "dispatch",
+              "text": "Ja, er redet mit mir, aber er wirkt ganz blass und sagt, ihm war vorher komisch...",
+              "translation": "Yes, hes talking to me, but he looks quite pale and says he felt strange beforehand...",
+              "delayMs": 1100
+            },
+            {
+              "speaker": "MDT",
+              "kind": "env",
+              "text": "EINSATZ: STURZ IN WOHNUNG · BOCKENHEIM · MÄNNL. 74 J. · ANSPRECHBAR · F-RK 9202 ALARM.",
+              "delayMs": 900
+            }
+          ],
+          "choices": [
+            {
+              "id": "l207_bet_callback",
+              "when": {
+                "hasPromise": "predicted_fall_call"
+              },
+              "text": "Fall at home, 74, Bockenheim. Unbelievable — u actually called it. Status 3, lets go.",
+              "expression": "surprised",
+              "next": "p207_02_m_roll"
+            },
+            {
+              "id": "l207_status_three",
+              "text": "Sturz in Wohnung, Bockenheim, male 74, conscious. Hitting Status 3 — grab the MDT notes.",
+              "expression": "serious",
+              "next": "p207_02_m_roll"
+            }
+          ]
+        },
+        "p207_02_m_roll": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "rolling_out_ch2",
+          "choices": [
+            {
+              "id": "m207_seatbelt_mdt",
+              "text": "Belted in, MDT up. Wife says he felt off before going down — could be simple slip or something underneath.",
+              "expression": "serious",
+              "next": "p207_03_l_go"
+            },
+            {
+              "id": "m207_coffee_owed",
+              "when": {
+                "hasPromise": "predicted_fall_call"
+              },
+              "text": "Belted in — and remember u owe me a break coffee. Reading the address now.",
+              "expression": "cheeky",
+              "next": "p207_03_l_go"
+            }
+          ]
+        },
+        "p207_03_l_go": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "leaving_station",
+          "choices": [
+            {
+              "id": "l207_doors_up",
+              "text": "Shutter’s up, rolling out. Keep eyes on the cross-street as we hit Adickesallee.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l207_first_patient_time",
+              "text": "Showtime, Britain. Lets go meet Herr Weber.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

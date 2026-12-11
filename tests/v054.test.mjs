@@ -109,7 +109,7 @@ test('V0.5.4-11 & 12. Opening prototype completes 01.01 -> 01.02 with cross-scen
     assert(s.convMemory.jokes.includes('rv_crasher_tease'));
   }
 
-  // Full mode: advancing past 01.02 into unmigrated 01.03 blocks legacy simultaneous choices
+  // Full mode: advancing past 01.02 into 01.03 now enters V0.6 migrated sequential scene and still rejects legacy simultaneous choices
   {
     let { s, t } = openSession(5404, 'full');
     let guard = 40;
@@ -126,10 +126,12 @@ test('V0.5.4-11 & 12. Opening prototype completes 01.01 -> 01.02 with cross-scen
     assert.equal(scenes[s.index].id, '01.03');
     const mv = view(s, 'michael', t);
     const lv = view(s, 'liv', t);
-    assert.equal(mv.scene.unmigrated, true);
-    assert.deepEqual(mv.scene.choices.map(c => c.id), ['preview_continue']);
-    assert.deepEqual(lv.scene.choices.map(c => c.id), ['preview_continue']);
-    // Legacy simultaneous choice IDs ('c1', 'c2', 'c3') are rejected on unmigrated scenes!
+    assert.equal(mv.scene.unmigrated, false);
+    assert.equal(mv.scene.multiNode, true);
+    assert.equal(lv.turn, 'liv');
+    assert.deepEqual(mv.scene.choices, []);
+    assert(lv.scene.choices.length >= 2);
+    // Legacy simultaneous choice IDs ('c1', 'c2', 'c3') are still rejected!
     assert.throws(() => act(s, 'michael', { type: 'choose', scene: '01.03', choice: 'c1' }, t));
     assert.throws(() => act(s, 'liv', { type: 'choose', scene: '01.03', choice: 'c2' }, t));
   }

@@ -1,0 +1,242 @@
+{
+  "version": "0.6.0",
+  "chapter": 10,
+  "title": "Chapter 10 — Its not even 10 pm",
+  "scenes": {
+    "10.01": {
+      "id": "conv_10_01",
+      "sceneId": "10.01",
+      "phase": "ch10_crew_room",
+      "phaseLabel": "Chapter 10 · Epilogue — Crew Room",
+      "location": {
+        "id": "drk_crew_room_night",
+        "name": "DRK Rettungswache · Upstairs Crew Room",
+        "subtitle": "Off duty · mugs on the table · zero radios · extended relaxed banter",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 260,
+      "maxDurationSeconds": 480,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p1001_01_l_open",
+      "nodes": {
+        "p1001_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "epilogue_crew_room",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "The upstairs crew room is quiet save for the hum of the fridge. Two fresh mugs sit on the worn wooden table.",
+              "delayMs": 1020
+            },
+            {
+              "speaker": "Liv",
+              "expression": "warm",
+              "text": "Zero pagers, zero clipboards, zero blood pressure cuffs. Feels illegal.",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "l1001_revisit_unfinished",
+              "when": {
+                "hasUnfinishedTopic": "*"
+              },
+              "text": "Alright — we promised to finish our interrupted conversations. Floor’s yours, Britain.",
+              "expression": "cheeky",
+              "memory": {
+                "resolveTopic": "*"
+              },
+              "next": "p1001_02_m_chat"
+            },
+            {
+              "id": "l1001_rate_the_shift",
+              "text": "Honest review of \"a perfectly normal shift\": rate it out of ten without lying.",
+              "expression": "smirk",
+              "next": "p1001_02_m_chat"
+            },
+            {
+              "id": "l1001_bold_epilogue_tease",
+              "text": "Admit it — u only stayed for the free tea because u werent ready to stop arguing with me yet.",
+              "expression": "cheeky",
+              "next": "p1001_02_m_bold"
+            }
+          ]
+        },
+        "p1001_02_m_chat": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "epilogue_banter",
+          "choices": [
+            {
+              "id": "m1001_solid_eleven",
+              "text": "Eleven out of ten — docked zero points even for ur terrible espresso propaganda.",
+              "expression": "laugh",
+              "next": "p1001_03_l_followup"
+            },
+            {
+              "id": "m1001_next_shift_deal",
+              "text": "Nine point five. Leaving half a point open so u still have to impress me next shift.",
+              "expression": "cheeky",
+              "next": "p1001_03_l_followup"
+            }
+          ]
+        },
+        "p1001_02_m_bold": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "epilogue_bold",
+          "choices": [
+            {
+              "id": "m1001_you_stayed_too",
+              "text": "Funny — I dont see u sprinting for the car park either.",
+              "expression": "smirk",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "expression": "laugh",
+                  "text": "Fair. Touché.",
+                  "delayMs": 780
+                }
+              ],
+              "next": "p1001_03_l_followup"
+            },
+            {
+              "id": "m1001_favourite_company",
+              "text": "Guilty. Way better ending the shift like this than walking straight out into the dark.",
+              "expression": "warm",
+              "next": "p1001_03_l_followup"
+            }
+          ]
+        },
+        "p1001_03_l_followup": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "epilogue_callbacks",
+          "choices": [
+            {
+              "id": "l1001_callback_minecraft",
+              "when": {
+                "hasSubject": "minecraft_callback"
+              },
+              "text": "Next time were off-shift, ur still fixing my Minecraft server. And my sheep.",
+              "expression": "laugh",
+              "next": "p1001_04_m_close"
+            },
+            {
+              "id": "l1001_callback_competence",
+              "when": {
+                "hasJoke": "competent_slip"
+              },
+              "text": "And for the record, u are NEVER bringing up that Corpuls slip again. Ever.",
+              "expression": "flustered",
+              "next": "p1001_04_m_close"
+            },
+            {
+              "id": "l1001_same_rig_next_week",
+              "text": "Same rig next week? I’ll even let u pick one song on the cab radio.",
+              "expression": "warm",
+              "next": "p1001_04_m_close"
+            }
+          ]
+        },
+        "p1001_04_m_close": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "epilogue_to_1002",
+          "choices": [
+            {
+              "id": "m1001_deal_next_week",
+              "text": "Deal. Just dont act shocked when I actually show up on time.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m1001_prepare_indie_rock",
+              "text": "Prepare urself for the most aggressive British indie playlist Frankfurt has ever heard.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "10.03": {
+      "id": "conv_10_03",
+      "sceneId": "10.03",
+      "phase": "ch10_credits",
+      "phaseLabel": "Chapter 10 · Shift Complete",
+      "location": {
+        "id": "frankfurt_night_skyline",
+        "name": "Frankfurt · End of Shift",
+        "subtitle": "A Perfectly Normal Shift · complete playthrough wrap",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p1003_01_l_open",
+      "nodes": {
+        "p1003_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "credits_signoff",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Frankfurt glows softly beyond the station gates as the night crew takes over the bay.",
+              "delayMs": 1020
+            }
+          ],
+          "choices": [
+            {
+              "id": "l1003_goodnight_britain",
+              "text": "Get home safe, Britain. See u on the next perfectly normal shift.",
+              "expression": "warm",
+              "next": "p1003_02_m_final"
+            },
+            {
+              "id": "l1003_dont_forget_keys",
+              "text": "Dont forget ur keys, dont text me at 2am about Minecraft, and get some sleep.",
+              "expression": "cheeky",
+              "next": "p1003_02_m_final"
+            }
+          ]
+        },
+        "p1003_02_m_final": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "final_line",
+          "choices": [
+            {
+              "id": "m1003_see_u_next_shift",
+              "text": "Night, Liv. Same rig next week.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m1003_guten_morgen_callback",
+              "text": "Guten Morgen, Liv. (Yes, I know its 10pm. Goodnight.)",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

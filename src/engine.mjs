@@ -36,16 +36,79 @@ export const chapters = read('chapters.json');
 export const scenes = chapters.flatMap(c =>
   c.scenes.map(s => ({ ...s, chapter: c.id, chapterTitle: c.title, clock: c.clock }))
 );
-export const chapter1Spec = read('chapter1_v05.json');
+export const chapter1Spec = read('chapter1_v06.json');
+export const chapter2Spec = read('chapter2_v06.json');
+export const chapter3Spec = read('chapter3_v06.json');
+export const chapter4Spec = read('chapter4_v06.json');
+export const chapter5Spec = read('chapter5_v06.json');
+export const chapter6Spec = read('chapter6_v06.json');
+export const chapter7Spec = read('chapter7_v06.json');
 export const chapter8Spec = read('chapter8_v05.json');
+export const chapter9Spec = read('chapter9_v06.json');
+export const chapter10Spec = read('chapter10_v06.json');
 export const chapter8Conversations = chapter8Spec.scenes;
 export const conversationRegistry = {
   ...chapter1Spec.scenes,
-  ...chapter8Spec.scenes
+  ...chapter2Spec.scenes,
+  ...chapter3Spec.scenes,
+  ...chapter4Spec.scenes,
+  ...chapter5Spec.scenes,
+  ...chapter6Spec.scenes,
+  ...chapter7Spec.scenes,
+  ...chapter8Spec.scenes,
+  ...chapter9Spec.scenes,
+  ...chapter10Spec.scenes
 };
 export const EXPLICIT_MUTUAL_SCENES = new Set(['05.08', '07.04', '09.04', '10.02']);
 export { cases, taskSpecs, taskNames };
 export const roles = ['michael', 'liv'];
+
+export function createShiftState() {
+  return {
+    currentChapter: '01',
+    currentScene: '01.01',
+    incidentPhase: null,
+    selectedVariants: { fall: null, trauma: null, evening: null },
+    patientOutcomes: { fall: null, trauma: null, evening: null },
+    equipment: {
+      checked: [],
+      restocked: false,
+      vehicleReady: false,
+      ppeAvailable: true,
+      consumables: {
+        gloves: 100,
+        dressings: 10,
+        salineBags: 6,
+        ecgElectrodes: 12
+      },
+      locations: {
+        corpuls: 'ambulance_dock',
+        paxCirculation: 'ambulance_rack',
+        paxAirway: 'ambulance_rack'
+      }
+    },
+    uniform: {
+      state: 'clean_uniform',
+      jacketOpen: false,
+      hairLoose: false,
+      contaminated: false,
+      ppeWorn: false
+    },
+    completedProcedures: [],
+    incompleteProcedures: [],
+    clinicalDocumentation: [],
+    communicationEvents: [],
+    crewExperience: {
+      incidentsCompleted: 0,
+      delegations: 0,
+      traumaHandled: false
+    },
+    emotionalContext: {
+      traumaOutcome: null,
+      tone: 'light'
+    }
+  };
+}
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const randToken = () => randomBytes(24).toString('hex');
@@ -141,6 +204,7 @@ export function create(seed = Number.parseInt(randomBytes(4).toString('hex'), 16
     checkpoints: {},
     equipment: { checked: [], restocked: false },
     appearance: 'clean_uniform',
+    shiftState: createShiftState(),
     nearCount: 0,
     nextReplay: null
   };
@@ -203,13 +267,41 @@ function setFeedback(s, actor, kind, text) {
 }
 
 function updateAppearanceForScene(s, id) {
-  if (id === '05.04') s.appearance = 'hair_loose_open_jackets';
-  if (id === '05.09') s.appearance = 'operational';
-  if (id === '06.03') s.appearance = 'trauma_ppe';
-  if (id === '06.12') s.appearance = 'blood_stained_ppe';
-  if (id === '07.01') s.appearance = 'cleanup';
-  if (id === '08.01') s.appearance = 'clean_operational';
-  if (id === '09.03') s.appearance = 'off_duty';
+  if (!s.shiftState) s.shiftState = createShiftState();
+  const u = s.shiftState.uniform;
+  if (id === '05.04') {
+    s.appearance = 'hair_loose_open_jackets';
+    u.hairLoose = true;
+    u.jacketOpen = true;
+  }
+  if (id === '05.09') {
+    s.appearance = 'operational';
+    u.hairLoose = false;
+    u.jacketOpen = false;
+  }
+  if (id === '06.03') {
+    s.appearance = 'trauma_ppe';
+    u.ppeWorn = true;
+  }
+  if (id === '06.12') {
+    s.appearance = 'blood_stained_ppe';
+    u.contaminated = true;
+  }
+  if (id === '07.01') {
+    s.appearance = 'cleanup';
+    u.contaminated = false;
+    u.ppeWorn = false;
+  }
+  if (id === '08.01') {
+    s.appearance = 'clean_operational';
+    u.hairLoose = false;
+    u.jacketOpen = false;
+  }
+  if (id === '09.03') {
+    s.appearance = 'off_duty';
+    u.jacketOpen = true;
+  }
+  u.state = s.appearance;
 }
 
 function enter(s, now) {
@@ -230,6 +322,9 @@ function enter(s, now) {
     return;
   }
 
+  if (!s.shiftState) s.shiftState = createShiftState();
+  s.shiftState.currentChapter = x.chapter;
+  s.shiftState.currentScene = x.id;
   updateAppearanceForScene(s, x.id);
 
   if (x.id.endsWith('.01')) {
@@ -243,6 +338,7 @@ function enter(s, now) {
         outcomes: s.outcomes,
         equipment: s.equipment,
         appearance: s.appearance,
+        shiftState: s.shiftState,
         nearCount: s.nearCount,
         clockSeconds: s.clockSeconds,
         phaseDurations: s.phaseDurations || {}
@@ -251,6 +347,7 @@ function enter(s, now) {
   }
 
   const convSpec = getConvSpec(x);
+  s.shiftState.incidentPhase = convSpec?.phase || x.phase || null;
   const caseStartKind = convSpec?.caseStart || x.caseStart;
   if (caseStartKind) {
     const startConnected =
@@ -263,6 +360,7 @@ function enter(s, now) {
       s.caseOverride?.[caseStartKind] ?? null,
       startConnected
     );
+    s.shiftState.selectedVariants[caseStartKind] = s.patient.variant;
     log(s, `Patient contact started (${s.patient.name}).`);
   }
 
@@ -331,6 +429,26 @@ function completeTask(s, r, task) {
   }
 
   s.tasks[task] = r;
+  if (s.shiftState) {
+    if (!s.shiftState.completedProcedures.includes(`${x?.id || ''}:${task}`)) {
+      s.shiftState.completedProcedures.push(`${x?.id || ''}:${task}`);
+    }
+    if (task === 'restock') {
+      s.shiftState.equipment.restocked = true;
+      s.shiftState.equipment.consumables.dressings = 10;
+      s.shiftState.equipment.consumables.salineBags = 6;
+      s.shiftState.equipment.consumables.gloves = 100;
+    } else if (!p && !s.shiftState.equipment.checked.includes(task)) {
+      s.shiftState.equipment.checked.push(task);
+    }
+    if (task === 'ppe_check') s.shiftState.equipment.vehicleReady = true;
+    if (task === 'handover') {
+      s.shiftState.clinicalDocumentation.push({ scene: x?.id, actor: who, time: Math.floor(s.clockSeconds) });
+    }
+    if (['share_findings', 'pre_alert_hospital', 'urgent_support'].includes(task)) {
+      s.shiftState.communicationEvents.push({ scene: x?.id, task, actor: who, time: Math.floor(s.clockSeconds) });
+    }
+  }
 
   // Non-patient operational tasks (e.g. Phase A cab prep, Phase B curbside equipment, Ch 1/2/7 checks)
   if (!p) {
@@ -720,7 +838,7 @@ function finishCase(s) {
   const p = s.patient;
   if (!p) return;
   const outcome =
-    p.stability <= 0
+    p.stability <= 0 || (p.base.unsurvivable && p.stability < 25)
       ? 'critical loss (fictional)'
       : p.stability < 32
         ? 'critical instability'
@@ -810,6 +928,28 @@ function finishCase(s) {
     avoidableFactors,
     caseDrivenFactors
   });
+  if (s.shiftState) {
+    const shortOutcome =
+      outcome.includes('loss')
+        ? 'loss'
+        : outcome.includes('critical')
+          ? 'critical'
+          : outcome.includes('concern')
+            ? 'concern'
+            : 'stabilised';
+    s.shiftState.patientOutcomes[p.kind] = shortOutcome;
+    s.shiftState.crewExperience.incidentsCompleted = (s.shiftState.crewExperience.incidentsCompleted || 0) + 1;
+    if (p.kind === 'trauma') {
+      s.shiftState.crewExperience.traumaHandled = true;
+      s.shiftState.emotionalContext.traumaOutcome = shortOutcome;
+      s.shiftState.emotionalContext.tone = shortOutcome === 'loss' ? 'quiet' : 'reflective';
+    }
+    for (const om of omissions) {
+      if (!s.shiftState.incompleteProcedures.includes(`${p.kind}:${om}`)) {
+        s.shiftState.incompleteProcedures.push(`${p.kind}:${om}`);
+      }
+    }
+  }
   log(s, `Case closed: ${outcome} (${handoverSummary?.classification ?? 'standard'}).`);
   s.patient = null;
 }
@@ -1632,6 +1772,7 @@ export function view(s, r, now = Date.now()) {
     finished: s.finished,
     nextReplayId: s.finished && s.nextReplay ? s.nextReplay.id : null,
     appearance: s.appearance,
+    shiftState: s.shiftState ?? createShiftState(),
     memories: s.memories,
     checkpoints: s.finished ? Object.keys(s.checkpoints) : [],
     replayVariants: s.finished
@@ -1671,6 +1812,7 @@ export function replay(s, chapter, newSeed = false, now = Date.now(), caseVarian
   );
   Object.assign(n, JSON.parse(JSON.stringify(cp)));
   n.convMemory = cp.convMemory ? JSON.parse(JSON.stringify(cp.convMemory)) : createConversationMemory();
+  n.shiftState = cp.shiftState ? JSON.parse(JSON.stringify(cp.shiftState)) : createShiftState();
   n.transcript = cp.transcript ? JSON.parse(JSON.stringify(cp.transcript)) : [];
   n.checkpoints = priorCheckpoints;
   n.patient = null;

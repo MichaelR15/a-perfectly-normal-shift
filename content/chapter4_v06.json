@@ -1,0 +1,410 @@
+{
+  "version": "0.6.0",
+  "chapter": 4,
+  "title": "Chapter 4 — Not completely useless",
+  "scenes": {
+    "04.01": {
+      "id": "conv_04_01",
+      "sceneId": "04.01",
+      "phase": "ch4_bay_return",
+      "phaseLabel": "Chapter 04 · Back at the Ambulance",
+      "location": {
+        "id": "markus_ambulance_apron",
+        "name": "Markus Krankenhaus · Ambulance Bay",
+        "subtitle": "Stepping back out into the afternoon breeze after Call 1",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "F05",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p401_01_l_open",
+      "nodes": {
+        "p401_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "post_weber_verdict",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "The automatic ZNA doors slide shut behind them. Cool air hits the ambulance apron.",
+              "delayMs": 860
+            },
+            {
+              "speaker": "Liv",
+              "expression": "smirk",
+              "text": "Okay. Verdict on call one: ur not completely useless.",
+              "delayMs": 900
+            }
+          ],
+          "choices": [
+            {
+              "id": "l401_weber_loved_you",
+              "text": "Plus Herr Weber basically adopted u. Thought he was gonna invite u round for Sunday cake.",
+              "expression": "laugh",
+              "next": "p401_02_m_reply"
+            },
+            {
+              "id": "l401_dont_get_cocky",
+              "text": "Dont let it go to ur head though — we still have six hours left.",
+              "expression": "cheeky",
+              "next": "p401_02_m_reply"
+            }
+          ]
+        },
+        "p401_02_m_reply": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "post_weber_reply",
+          "choices": [
+            {
+              "id": "m401_frame_that_quote",
+              "text": "\"Not completely useless.\" High praise in German — practically a love letter.",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "not_completely_useless_praise"
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m401_good_team_feeling",
+              "text": "Honestly felt really smooth out there. Lets wipe down the stretcher and get back in service.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "04.02": {
+      "id": "conv_04_02",
+      "sceneId": "04.02",
+      "phase": "ch4_cleanup",
+      "phaseLabel": "Chapter 04 · Cleanup & Restock",
+      "location": {
+        "id": "rtw_rear_cleanup_ch4",
+        "name": "F-RK 9202 · Stretcher Wipe-Down",
+        "subtitle": "Disinfecting stretcher rails, replacing sheet & restocking consumables",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E11",
+      "tasks": [
+        "restock"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p402_01_m_open",
+      "nodes": {
+        "p402_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "stretcher_sheet_comedy",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Michael snaps a fresh fitted sheet across the stretcher while Liv wipes down the C3 cuff.",
+              "delayMs": 880
+            }
+          ],
+          "choices": [
+            {
+              "id": "m402_hospital_corners",
+              "text": "Behold: crispest stretcher sheet corners in Hesse. Almost too nice to put patients on.",
+              "expression": "smirk",
+              "next": "p402_02_l_reply"
+            },
+            {
+              "id": "m402_wipe_pass_bump",
+              "text": "Catch the disinfectant wipes — wait, oops, straight into ur shoulder. My bad.",
+              "expression": "laugh",
+              "memory": {
+                "touch": {
+                  "id": "wipes_handoff_brush",
+                  "summary": "Hands brushed grabbing the disinfectant wipes pack"
+                }
+              },
+              "next": "p402_02_l_reply"
+            }
+          ]
+        },
+        "p402_02_l_reply": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "cleanup_done",
+          "choices": [
+            {
+              "id": "l402_housewife_material",
+              "text": "Crisp bed-making AND remembers IgM versus IgG? Honestly dangerous skill set.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l402_kit_ready",
+              "text": "Rails dry, fresh cuff wiped, gloves topped up. Clean turnaround.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "04.03": {
+      "id": "conv_04_03",
+      "sceneId": "04.03",
+      "phase": "ch4_feedback",
+      "phaseLabel": "Chapter 04 · Quick Debrief",
+      "location": {
+        "id": "rtw_rear_feedback",
+        "name": "F-RK 9202 · Quick Crew Debrief",
+        "subtitle": "Honest clinical feedback after Call 1",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E10",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p403_01_l_open",
+      "nodes": {
+        "p403_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "ch4_honest_feedback",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "when": {
+                "hasOutcomeDelay": true
+              },
+              "expression": "serious",
+              "text": "Real talk for ten seconds — we let one obs interval stretch a bit long on Herr Weber. Easy fix, just keep an eye on the clock.",
+              "delayMs": 1020
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "hasOutcomeDelay": false
+              },
+              "expression": "warm",
+              "text": "Real talk for ten seconds — u were genuinely calm with him. Patients feel that immediately.",
+              "delayMs": 960
+            }
+          ],
+          "choices": [
+            {
+              "id": "l403_give_credit",
+              "text": "Seriously. You didnt hover, u didnt freeze, and u got the meds list before I even asked.",
+              "expression": "warm",
+              "memory": {
+                "compliment": {
+                  "id": "weber_calm_praise",
+                  "from": "liv",
+                  "summary": "Liv praised Michael’s calm bedside manner with Herr Weber"
+                }
+              },
+              "next": "p403_02_m_react"
+            },
+            {
+              "id": "l403_push_next_level",
+              "text": "Next routine call, I want u taking even more of the initial questions. You can handle it.",
+              "expression": "smirk",
+              "next": "p403_02_m_react"
+            }
+          ]
+        },
+        "p403_02_m_react": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "feedback_response",
+          "choices": [
+            {
+              "id": "m403_appreciate_it",
+              "text": "Thanks, Liv. Means a lot coming from someone who barely hands out compliments.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m403_tease_soft_side",
+              "text": "Whoa — sincere encouragement? Blink twice if the real Liv is locked in the supply cupboard.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "04.04": {
+      "id": "conv_04_04",
+      "sceneId": "04.04",
+      "phase": "ch4_delegation",
+      "phaseLabel": "Chapter 04 · Delegation",
+      "location": {
+        "id": "rtw_rear_delegation",
+        "name": "F-RK 9202 · Role Coordination",
+        "subtitle": "Agreeing how to divide tasks on the next call",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E10",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p404_01_m_open",
+      "nodes": {
+        "p404_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "delegation_deal",
+          "opening": [
+            {
+              "speaker": "Michael",
+              "expression": "calm",
+              "text": "Next routine call, how do u want to split it? I can run sensors and baseline obs while u lead history, or swap.",
+              "delayMs": 960
+            }
+          ],
+          "choices": [
+            {
+              "id": "m404_offer_to_lead_more",
+              "text": "Honestly, if u want me taking first contact on a stable call later, Im game.",
+              "expression": "smirk",
+              "memory": {
+                "shiftFlag": {
+                  "delegation": true
+                },
+                "addPromise": "michael_step_up_later"
+              },
+              "next": "p404_02_l_deal"
+            },
+            {
+              "id": "m404_keep_tight_split",
+              "text": "Sensors, NIBP, and kit prep are mine — u keep the clinical lead hat and yell if I miss anything.",
+              "expression": "calm",
+              "next": "p404_02_l_deal"
+            }
+          ]
+        },
+        "p404_02_l_deal": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "delegation_agreed",
+          "choices": [
+            {
+              "id": "l404_deal_fist_bump",
+              "text": "Deal. Fist bump on it before Leitstelle drags us across town.",
+              "expression": "warm",
+              "memory": {
+                "gesture": {
+                  "id": "ch4_delegation_fistbump",
+                  "status": "accepted",
+                  "summary": "Crew fist bump sealing task split after Call 1"
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l404_hold_u_to_that",
+              "text": "Careful what u volunteer for — I might actually make u deliver a handover later tonight.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "04.05": {
+      "id": "conv_04_05",
+      "sceneId": "04.05",
+      "phase": "ch4_back_in_service",
+      "phaseLabel": "Chapter 04 · Back in Service",
+      "location": {
+        "id": "rtw_cab_status1",
+        "name": "F-RK 9202 · Status 1 Free on Radio",
+        "subtitle": "Heading toward the river park apron for an overdue coffee break",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": false,
+        "driverRole": "liv"
+      },
+      "asset": "E12",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p405_01_l_open",
+      "nodes": {
+        "p405_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "heading_to_break",
+          "opening": [
+            {
+              "speaker": "MDT",
+              "kind": "env",
+              "text": "FMS STATUS 1 — EINSATZBEREIT ÜBER FUNK. KEIN FOLGEEINSATZ.",
+              "delayMs": 800
+            }
+          ],
+          "choices": [
+            {
+              "id": "l405_coffee_break_earned",
+              "text": "No follow-up job yet. Park up by the Main for twenty minutes and actually drink something warm?",
+              "expression": "warm",
+              "next": "p405_02_m_yes"
+            },
+            {
+              "id": "l405_owe_coffee_cb",
+              "when": {
+                "hasPromise": "predicted_fall_call"
+              },
+              "text": "Alright, alright, u called the fall at home. Parking by the kiosk — Im buying ur coffee. Once.",
+              "expression": "cheeky",
+              "next": "p405_02_m_yes"
+            }
+          ]
+        },
+        "p405_02_m_yes": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "to_ch5_break",
+          "choices": [
+            {
+              "id": "m405_best_idea_today",
+              "text": "Best clinical decision youve made all afternoon. Lead the way.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m405_tea_and_banter",
+              "text": "Tea for me, triple espresso for u, and zero talk about blood pressure for fifteen minutes.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0d151d">
   <title>A Perfectly Normal Shift</title>
-  <link rel="stylesheet" href="/style.css?v=054">
+  <link rel="stylesheet" href="/style.css?v=060">
 </head>
 <body>
   <div id="world" aria-hidden="true">
@@ -27,28 +27,28 @@
 
   <main id="app">
     <section class="welcome">
-      <div class="eyebrow">FRANKFURT · EPISODE 02 · V0.5.4</div>
+      <div class="eyebrow">FRANKFURT · EPISODE 02 · V0.6</div>
       <h1>A Perfectly<br>Normal Shift<span>.</span></h1>
-      <p>Two paramedics. One damp Frankfurt shift. Strict sequential conversations — zero simultaneous spoiler replies.</p>
+      <p>Two paramedics. One damp Frankfurt shift. Complete 10-chapter sequential narrative — zero simultaneous spoiler replies.</p>
       <div class="welcome-actions">
-        <button id="pilot" class="primary">
+        <button id="create" class="primary">
+          <span>Begin full shift (Chapters 1–10)</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button id="pilot" class="secondary-start">
           <span>Play Chapter 8 pilot</span>
           <span aria-hidden="true">→</span>
         </button>
         <button id="opening" class="secondary-start">
-          <span>Play opening prototype (01.01–01.02)</span>
-          <span aria-hidden="true">→</span>
-        </button>
-        <button id="create" class="secondary-start">
-          <span>Full shift (dev preview)</span>
+          <span>Play opening sequence (01.01–01.02)</span>
           <span aria-hidden="true">→</span>
         </button>
       </div>
-      <small>Chapter 8 pilot = detailed candidate · Opening prototype = global sequential demo · Full shift = unfinished preview</small>
+      <small>V0.6 complete sequential screenplay (71 multi-node scenes + 4 mutual decisions · 0 placeholders) · V0.7 medical engine pending</small>
     </section>
   </main>
 
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js?v=054"></script>
+  <script type="module" src="/app.js?v=060"></script>
 </body>
 </html>

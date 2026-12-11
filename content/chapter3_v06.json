@@ -1,0 +1,950 @@
+{
+  "version": "0.6.0",
+  "chapter": 3,
+  "title": "Chapter 3 — The first patient",
+  "scenes": {
+    "03.01": {
+      "id": "conv_03_01",
+      "sceneId": "03.01",
+      "phase": "ch3_response",
+      "phaseLabel": "Chapter 03 · Response to Bockenheim",
+      "location": {
+        "id": "cab_response_bockenheim",
+        "name": "F-RK 9202 · En Route to Bockenheim",
+        "subtitle": "Adickesallee → Leipziger Straße · Liv driving, Michael passenger MDT",
+        "indoor": false,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": "liv"
+      },
+      "asset": "A01",
+      "tasks": [
+        "review_mdt_notes",
+        "prep_gloves_radio"
+      ],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p301_01_m_open",
+      "nodes": {
+        "p301_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "ch3_response_cab",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "F-RK 9202 threads past the Grüneburgpark trees toward Bockenheim, amber afternoon sun cutting across the dash.",
+              "delayMs": 920
+            },
+            {
+              "speaker": "Leitstelle Frankfurt",
+              "kind": "dispatch",
+              "text": "F-RK 9202, Zusatzinfo: Ehefrau öffnet unten die Haustür, 1. OG links.",
+              "translation": "F-RK 9202, additional info: wife will open the front door downstairs, 1st floor left.",
+              "delayMs": 1000
+            }
+          ],
+          "choices": [
+            {
+              "id": "m301_mdt_summary",
+              "text": "First floor left — thank god, no fourth-floor Altbau marathon on call one. Wife says he felt off before going down.",
+              "expression": "calm",
+              "next": "p301_02_l_reply"
+            },
+            {
+              "id": "m301_smooth_driving_tease",
+              "text": "Okay, zero kerbs clipped so far. Should I call the press or wait till we actually park?",
+              "expression": "cheeky",
+              "next": "p301_02_l_driving"
+            },
+            {
+              "id": "m301_random_cab_question",
+              "text": "Wait — totally unrelated while we have three minutes: why do Frankfurt pedestrians stare straight at an ambulance and STILL step into the crosswalk?",
+              "expression": "laugh",
+              "next": "p301_02_l_driving"
+            }
+          ]
+        },
+        "p301_02_l_reply": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "weber_prep",
+          "choices": [
+            {
+              "id": "l301_think_cause_not_just_fall",
+              "text": "Always ask what happened right BEFORE the fall. A 74-year-old slipping is one thing; going dizzy first is another.",
+              "expression": "serious",
+              "next": "p301_03_m_plan"
+            },
+            {
+              "id": "l301_u_lead_intro",
+              "text": "Dont let him fool u with \"alles gut, ich will nicht ins Krankenhaus.\" Old German men would rather walk off a broken hip than miss dinner.",
+              "expression": "smirk",
+              "next": "p301_03_m_plan"
+            }
+          ]
+        },
+        "p301_02_l_driving": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "frankfurt_drivers",
+          "choices": [
+            {
+              "id": "l301_frankfurt_pedestrians",
+              "text": "Because half of Bockenheim has noise-cancelling headphones and main-character syndrome. Watch the right side as I swing into Leipziger.",
+              "expression": "laugh",
+              "next": "p301_03_m_plan"
+            },
+            {
+              "id": "l301_wait_for_parking",
+              "text": "Wait till u see me reverse-park this beast into a Bockenheim loading bay. Prepare to apologise.",
+              "expression": "cheeky",
+              "next": "p301_03_m_plan"
+            }
+          ]
+        },
+        "p301_03_m_plan": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "approaching_bockenheim",
+          "choices": [
+            {
+              "id": "m301_grab_bags_ready",
+              "text": "Gloves in pocket, MDT locked. Ill grab the PAX pack, u take the Corpuls?",
+              "expression": "calm",
+              "next": "p301_04_l_arrive"
+            },
+            {
+              "id": "m301_german_warm_up",
+              "text": "Practising my calmest \"Guten Tag, Herr Weber\" right now so I dont accidentally say \"Guten Morgen\" again.",
+              "expression": "cheeky",
+              "next": "p301_04_l_arrive"
+            }
+          ]
+        },
+        "p301_04_l_arrive": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "arriving_weber",
+          "choices": [
+            {
+              "id": "l301_status_four",
+              "text": "House number 18 on the left — woman waving from the doorway. Hitting Status 4. Lets go.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l301_clean_park",
+              "text": "Boom — parked dead straight in one swing. Status 4, grab the kit.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.02": {
+      "id": "conv_03_02",
+      "sceneId": "03.02",
+      "phase": "ch3_arrival",
+      "phaseLabel": "Chapter 03 · Arrival (Bockenheim)",
+      "location": {
+        "id": "bockenheim_entrance",
+        "name": "Leipziger Straße 18 · Entrance & Stairwell",
+        "subtitle": "Frau Weber holding the front door · 1. OG apartment approach",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "caseStart": "fall",
+      "tasks": [
+        "scene_check",
+        "equipment_ready"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p302_01_l_open",
+      "nodes": {
+        "p302_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "weber_arrival",
+          "opening": [
+            {
+              "speaker": "Frau Weber",
+              "kind": "patient",
+              "text": "Gott sei Dank sind Sie da! Er sitzt noch im Flur, ich habe ihm ein Kissen untergelegt.",
+              "translation": "Thank God youre here! Hes still sitting in the hallway, I put a cushion under him.",
+              "delayMs": 1050
+            },
+            {
+              "speaker": "Liv",
+              "expression": "warm",
+              "text": "Alles richtig gemacht, Frau Weber. Wir schauen uns Ihren Mann direkt an.",
+              "translation": "You did everything right, Frau Weber. Well take a look at your husband straight away.",
+              "delayMs": 980
+            }
+          ],
+          "choices": [
+            {
+              "id": "l302_check_hallway_space",
+              "text": "Michael, check the hallway clearance for a carry chair on the way up — narrow stairs.",
+              "expression": "serious",
+              "next": "p302_02_m_check"
+            },
+            {
+              "id": "l302_bring_c3_and_pax",
+              "text": "Got the C3, grab the circulation pack and lets head up to 1. OG.",
+              "expression": "calm",
+              "next": "p302_02_m_check"
+            }
+          ]
+        },
+        "p302_02_m_check": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "stairwell_clearance",
+          "choices": [
+            {
+              "id": "m302_stairs_clear",
+              "text": "Stairwell is clean, tight turn on the landing but carry chair will clear easily. Right behind u.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m302_gloves_on",
+              "text": "Gloves on, PAX pack ready. Lets see how Herr Weber is doing.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.03": {
+      "id": "conv_03_03",
+      "sceneId": "03.03",
+      "phase": "ch3_first_contact",
+      "phaseLabel": "Chapter 03 · Meet Herr Weber",
+      "location": {
+        "id": "weber_hallway",
+        "name": "Weber Flat · 1. OG Hallway",
+        "subtitle": "Herr Weber (74) seated against hallway wall · alert, slightly pale",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "history",
+        "assessment"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p303_01_m_open",
+      "nodes": {
+        "p303_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "meet_herr_weber",
+          "opening": [
+            {
+              "speaker": "Herr Weber",
+              "kind": "patient",
+              "text": "Ach, so viel Aufregung wegen mir... mir ist nur kurz schwarz vor Augen geworden.",
+              "translation": "Oh, all this fuss over me... everything just went dark for a second.",
+              "delayMs": 1050
+            }
+          ],
+          "choices": [
+            {
+              "id": "m303_reassure_weber",
+              "text": "Guten Tag, Herr Weber — keine Sorge, genau dafür sind wir da. Bleiben Sie erstmal ganz ruhig sitzen.",
+              "expression": "warm",
+              "next": "p303_02_l_assess"
+            },
+            {
+              "id": "m303_ask_pain_hit_head",
+              "text": "Haben Sie sich den Kopf gestoßen, oder tut Ihnen irgendwo etwas weh?",
+              "expression": "serious",
+              "next": "p303_02_l_assess"
+            }
+          ]
+        },
+        "p303_02_l_assess": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "weber_initial_exam",
+          "opening": [
+            {
+              "speaker": "Herr Weber",
+              "kind": "patient",
+              "when": {
+                "hasVariant": "fall_c"
+              },
+              "text": "Der Kopf nicht... aber meine rechte Hüfte zieht ordentlich seit ich gelandet bin.",
+              "translation": "Not my head... but my right hip is aching properly since I landed.",
+              "delayMs": 1020
+            },
+            {
+              "speaker": "Herr Weber",
+              "kind": "patient",
+              "when": {
+                "hasVariant": [
+                  "fall_a",
+                  "fall_b"
+                ]
+              },
+              "text": "Nein, den Kopf nicht — ich bin eher langsam an der Wand runtergerutscht.",
+              "translation": "No, not my head — I slid down the wall fairly slowly.",
+              "delayMs": 980
+            }
+          ],
+          "choices": [
+            {
+              "id": "l303_hook_monitor",
+              "text": "Good German, by the way. Put SpO₂ and cuff on him while I check his radial pulse and pupils.",
+              "expression": "calm",
+              "next": "p303_03_m_sync"
+            },
+            {
+              "id": "l303_flag_hip_careful",
+              "when": {
+                "hasVariant": "fall_c"
+              },
+              "text": "Right hip pain — keep him still, dont let him try to stand yet. Lets get baseline obs first.",
+              "expression": "concerned",
+              "next": "p303_03_m_sync"
+            }
+          ]
+        },
+        "p303_03_m_sync": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "weber_obs_start",
+          "choices": [
+            {
+              "id": "m303_cuff_going_on",
+              "text": "Cuff and finger sensor going on now. Skin feels cool and slightly dry.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m303_quiet_tease_weber",
+              "text": "On it — and thanks, I practised that sentence all the way down Adickesallee.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.04": {
+      "id": "conv_03_04",
+      "sceneId": "03.04",
+      "phase": "ch3_assessment",
+      "phaseLabel": "Chapter 03 · Initial Assessment",
+      "location": {
+        "id": "weber_hallway_obs",
+        "name": "Weber Flat · Baseline Observations",
+        "subtitle": "Corpuls C3 running on hallway floor · radial pulse & NIBP cycle",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "measure",
+        "assessment"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p304_01_l_open",
+      "nodes": {
+        "p304_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "weber_vitals",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "The NIBP cuff inflates with a soft hiss; Herr Weber watches the Corpuls screen with polite curiosity.",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "l304_check_bp_and_sugar",
+              "text": "Run the NIBP cycle and lets check what he ate and drank today — orthostatic drop is top of my list.",
+              "expression": "serious",
+              "next": "p304_02_m_obs"
+            },
+            {
+              "id": "l304_ask_wife_meds",
+              "text": "While the cuff runs, ask Frau Weber for his Medikamentenplan — blood pressure tablets could explain a lot.",
+              "expression": "calm",
+              "next": "p304_02_m_obs"
+            }
+          ]
+        },
+        "p304_02_m_obs": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "weber_vitals_reply",
+          "choices": [
+            {
+              "id": "m304_got_med_list",
+              "text": "Got the medication list from Frau Weber — routine antihypertensives, no blood thinners. Cuff finishing now.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m304_hands_warmed_up",
+              "text": "Cuff seated, radial pulse regular — and yes, I warmed my hands first so no vagal surprises.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.05": {
+      "id": "conv_03_05",
+      "sceneId": "03.05",
+      "phase": "ch3_history",
+      "phaseLabel": "Chapter 03 · Before the Fall",
+      "location": {
+        "id": "weber_hallway_history",
+        "name": "Weber Flat · Focused History",
+        "subtitle": "Clarifying prodrome, fluid intake & fall mechanics",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "history",
+        "share_findings"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p305_01_m_open",
+      "nodes": {
+        "p305_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "weber_before_fall",
+          "opening": [
+            {
+              "speaker": "Frau Weber",
+              "kind": "patient",
+              "when": {
+                "hasVariant": "fall_b"
+              },
+              "text": "Er hat heute seit dem Frühstück kaum einen Schluck Wasser getrunken — immer vergisst er es!",
+              "translation": "He has barely had a sip of water since breakfast — he always forgets!",
+              "delayMs": 1050
+            },
+            {
+              "speaker": "Herr Weber",
+              "kind": "patient",
+              "when": {
+                "hasVariant": [
+                  "fall_a",
+                  "fall_c"
+                ]
+              },
+              "text": "Ich bin einfach zu schnell vom Sessel aufgestanden, da hat sich kurz alles gedreht.",
+              "translation": "I just stood up too quickly from the armchair, and everything spun for a moment.",
+              "delayMs": 1020
+            }
+          ],
+          "choices": [
+            {
+              "id": "m305_connect_dots",
+              "text": "Stood up fast, brief grey-out, no loss of consciousness, no chest pain or shortness of breath.",
+              "expression": "serious",
+              "next": "p305_02_l_eval"
+            },
+            {
+              "id": "m305_note_dehydration",
+              "when": {
+                "hasVariant": "fall_b"
+              },
+              "text": "Hardly any fluids since breakfast plus warm flat — classic dehydration dip.",
+              "expression": "calm",
+              "next": "p305_02_l_eval"
+            }
+          ]
+        },
+        "p305_02_l_eval": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "weber_eval",
+          "choices": [
+            {
+              "id": "l305_good_catch",
+              "text": "Clean history. Still needs proper hospital review so we dont miss a rhythm blip or hidden injury.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l305_convince_him_gently",
+              "text": "Now comes the hard clinical skill: convincing a stubborn 74-year-old that coming with us beats collapsing again at dinner.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.06": {
+      "id": "conv_03_06",
+      "sceneId": "03.06",
+      "phase": "ch3_patient_talk",
+      "phaseLabel": "Chapter 03 · Patient Conversation",
+      "location": {
+        "id": "weber_hallway_chat",
+        "name": "Weber Flat · Reassurance & Reassessment",
+        "subtitle": "Building rapport with Herr & Frau Weber",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "reassess"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p306_01_l_open",
+      "nodes": {
+        "p306_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "weber_conversation",
+          "opening": [
+            {
+              "speaker": "Herr Weber",
+              "kind": "patient",
+              "text": "Sagen Sie mal, der junge Kollege — kommen Sie aus England? Mein Englisch ist eingerostet!",
+              "translation": "Tell me, the young colleague — are you from England? My English is rusty!",
+              "delayMs": 1050
+            }
+          ],
+          "choices": [
+            {
+              "id": "l306_tease_weber_friendly",
+              "text": "Ja, aus England — aber passen Sie auf, er sagt um zwei Uhr nachmittags noch \"Guten Morgen\".",
+              "translation": "Yes, from England — but watch out, he still says \"Good morning\" at two in the afternoon.",
+              "expression": "laugh",
+              "next": "p306_02_m_charm"
+            },
+            {
+              "id": "l306_warm_intro",
+              "text": "Ja, genau — er spricht aber schon richtig gut Deutsch, und heute passen wir beide auf Sie auf.",
+              "translation": "Yes, thats right — he speaks really good German already, and today were both looking after you.",
+              "expression": "warm",
+              "next": "p306_02_m_charm"
+            }
+          ]
+        },
+        "p306_02_m_charm": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "weber_charm",
+          "choices": [
+            {
+              "id": "m306_gentle_joke_weber",
+              "text": "Ihr Englisch ist bestimmt besser als mein Hessisch, Herr Weber. Kommen Sie kurz mit uns zum Durchchecken?",
+              "expression": "warm",
+              "autoExchange": [
+                {
+                  "speaker": "Herr Weber",
+                  "kind": "patient",
+                  "text": "Na gut, wenn Sie mich so freundlich fragen — aber meine Frau packt mir die Brille ein!",
+                  "translation": "Alright then, when you ask so politely — as long as my wife packs my glasses!",
+                  "delayMs": 1020
+                }
+              ],
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m306_roast_liv_to_patient",
+              "text": "Glauben Sie ihr kein Wort, Herr Weber — sie hat mir nur noch keinen Kaffee gegeben.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Herr Weber",
+                  "kind": "patient",
+                  "text": "Haha, dann ab ins Krankenhaus, bevor Sie noch umkippen!",
+                  "translation": "Haha, then off to the hospital before you keel over too!",
+                  "delayMs": 980
+                }
+              ],
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.07": {
+      "id": "conv_03_07",
+      "sceneId": "03.07",
+      "phase": "ch3_plan",
+      "phaseLabel": "Chapter 03 · Clinical Plan",
+      "location": {
+        "id": "weber_hallway_plan",
+        "name": "Weber Flat · Transport & Monitoring Plan",
+        "subtitle": "Confirming clinical lead plan & carry-chair transfer",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "share_findings",
+        "lead_review"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p307_01_l_open",
+      "nodes": {
+        "p307_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "clinical",
+          "topic": "weber_clinical_plan",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "expression": "serious",
+              "text": "Quick huddle before we lift. Obs are holding, he’s alert, and Frau Weber has his meds and insurance card.",
+              "delayMs": 950
+            }
+          ],
+          "choices": [
+            {
+              "id": "l307_carry_chair_plan",
+              "text": "Carry chair down the stairs, no walking him on a dizzy spell. We go to Markus-Krankenhaus.",
+              "expression": "calm",
+              "next": "p307_02_m_confirm"
+            },
+            {
+              "id": "l307_hip_precaution",
+              "when": {
+                "hasVariant": "fall_c"
+              },
+              "text": "Right hip tenderness means slow, supported transfer — zero weight-bearing on that leg.",
+              "expression": "concerned",
+              "next": "p307_02_m_confirm"
+            }
+          ]
+        },
+        "p307_02_m_confirm": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "weber_plan_confirm",
+          "choices": [
+            {
+              "id": "m307_fetch_chair",
+              "text": "Copy that. Ill bring the carry chair up and take the foot end on the turn.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m307_smooth_team",
+              "text": "Agreed. Zero rushing on the stairs — lets get him down safely.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.08": {
+      "id": "conv_03_08",
+      "sceneId": "03.08",
+      "phase": "ch3_moving",
+      "phaseLabel": "Chapter 03 · Moving the Patient",
+      "location": {
+        "id": "weber_loading_rear",
+        "name": "F-RK 9202 · Rear Ramp & Stretcher Transfer",
+        "subtitle": "Loading Herr Weber smoothly onto the Stryker stretcher",
+        "indoor": false,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E07",
+      "tasks": [
+        "movement_plan"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p308_01_l_open",
+      "nodes": {
+        "p308_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "stretcher_loading",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "Herr Weber settles comfortably onto the stretcher at the rear doors, blanket tucked around his knees.",
+              "delayMs": 920
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "hasJoke": "rv_crasher_tease"
+              },
+              "expression": "smirk",
+              "text": "And dont crash the stretcher, Britain.",
+              "delayMs": 800
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "notJoke": "rv_crasher_tease"
+              },
+              "expression": "calm",
+              "text": "Easy on the locking bar — three, two, one, slide.",
+              "delayMs": 820
+            }
+          ],
+          "choices": [
+            {
+              "id": "l308_straps_locked",
+              "text": "Rails up, belts latched, latch green. Ready to roll to Markus-Krankenhaus.",
+              "expression": "calm",
+              "next": "p308_02_m_reply"
+            },
+            {
+              "id": "l308_tease_strength",
+              "text": "See? Told u those stairs were light work.",
+              "expression": "cheeky",
+              "next": "p308_02_m_reply"
+            }
+          ]
+        },
+        "p308_02_m_reply": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "loaded_clean",
+          "choices": [
+            {
+              "id": "m308_smooth_as_silk",
+              "text": "Smooth as silk. Zero walls harmed, patient smiling. Lets get him checked out.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m308_back_doors_shut",
+              "text": "Rear doors locked, monitor docked. Take us in smoothly, Schumacher.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.09": {
+      "id": "conv_03_09",
+      "sceneId": "03.09",
+      "phase": "ch3_transport",
+      "phaseLabel": "Chapter 03 · Transport",
+      "location": {
+        "id": "rtw_rear_weber_transport",
+        "name": "F-RK 9202 · Rear Compartment (Transport)",
+        "subtitle": "En route to Agaplesion Markus Krankenhaus · monitoring Herr Weber",
+        "indoor": true,
+        "inVehicle": true,
+        "moving": true,
+        "driverRole": null
+      },
+      "asset": "E09",
+      "tasks": [
+        "reassess"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p309_01_m_open",
+      "nodes": {
+        "p309_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "clinical",
+          "topic": "weber_transport_obs",
+          "opening": [
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "text": "F-RK 9202 glides up Ginnheimer Landstraße. Herr Weber rests quietly as the C3 traces steady green across the screen.",
+              "delayMs": 950
+            }
+          ],
+          "choices": [
+            {
+              "id": "m309_repeat_obs_clean",
+              "text": "Running a repeat check now — colour looks better already now that hes lying flat.",
+              "expression": "calm",
+              "next": "p309_02_l_reply"
+            },
+            {
+              "id": "m309_quiet_win_banter",
+              "text": "Not bad for our first call of the shift. Even Herr Weber looks impressed by the service.",
+              "expression": "warm",
+              "next": "p309_02_l_reply"
+            }
+          ]
+        },
+        "p309_02_l_reply": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "weber_approaching_er",
+          "choices": [
+            {
+              "id": "l309_dont_jinx_it",
+              "text": "Wait till we finish the handover before u start celebrating. Two minutes to Markus ramp.",
+              "expression": "smirk",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l309_prep_handover_notes",
+              "text": "Log the second BP on the sheet — receiving nurse will want onset, meds, and trend.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+    "03.10": {
+      "id": "conv_03_10",
+      "sceneId": "03.10",
+      "phase": "ch3_handover",
+      "phaseLabel": "Chapter 03 · Hospital Handover",
+      "location": {
+        "id": "markus_er_bay",
+        "name": "Agaplesion Markus Krankenhaus · ZNA Handover",
+        "subtitle": "Structured receiving nurse handover for Herr Weber",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": null,
+      "tasks": [
+        "handover"
+      ],
+      "v07ClinicalPlaceholder": true,
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 5,
+      "entryNode": "p310_01_l_open",
+      "nodes": {
+        "p310_01_l_open": {
+          "speaker": "liv",
+          "choiceStyle": "handover",
+          "topic": "weber_handover",
+          "opening": [
+            {
+              "speaker": "ZNA Nurse",
+              "kind": "patient",
+              "text": "Hallo ihr zwei — wen habt ihr uns mitgebracht?",
+              "translation": "Hello you two — who have you brought us?",
+              "delayMs": 920
+            }
+          ],
+          "choices": [
+            {
+              "id": "l310_structured_handover",
+              "text": "Herr Weber, 74, brief dizziness then controlled fall in his hallway. Alert, oriented, baseline obs and repeat logged, med list attached.",
+              "expression": "serious",
+              "next": "p310_02_m_add"
+            },
+            {
+              "id": "l310_invite_michael_add",
+              "text": "Herr Weber, 74, fall at home after standing quickly — Michael has the medication sheet and latest vitals.",
+              "expression": "calm",
+              "next": "p310_02_m_add"
+            }
+          ]
+        },
+        "p310_02_m_add": {
+          "speaker": "michael",
+          "choiceStyle": "handover",
+          "topic": "weber_handover_finish",
+          "choices": [
+            {
+              "id": "m310_pass_protocol",
+              "text": "Here’s the protocol and Frau Weber’s phone number — hes been completely steady in transport.",
+              "expression": "warm",
+              "autoExchange": [
+                {
+                  "speaker": "ZNA Nurse",
+                  "kind": "patient",
+                  "text": "Super, sehr sauber dokumentiert. Danke euch!",
+                  "translation": "Great, very cleanly documented. Thank you both!",
+                  "delayMs": 900
+                }
+              ],
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m310_say_bye_weber",
+              "text": "All signed over. Gute Besserung, Herr Weber — drink plenty of water for us!",
+              "expression": "warm",
+              "autoExchange": [
+                {
+                  "speaker": "Herr Weber",
+                  "kind": "patient",
+                  "text": "Versprochen! Danke an das beste Team in Frankfurt.",
+                  "translation": "Promise! Thanks to the best team in Frankfurt.",
+                  "delayMs": 960
+                }
+              ],
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
