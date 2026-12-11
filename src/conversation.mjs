@@ -98,13 +98,35 @@ export function checkCondition(cond, ctx) {
     if (!allowed.includes(actual)) return false;
   }
   if (cond.hasContamination !== undefined) {
-    const c = ss?.contamination;
-    const anyContam = c ? Boolean(c.equipment || c.ppe || c.clothing) : Boolean(ss?.uniform?.contaminated);
+    const invC = state?.inventory?.contamination;
+    const c = invC || ss?.contamination;
+    const anyContam = c ? Object.values(c).some(Boolean) : Boolean(ss?.uniform?.contaminated);
     if (anyContam !== cond.hasContamination) return false;
   }
   if (cond.hasContaminationPart) {
     const part = cond.hasContaminationPart;
-    if (!ss?.contamination?.[part]) return false;
+    const invVal = state?.inventory?.contamination?.[part];
+    const ssVal = ss?.contamination?.[part];
+    if (!invVal && !ssVal) return false;
+  }
+  if (cond.hasCleanSurface) {
+    const invC = state?.inventory?.contamination;
+    if (invC && invC[cond.hasCleanSurface]) return false;
+  }
+  if (cond.hasProcedureCompleted) {
+    const reqs = Array.isArray(cond.hasProcedureCompleted) ? cond.hasProcedureCompleted : [cond.hasProcedureCompleted];
+    const hist = state?.procedures?.history || [];
+    if (!reqs.every(t => hist.some(p => p.type === t && p.status === 'completed'))) return false;
+  }
+  if (cond.hasResourceStatus) {
+    const { id, status } = cond.hasResourceStatus;
+    const actual = state?.mdt?.resources?.[id]?.status;
+    const allowed = Array.isArray(status) ? status : [status];
+    if (!allowed.includes(actual)) return false;
+  }
+  if (cond.hasDocumentedFinding) {
+    const docs = state?.findingsLedger?.documented || [];
+    if (!docs.includes(cond.hasDocumentedFinding)) return false;
   }
   if (cond.cleanupComplete !== undefined) {
     const cl = ss?.cleanup;

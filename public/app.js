@@ -1,5 +1,6 @@
 import { MediaDirector } from './media_director.js';
 import { CorpulsWaveformRenderer } from './monitor_canvas.js';
+import { renderV07aWorkspace, clearV07aWorkspace } from './procedures_ui.js';
 
 const app = document.querySelector('#app');
 const toast = document.querySelector('#toast');
@@ -945,12 +946,17 @@ function render() {
   if (s.finished) {
     clearTimeout(lineTimer);
     waveforms.updateParams(null, true);
+    clearV07aWorkspace();
     renderReview(s);
     return;
   }
 
   shell();
   detectAudioEvents(s);
+  renderV07aWorkspace(s, payload => {
+    const { type, ...rest } = payload;
+    return perform(type, rest);
+  });
   const x = s.scene;
   const nextKey = s.id + '|' + x.id;
   if (nextKey !== sceneKey) {

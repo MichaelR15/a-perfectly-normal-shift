@@ -120,14 +120,31 @@ test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enfor
       checkedContaminated = true;
     }
     if (id === '07.01') {
-      // V0.6.1: entering 07.01 must NOT auto-clear contamination!
+      // V0.7a Section D: entering 07.01 AND restocking supplies must NOT auto-clear PPE/uniform/surface contamination!
       assert.equal(mv.shiftState.uniform.contaminated, true);
       assert.equal(mv.shiftState.contamination.ppe, true);
       act(s, 'liv', { type: 'task', scene: '07.01', task: 'restock' }, t);
       t = wait(s, t, 5);
+      const afterRestockOnly = view(s, 'michael', t);
+      assert.equal(afterRestockOnly.shiftState.uniform.contaminated, true, 'Restocking supplies must NOT clear contamination');
+      // Now clear all independent granular surfaces
+      for (const step of [
+        { role: 'michael', stepId: 'remove_ppe' },
+        { role: 'liv', stepId: 'remove_ppe' },
+        { role: 'michael', stepId: 'change_clothing' },
+        { role: 'liv', stepId: 'change_clothing' },
+        { role: 'liv', stepId: 'dispose_supplies' },
+        { role: 'liv', stepId: 'clean_equipment' },
+        { role: 'michael', stepId: 'clean_stretcher' },
+        { role: 'michael', stepId: 'clean_vehicle' },
+        { role: 'liv', stepId: 'confirm_readiness' }
+      ]) {
+        act(s, step.role, { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId: step.stepId }, t);
+      }
       const afterClean = view(s, 'michael', t);
       assert.equal(afterClean.shiftState.uniform.contaminated, false);
       assert.equal(afterClean.shiftState.cleanup.equipmentCleaned, true);
+      assert.equal(afterClean.inventory.vehicleReadinessConfirmed, true);
       checkedCleaned = true;
     }
 

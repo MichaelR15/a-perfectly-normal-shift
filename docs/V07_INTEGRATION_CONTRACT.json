@@ -1,6 +1,6 @@
 {
   "version": "0.6.1",
-  "generatedFromCommitBaseline": "v0.6.1-narrative-integration-ready",
+  "reconciledAt": "v0.7a-core-medical-engine",
   "summary": {
     "totalClinicalScenes": 44,
     "implemented": 10,
@@ -14,38 +14,29 @@
       "chapter": "02",
       "title": "Monitor challenge",
       "phase": "equip_monitor_check",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive vehicle & equipment readiness check",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "monitor_check"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation",
-        "pax_airway",
-        "ppe_kit"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
       "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [],
-      "requiredInventoryState": {
-        "restocked": true,
-        "minDressings": 8,
-        "minSaline": 4
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07a"
     },
     {
@@ -53,38 +44,29 @@
       "chapter": "02",
       "title": "Connection status",
       "phase": "equip_connections",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive vehicle & equipment readiness check",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "connection_check"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation",
-        "pax_airway",
-        "ppe_kit"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
       "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [],
-      "requiredInventoryState": {
-        "restocked": true,
-        "minDressings": 8,
-        "minSaline": 4
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07a"
     },
     {
@@ -92,39 +74,30 @@
       "chapter": "02",
       "title": "Supplies",
       "phase": "equip_supplies",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive vehicle & equipment readiness check",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "supply_check",
         "restock"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation",
-        "pax_airway",
-        "ppe_kit"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
       "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [],
-      "requiredInventoryState": {
-        "restocked": true,
-        "minDressings": 8,
-        "minSaline": 4
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07a"
     },
     {
@@ -132,38 +105,29 @@
       "chapter": "02",
       "title": "PPE readiness",
       "phase": "equip_ppe",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive vehicle & equipment readiness check",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "ppe_check"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation",
-        "pax_airway",
-        "ppe_kit"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
       "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [],
-      "requiredInventoryState": {
-        "restocked": true,
-        "minDressings": 8,
-        "minSaline": 4
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07a"
     },
     {
@@ -171,44 +135,31 @@
       "chapter": "03",
       "title": "Responding",
       "phase": "ch3_response",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "review_mdt_notes",
         "prep_gloves_radio"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
-      "requiredPatientFinding": [
-        "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
-      ],
+      "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -216,38 +167,26 @@
       "chapter": "03",
       "title": "Arrival",
       "phase": "ch3_arrival",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "scene_check",
         "equipment_ready"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
-      "requiredPatientFinding": [
-        "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
-      ],
+      "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
-      ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
@@ -255,8 +194,7 @@
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -264,46 +202,42 @@
       "chapter": "03",
       "title": "Meet Herr Weber",
       "phase": "ch3_first_contact",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "history",
         "assessment"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
+        "baseline_nibp"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasVariant"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -311,46 +245,42 @@
       "chapter": "03",
       "title": "Initial assessment",
       "phase": "ch3_assessment",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "measure",
         "assessment"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
+        "baseline_nibp"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasObsRecorded"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -358,38 +288,35 @@
       "chapter": "03",
       "title": "Before the fall",
       "phase": "ch3_history",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "history",
         "share_findings"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
+        "baseline_nibp"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
-      ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
@@ -398,8 +325,7 @@
         "hasVariant",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -407,43 +333,39 @@
       "chapter": "03",
       "title": "Patient conversation",
       "phase": "ch3_patient_talk",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "reassess"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
+        "baseline_nibp"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -451,38 +373,35 @@
       "chapter": "03",
       "title": "Clinical plan",
       "phase": "ch3_plan",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "share_findings",
         "lead_review"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
+        "baseline_nibp"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
-      ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
@@ -490,8 +409,7 @@
         "hasObsRecorded",
         "hasVariant"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -499,37 +417,34 @@
       "chapter": "03",
       "title": "Moving the patient",
       "phase": "ch3_moving",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "movement_plan"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
+        "baseline_nibp"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
-      ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
@@ -539,8 +454,7 @@
         "missingTask",
         "notJoke"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -548,43 +462,39 @@
       "chapter": "03",
       "title": "Transport",
       "phase": "ch3_transport",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "reassess"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
+        "baseline_nibp"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -592,37 +502,34 @@
       "chapter": "03",
       "title": "Hospital handover",
       "phase": "ch3_handover",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive Herr Weber assessment, NIBP/SpO2 monitoring, safe transfer & handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "handover"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "nibp_cuff",
-        "spo2_sensor",
-        "carry_chair",
-        "stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset_before_fall",
-        "medication_list",
-        "baseline_nibp",
-        "hip_or_injury_exam"
+        "baseline_nibp"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "fall_a",
         "fall_b",
         "fall_c"
-      ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
@@ -631,8 +538,7 @@
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -640,37 +546,29 @@
       "chapter": "04",
       "title": "Cleanup",
       "phase": "ch4_cleanup",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive decon, PPE removal, wipe-down & consumable restock",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "restock"
       ],
-      "requiredEquipment": [
-        "disinfectant_wipes",
-        "spare_uniform",
-        "restock_consumables"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
       "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [],
-      "requiredInventoryState": {
-        "restocked": true,
-        "minDressings": 8,
-        "minSaline": 4
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07a"
     },
     {
@@ -678,41 +576,27 @@
       "chapter": "06",
       "title": "Emergency response",
       "phase": "ch6_response",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "review_mdt_notes",
         "prep_gloves_radio"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
-      "requiredPatientFinding": [
-        "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
-      ],
+      "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -721,15 +605,14 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "traumaBackupMode"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -737,40 +620,26 @@
       "chapter": "06",
       "title": "Approach",
       "phase": "ch6_approach",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "scene_check"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
-      "requiredPatientFinding": [
-        "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
-      ],
+      "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -779,16 +648,15 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -796,40 +664,35 @@
       "chapter": "06",
       "title": "First contact",
       "phase": "ch6_first_contact",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "assessment"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -838,13 +701,12 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -852,41 +714,36 @@
       "chapter": "06",
       "title": "Immediate priorities",
       "phase": "ch6_priorities",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "assessment",
         "urgent_support"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -895,15 +752,14 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasVariant"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -911,41 +767,36 @@
       "chapter": "06",
       "title": "Divide workload",
       "phase": "ch6_divide_workload",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "equipment_ready",
         "share_findings"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -954,13 +805,12 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -968,40 +818,35 @@
       "chapter": "06",
       "title": "Observations",
       "phase": "ch6_observations",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "measure"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1010,15 +855,14 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasObsRecorded"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1026,41 +870,36 @@
       "chapter": "06",
       "title": "Change in condition",
       "phase": "ch6_change_in_condition",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "reassess",
         "share_findings"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1069,13 +908,12 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1083,41 +921,36 @@
       "chapter": "06",
       "title": "Additional challenge",
       "phase": "ch6_additional_challenge",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "assessment",
         "urgent_support"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1126,16 +959,15 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasVariant",
         "traumaBackupMode"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1143,41 +975,36 @@
       "chapter": "06",
       "title": "Notarzt arrival",
       "phase": "ch6_notarzt_arrival",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "share_findings",
         "lead_review"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1186,16 +1013,15 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasObsRecorded",
         "physicianArrived"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1203,41 +1029,36 @@
       "chapter": "06",
       "title": "Coordinated care",
       "phase": "ch6_coordinated_care",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "urgent_support",
         "equipment_ready"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1246,16 +1067,15 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "physicianArrived",
         "traumaBackupMode"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1263,40 +1083,35 @@
       "chapter": "06",
       "title": "Prepare to move",
       "phase": "ch6_prepare_move",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "movement_plan"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1305,15 +1120,14 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "physicianArrived"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1321,40 +1135,35 @@
       "chapter": "06",
       "title": "Loading",
       "phase": "ch6_loading",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "equipment_ready"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1363,21 +1172,16 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": {
-        "setsContaminated": {
-          "equipment": true,
-          "ppe": true,
-          "clothing": true
-        }
+        "setsAllGranularSurfaces": true
       },
       "dialogueDependencies": [
         "physicianArrived"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1385,40 +1189,35 @@
       "chapter": "06",
       "title": "Destination",
       "phase": "ch6_destination",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "share_findings"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1427,13 +1226,12 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1441,41 +1239,36 @@
       "chapter": "06",
       "title": "Critical transport",
       "phase": "ch6_critical_transport",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "reassess",
         "urgent_support"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1484,13 +1277,12 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1498,41 +1290,36 @@
       "chapter": "06",
       "title": "Decisive branch",
       "phase": "ch6_decisive_branch",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "reassess",
         "lead_review"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1541,15 +1328,14 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasVariant"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1557,40 +1343,35 @@
       "chapter": "06",
       "title": "Trauma handover",
       "phase": "ch6_handover",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "handover"
       ],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1599,16 +1380,15 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasObsRecorded",
         "physicianArrived"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1616,38 +1396,33 @@
       "chapter": "06",
       "title": "Silence",
       "phase": "ch6_silence",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "Interactive major trauma haemorrhage control, cABCDE monitoring, backup coordination & Schockraum handover",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [],
-      "requiredEquipment": [
-        "trauma_dressings",
-        "chest_seal",
-        "corpuls_c3",
-        "oxygen_mask",
-        "foil_blanket",
-        "scoop_stretcher"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "bleeding_sites",
-        "airway_patency",
-        "baseline_nibp_or_pulse",
-        "perfusion_trend"
+        "airway_patency"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "trauma_a",
         "trauma_b",
         "trauma_c",
         "trauma_d"
-      ],
-      "requiredInventoryState": {
-        "minDressings": 3,
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
       ],
       "supportingResourceConditions": {
         "supportedModes": [
@@ -1656,13 +1431,12 @@
           "unavailable_before_transport",
           "hospital_only"
         ],
-        "authoritativeFlag": "shiftState.supportingResources.physicianArrived",
-        "jonasDriverFlag": "shiftState.supportingResources.jonasDriving"
+        "authoritativeResourceState": "mdt.resources.nef.status",
+        "jonasDriverFlag": "mdt.resources.jonas.drivingActive"
       },
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07b"
     },
     {
@@ -1670,39 +1444,41 @@
       "chapter": "07",
       "title": "Getting clean",
       "phase": "ch7_cleanup",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive decon, PPE removal, wipe-down & consumable restock",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "restock"
       ],
-      "requiredEquipment": [
-        "disinfectant_wipes",
-        "spare_uniform",
-        "restock_consumables"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
       "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [],
-      "requiredInventoryState": {
-        "restocked": true,
-        "minDressings": 8,
-        "minSaline": 4
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": {
         "startsContaminated": true,
-        "clearsOnlyOnCleanupCompletion": true
+        "independentSurfaces": [
+          "michael_ppe",
+          "liv_ppe",
+          "michael_uniform",
+          "liv_uniform",
+          "corpuls_c3",
+          "kartsana_stretcher",
+          "vehicle_surfaces",
+          "used_supplies"
+        ],
+        "restockDoesNotClearContamination": true
       },
       "dialogueDependencies": [
         "hasContamination"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07a"
     },
     {
@@ -1710,36 +1486,26 @@
       "chapter": "08",
       "title": "Response across the Main",
       "phase": "dispatch_drive",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "review_mdt_notes",
         "prep_gloves_radio"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
-      "requiredPatientFinding": [
-        "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
-      ],
+      "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
-      ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
       ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
@@ -1747,8 +1513,7 @@
         "exchangeCountMax",
         "notSubject"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -1756,46 +1521,35 @@
       "chapter": "08",
       "title": "Curbside arrival",
       "phase": "arrival_entry",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "check_access_route",
         "grab_corpuls",
         "grab_pax_bags",
         "ring_buzzer_enter"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
-      "requiredPatientFinding": [
-        "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
-      ],
+      "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
-      ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
       ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasChallenge"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -1803,8 +1557,11 @@
       "chapter": "08",
       "title": "Second-floor contact",
       "phase": "initial_assessment",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "ask_onset",
         "ask_symptoms",
@@ -1817,30 +1574,26 @@
         "exam_perfusion",
         "exam_orthostatic"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
+        "meds_allergies"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
-      ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
       ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
@@ -1848,8 +1601,7 @@
         "hasChallenge",
         "patientCourse"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -1857,8 +1609,11 @@
       "chapter": "08",
       "title": "On-scene plan & transfer prep",
       "phase": "on_scene_care",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "position_supine",
         "verify_contraindications",
@@ -1869,34 +1624,28 @@
         "exam_perfusion",
         "prep_carry_transfer"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
+        "meds_allergies"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
-      ],
-      "supportingResourceConditions": {
-        "jonasDriverAvailable": true
-      },
+      "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasCompleteBaseline",
@@ -1904,8 +1653,7 @@
         "obsCountMax",
         "obsCountMin"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -1913,8 +1661,11 @@
       "chapter": "08",
       "title": "Loading & departure",
       "phase": "loading_transport",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
         "check_patient_verbal",
@@ -1922,42 +1673,35 @@
         "verify_contraindications",
         "share_findings"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
+        "meds_allergies"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
-      ],
-      "supportingResourceConditions": {
-        "jonasDriverAvailable": true
-      },
+      "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasJoke",
         "hasPromise",
         "hasSubject"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -1965,8 +1709,11 @@
       "chapter": "08",
       "title": "Embankment collision",
       "phase": "loading_transport",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
         "check_patient_verbal",
@@ -1974,40 +1721,33 @@
         "verify_contraindications",
         "share_findings"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
+        "meds_allergies"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
-      ],
-      "supportingResourceConditions": {
-        "jonasDriverAvailable": true
-      },
+      "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasJoke"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -2015,8 +1755,11 @@
       "chapter": "08",
       "title": "Blurred priorities",
       "phase": "loading_transport",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
         "check_patient_verbal",
@@ -2024,42 +1767,35 @@
         "position_supine",
         "share_findings"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
+        "meds_allergies"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
-      ],
-      "supportingResourceConditions": {
-        "jonasDriverAvailable": true
-      },
+      "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasDeclined",
         "hasJoke",
         "patientDrifted"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -2067,8 +1803,11 @@
       "chapter": "08",
       "title": "Late transport & subtle cues",
       "phase": "loading_transport",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
         "check_patient_verbal",
@@ -2076,41 +1815,34 @@
         "pre_alert_hospital",
         "share_findings"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
+        "meds_allergies"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
-      ],
-      "supportingResourceConditions": {
-        "jonasDriverAvailable": true
-      },
+      "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "hasJoke",
         "hasPromise"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -2118,8 +1850,11 @@
       "chapter": "08",
       "title": "Hospital approach ramp",
       "phase": "loading_transport",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
         "lead_review",
@@ -2130,38 +1865,31 @@
         "share_findings",
         "check_patient_verbal"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
+        "meds_allergies"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
-      ],
-      "supportingResourceConditions": {
-        "jonasDriverAvailable": true
-      },
+      "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -2169,39 +1897,36 @@
       "chapter": "08",
       "title": "Notaufnahme handover",
       "phase": "hospital_handover",
+      "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
-      "requiredInteraction": "V0.5 Chapter 8 live physiology, Corpuls C3 & multi-stage treatment (implemented)",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "handover"
       ],
-      "requiredEquipment": [
-        "corpuls_c3",
-        "pax_circulation"
+      "optionalInteractions": [
+        "ecg_placement",
+        "spo2_nibp_setup",
+        "med_preparation",
+        "oxygen_ventilator_setup",
+        "patient_movement"
       ],
       "requiredPatientFinding": [
         "onset",
-        "symptoms",
-        "meds_allergies",
-        "prior_episodes",
-        "perfusion"
+        "meds_allergies"
+      ],
+      "findingsThatMayRemainUnknown": [
+        "exact_home_medication_list",
+        "unwitnessed_prodrome_duration",
+        "underlying_internal_severity"
       ],
       "relevantCaseVariants": [
         "evening_a",
         "evening_b",
         "evening_c"
       ],
-      "requiredInventoryState": {
-        "ppeAvailable": true
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "delayed",
-        "adverse_effect",
-        "omitted"
-      ],
-      "supportingResourceConditions": {
-        "jonasDriverAvailable": true
-      },
+      "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
         "adverseOccurred",
@@ -2222,8 +1947,7 @@
         "temptedRush",
         "treated"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "implemented"
     },
     {
@@ -2231,29 +1955,22 @@
       "chapter": "09",
       "title": "Back at station",
       "phase": "ch9_station_return",
+      "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": true,
-      "requiredInteraction": "Interactive decon, PPE removal, wipe-down & consumable restock",
+      "v07aReusableEngineReady": true,
+      "v07bIncidentWiringComplete": false,
+      "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "restock"
       ],
-      "requiredEquipment": [
-        "disinfectant_wipes",
-        "spare_uniform",
-        "restock_consumables"
+      "optionalInteractions": [
+        "mdt_radio",
+        "inventory_move",
+        "pax_bag_inspect"
       ],
       "requiredPatientFinding": [],
+      "findingsThatMayRemainUnknown": [],
       "relevantCaseVariants": [],
-      "requiredInventoryState": {
-        "restocked": true,
-        "minDressings": 8,
-        "minSaline": 4
-      },
-      "possibleProcedureOutcomes": [
-        "completed",
-        "incomplete_or_omitted",
-        "delayed",
-        "variant_complication"
-      ],
       "supportingResourceConditions": null,
       "requiredContaminationState": null,
       "dialogueDependencies": [
@@ -2261,8 +1978,7 @@
         "hasTaskDone",
         "missingTask"
       ],
-      "alternativeDialogueWhenUnmet": "Authored conditional fallback branches express uncertainty, pending checks, or honest handover gaps when procedures/findings/backup are unmet.",
-      "sceneProgressionRequirements": "Sequential conversation reaches ADVANCE_SCENE or QUIET; active pending clinical tasks and NIBP cycles hold scene advancement until complete.",
+      "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
       "implementationStatus": "requires_v07a"
     }
   ]

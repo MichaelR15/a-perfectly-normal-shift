@@ -29,6 +29,35 @@ import {
   interruptActiveConversation,
   evaluateHandoverSummary
 } from './conversation.mjs';
+import {
+  CONTAMINATION_SURFACES,
+  CLEANUP_PROCEDURES,
+  createInventoryState,
+  moveEquipmentLocation,
+  transferBagItem,
+  controlMedicalDevice,
+  performGranularCleanupStep,
+  getContaminatedSurfaces,
+  setTraumaContamination
+} from './inventory.mjs';
+import {
+  PROCEDURE_CATALOG,
+  createProcedureState,
+  startProcedure,
+  stepProcedure,
+  interruptProcedure,
+  resumeProcedure,
+  cancelProcedure
+} from './procedures.mjs';
+import {
+  FMS_STATUS_LABELS,
+  createMdtState,
+  syncMdtForScene,
+  stepMdtTimers,
+  handleMdtRadioAction
+} from './mdt.mjs';
+
+export { CONTAMINATION_SURFACES, CLEANUP_PROCEDURES, PROCEDURE_CATALOG, FMS_STATUS_LABELS };
 
 const read = name => JSON.parse(fs.readFileSync(new URL('../content/' + name, import.meta.url), 'utf8'));
 
@@ -229,6 +258,14 @@ export function create(seed = Number.parseInt(randomBytes(4).toString('hex'), 16
     equipment: { checked: [], restocked: false },
     appearance: 'clean_uniform',
     shiftState: createShiftState(),
+    inventory: createInventoryState(),
+    procedures: createProcedureState(),
+    mdt: createMdtState(),
+    findingsLedger: { observed: [], documented: [], communicated: [] },
+    accessibility: {
+      michael: { hintsEnabled: false, reducedMotion: false, injuryIntensity: 'standard', uiScale: 1, subtitleSpeed: 1 },
+      liv: { hintsEnabled: false, reducedMotion: false, injuryIntensity: 'standard', uiScale: 1, subtitleSpeed: 1 }
+    },
     nearCount: 0,
     nextReplay: null
   };
@@ -290,10 +327,27 @@ function setFeedback(s, actor, kind, text) {
   };
 }
 
+function syncShiftContaminationFromInventory(s) {
+  if (!s.shiftState) s.shiftState = createShiftState();
+  if (!s.inventory) s.inventory = createInventoryState();
+  const ic = s.inventory.contamination;
+  const sc = s.shiftState.contamination || (s.shiftState.contamination = { equipment: false, ppe: false, clothing: false });
+  sc.equipment = Boolean(ic.corpuls_c3 || ic.kartsana_stretcher || ic.vehicle_surfaces || ic.used_supplies);
+  sc.ppe = Boolean(ic.michael_ppe || ic.liv_ppe);
+  sc.clothing = Boolean(ic.michael_uniform || ic.liv_uniform);
+  s.shiftState.uniform.contaminated = Boolean(sc.equipment || sc.ppe || sc.clothing);
+  if (s.shiftState.cleanup) {
+    s.shiftState.cleanup.ppeRemoved = !sc.ppe;
+    s.shiftState.cleanup.clothingChanged = !sc.clothing;
+    s.shiftState.cleanup.equipmentCleaned = !ic.corpuls_c3 && !ic.kartsana_stretcher && !ic.vehicle_surfaces;
+    s.shiftState.cleanup.vehicleRestored = Boolean(s.inventory.vehicleReadinessConfirmed);
+  }
+}
+
 function updateAppearanceForScene(s, id) {
   if (!s.shiftState) s.shiftState = createShiftState();
+  if (!s.inventory) s.inventory = createInventoryState();
   const u = s.shiftState.uniform;
-  const c = s.shiftState.contamination || (s.shiftState.contamination = { equipment: false, ppe: false, clothing: false });
   if (id === '05.04') {
     s.appearance = 'hair_loose_open_jackets';
     u.hairLoose = true;
@@ -310,13 +364,10 @@ function updateAppearanceForScene(s, id) {
   }
   if (id === '06.12') {
     s.appearance = 'blood_stained_ppe';
-    c.equipment = true;
-    c.ppe = true;
-    c.clothing = true;
-    u.contaminated = true;
+    setTraumaContamination(s.inventory);
   }
   if (id === '07.01') {
-    // Entering cleanup bay sets staging appearance ONLY; contamination persists until cleanup actions complete!
+    // Entering cleanup bay sets staging appearance ONLY; granular contamination persists until individual cleanup procedures complete!
     s.appearance = 'cleanup';
   }
   if (id === '08.01') {
@@ -328,7 +379,7 @@ function updateAppearanceForScene(s, id) {
     s.appearance = 'off_duty';
     u.jacketOpen = true;
   }
-  u.contaminated = Boolean(c.equipment || c.ppe || c.clothing);
+  syncShiftContaminationFromInventory(s);
   u.state = s.appearance;
 }
 
@@ -351,11 +402,14 @@ function enter(s, now) {
   }
 
   if (!s.shiftState) s.shiftState = createShiftState();
+  if (!s.inventory) s.inventory = createInventoryState();
+  if (!s.procedures) s.procedures = createProcedureState();
+  if (!s.mdt) s.mdt = createMdtState();
   s.shiftState.currentChapter = x.chapter;
   s.shiftState.currentScene = x.id;
   updateAppearanceForScene(s, x.id);
 
-  // V0.6.1 Supporting-resource availability for Chapter 6 major trauma
+  // V0.6.1 / V0.7a Supporting-resource availability for Chapter 6 major trauma
   const sr = s.shiftState.supportingResources || (s.shiftState.supportingResources = { traumaBackupMode: null, physicianArrived: false, jonasDriving: false });
   if (x.id === '06.01') {
     const overrideMode = s.caseOverride?.traumaBackupMode;
@@ -375,6 +429,9 @@ function enter(s, now) {
     sr.jonasDriving = true;
   }
 
+  const convSpec = getConvSpec(x);
+  syncMdtForScene(s.mdt, x, convSpec, s.shiftState, s.clockSeconds);
+
   if (x.id.endsWith('.01')) {
     s.checkpoints[x.chapter] = JSON.parse(
       JSON.stringify({
@@ -387,6 +444,10 @@ function enter(s, now) {
         equipment: s.equipment,
         appearance: s.appearance,
         shiftState: s.shiftState,
+        inventory: s.inventory,
+        procedures: s.procedures,
+        mdt: s.mdt,
+        findingsLedger: s.findingsLedger,
         nearCount: s.nearCount,
         clockSeconds: s.clockSeconds,
         phaseDurations: s.phaseDurations || {}
@@ -394,7 +455,6 @@ function enter(s, now) {
     );
   }
 
-  const convSpec = getConvSpec(x);
   s.shiftState.incidentPhase = convSpec?.phase || x.phase || null;
   const caseStartKind = convSpec?.caseStart || x.caseStart;
   if (caseStartKind) {
@@ -486,22 +546,14 @@ function completeTask(s, r, task) {
       s.shiftState.equipment.consumables.dressings = 10;
       s.shiftState.equipment.consumables.salineBags = 6;
       s.shiftState.equipment.consumables.gloves = 100;
+      if (s.inventory) {
+        performGranularCleanupStep(s.inventory, { stepId: 'restock_supplies', role: r, clockSeconds: s.clockSeconds });
+      }
       if (s.shiftState.cleanup) {
-        s.shiftState.cleanup.equipmentCleaned = true;
         s.shiftState.cleanup.consumablesReplaced = true;
-        s.shiftState.cleanup.vehicleRestored = true;
-        if (x?.id === '07.01') {
-          s.shiftState.cleanup.ppeRemoved = true;
-          s.shiftState.cleanup.clothingChanged = true;
-        }
       }
-      if (x?.id === '07.01' && s.shiftState.contamination) {
-        s.shiftState.contamination.equipment = false;
-        s.shiftState.contamination.ppe = false;
-        s.shiftState.contamination.clothing = false;
-        s.shiftState.uniform.contaminated = false;
-        s.shiftState.uniform.ppeWorn = false;
-      }
+      // Section D: Restocking supplies NEVER automatically clears PPE, uniform, equipment, stretcher, or vehicle contamination!
+      syncShiftContaminationFromInventory(s);
     } else if (!p && !s.shiftState.equipment.checked.includes(task)) {
       s.shiftState.equipment.checked.push(task);
     }
@@ -711,6 +763,7 @@ function completeTask(s, r, task) {
 
 function stepSlice(s, dt) {
   s.clockSeconds += dt;
+  if (s.mdt) stepMdtTimers(s.mdt, dt);
   const x = scenes[s.index];
   const convSpec = getConvSpec(x);
 
@@ -1465,6 +1518,133 @@ export function act(s, role, input, now = Date.now()) {
     return;
   }
 
+  // V0.7a Reusable Interactive Medical Procedure Engine (independent of conversational turn!)
+  if (input.type === 'procedure') {
+    if (convSpec?.location?.driverRole === role) {
+      throw Error('Driver must keep hands and eyes on the road');
+    }
+    if (!s.procedures) s.procedures = createProcedureState();
+    if (!s.inventory) s.inventory = createInventoryState();
+    if (s.conv) s.conv.idleSeconds = 0;
+
+    const op = input.op;
+    let feedbackText = '';
+    if (op === 'start') {
+      const inst = startProcedure(s, { type: input.procedureType, role, sceneId: x.id });
+      feedbackText = `${roleLabel(role)} started ${inst.label}.`;
+    } else if (op === 'step' || op === 'verify') {
+      const res = stepProcedure(s, {
+        instanceId: input.instanceId,
+        role,
+        action: op === 'verify' ? 'verify' : input.action,
+        payload: input.payload || {}
+      });
+      syncShiftContaminationFromInventory(s);
+      feedbackText = res.feedback;
+    } else if (op === 'interrupt') {
+      const inst = interruptProcedure(s, { instanceId: input.instanceId, reason: input.reason || 'paused' });
+      feedbackText = `${roleLabel(role)} paused ${inst.label} (progress preserved).`;
+    } else if (op === 'resume') {
+      const inst = resumeProcedure(s, { instanceId: input.instanceId, role });
+      feedbackText = `${roleLabel(role)} resumed ${inst.label}.`;
+    } else if (op === 'cancel') {
+      const inst = cancelProcedure(s, { instanceId: input.instanceId, role });
+      feedbackText = `${roleLabel(role)} abandoned ${inst.label}.`;
+    } else {
+      throw Error(`Unknown procedure op: ${op}`);
+    }
+
+    setFeedback(s, roleLabel(role), `proc_${op}`, feedbackText);
+    log(s, feedbackText);
+    s.actionRev++;
+    s.rev++;
+    return;
+  }
+
+  // V0.7a Persistent Equipment Inventory, PAX Bags, Device Controls & Independent Granular Cleanup
+  if (input.type === 'inventory') {
+    if (convSpec?.location?.driverRole === role) {
+      throw Error('Driver must keep hands and eyes on the road');
+    }
+    if (!s.inventory) s.inventory = createInventoryState();
+    if (s.conv) s.conv.idleSeconds = 0;
+
+    const op = input.op;
+    let feedbackText = '';
+    if (op === 'move_equipment') {
+      const r = moveEquipmentLocation(s.inventory, input.equipmentId, input.targetLocation, role);
+      feedbackText = `${roleLabel(role)} moved ${r.id} to ${r.location}.`;
+    } else if (op === 'transfer_item') {
+      const r = transferBagItem(s.inventory, { ...input, actor: role });
+      feedbackText = `${roleLabel(role)} moved ${r.qty}x ${r.item} from ${r.fromBag} to ${r.toBag}.`;
+    } else if (op === 'control_device') {
+      const dev = controlMedicalDevice(s.inventory, {
+        deviceId: input.deviceId,
+        control: input.control,
+        value: input.value,
+        actor: role
+      });
+      feedbackText = `${roleLabel(role)} adjusted ${dev.label} (${input.control}).`;
+    } else if (op === 'cleanup_step') {
+      const res = performGranularCleanupStep(s.inventory, {
+        stepId: input.stepId,
+        role,
+        clockSeconds: s.clockSeconds
+      });
+      syncShiftContaminationFromInventory(s);
+      feedbackText = `${roleLabel(role)}: ${CLEANUP_PROCEDURES[input.stepId]?.label || input.stepId} (${res.remainingContamination.length} contaminated surfaces remaining).`;
+    } else {
+      throw Error(`Unknown inventory op: ${op}`);
+    }
+
+    setFeedback(s, roleLabel(role), `inv_${op}`, feedbackText);
+    log(s, feedbackText);
+    s.actionRev++;
+    s.rev++;
+    return;
+  }
+
+  // V0.7a MDT & Radio Interactions + Partner Finding Sharing
+  if (input.type === 'mdt_radio') {
+    if (convSpec?.location?.driverRole === role) {
+      throw Error('Driver must keep hands and eyes on the road; passenger operates MDT');
+    }
+    if (!s.mdt) s.mdt = createMdtState();
+    if (s.conv) s.conv.idleSeconds = 0;
+
+    if (input.op === 'share_finding') {
+      if (!s.findingsLedger) s.findingsLedger = { observed: [], documented: [], communicated: [] };
+      const note = String(input.detail || 'Clinical update shared with partner').slice(0, 180);
+      s.findingsLedger.communicated.push({ from: role, text: note, at: Math.floor(s.clockSeconds), scene: x.id });
+      setFeedback(s, roleLabel(role), 'mdt_share', `${roleLabel(role)} shared finding: ${note}`);
+      log(s, `${roleLabel(role)} shared finding: ${note}`);
+    } else {
+      const res = handleMdtRadioAction(s.mdt, {
+        op: input.op,
+        detail: input.detail,
+        actor: roleLabel(role),
+        clockSeconds: s.clockSeconds
+      });
+      setFeedback(s, roleLabel(role), 'mdt_radio', res.text);
+      log(s, res.text);
+    }
+    s.actionRev++;
+    s.rev++;
+    return;
+  }
+
+  // V0.7a Non-punitive Accessibility & Guidance Preferences
+  if (input.type === 'accessibility') {
+    if (!s.accessibility) s.accessibility = { michael: {}, liv: {} };
+    s.accessibility[role] = {
+      ...(s.accessibility[role] || {}),
+      ...(input.prefs || {})
+    };
+    s.actionRev++;
+    s.rev++;
+    return;
+  }
+
   throw Error('Unknown action');
 }
 
@@ -1837,6 +2017,15 @@ export function view(s, r, now = Date.now()) {
     nextReplayId: s.finished && s.nextReplay ? s.nextReplay.id : null,
     appearance: s.appearance,
     shiftState: s.shiftState ?? createShiftState(),
+    inventory: s.inventory ?? createInventoryState(),
+    procedures: {
+      catalog: PROCEDURE_CATALOG,
+      active: Object.values(s.procedures?.active || {}),
+      history: (s.procedures?.history || []).slice(-25)
+    },
+    mdt: s.mdt ?? createMdtState(),
+    findingsLedger: s.findingsLedger ?? { observed: [], documented: [], communicated: [] },
+    accessibility: s.accessibility?.[r] ?? { hintsEnabled: false, reducedMotion: false, injuryIntensity: 'standard', uiScale: 1, subtitleSpeed: 1 },
     memories: s.memories,
     checkpoints: s.finished ? Object.keys(s.checkpoints) : [],
     replayVariants: s.finished
@@ -1877,6 +2066,10 @@ export function replay(s, chapter, newSeed = false, now = Date.now(), caseVarian
   Object.assign(n, JSON.parse(JSON.stringify(cp)));
   n.convMemory = cp.convMemory ? JSON.parse(JSON.stringify(cp.convMemory)) : createConversationMemory();
   n.shiftState = cp.shiftState ? JSON.parse(JSON.stringify(cp.shiftState)) : createShiftState();
+  n.inventory = cp.inventory ? JSON.parse(JSON.stringify(cp.inventory)) : createInventoryState();
+  n.procedures = cp.procedures ? JSON.parse(JSON.stringify(cp.procedures)) : createProcedureState();
+  n.mdt = cp.mdt ? JSON.parse(JSON.stringify(cp.mdt)) : createMdtState();
+  n.findingsLedger = cp.findingsLedger ? JSON.parse(JSON.stringify(cp.findingsLedger)) : { observed: [], documented: [], communicated: [] };
   n.transcript = cp.transcript ? JSON.parse(JSON.stringify(cp.transcript)) : [];
   n.checkpoints = priorCheckpoints;
   n.patient = null;

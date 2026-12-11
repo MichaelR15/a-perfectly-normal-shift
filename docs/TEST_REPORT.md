@@ -1,25 +1,25 @@
-# Test Report — Full-Shift Narrative Integration-Ready (V0.6.1)
+# Test Report — V0.7a Core Interactive Medical Engine
 
-> **Status:** All automated validators (`node scripts/validate.mjs`) and unit/integration/HTTP-SSE tests (**39 / 39 PASS**) pass on **V0.6.1** (`v0.6.1-narrative-integration-ready`). Temporary clinical interactions are explicitly mapped in [`docs/V07_INTEGRATION_CONTRACT.json`](V07_INTEGRATION_CONTRACT.json) for Prompts 2–3 (V0.7a/V0.7b).
+> **Status:** All automated validators (`node scripts/validate.mjs`), unit/integration/HTTP-SSE tests (**43 / 43 PASS**), and live two-browser CDP acceptance demonstrations pass on **V0.7a** (`v0.7a-core-medical-engine`). Full incident wiring across Incidents 1, 2, and Chapter 8 physical tasks remains scoped to **Prompt 3 of 5 (V0.7b)**; see [`docs/PROCEDURE_COVERAGE_MATRIX.md`](PROCEDURE_COVERAGE_MATRIX.md) and [`docs/V07_INTEGRATION_CONTRACT.json`](V07_INTEGRATION_CONTRACT.json).
 
 ## 1. Content & Continuity Validator (`node scripts/validate.mjs`)
-- **Result:** `PASS` (exit code 0, executed on V0.6.1)
-- **Validated (V0.6.1 Current):**
+- **Result:** `PASS` (exit code 0, executed on V0.7a)
+- **Validated (V0.7a Current):**
   - `72` main scenes, `3` epilogue scenes, `10` case variants, `115` unique frozen reference catalogue entries (all SHA-256 hashes intact).
-  - **`439`** V0.6.1 global multi-node conversation nodes (**`997`** authored choices across **`71`** migrated sequential scenes + **`4`** explicit mutual decision scenes `05.08`, `07.04`, `09.04`, `10.02`; **`0` unmigrated preview placeholders**).
+  - **`439`** global multi-node conversation nodes (**`997`** authored choices across **`71`** migrated sequential scenes + **`4`** explicit mutual decision scenes; **`0` placeholders**).
   - `0` dangling nodes, `0` dead ends across **864** clinical/handover/backup/contamination state permutations.
-  - `0` banned/fourth-wall phrases, `0` prohibited assets (`X05P`–`X05W`, `X05M`, `X05V`).
-  - All `expression` tags validated against the 12 authored moods; all `choiceStyle` values validated against the 5 contextual styles (`banter`, `rapid`, `personal`, `clinical`, `handover`).
 
 ## 2. Automated Test Suite (`npm test`)
-- **Result:** **39 / 39 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`, `tests/v06.test.mjs`, `tests/v061.test.mjs`), 0 failures (executed on V0.6.1).
-- **New V0.6.1 State-Consistency & Integration-Readiness Tests (`tests/v061.test.mjs` — 4/4 PASS):**
-  - `V0.6.1-1`: All 3 Herr Weber variants (`fall_a`, `fall_b`, `fall_c`) produce distinct volunteered patient lines; missing obs/history never fabricate completed findings in `03.04` or `03.10`.
-  - `V0.6.1-2`: All 4 trauma supporting-resource routes (`arrives_before_transport`, `arrives_late_on_scene`, `unavailable_before_transport`, `hospital_only`) resolve cleanly; Dr. Becker is NEVER referenced when `physicianArrived === false`, and Jonas drives.
-  - `V0.6.1-3`: Contamination persists upon entering `07.01` until cleanup/restock completes; declined gesture (`supply_high_five` in `02.03`) remains declined and triggers an accurate callback in `09.02`.
-  - `V0.6.1-4`: Machine-readable `docs/V07_INTEGRATION_CONTRACT.json` validates cleanly across all 44 clinical scenes (`10` implemented, `7` requiring V0.7a, `27` requiring V0.7b, `31` tagged `v07ClinicalPlaceholder`).
-- **Preserved V0.6 Full-Shift Tests (`tests/v06.test.mjs` — 4/4 PASS):**
-  - `V0.6-1`..`V0.6-4`: 75/75 coverage, 10-chapter traversal, outcome-vs-performance separated `07.02` recovery, and `09.04` unilateral opt-out.
+- **Result:** **43 / 43 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`, `tests/v06.test.mjs`, `tests/v061.test.mjs`, `tests/v07a.test.mjs`), 0 failures (executed on V0.7a).
+- **New V0.7a Core Interactive Medical Engine Tests (`tests/v07a.test.mjs` — 4/4 PASS):**
+  - `V0.7a-1`: Interactive 4-lead ECG placement rejects invalid/incomplete regions with `lead_off_artefact`, enforces exclusive procedure locks, deducts electrodes idempotently, and connects ECG on completion.
+  - `V0.7a-2`: Interactive SpO₂/NIBP setup, procedure interrupt/resume, reconnect state persistence mid-procedure, and authoritative abandonment/cancellation.
+  - `V0.7a-3`: Fictional medication preparation (`support_a`) enforces independent partner verification (self-verify rejected), clinical-lead administration gate (Liv), idempotent vial+syringe consumption, and double-administration prevention.
+  - `V0.7a-4`: Persistent inventory movement, PAX bag supply transfer, functional device controls (ACCUVAC, MEDUMAT, Oxygen, Kartsana Stretcher), cooperative movement, and MDT/radio actions independent of conversational turn.
+- **Live Two-Browser Edge CDP Acceptance Demo (`scratch/verify_v07a_browsers.mjs` — PASS):**
+  - Verified live across two independent Edge browser contexts (Michael & Liv): PAX bag supply transfer, device controls (ACCUVAC), MDT pre-alert, cooperative Kartsana stretcher procedure with interrupt → full page reload reconnect → resume → partner verify → dock, and granular decon UI (`docs/screenshots/v07a_*.png`).
+- **Updated V0.6 / V0.6.1 Granular Contamination & Integration Tests (`tests/v06.test.mjs`, `tests/v061.test.mjs` — 8/8 PASS):**
+  - Verified `restock` alone does NOT clear surface/PPE/uniform contamination; each of the 8 granular surfaces clears independently.
 - **Preserved V0.5.4 Global Sequential Tests (`tests/v054.test.mjs` — 3/3 PASS):**
   - Scene `01.01` exposes choices exclusively to Michael; Liv receives `[]` and cannot submit before Michael commits.
   - All three of Michael's openers (`m_pretend_happy`, `m_rv_crasher`, `m_guten_morgen`) produce completely distinct Liv reply sets.

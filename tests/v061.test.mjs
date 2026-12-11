@@ -130,14 +130,38 @@ test('V0.6.1-3. Contamination persists on 07.01 entry until cleanup task complet
   // Contamination MUST still be true on entering 07.01 (not auto-cleared!)
   const vEnter = view(s, 'liv', t);
   assert.equal(vEnter.shiftState.uniform.contaminated, true);
-  assert.equal(vEnter.shiftState.contamination.equipment, true);
-  assert.equal(vEnter.shiftState.contamination.ppe, true);
-  assert.equal(vEnter.shiftState.contamination.clothing, true);
+  assert.equal(vEnter.inventory.contamination.corpuls_c3, true);
+  assert.equal(vEnter.inventory.contamination.kartsana_stretcher, true);
+  assert.equal(vEnter.inventory.contamination.michael_ppe, true);
+  assert.equal(vEnter.inventory.contamination.liv_ppe, true);
   assert(vEnter.scene.choices.some(c => c.id === 'l701_start_cleanup'));
 
-  // Run restock/cleanup task -> clears contamination
+  // Restocking supplies alone MUST NOT clear surface or PPE contamination!
   act(s, 'liv', { type: 'task', scene: '07.01', task: 'restock' }, t);
   t = wait(s, t, 5);
+  const vAfterRestock = view(s, 'liv', t);
+  assert.equal(vAfterRestock.shiftState.uniform.contaminated, true);
+  assert.equal(vAfterRestock.inventory.contamination.kartsana_stretcher, true);
+
+  // Cleaning Corpuls C3 clears ONLY corpuls_c3 while stretcher remains contaminated!
+  act(s, 'liv', { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId: 'clean_equipment' }, t);
+  const vAfterC3 = view(s, 'liv', t);
+  assert.equal(vAfterC3.inventory.contamination.corpuls_c3, false);
+  assert.equal(vAfterC3.inventory.contamination.kartsana_stretcher, true);
+
+  // Clear remaining surfaces independently
+  for (const [role, stepId] of [
+    ['michael', 'remove_ppe'],
+    ['liv', 'remove_ppe'],
+    ['michael', 'change_clothing'],
+    ['liv', 'change_clothing'],
+    ['liv', 'dispose_supplies'],
+    ['michael', 'clean_stretcher'],
+    ['michael', 'clean_vehicle'],
+    ['liv', 'confirm_readiness']
+  ]) {
+    act(s, role, { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId }, t);
+  }
   const vAfter = view(s, 'liv', t);
   assert.equal(vAfter.shiftState.uniform.contaminated, false);
   assert.equal(vAfter.shiftState.cleanup.ppeRemoved, true);
