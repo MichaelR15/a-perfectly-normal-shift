@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "chapter": 7,
   "title": "Chapter 7 — You alright?",
   "scenes": {
@@ -11,7 +11,7 @@
       "location": {
         "id": "uniklinik_decon_bay",
         "name": "F-RK 9202 · Washdown & Restock Bay",
-        "subtitle": "Stripping contaminated PPE, disinfecting stretcher & replacing trauma supplies",
+        "subtitle": "Contamination remains active until PPE removal, washdown & restock complete",
         "indoor": true,
         "inVehicle": true,
         "moving": false,
@@ -23,8 +23,8 @@
       ],
       "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p701_01_l_open",
       "nodes": {
@@ -36,34 +36,37 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "Warm water, disinfectant spray, fresh navy tops from the spare lockers, and new pressure dressings clicking into the PAX pouch.",
-              "delayMs": 1050
+              "when": {
+                "hasContamination": true
+              },
+              "text": "Blood smears still mark the stretcher rail, sleeves, and trauma pouch. Disinfectant spray and spare navy tops wait in the washdown bay.",
+              "delayMs": 1020
+            },
+            {
+              "speaker": "Narrator",
+              "kind": "env",
+              "when": {
+                "hasContamination": false
+              },
+              "text": "The rear bay smells sharply of disinfectant; spare tops and fresh dressings are in place.",
+              "delayMs": 900
             }
           ],
           "choices": [
             {
-              "id": "l701_focus_on_cleanup",
-              "text": "Fresh sleeves, contaminated bags sealed, new dressings stocked. Weird how cleaning the rig actually settles ur head.",
-              "expression": "calm",
-              "memory": {
-                "shiftFlag": {
-                  "contaminated": false,
-                  "ppeWorn": false,
-                  "restocked": true
-                }
+              "id": "l701_start_cleanup",
+              "when": {
+                "hasContamination": true
               },
+              "text": "Let’s strip the contaminated PPE first, wipe down the stretcher and C3 strap, and run the restock.",
+              "expression": "calm",
               "next": "p701_02_m_reply"
             },
             {
               "id": "l701_pass_clean_towel",
-              "text": "Here — clean towel. You still had a smear near ur wrist.",
+              "text": "Here — clean towel and spare top from the locker. Wash up properly.",
               "expression": "warm",
               "memory": {
-                "shiftFlag": {
-                  "contaminated": false,
-                  "ppeWorn": false,
-                  "restocked": true
-                },
                 "touch": {
                   "id": "clean_towel_handoff",
                   "summary": "Liv handed Michael a clean towel during post-trauma washdown"
@@ -76,17 +79,23 @@
         "p701_02_m_reply": {
           "speaker": "michael",
           "choiceStyle": "personal",
-          "topic": "decon_done",
+          "topic": "decon_status",
           "choices": [
             {
-              "id": "m701_thanks_feel_human",
-              "text": "Thanks. Feels good to get out of those clothes. Rig’s spotless again.",
+              "id": "m701_cleanup_verified",
+              "when": {
+                "hasContamination": false
+              },
+              "text": "Contamination cleared, fresh clothes on, rig restocked. Feels human again.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
             {
-              "id": "m701_hands_steady_again",
-              "text": "Restocked and disinfected. Funny how checklists help when ur brain’s still loud.",
+              "id": "m701_cleanup_still_pending",
+              "when": {
+                "hasContamination": true
+              },
+              "text": "Working through the washdown — make sure we actually finish the restock action so the rig isn’t still flagged contaminated.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             }
@@ -102,7 +111,7 @@
       "location": {
         "id": "uniklinik_quiet_bench",
         "name": "F-RK 9202 · Rear Step (Evening)",
-        "subtitle": "Outcome-dependent recovery conversation · no forced sentimentality",
+        "subtitle": "Outcome-and-performance-aware recovery · zero forced sentimentality",
         "indoor": false,
         "inVehicle": false,
         "moving": false,
@@ -111,8 +120,8 @@
       "asset": null,
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p702_01_l_open",
       "nodes": {
@@ -127,8 +136,8 @@
                 "traumaOutcome": "loss"
               },
               "expression": "concerned",
-              "text": "Lets take a minute. Even when u do everything right, some injuries are just too much. Dont carry that home by urself.",
-              "delayMs": 1150
+              "text": "Lets take a minute. Even when u move fast, some injuries are just too much. That outcome doesn’t mean u failed.",
+              "delayMs": 1120
             },
             {
               "speaker": "Liv",
@@ -136,32 +145,57 @@
                 "traumaOutcome": [
                   "critical",
                   "concern"
-                ]
+                ],
+                "hasOmissions": true
               },
               "expression": "serious",
-              "text": "That was razor-close. He made it to the surgeons alive because we didnt freeze in that courtyard.",
-              "delayMs": 1050
+              "text": "He made it into surgery alive, which is huge — though we had a couple of gaps under pressure we should learn from.",
+              "delayMs": 1080
             },
             {
               "speaker": "Liv",
               "when": {
-                "traumaOutcome": "stabilised"
+                "traumaOutcome": [
+                  "critical",
+                  "concern"
+                ],
+                "hasOmissions": false
+              },
+              "expression": "serious",
+              "text": "That was razor-close. He reached the surgeons alive, and we kept our process clean when it counted.",
+              "delayMs": 1040
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "traumaOutcome": "stabilised",
+                "hasOmissions": true
+              },
+              "expression": "calm",
+              "text": "He held steady into Schockraum 1 — glad for that, though let’s still tighten up the bits we skipped.",
+              "delayMs": 1020
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "traumaOutcome": "stabilised",
+                "hasOmissions": false
               },
               "expression": "warm",
-              "text": "He held on all the way into Schockraum 1. Seriously — textbook haemorrhage control under pressure.",
+              "text": "He held on all the way into Schockraum 1, and every check was logged clean. Solid work under pressure.",
               "delayMs": 1020
             }
           ],
           "choices": [
             {
               "id": "l702_ask_how_he_is",
-              "text": "Want to talk through it, sit quietly for a minute, or let me distract u with something stupid?",
+              "text": "Want to talk through it, sit quietly, or let me distract u with something stupid?",
               "expression": "warm",
               "next": "p702_02_m_choose_pace"
             },
             {
               "id": "l702_honest_about_herself",
-              "text": "Even after years on the road, calls like that still sit heavy for twenty minutes. Normal if it hits u.",
+              "text": "Calls like that still sit heavy for twenty minutes even after years on the road. Normal if it hits u.",
               "expression": "serious",
               "next": "p702_02_m_choose_pace"
             }
@@ -174,19 +208,19 @@
           "choices": [
             {
               "id": "m702_talk_it_through",
-              "text": "Honestly? Talking for two minutes helps. That waiting for the NEF felt like an hour.",
+              "text": "Talking for two minutes helps. Waiting on backup in that courtyard felt endless.",
               "expression": "serious",
               "next": "p702_03_l_respond"
             },
             {
               "id": "m702_take_quiet_minute",
-              "text": "Just a quiet minute in the evening air is good. Thanks for not making it awkward.",
+              "text": "Just a quiet minute in the evening air. Thanks for not making it awkward.",
               "expression": "calm",
               "next": "p702_03_l_respond"
             },
             {
               "id": "m702_light_humour_relief",
-              "text": "Give me thirty seconds of stupid distraction before my brain replays every beep.",
+              "text": "Give me thirty seconds of stupid distraction before my brain replays every alarm.",
               "expression": "warm",
               "next": "p702_03_l_light"
             }
@@ -199,7 +233,7 @@
           "choices": [
             {
               "id": "l702_seven_minutes_long",
-              "text": "Seven minutes on a bleed is forever. You kept ur head the whole time.",
+              "text": "Five minutes on a heavy bleed feels like an hour. You stayed steady.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
@@ -218,13 +252,13 @@
           "choices": [
             {
               "id": "l702_stupid_distraction",
-              "text": "Alright: imagine trying to explain Frankfurt traffic to a British driving instructor. Instant comedy.",
+              "text": "Imagine trying to explain Frankfurt traffic to a British driving instructor. Instant comedy.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "l702_coffee_promise",
-              "text": "At least we didnt spill the break coffee before the alarm went off. Small victories.",
+              "text": "At least we didnt spill the break coffee before the alarm hit. Small victories.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             }
@@ -240,7 +274,7 @@
       "location": {
         "id": "rtw_rear_recognition",
         "name": "F-RK 9202 · Rear Compartment",
-        "subtitle": "Acknowledging real teamwork without over-dramatising",
+        "subtitle": "Honest recognition of teamwork",
         "indoor": true,
         "inVehicle": true,
         "moving": false,
@@ -249,8 +283,8 @@
       "asset": "E10",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p703_01_m_open",
       "nodes": {
@@ -262,14 +296,14 @@
             {
               "speaker": "Michael",
               "expression": "warm",
-              "text": "Hey — u were unreal back there. Didn’t even blink when the NEF got delayed.",
-              "delayMs": 980
+              "text": "Hey — u didn’t even blink back there when things went sideways.",
+              "delayMs": 920
             }
           ],
           "choices": [
             {
               "id": "m703_genuine_respect",
-              "text": "Seriously. I joke about ur ego all day, but watching u run a real trauma call? Zero doubt why ur clinical lead.",
+              "text": "I joke about ur ego all day, but watching u run a real trauma call? Zero doubt why ur lead.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -282,7 +316,7 @@
             },
             {
               "id": "m703_honest_teamwork",
-              "text": "And thanks for trusting me on the bleed and monitor instead of shoving me out of the way.",
+              "text": "And thanks for trusting me on the bleed and monitor instead of shoving me aside.",
               "expression": "calm",
               "next": "p703_02_l_reply"
             }
@@ -301,7 +335,7 @@
             },
             {
               "id": "l703_soft_smirk",
-              "text": "Careful, keep saying nice things and Ill actually have to be polite to u for the rest of the evening.",
+              "text": "Keep saying nice things and Ill actually have to be polite to u tonight.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             }
@@ -317,7 +351,7 @@
       "location": {
         "id": "rtw_cab_evening_ready",
         "name": "F-RK 9202 · Back in Service (Evening)",
-        "subtitle": "Dusk settling over Frankfurt · Status 1 · gradual return to lighter mood",
+        "subtitle": "Dusk over Frankfurt · Status 1 · gradual return to lighter mood",
         "indoor": false,
         "inVehicle": true,
         "moving": false,
@@ -326,8 +360,8 @@
       "asset": null,
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p705_01_l_open",
       "nodes": {
@@ -340,19 +374,19 @@
               "speaker": "MDT",
               "kind": "env",
               "text": "FMS STATUS 1 — EINSATZBEREIT ÜBER FUNK · 19:25 UHR.",
-              "delayMs": 800
+              "delayMs": 780
             },
             {
               "speaker": "Liv",
               "expression": "calm",
-              "text": "Two hours left on the clock. Streetlights are coming on across the Main.",
-              "delayMs": 920
+              "text": "Two hours left on the clock. Streetlights coming on across the Main.",
+              "delayMs": 900
             }
           ],
           "choices": [
             {
               "id": "l705_hope_normal_call",
-              "text": "All I’m asking from the universe is one completely normal, boring, routine evening call to finish.",
+              "text": "All I want from the universe is one completely normal evening call to finish.",
               "expression": "smirk",
               "memory": {
                 "shiftFlag": {
@@ -363,7 +397,7 @@
             },
             {
               "id": "l705_banter_back",
-              "text": "Alright, emotional quota for the year is officially maxed out. Back to roasting u now.",
+              "text": "Emotional quota for the year is maxed out. Back to roasting u now.",
               "expression": "cheeky",
               "memory": {
                 "shiftFlag": {
@@ -387,7 +421,7 @@
             },
             {
               "id": "m705_ready_for_evening",
-              "text": "Glad to have the real Liv back. Lets see what evening Frankfurt sends us.",
+              "text": "Glad to have the real Liv back. Lets see what evening Frankfurt sends.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             }

@@ -154,7 +154,21 @@ for (const course of ['stable', 'recurring', 'deteriorating']) {
                     communications: []
                   },
                   conv: { prevChoiceId: null, exchangeCount: 4 },
-                  state: { memories: [] }
+                  state: {
+                    memories: [],
+                    tasks: obsCount > 0 ? { history: 'liv', assessment: 'liv', scene_check: 'michael', movement_plan: 'michael', restock: 'liv', monitor_check: 'michael', connection_check: 'michael', ppe_check: 'michael' } : {},
+                    outcomes: [],
+                    shiftState: {
+                      uniform: { contaminated: critical },
+                      contamination: { equipment: critical, ppe: critical, clothing: critical },
+                      cleanup: { ppeRemoved: !critical, clothingChanged: !critical, equipmentCleaned: !critical, consumablesReplaced: !critical, vehicleRestored: !critical },
+                      supportingResources: {
+                        traumaBackupMode: delay ? 'unavailable_before_transport' : 'arrives_before_transport',
+                        physicianArrived: !delay,
+                        jonasDriving: delay
+                      }
+                    }
+                  }
                 });
               }
             }

@@ -1,23 +1,25 @@
-# Test Report — Full-Shift Narrative Complete (V0.6)
+# Test Report — Full-Shift Narrative Integration-Ready (V0.6.1)
 
-> **Status:** All automated validators (`node scripts/validate.mjs`) and unit/integration/HTTP-SSE tests (**35 / 35 PASS**) pass on **V0.6** (`v0.6-narrative-complete`). Temporary clinical interactions in Chapters 2, 3, 4, 6, 7, and 9 are explicitly tagged `v07ClinicalPlaceholder: true` for replacement in Stage 2–3 (V0.7 medical simulation & interactive equipment).
+> **Status:** All automated validators (`node scripts/validate.mjs`) and unit/integration/HTTP-SSE tests (**39 / 39 PASS**) pass on **V0.6.1** (`v0.6.1-narrative-integration-ready`). Temporary clinical interactions are explicitly mapped in [`docs/V07_INTEGRATION_CONTRACT.json`](V07_INTEGRATION_CONTRACT.json) for Prompts 2–3 (V0.7a/V0.7b).
 
 ## 1. Content & Continuity Validator (`node scripts/validate.mjs`)
-- **Result:** `PASS` (exit code 0, executed on V0.6)
-- **Validated (V0.6 Current):**
+- **Result:** `PASS` (exit code 0, executed on V0.6.1)
+- **Validated (V0.6.1 Current):**
   - `72` main scenes, `3` epilogue scenes, `10` case variants, `115` unique frozen reference catalogue entries (all SHA-256 hashes intact).
-  - **`410`** V0.6 global multi-node conversation nodes (**`925`** authored choices across **`71`** migrated sequential scenes + **`4`** explicit mutual decision scenes `05.08`, `07.04`, `09.04`, `10.02`; **`0` unmigrated preview placeholders**).
-  - `0` dangling nodes, `0` dead ends across **864** clinical/handover state permutations (`handoverLead`, `temptedRush`, enquiries, observations, treatment/adverse state, stability).
+  - **`439`** V0.6.1 global multi-node conversation nodes (**`997`** authored choices across **`71`** migrated sequential scenes + **`4`** explicit mutual decision scenes `05.08`, `07.04`, `09.04`, `10.02`; **`0` unmigrated preview placeholders**).
+  - `0` dangling nodes, `0` dead ends across **864** clinical/handover/backup/contamination state permutations.
   - `0` banned/fourth-wall phrases, `0` prohibited assets (`X05P`–`X05W`, `X05M`, `X05V`).
   - All `expression` tags validated against the 12 authored moods; all `choiceStyle` values validated against the 5 contextual styles (`banter`, `rapid`, `personal`, `clinical`, `handover`).
 
 ## 2. Automated Test Suite (`npm test`)
-- **Result:** **35 / 35 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`, `tests/v06.test.mjs`), 0 failures (executed on V0.6).
-- **New V0.6 Full-Shift Narrative & Shift-State Tests (`tests/v06.test.mjs` — 4/4 PASS):**
-  - `V0.6-1`: Verifies `75 / 75` scene coverage (`71` migrated multi-node sequential + `4` explicit mutual decisions, `0` preview placeholders).
-  - `V0.6-2`: Traverses all 10 chapters (`01.01` → `10.03`, 75 scenes) verifying exclusive active speaker, empty waiting-player choices, stale/duplicate rejection, reconnect safety, cross-chapter callbacks (`rv_crasher_tease`, `predicted_fall_call`, `liv_chaotic_date_story` saved in `02.06` & resumed in `05.01`, unresolved topics closed in `10.01`), `nearCount <= 2`, and persistent `shiftState` (uniform hair/jacket/PPE/contamination transitions, consumables, `incidentsCompleted === 3`, `traumaHandled === true`).
-  - `V0.6-3`: Verifies post-trauma recovery (`07.02`) adapts opening dialogue based on actual trauma outcome (`trauma_d` loss vs `trauma_a` survived).
-  - `V0.6-4`: Verifies genuine mutual decision `09.04` allows unilateral opt-out without penalty.
+- **Result:** **39 / 39 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`, `tests/v06.test.mjs`, `tests/v061.test.mjs`), 0 failures (executed on V0.6.1).
+- **New V0.6.1 State-Consistency & Integration-Readiness Tests (`tests/v061.test.mjs` — 4/4 PASS):**
+  - `V0.6.1-1`: All 3 Herr Weber variants (`fall_a`, `fall_b`, `fall_c`) produce distinct volunteered patient lines; missing obs/history never fabricate completed findings in `03.04` or `03.10`.
+  - `V0.6.1-2`: All 4 trauma supporting-resource routes (`arrives_before_transport`, `arrives_late_on_scene`, `unavailable_before_transport`, `hospital_only`) resolve cleanly; Dr. Becker is NEVER referenced when `physicianArrived === false`, and Jonas drives.
+  - `V0.6.1-3`: Contamination persists upon entering `07.01` until cleanup/restock completes; declined gesture (`supply_high_five` in `02.03`) remains declined and triggers an accurate callback in `09.02`.
+  - `V0.6.1-4`: Machine-readable `docs/V07_INTEGRATION_CONTRACT.json` validates cleanly across all 44 clinical scenes (`10` implemented, `7` requiring V0.7a, `27` requiring V0.7b, `31` tagged `v07ClinicalPlaceholder`).
+- **Preserved V0.6 Full-Shift Tests (`tests/v06.test.mjs` — 4/4 PASS):**
+  - `V0.6-1`..`V0.6-4`: 75/75 coverage, 10-chapter traversal, outcome-vs-performance separated `07.02` recovery, and `09.04` unilateral opt-out.
 - **Preserved V0.5.4 Global Sequential Tests (`tests/v054.test.mjs` — 3/3 PASS):**
   - Scene `01.01` exposes choices exclusively to Michael; Liv receives `[]` and cannot submit before Michael commits.
   - All three of Michael's openers (`m_pretend_happy`, `m_rv_crasher`, `m_guten_morgen`) produce completely distinct Liv reply sets.

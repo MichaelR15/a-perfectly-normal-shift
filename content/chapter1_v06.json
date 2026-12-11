@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "chapter": 1,
   "title": "Chapter 1 — You're stuck with me",
   "scenes": {
@@ -584,7 +584,7 @@
       "location": {
         "id": "drk_station_vehicle_bay",
         "name": "DRK Rettungswache Frankfurt · Bay 2",
-        "subtitle": "F-RK 9202 gleaming under the bay lamps · afternoon light through the roller shutter",
+        "subtitle": "F-RK 9202 parked under the bay lamps",
         "indoor": true,
         "inVehicle": false,
         "moving": false,
@@ -593,8 +593,8 @@
       "asset": "F02",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p103_01_l_open",
       "nodes": {
@@ -606,20 +606,20 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "F-RK 9202 sits freshly washed in Bay 2, yellow-and-white flank catching the afternoon glare.",
-              "delayMs": 800
+              "text": "F-RK 9202 sits washed and gleaming in Bay 2.",
+              "delayMs": 750
             },
             {
               "speaker": "Liv",
               "expression": "smirk",
-              "text": "Look at her. Not a single scratch on the bumper yet.",
-              "delayMs": 920
+              "text": "Look at her. Zero scratches on the bumper.",
+              "delayMs": 850
             }
           ],
           "choices": [
             {
               "id": "l03_keep_it_that_way",
-              "text": "And we are keeping it that way, which means ur nowhere near the steering wheel.",
+              "text": "Which means ur nowhere near the steering wheel today.",
               "expression": "cheeky",
               "memory": {
                 "addSubject": "driving_territory"
@@ -628,7 +628,7 @@
             },
             {
               "id": "l03_fresh_paint_bet",
-              "text": "Give it two hours before Frankfurt traffic tests my patience and ur prayer list.",
+              "text": "Give it two hours before Frankfurt traffic ruins our mood.",
               "expression": "laugh",
               "memory": {
                 "addSubject": "frankfurt_traffic"
@@ -640,7 +640,7 @@
               "when": {
                 "hasJoke": "rv_crasher_tease"
               },
-              "text": "Before u even open ur mouth — yes, its wider than the RV, and no, Im not hitting a tree in Sachsenhausen.",
+              "text": "Before u start — yes, its wider than the RV, and no, Im not clipping a tree in Sachsenhausen.",
               "expression": "glare",
               "memory": {
                 "addJoke": "sachsenhausen_tree_denial"
@@ -662,15 +662,15 @@
                 {
                   "speaker": "Liv",
                   "expression": "deadpan",
-                  "text": "Literally the entire continent drives on the right, Michael.",
-                  "delayMs": 900
+                  "text": "Literally the entire continent drives on the right.",
+                  "delayMs": 880
                 }
               ],
               "next": "p103_03_l_british_roads"
             },
             {
               "id": "m03_passenger_princess",
-              "text": "Fine by me. Passenger seat means I control the radio and judge ur parallel parking in HD.",
+              "text": "Fine by me. Passenger seat means I judge ur parking in 4K.",
               "expression": "cheeky",
               "memory": {
                 "addJoke": "passenger_radio_dj"
@@ -679,7 +679,7 @@
             },
             {
               "id": "m03_smooth_compliment",
-              "text": "Honestly? You handle a five-tonne box better than half the station. Just dont let it go to ur head.",
+              "text": "Honestly, u handle a five-tonne box better than half the station. Dont let it go to ur head.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -705,14 +705,14 @@
             },
             {
               "id": "m03_calm_copilot",
-              "text": "Dont worry, Ill be the calm, sophisticated British influence in the cab.",
+              "text": "Dont worry, Ill be the calm British influence in the cab.",
               "expression": "smirk",
               "autoExchange": [
                 {
                   "speaker": "Liv",
                   "expression": "laugh",
-                  "text": "You? Calm? You gasped at a roundabout yesterday.",
-                  "delayMs": 920
+                  "text": "You gasped at a roundabout yesterday.",
+                  "delayMs": 860
                 }
               ],
               "next": "p103_03_l_british_roads"
@@ -726,13 +726,13 @@
           "choices": [
             {
               "id": "m03_didnt_say_a_word",
-              "text": "I literally hadnt even opened my mouth. Guilty conscience much?",
+              "text": "I literally hadnt said a word. Guilty conscience?",
               "expression": "cheeky",
               "next": "p103_03_l_caught_off_guard"
             },
             {
               "id": "m03_mirror_insurance",
-              "text": "Relax, I brought emotional support for the wing mirrors.",
+              "text": "Relax. I brought emotional support for the wing mirrors.",
               "expression": "smirk",
               "next": "p103_03_l_radio_rule"
             }
@@ -745,18 +745,18 @@
           "choices": [
             {
               "id": "l03_tea_and_roundabouts",
-              "text": "Wait till we hit the Main bridge at rush hour. Ur gonna miss polite British queues.",
+              "text": "Wait till rush hour on the Main bridge. Ur gonna miss polite British queues.",
               "expression": "cheeky",
-              "next": "p103_04_m_wrap"
+              "next": "p103_04_m_uk_defense"
             },
             {
               "id": "l03_touch_my_radio",
-              "text": "Just remember: my cab, my mirrors, and if u put on weird indie rock Im leaving u at Konstablerwache.",
+              "text": "My cab, my mirrors. Put on weird indie rock and Im dropping u at Konstablerwache.",
               "expression": "smirk",
               "memory": {
                 "addJoke": "konstablerwache_threat"
               },
-              "next": "p103_04_m_wrap"
+              "next": "p103_04_m_radio_banter"
             }
           ]
         },
@@ -767,18 +767,18 @@
           "choices": [
             {
               "id": "l03_zero_music_rights",
-              "text": "Passenger gets the MDT and the coffee holders. Music rights are earned, not given.",
+              "text": "Passenger gets the MDT and cupholders. Aux rights are earned.",
               "expression": "smirk",
-              "next": "p103_04_m_wrap"
+              "next": "p103_04_m_radio_banter"
             },
             {
               "id": "l03_deal_if_u_survive",
-              "text": "Tell u what — survive our first call without dropping a clipboard and u get one song.",
+              "text": "Survive call one without dropping a clipboard and u get one song.",
               "expression": "cheeky",
               "memory": {
                 "addChallenge": "earn_cab_aux"
               },
-              "next": "p103_04_m_wrap"
+              "next": "p103_04_m_radio_banter"
             }
           ]
         },
@@ -789,33 +789,71 @@
           "choices": [
             {
               "id": "l03_suspicious_niceness",
-              "text": "Hold on. A genuine compliment before 2pm? What did u break already?",
+              "text": "Wait. A real compliment before 2pm? What did u break?",
               "expression": "surprised",
-              "next": "p103_04_m_wrap"
+              "next": "p103_04_m_smooth_out"
             },
             {
               "id": "l03_too_late_head",
-              "text": "Too late, already went straight to my head. Come on, side door.",
+              "text": "Too late, straight to my head. Come on, side door.",
               "expression": "warm",
-              "next": "p103_04_m_wrap"
+              "next": "p103_04_m_smooth_out"
             }
           ]
         },
-        "p103_04_m_wrap": {
+        "p103_04_m_uk_defense": {
           "speaker": "michael",
           "choiceStyle": "banter",
-          "topic": "to_side_door",
+          "topic": "uk_queues",
           "choices": [
             {
+              "id": "m03_queues_are_civilised",
+              "text": "Queuing is peak civilisation. Frankfurt merges like a demolition derby.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            },
+            {
               "id": "m03_lead_the_way",
-              "text": "Lead the way then, Schumacher. Lets see if the back is actually stocked.",
+              "text": "Lead the way then, Schumacher. Lets open the back.",
               "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+        "p103_04_m_radio_banter": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "aux_negotiation",
+          "choices": [
+            {
+              "id": "m03_elite_playlist",
+              "text": "My playlist is elite and u know it. Side door?",
+              "expression": "smirk",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "m03_after_you_boss",
-              "text": "After you. Someone has to make sure u dont lock us out of our own ambulance.",
-              "expression": "smirk",
+              "text": "After you. Someone has to make sure u dont lock us out.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+        "p103_04_m_smooth_out": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "smooth_to_door",
+          "choices": [
+            {
+              "id": "m03_broke_nothing_yet",
+              "text": "Broke nothing yet. Give me an hour.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m03_keep_walking",
+              "text": "Come on then, lets check if night shift left us any kit.",
+              "expression": "calm",
               "next": "ADVANCE_SCENE"
             }
           ]
@@ -830,7 +868,7 @@
       "location": {
         "id": "drk_station_side_door",
         "name": "F-RK 9202 · Sliding Side Door",
-        "subtitle": "Narrow bay aisle beside the step · both reaching for the interior rail",
+        "subtitle": "Narrow bay aisle beside the step",
         "indoor": true,
         "inVehicle": false,
         "moving": false,
@@ -839,8 +877,8 @@
       "asset": "F04",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p104_01_m_bump",
       "nodes": {
@@ -852,20 +890,20 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "Liv slides the heavy side door back. Both of them step up onto the sill at the exact same second — shoulders knocking together in the doorway, hands brushing the yellow grab rail.",
-              "delayMs": 1100
+              "text": "Liv slides the side door back. Both step onto the sill at once — shoulders knocking together, hands brushing the yellow grab rail.",
+              "delayMs": 1000
             },
             {
               "speaker": "Liv",
               "expression": "surprised",
-              "text": "Whoa — alright, personal space?",
-              "delayMs": 820
+              "text": "Whoa — personal space?",
+              "delayMs": 750
             }
           ],
           "choices": [
             {
               "id": "m04_u_stepped_first",
-              "text": "You literally cut straight across my lane without indicating.",
+              "text": "You cut across my lane without indicating.",
               "expression": "cheeky",
               "memory": {
                 "touch": {
@@ -877,7 +915,7 @@
             },
             {
               "id": "m04_tight_doorway_innuendo",
-              "text": "Not my fault German engineers built this doorway for one person and u decided to share.",
+              "text": "Not my fault German engineers built a one-person door and u decided to share.",
               "expression": "smirk",
               "memory": {
                 "touch": {
@@ -890,7 +928,7 @@
             },
             {
               "id": "m04_step_back_gentleman",
-              "text": "My bad — after you. Clearly only one of us fits through with an ego that size.",
+              "text": "My bad — after you. Clearly only one of us fits with an ego that size.",
               "expression": "laugh",
               "memory": {
                 "touch": {
@@ -915,7 +953,7 @@
             },
             {
               "id": "l04_excuse_to_bump",
-              "text": "Sure, blame the traffic rules. Could just admit u wanted to stand closer.",
+              "text": "Sure, blame traffic rules. Or just admit u wanted to stand closer.",
               "expression": "cheeky",
               "memory": {
                 "addChallenge": "stand_closer_tease"
@@ -931,13 +969,13 @@
           "choices": [
             {
               "id": "l04_didnt_hear_complaining",
-              "text": "Funny, u didnt exactly jump backwards when we bumped.",
+              "text": "Funny, u didnt jump backwards when we bumped.",
               "expression": "cheeky",
               "next": "p104_03_m_bold_return"
             },
             {
               "id": "l04_build_wider_brit",
-              "text": "German engineering is fine. British spatial awareness is the hazard here.",
+              "text": "Door’s fine. British spatial awareness is the hazard.",
               "expression": "smirk",
               "next": "p104_03_m_comeback"
             }
@@ -950,21 +988,21 @@
           "choices": [
             {
               "id": "l04_watch_ur_shins",
-              "text": "Keep talking and the sliding door might accidentally meet ur shins.",
+              "text": "Keep talking and this sliding door meets ur shins.",
               "expression": "glare",
               "autoExchange": [
                 {
                   "speaker": "Michael",
                   "expression": "laugh",
                   "text": "Noted. Stepping inside peacefully.",
-                  "delayMs": 820
+                  "delayMs": 800
                 }
               ],
               "next": "p104_03_m_comeback"
             },
             {
               "id": "l04_confidence_not_ego",
-              "text": "Its called competence, not ego. You should try it sometime.",
+              "text": "Its competence, not ego. Try it sometime.",
               "expression": "cheeky",
               "next": "p104_03_m_comeback"
             }
@@ -977,14 +1015,14 @@
           "choices": [
             {
               "id": "m04_if_i_wanted_closer",
-              "text": "Trust me, if I were trying to get closer I wouldnt pick a fluorescent garage next to a sharps bin.",
+              "text": "Trust me, if I wanted to get closer I wouldnt pick a fluorescent garage next to a sharps bin.",
               "expression": "smirk",
               "autoExchange": [
                 {
                   "speaker": "Liv",
                   "expression": "flustered",
-                  "text": "...Okay, fair point. Terrible ambiance.",
-                  "delayMs": 980
+                  "text": "...Okay, fair. Terrible ambiance.",
+                  "delayMs": 920
                 }
               ],
               "memory": {
@@ -999,7 +1037,7 @@
             },
             {
               "id": "m04_steady_footing",
-              "text": "I was keeping my balance! Some of us actually respect workplace health and safety.",
+              "text": "I was keeping my balance. Health and safety.",
               "expression": "deadpan",
               "next": "p104_04_l_step_in"
             }
@@ -1012,7 +1050,7 @@
           "choices": [
             {
               "id": "m04_truce_handshake",
-              "text": "Truce before we even log on? Official crew handshake?",
+              "text": "Truce before we log on? Official crew handshake?",
               "expression": "cheeky",
               "memory": {
                 "gesture": {
@@ -1025,7 +1063,7 @@
             },
             {
               "id": "m04_get_inside",
-              "text": "Alright, climb in before the shift supervisor thinks were having a standoff.",
+              "text": "Climb in before the station chief thinks were having a standoff.",
               "expression": "warm",
               "next": "p104_04_l_step_in"
             }
@@ -1038,7 +1076,7 @@
           "choices": [
             {
               "id": "l04_accept_handshake",
-              "text": "Fine. One firm, deeply professional handshake. Dont make it weird.",
+              "text": "One firm, deeply professional handshake. Dont make it weird.",
               "expression": "laugh",
               "memory": {
                 "gesture": {
@@ -1071,13 +1109,13 @@
           "choices": [
             {
               "id": "l04_log_status_two",
-              "text": "Come on — lets log Status 2 on the cab terminal before Leitstelle thinks we wandered off.",
+              "text": "Come on — Status 2 on the cab terminal first.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "l04_watch_your_head",
-              "text": "Watch ur head on the grab rail, tall boy. Status 2 next.",
+              "text": "Watch ur head on the grab rail, tall boy.",
               "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }
@@ -1093,7 +1131,7 @@
       "location": {
         "id": "drk_cab_mdt",
         "name": "F-RK 9202 · Front Cab & MDT",
-        "subtitle": "Status 2 logged · Leitstelle Frankfurt standby · afternoon shift officially live",
+        "subtitle": "Status 2 logged · Leitstelle Frankfurt standby",
         "indoor": true,
         "inVehicle": true,
         "moving": false,
@@ -1102,8 +1140,8 @@
       "asset": "E04",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p105_01_l_open",
       "nodes": {
@@ -1116,19 +1154,19 @@
               "speaker": "MDT",
               "kind": "env",
               "text": "FMS STATUS 2 — EINSATZBEREIT AUF WACHE (F-RK 9202).",
-              "delayMs": 750
+              "delayMs": 720
             },
             {
               "speaker": "Liv",
               "expression": "smirk",
               "text": "Official. Eight hours, one ambulance, zero escape.",
-              "delayMs": 880
+              "delayMs": 860
             }
           ],
           "choices": [
             {
               "id": "l05_bet_first_call",
-              "text": "Quick bet before we check the kit: what hits us first — dizzy pensioner, drunk tourist at Hauptbahnhof, or pure chaos?",
+              "text": "Quick bet: what hits us first — dizzy pensioner, drunk tourist at Hauptbahnhof, or pure chaos?",
               "expression": "cheeky",
               "memory": {
                 "addSubject": "first_call_bet"
@@ -1137,7 +1175,7 @@
             },
             {
               "id": "l05_quiet_shift_jinx",
-              "text": "Just dont say the Q-word in this cab. I swear Ill throw u out before we even leave the yard.",
+              "text": "Do NOT say the Q-word in this cab. Ill throw u out before we leave the yard.",
               "expression": "serious",
               "memory": {
                 "addJoke": "q_word_ban"
@@ -1146,7 +1184,7 @@
             },
             {
               "id": "l05_survive_me_challenge",
-              "text": "Real question is whether u survive the patients or whether u survive eight hours of me.",
+              "text": "Real question: do u survive the patients or eight hours of me?",
               "expression": "cheeky",
               "memory": {
                 "addSubject": "eight_hours_survival"
@@ -1162,7 +1200,7 @@
           "choices": [
             {
               "id": "m05_bet_fall_at_home",
-              "text": "Gentle afternoon fall at home. Warm-up call so u can show off ur bedside charm.",
+              "text": "Gentle fall at home. Warm-up call so u can show off ur bedside charm.",
               "expression": "smirk",
               "memory": {
                 "addPromise": "predicted_fall_call"
@@ -1171,7 +1209,7 @@
             },
             {
               "id": "m05_bet_pure_chaos",
-              "text": "With our luck? Straight into absolute Frankfurt chaos before my tea cools down.",
+              "text": "With our luck? Straight into Frankfurt chaos before my tea cools.",
               "expression": "laugh",
               "memory": {
                 "addPromise": "predicted_chaos_call"
@@ -1193,15 +1231,15 @@
                 {
                   "speaker": "Liv",
                   "expression": "glare",
-                  "text": "FINISH THAT SENTENCE AND DIE.",
-                  "delayMs": 760
+                  "text": "FINISH THAT AND DIE.",
+                  "delayMs": 720
                 }
               ],
               "next": "p105_03_l_stakes"
             },
             {
               "id": "m05_respect_superstition",
-              "text": "Lips sealed. Even I know better than to anger the Leitstelle gods.",
+              "text": "Lips sealed. Never anger the Leitstelle gods.",
               "expression": "warm",
               "next": "p105_03_l_stakes"
             }
@@ -1214,7 +1252,7 @@
           "choices": [
             {
               "id": "m05_youre_the_easy_part",
-              "text": "Eight hours of you is the easy part. Its pretending ur jokes arent funny thats exhausting.",
+              "text": "Eight hours of you is easy. Pretending ur jokes arent funny is the hard part.",
               "expression": "cheeky",
               "memory": {
                 "compliment": {
@@ -1227,7 +1265,7 @@
             },
             {
               "id": "m05_flip_it_back",
-              "text": "Careful, youre the one trapped in a moving box with my commentary till ten oclock.",
+              "text": "Careful — youre trapped in a moving box with my commentary till ten.",
               "expression": "smirk",
               "next": "p105_03_l_stakes"
             }
@@ -1240,7 +1278,7 @@
           "choices": [
             {
               "id": "l05_loser_buys_coffee",
-              "text": "Deal — whoever calls the shift wrong buys coffee on the afternoon break.",
+              "text": "Deal — loser buys break coffee. Now back compartment, kit checks.",
               "expression": "cheeky",
               "memory": {
                 "addPromise": "coffee_bet_ch1"
@@ -1249,7 +1287,7 @@
             },
             {
               "id": "l05_to_the_back_checks",
-              "text": "Alright, enough flirting with the dashboard. Back compartment — monitor check, now.",
+              "text": "Enough stalling. Lets actually check the monitor and bags before we roll.",
               "expression": "smirk",
               "next": "p105_04_m_accept"
             }
@@ -1262,13 +1300,13 @@
           "choices": [
             {
               "id": "m05_coffee_locked_in",
-              "text": "Locked in. Prepare to fund my caffeine addiction.",
+              "text": "Locked in. Start saving up for my tea.",
               "expression": "laugh",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "m05_show_me_corpuls",
-              "text": "On it. Lets see if I can pass ur little equipment interrogation.",
+              "text": "On it. Lets see if I pass ur equipment interrogation.",
               "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }

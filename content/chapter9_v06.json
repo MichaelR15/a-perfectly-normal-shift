@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "chapter": 9,
   "title": "Chapter 9 — Just five more minutes",
   "scenes": {
@@ -11,7 +11,7 @@
       "location": {
         "id": "drk_bay_night_return",
         "name": "DRK Rettungswache Frankfurt · Bay 2 (21:10)",
-        "subtitle": "Final equipment restock, vehicle readiness & end-of-shift paperwork",
+        "subtitle": "Final restock, shoreline power & vehicle readiness",
         "indoor": true,
         "inVehicle": false,
         "moving": false,
@@ -23,8 +23,8 @@
       ],
       "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p901_01_l_open",
       "nodes": {
@@ -36,27 +36,21 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "F-RK 9202 backs cleanly into Bay 2. The roller shutter rumbles down, shutting out the Frankfurt night.",
-              "delayMs": 980
+              "text": "F-RK 9202 backs cleanly into Bay 2 as the shutter rumbles down.",
+              "delayMs": 920
             },
             {
               "speaker": "Liv",
               "expression": "warm",
-              "text": "Status 2. Zero scratches on the bumper, night crew gets a clean rig. We survived.",
-              "delayMs": 960
+              "text": "Status 2. Zero scratches on the bumper. Final restock and we’re done.",
+              "delayMs": 920
             }
           ],
           "choices": [
             {
               "id": "l901_final_stock_check",
-              "text": "Top up the last dressings and plug the shoreline power cable in — then we are officially done.",
+              "text": "Run the final restock and plug shoreline power in so night crew doesnt hate us.",
               "expression": "calm",
-              "memory": {
-                "shiftFlag": {
-                  "restocked": true,
-                  "vehicleReady": true
-                }
-              },
               "next": "p901_02_m_wrap"
             },
             {
@@ -64,14 +58,8 @@
               "when": {
                 "hasJoke": "rv_crasher_tease"
               },
-              "text": "Notice how every wing mirror is still intact? Apology form is on the dashboard.",
+              "text": "Notice both wing mirrors are intact? Apology form is on the dash.",
               "expression": "cheeky",
-              "memory": {
-                "shiftFlag": {
-                  "restocked": true,
-                  "vehicleReady": true
-                }
-              },
               "next": "p901_02_m_wrap"
             }
           ]
@@ -82,14 +70,26 @@
           "topic": "bay_plugged_in",
           "choices": [
             {
-              "id": "m901_shoreline_in",
-              "text": "Shoreline plugged in, PAX bags topped up, protocols filed. Night crew owes us doughnuts.",
+              "id": "m901_restock_done",
+              "when": {
+                "hasTaskDone": "restock"
+              },
+              "text": "Final restock logged and shoreline plugged in. Officially clear.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
             {
+              "id": "m901_restock_intent",
+              "when": {
+                "missingTask": "restock"
+              },
+              "text": "Plugging shoreline in — still need to log the final restock before we hand keys to night shift.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
               "id": "m901_concede_driving",
-              "text": "Alright, I formally retract 60% of my driving jokes. Still keeping 40% for emergencies.",
+              "text": "I formally retract 60% of my driving jokes. Keeping 40% in reserve.",
               "expression": "laugh",
               "next": "ADVANCE_SCENE"
             }
@@ -105,7 +105,7 @@
       "location": {
         "id": "drk_bay_reflection",
         "name": "F-RK 9202 · Rear Step (End of Shift)",
-        "subtitle": "Outcome-dependent reflection & callbacks across the whole shift",
+        "subtitle": "Outcome-dependent reflection & cross-chapter callbacks",
         "indoor": true,
         "inVehicle": false,
         "moving": false,
@@ -114,8 +114,8 @@
       "asset": "E10",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p902_01_l_open",
       "nodes": {
@@ -130,8 +130,8 @@
                 "hasOutcomeDelay": true
               },
               "expression": "serious",
-              "text": "Good shift overall — though we do need to laugh-and-learn about that delayed check earlier. Next time we keep one eye on the clock.",
-              "delayMs": 1080
+              "text": "Good shift overall — though we do need to laugh-and-learn about that delayed check earlier. Keep one eye on the clock next time.",
+              "delayMs": 1060
             },
             {
               "speaker": "Liv",
@@ -139,14 +139,14 @@
                 "hasOutcomeDelay": false
               },
               "expression": "warm",
-              "text": "Three completely different calls, zero missed checks, and somehow we still have energy to argue.",
-              "delayMs": 1020
+              "text": "Three wildly different calls, zero missed intervals, and somehow we still have energy to argue.",
+              "delayMs": 980
             }
           ],
           "choices": [
             {
               "id": "l902_weber_to_lindner",
-              "text": "From Herr Weber offering Sunday cake, to that courtyard, to Markus Lindner in Sachsenhausen — wild eight hours.",
+              "text": "From Herr Weber in Bockenheim, to that courtyard, to Markus Lindner in Sachsenhausen — full shift.",
               "expression": "warm",
               "next": "p902_02_m_reflect"
             },
@@ -155,7 +155,7 @@
               "when": {
                 "hasUnfinishedTopic": "*"
               },
-              "text": "Also, u realise we STILL have unfinished conversations from earlier today because Frankfurt kept interrupting us.",
+              "text": "Also we STILL have unfinished conversations from earlier because Frankfurt kept interrupting.",
               "expression": "cheeky",
               "next": "p902_02_m_reflect"
             }
@@ -168,14 +168,23 @@
           "choices": [
             {
               "id": "m902_best_shift",
-              "text": "Honestly? Exhausting, slightly terrifying in the middle, and still the best shift I’ve had here.",
+              "text": "Exhausting, heavy in the middle, and still the best shift I’ve worked here.",
               "expression": "warm",
               "next": "p902_03_l_reply"
             },
             {
               "id": "m902_survived_you",
-              "text": "Survived Frankfurt traffic, Hessian patients, AND eight hours of ur roasting. I deserve a medal.",
+              "text": "Survived Frankfurt traffic, Hessian patients, AND eight hours of ur roasting.",
               "expression": "laugh",
+              "next": "p902_03_l_reply"
+            },
+            {
+              "id": "m902_declined_highfive_cb",
+              "when": {
+                "hasDeclined": "supply_high_five"
+              },
+              "text": "And for the record, u STILL owe me that high-five u dodged during supply check.",
+              "expression": "cheeky",
               "next": "p902_03_l_reply"
             }
           ]
@@ -187,13 +196,13 @@
           "choices": [
             {
               "id": "l902_medal_denied",
-              "text": "No medal, but u did earn permanent passenger-seat privileges on my rig.",
+              "text": "No medal, but u earned permanent passenger-seat rights on my rig.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "l902_change_out",
-              "text": "Same. Lets drop our boots at the lockers before the night crew steals all the hot water.",
+              "text": "Same. Drop boots at the lockers before night crew steals the hot water.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             }
@@ -209,7 +218,7 @@
       "location": {
         "id": "drk_station_exit",
         "name": "DRK Rettungswache · Locker Hallway",
-        "subtitle": "Off-duty jackets on · 21:15 · natural end-of-shift wind-down",
+        "subtitle": "Off-duty jackets on · 21:15",
         "indoor": true,
         "inVehicle": false,
         "moving": false,
@@ -218,8 +227,8 @@
       "asset": "E12",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p903_01_m_open",
       "nodes": {
@@ -231,14 +240,14 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "High-vis jackets hang neatly in the lockers. Outside the glass doors, the night street is quiet and cool.",
-              "delayMs": 960
+              "text": "High-vis jackets hang in the lockers. Outside the glass doors, the street is quiet and cool.",
+              "delayMs": 920
             }
           ],
           "choices": [
             {
               "id": "m903_not_even_ten",
-              "text": "Wait — its literally 21:15. Not even ten oclock yet.",
+              "text": "Its literally 21:15. Not even ten oclock yet.",
               "expression": "smirk",
               "next": "p903_02_l_offer"
             },
@@ -257,13 +266,13 @@
           "choices": [
             {
               "id": "l903_crew_room_kettle",
-              "text": "Crew-room kettle’s still warm if u want five more minutes before heading home — or we can call it a night right here. Zero pressure.",
+              "text": "Crew-room kettle’s still warm if u want five more minutes — or head home and crash. Zero pressure.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "l903_five_more_minutes",
-              "text": "Five more minutes in the crew room with zero radio alarms? Your call — or head home and crash.",
+              "text": "Five more minutes upstairs with zero radio alarms? Your call — or we call it a night here.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             }

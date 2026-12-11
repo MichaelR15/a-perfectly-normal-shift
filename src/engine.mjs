@@ -63,6 +63,13 @@ export const EXPLICIT_MUTUAL_SCENES = new Set(['05.08', '07.04', '09.04', '10.02
 export { cases, taskSpecs, taskNames };
 export const roles = ['michael', 'liv'];
 
+export const TRAUMA_BACKUP_MODES = [
+  'arrives_before_transport',
+  'arrives_late_on_scene',
+  'unavailable_before_transport',
+  'hospital_only'
+];
+
 export function createShiftState() {
   return {
     currentChapter: '01',
@@ -93,6 +100,23 @@ export function createShiftState() {
       hairLoose: false,
       contaminated: false,
       ppeWorn: false
+    },
+    contamination: {
+      equipment: false,
+      ppe: false,
+      clothing: false
+    },
+    cleanup: {
+      ppeRemoved: false,
+      clothingChanged: false,
+      equipmentCleaned: false,
+      consumablesReplaced: false,
+      vehicleRestored: false
+    },
+    supportingResources: {
+      traumaBackupMode: null,
+      physicianArrived: false,
+      jonasDriving: false
     },
     completedProcedures: [],
     incompleteProcedures: [],
@@ -269,6 +293,7 @@ function setFeedback(s, actor, kind, text) {
 function updateAppearanceForScene(s, id) {
   if (!s.shiftState) s.shiftState = createShiftState();
   const u = s.shiftState.uniform;
+  const c = s.shiftState.contamination || (s.shiftState.contamination = { equipment: false, ppe: false, clothing: false });
   if (id === '05.04') {
     s.appearance = 'hair_loose_open_jackets';
     u.hairLoose = true;
@@ -285,12 +310,14 @@ function updateAppearanceForScene(s, id) {
   }
   if (id === '06.12') {
     s.appearance = 'blood_stained_ppe';
+    c.equipment = true;
+    c.ppe = true;
+    c.clothing = true;
     u.contaminated = true;
   }
   if (id === '07.01') {
+    // Entering cleanup bay sets staging appearance ONLY; contamination persists until cleanup actions complete!
     s.appearance = 'cleanup';
-    u.contaminated = false;
-    u.ppeWorn = false;
   }
   if (id === '08.01') {
     s.appearance = 'clean_operational';
@@ -301,6 +328,7 @@ function updateAppearanceForScene(s, id) {
     s.appearance = 'off_duty';
     u.jacketOpen = true;
   }
+  u.contaminated = Boolean(c.equipment || c.ppe || c.clothing);
   u.state = s.appearance;
 }
 
@@ -326,6 +354,26 @@ function enter(s, now) {
   s.shiftState.currentChapter = x.chapter;
   s.shiftState.currentScene = x.id;
   updateAppearanceForScene(s, x.id);
+
+  // V0.6.1 Supporting-resource availability for Chapter 6 major trauma
+  const sr = s.shiftState.supportingResources || (s.shiftState.supportingResources = { traumaBackupMode: null, physicianArrived: false, jonasDriving: false });
+  if (x.id === '06.01') {
+    const overrideMode = s.caseOverride?.traumaBackupMode;
+    sr.traumaBackupMode = TRAUMA_BACKUP_MODES.includes(overrideMode)
+      ? overrideMode
+      : TRAUMA_BACKUP_MODES[pick(s.seed, 'trauma_backup', TRAUMA_BACKUP_MODES.length)];
+    sr.physicianArrived = false;
+    sr.jonasDriving = false;
+  }
+  if (x.id === '06.09' && sr.traumaBackupMode === 'arrives_before_transport') {
+    sr.physicianArrived = true;
+  }
+  if (x.id === '06.10' && sr.traumaBackupMode === 'arrives_late_on_scene') {
+    sr.physicianArrived = true;
+  }
+  if (x.id === '06.12' && !sr.physicianArrived) {
+    sr.jonasDriving = true;
+  }
 
   if (x.id.endsWith('.01')) {
     s.checkpoints[x.chapter] = JSON.parse(
@@ -438,6 +486,22 @@ function completeTask(s, r, task) {
       s.shiftState.equipment.consumables.dressings = 10;
       s.shiftState.equipment.consumables.salineBags = 6;
       s.shiftState.equipment.consumables.gloves = 100;
+      if (s.shiftState.cleanup) {
+        s.shiftState.cleanup.equipmentCleaned = true;
+        s.shiftState.cleanup.consumablesReplaced = true;
+        s.shiftState.cleanup.vehicleRestored = true;
+        if (x?.id === '07.01') {
+          s.shiftState.cleanup.ppeRemoved = true;
+          s.shiftState.cleanup.clothingChanged = true;
+        }
+      }
+      if (x?.id === '07.01' && s.shiftState.contamination) {
+        s.shiftState.contamination.equipment = false;
+        s.shiftState.contamination.ppe = false;
+        s.shiftState.contamination.clothing = false;
+        s.shiftState.uniform.contaminated = false;
+        s.shiftState.uniform.ppeWorn = false;
+      }
     } else if (!p && !s.shiftState.equipment.checked.includes(task)) {
       s.shiftState.equipment.checked.push(task);
     }

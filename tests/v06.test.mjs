@@ -120,7 +120,14 @@ test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enfor
       checkedContaminated = true;
     }
     if (id === '07.01') {
-      assert.equal(mv.shiftState.uniform.contaminated, false);
+      // V0.6.1: entering 07.01 must NOT auto-clear contamination!
+      assert.equal(mv.shiftState.uniform.contaminated, true);
+      assert.equal(mv.shiftState.contamination.ppe, true);
+      act(s, 'liv', { type: 'task', scene: '07.01', task: 'restock' }, t);
+      t = wait(s, t, 5);
+      const afterClean = view(s, 'michael', t);
+      assert.equal(afterClean.shiftState.uniform.contaminated, false);
+      assert.equal(afterClean.shiftState.cleanup.equipmentCleaned, true);
       checkedCleaned = true;
     }
 
@@ -202,7 +209,9 @@ test('V0.6-3. Post-trauma recovery (07.02) adapts opening dialogue to actual tra
   assert.equal(stabView.scene.id, '07.02');
   assert.notEqual(stabView.shiftState.emotionalContext.traumaOutcome, 'loss');
   assert(
-    stabView.conv.history.some(h => h.text.includes('textbook haemorrhage control') || h.text.includes('razor-close')),
+    stabView.conv.history.some(
+      h => h.text.includes('made it into surgery alive') || h.text.includes('held steady') || h.text.includes('held on all the way') || h.text.includes('razor-close')
+    ),
     'Survived trauma outcome must trigger the corresponding 07.02 opening'
   );
   assert.notEqual(

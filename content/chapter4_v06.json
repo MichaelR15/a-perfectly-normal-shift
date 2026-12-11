@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "chapter": 4,
   "title": "Chapter 4 — Not completely useless",
   "scenes": {
@@ -20,8 +20,8 @@
       "asset": "F05",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p401_01_l_open",
       "nodes": {
@@ -33,26 +33,38 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "The automatic ZNA doors slide shut behind them. Cool air hits the ambulance apron.",
-              "delayMs": 860
+              "text": "The ZNA doors slide shut behind them. Cool air hits the apron.",
+              "delayMs": 820
             },
             {
               "speaker": "Liv",
+              "when": {
+                "hasOmissions": false
+              },
               "expression": "smirk",
-              "text": "Okay. Verdict on call one: ur not completely useless.",
-              "delayMs": 900
+              "text": "Verdict on call one: not completely useless.",
+              "delayMs": 880
+            },
+            {
+              "speaker": "Liv",
+              "when": {
+                "hasOmissions": true
+              },
+              "expression": "serious",
+              "text": "Call one’s done — a couple of gaps we should tighten up, nothing we cant fix on the next one.",
+              "delayMs": 960
             }
           ],
           "choices": [
             {
               "id": "l401_weber_loved_you",
-              "text": "Plus Herr Weber basically adopted u. Thought he was gonna invite u round for Sunday cake.",
+              "text": "Plus Herr Weber basically adopted u. Half expected a Sunday cake invite.",
               "expression": "laugh",
               "next": "p401_02_m_reply"
             },
             {
               "id": "l401_dont_get_cocky",
-              "text": "Dont let it go to ur head though — we still have six hours left.",
+              "text": "Dont get cocky though — six hours left.",
               "expression": "cheeky",
               "next": "p401_02_m_reply"
             }
@@ -65,17 +77,36 @@
           "choices": [
             {
               "id": "m401_frame_that_quote",
-              "text": "\"Not completely useless.\" High praise in German — practically a love letter.",
+              "text": "\"Not completely useless.\" Practically a German love letter.",
               "expression": "cheeky",
               "memory": {
                 "addJoke": "not_completely_useless_praise"
               },
-              "next": "ADVANCE_SCENE"
+              "next": "p401_03_l_to_rig"
             },
             {
               "id": "m401_good_team_feeling",
-              "text": "Honestly felt really smooth out there. Lets wipe down the stretcher and get back in service.",
+              "text": "Felt solid out there. Lets go wipe down the stretcher and check stock.",
               "expression": "warm",
+              "next": "p401_03_l_to_rig"
+            }
+          ]
+        },
+        "p401_03_l_to_rig": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "back_to_rear",
+          "choices": [
+            {
+              "id": "l401_get_wipes",
+              "text": "Wipes and fresh sheet first, then coffee.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l401_beat_me_to_it",
+              "text": "Bet I wipe the C3 faster than u fit the stretcher sheet.",
+              "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }
           ]
@@ -90,7 +121,7 @@
       "location": {
         "id": "rtw_rear_cleanup_ch4",
         "name": "F-RK 9202 · Stretcher Wipe-Down",
-        "subtitle": "Disinfecting stretcher rails, replacing sheet & restocking consumables",
+        "subtitle": "Disinfecting stretcher rails & restoring supplies",
         "indoor": true,
         "inVehicle": true,
         "moving": false,
@@ -102,8 +133,8 @@
       ],
       "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p402_01_m_open",
       "nodes": {
@@ -115,20 +146,20 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "Michael snaps a fresh fitted sheet across the stretcher while Liv wipes down the C3 cuff.",
-              "delayMs": 880
+              "text": "Disinfectant wipes and a fresh fitted sheet sit ready on the bench.",
+              "delayMs": 820
             }
           ],
           "choices": [
             {
               "id": "m402_hospital_corners",
-              "text": "Behold: crispest stretcher sheet corners in Hesse. Almost too nice to put patients on.",
+              "text": "Watch me pull off the crispest stretcher corners in Hesse.",
               "expression": "smirk",
               "next": "p402_02_l_reply"
             },
             {
               "id": "m402_wipe_pass_bump",
-              "text": "Catch the disinfectant wipes — wait, oops, straight into ur shoulder. My bad.",
+              "text": "Catch the wipes — oops, right into ur shoulder. My bad.",
               "expression": "laugh",
               "memory": {
                 "touch": {
@@ -143,18 +174,30 @@
         "p402_02_l_reply": {
           "speaker": "liv",
           "choiceStyle": "banter",
-          "topic": "cleanup_done",
+          "topic": "cleanup_status",
           "choices": [
             {
-              "id": "l402_housewife_material",
-              "text": "Crisp bed-making AND remembers IgM versus IgG? Honestly dangerous skill set.",
-              "expression": "cheeky",
+              "id": "l402_restock_confirmed",
+              "when": {
+                "hasTaskDone": "restock"
+              },
+              "text": "Restock logged, rails clean. Quick turnaround.",
+              "expression": "calm",
               "next": "ADVANCE_SCENE"
             },
             {
-              "id": "l402_kit_ready",
-              "text": "Rails dry, fresh cuff wiped, gloves topped up. Clean turnaround.",
-              "expression": "calm",
+              "id": "l402_restock_still_needed",
+              "when": {
+                "missingTask": "restock"
+              },
+              "text": "Make sure we actually log the restock before leaving the bay.",
+              "expression": "serious",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l402_housewife_material",
+              "text": "Hospital corners AND remembers IgM/IgG? Dangerous skill set.",
+              "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }
           ]
@@ -165,11 +208,11 @@
       "id": "conv_04_03",
       "sceneId": "04.03",
       "phase": "ch4_feedback",
-      "phaseLabel": "Chapter 04 · Quick Debrief",
+      "phaseLabel": "Chapter 04 · Honest Debrief",
       "location": {
         "id": "rtw_rear_feedback",
         "name": "F-RK 9202 · Quick Crew Debrief",
-        "subtitle": "Honest clinical feedback after Call 1",
+        "subtitle": "Evidence-based feedback from Call 1",
         "indoor": true,
         "inVehicle": true,
         "moving": false,
@@ -178,8 +221,8 @@
       "asset": "E10",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p403_01_l_open",
       "nodes": {
@@ -191,26 +234,29 @@
             {
               "speaker": "Liv",
               "when": {
-                "hasOutcomeDelay": true
+                "hasOmissions": true
               },
               "expression": "serious",
-              "text": "Real talk for ten seconds — we let one obs interval stretch a bit long on Herr Weber. Easy fix, just keep an eye on the clock.",
-              "delayMs": 1020
+              "text": "Honest debrief: we left at least one check or history piece unrecorded on Herr Weber. Patient was fine this time, but on a sicker call those gaps bite.",
+              "delayMs": 1080
             },
             {
               "speaker": "Liv",
               "when": {
-                "hasOutcomeDelay": false
+                "hasOmissions": false
               },
               "expression": "warm",
-              "text": "Real talk for ten seconds — u were genuinely calm with him. Patients feel that immediately.",
+              "text": "Honest debrief: clean baseline, calm pace, no missed checks. Patients feel that immediately.",
               "delayMs": 960
             }
           ],
           "choices": [
             {
               "id": "l403_give_credit",
-              "text": "Seriously. You didnt hover, u didnt freeze, and u got the meds list before I even asked.",
+              "when": {
+                "hasOmissions": false
+              },
+              "text": "Seriously — u stayed calm and kept him talking without hovering.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -222,8 +268,17 @@
               "next": "p403_02_m_react"
             },
             {
+              "id": "l403_fix_gaps_together",
+              "when": {
+                "hasOmissions": true
+              },
+              "text": "Next call we call out every obs and history item aloud so neither of us assumes the other logged it.",
+              "expression": "calm",
+              "next": "p403_02_m_react"
+            },
+            {
               "id": "l403_push_next_level",
-              "text": "Next routine call, I want u taking even more of the initial questions. You can handle it.",
+              "text": "Next routine call, want to take even more of the initial questions?",
               "expression": "smirk",
               "next": "p403_02_m_react"
             }
@@ -236,13 +291,13 @@
           "choices": [
             {
               "id": "m403_appreciate_it",
-              "text": "Thanks, Liv. Means a lot coming from someone who barely hands out compliments.",
+              "text": "Fair. Appreciate u saying it straight instead of sugar-coating.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "m403_tease_soft_side",
-              "text": "Whoa — sincere encouragement? Blink twice if the real Liv is locked in the supply cupboard.",
+              "text": "Constructive feedback without roasting me once? Who are u?",
               "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }
@@ -267,8 +322,8 @@
       "asset": "E10",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p404_01_m_open",
       "nodes": {
@@ -280,14 +335,14 @@
             {
               "speaker": "Michael",
               "expression": "calm",
-              "text": "Next routine call, how do u want to split it? I can run sensors and baseline obs while u lead history, or swap.",
-              "delayMs": 960
+              "text": "Next routine call, want me running sensors and baseline obs while u lead history, or swap?",
+              "delayMs": 920
             }
           ],
           "choices": [
             {
               "id": "m404_offer_to_lead_more",
-              "text": "Honestly, if u want me taking first contact on a stable call later, Im game.",
+              "text": "If u want me taking first contact on a stable call later, Im game.",
               "expression": "smirk",
               "memory": {
                 "shiftFlag": {
@@ -299,7 +354,7 @@
             },
             {
               "id": "m404_keep_tight_split",
-              "text": "Sensors, NIBP, and kit prep are mine — u keep the clinical lead hat and yell if I miss anything.",
+              "text": "Sensors, NIBP, and kit prep are mine — u keep clinical lead and yell if I miss anything.",
               "expression": "calm",
               "next": "p404_02_l_deal"
             }
@@ -311,8 +366,34 @@
           "topic": "delegation_agreed",
           "choices": [
             {
-              "id": "l404_deal_fist_bump",
-              "text": "Deal. Fist bump on it before Leitstelle drags us across town.",
+              "id": "l404_offer_fist_bump",
+              "text": "Deal. Fist bump on it?",
+              "expression": "warm",
+              "memory": {
+                "gesture": {
+                  "id": "ch4_delegation_fistbump",
+                  "status": "offered",
+                  "summary": "Liv offered a fist bump to seal the role split"
+                }
+              },
+              "next": "p404_03_m_fistbump"
+            },
+            {
+              "id": "l404_hold_u_to_that",
+              "text": "Careful — I might actually make u deliver a handover tonight.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        },
+        "p404_03_m_fistbump": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "fistbump_resolve",
+          "choices": [
+            {
+              "id": "m404_accept_fistbump",
+              "text": "Locked in.",
               "expression": "warm",
               "memory": {
                 "gesture": {
@@ -324,9 +405,16 @@
               "next": "ADVANCE_SCENE"
             },
             {
-              "id": "l404_hold_u_to_that",
-              "text": "Careful what u volunteer for — I might actually make u deliver a handover later tonight.",
+              "id": "m404_decline_fistbump",
+              "text": "Paper beats rock — hand me the clipboard instead.",
               "expression": "cheeky",
+              "memory": {
+                "gesture": {
+                  "id": "ch4_delegation_fistbump",
+                  "status": "declined",
+                  "summary": "Michael teased and declined the fist bump"
+                }
+              },
               "next": "ADVANCE_SCENE"
             }
           ]
@@ -341,7 +429,7 @@
       "location": {
         "id": "rtw_cab_status1",
         "name": "F-RK 9202 · Status 1 Free on Radio",
-        "subtitle": "Heading toward the river park apron for an overdue coffee break",
+        "subtitle": "Heading toward the Main embankment for a coffee break",
         "indoor": false,
         "inVehicle": true,
         "moving": false,
@@ -350,8 +438,8 @@
       "asset": "E12",
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p405_01_l_open",
       "nodes": {
@@ -364,13 +452,13 @@
               "speaker": "MDT",
               "kind": "env",
               "text": "FMS STATUS 1 — EINSATZBEREIT ÜBER FUNK. KEIN FOLGEEINSATZ.",
-              "delayMs": 800
+              "delayMs": 780
             }
           ],
           "choices": [
             {
               "id": "l405_coffee_break_earned",
-              "text": "No follow-up job yet. Park up by the Main for twenty minutes and actually drink something warm?",
+              "text": "No follow-up job. Park by the Main for twenty minutes and grab coffee?",
               "expression": "warm",
               "next": "p405_02_m_yes"
             },
@@ -379,7 +467,7 @@
               "when": {
                 "hasPromise": "predicted_fall_call"
               },
-              "text": "Alright, alright, u called the fall at home. Parking by the kiosk — Im buying ur coffee. Once.",
+              "text": "Fine, u called the fall at home. Parking by the kiosk — Im buying. Once.",
               "expression": "cheeky",
               "next": "p405_02_m_yes"
             }
@@ -392,13 +480,13 @@
           "choices": [
             {
               "id": "m405_best_idea_today",
-              "text": "Best clinical decision youve made all afternoon. Lead the way.",
+              "text": "Best clinical decision all afternoon.",
               "expression": "laugh",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "m405_tea_and_banter",
-              "text": "Tea for me, triple espresso for u, and zero talk about blood pressure for fifteen minutes.",
+              "text": "Tea for me, triple espresso for u, zero blood-pressure talk for fifteen minutes.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             }

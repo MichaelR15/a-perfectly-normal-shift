@@ -98,7 +98,18 @@ export function checkCondition(cond, ctx) {
     if (!allowed.includes(actual)) return false;
   }
   if (cond.hasContamination !== undefined) {
-    if (Boolean(ss?.uniform?.contaminated) !== cond.hasContamination) return false;
+    const c = ss?.contamination;
+    const anyContam = c ? Boolean(c.equipment || c.ppe || c.clothing) : Boolean(ss?.uniform?.contaminated);
+    if (anyContam !== cond.hasContamination) return false;
+  }
+  if (cond.hasContaminationPart) {
+    const part = cond.hasContaminationPart;
+    if (!ss?.contamination?.[part]) return false;
+  }
+  if (cond.cleanupComplete !== undefined) {
+    const cl = ss?.cleanup;
+    const done = Boolean(cl?.ppeRemoved && cl?.clothingChanged && cl?.equipmentCleaned && cl?.consumablesReplaced);
+    if (done !== cond.cleanupComplete) return false;
   }
   if (cond.hasRestocked !== undefined) {
     if (Boolean(ss?.equipment?.restocked ?? state?.equipment?.restocked) !== cond.hasRestocked) return false;
@@ -106,6 +117,33 @@ export function checkCondition(cond, ctx) {
   if (cond.hasEquipmentChecked) {
     const checked = ss?.equipment?.checked ?? state?.equipment?.checked ?? [];
     if (!checked.includes(cond.hasEquipmentChecked)) return false;
+  }
+  if (cond.hasTaskDone) {
+    const reqs = Array.isArray(cond.hasTaskDone) ? cond.hasTaskDone : [cond.hasTaskDone];
+    const done = reqs.every(t => Boolean(state?.tasks?.[t] || patient?.completed?.includes(t)));
+    if (!done) return false;
+  }
+  if (cond.missingTask) {
+    const reqs = Array.isArray(cond.missingTask) ? cond.missingTask : [cond.missingTask];
+    const anyMissing = reqs.some(t => !state?.tasks?.[t] && !patient?.completed?.includes(t));
+    if (!anyMissing) return false;
+  }
+  if (cond.hasObsRecorded !== undefined) {
+    const hasObs = (patient?.observationLog?.length ?? 0) > 0;
+    if (hasObs !== cond.hasObsRecorded) return false;
+  }
+  if (cond.traumaBackupMode) {
+    const allowed = Array.isArray(cond.traumaBackupMode) ? cond.traumaBackupMode : [cond.traumaBackupMode];
+    const actual = ss?.supportingResources?.traumaBackupMode ?? null;
+    if (!allowed.includes(actual)) return false;
+  }
+  if (cond.physicianArrived !== undefined) {
+    if (Boolean(ss?.supportingResources?.physicianArrived) !== cond.physicianArrived) return false;
+  }
+  if (cond.hasOmissions !== undefined) {
+    const lastOutcome = (state?.outcomes || []).at(-1);
+    const hasOm = Boolean(lastOutcome && ((lastOutcome.omissions?.length ?? 0) > 0 || lastOutcome.delay));
+    if (hasOm !== cond.hasOmissions) return false;
   }
   if (cond.hasOutcomeDelay !== undefined) {
     const hadDelay = Boolean((state?.outcomes || []).some(o => o.delay));

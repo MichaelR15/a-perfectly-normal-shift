@@ -1,5 +1,5 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "chapter": 10,
   "title": "Chapter 10 — Its not even 10 pm",
   "scenes": {
@@ -20,8 +20,8 @@
       "asset": null,
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 260,
-      "maxDurationSeconds": 480,
+      "idleArrivalSeconds": 280,
+      "maxDurationSeconds": 500,
       "quietAdvanceSeconds": 6,
       "entryNode": "p1001_01_l_open",
       "nodes": {
@@ -33,14 +33,14 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "The upstairs crew room is quiet save for the hum of the fridge. Two fresh mugs sit on the worn wooden table.",
-              "delayMs": 1020
+              "text": "Upstairs crew room is quiet save for the fridge hum. Two fresh mugs steam on the wooden table.",
+              "delayMs": 980
             },
             {
               "speaker": "Liv",
               "expression": "warm",
-              "text": "Zero pagers, zero clipboards, zero blood pressure cuffs. Feels illegal.",
-              "delayMs": 920
+              "text": "Zero pagers, zero clipboards, zero cuffs. Feels illegal.",
+              "delayMs": 880
             }
           ],
           "choices": [
@@ -49,7 +49,7 @@
               "when": {
                 "hasUnfinishedTopic": "*"
               },
-              "text": "Alright — we promised to finish our interrupted conversations. Floor’s yours, Britain.",
+              "text": "We promised to finish our interrupted conversations. Floor’s yours, Britain.",
               "expression": "cheeky",
               "memory": {
                 "resolveTopic": "*"
@@ -58,13 +58,13 @@
             },
             {
               "id": "l1001_rate_the_shift",
-              "text": "Honest review of \"a perfectly normal shift\": rate it out of ten without lying.",
+              "text": "Honest review of \"a perfectly normal shift\": rate it out of ten.",
               "expression": "smirk",
               "next": "p1001_02_m_chat"
             },
             {
               "id": "l1001_bold_epilogue_tease",
-              "text": "Admit it — u only stayed for the free tea because u werent ready to stop arguing with me yet.",
+              "text": "Admit it — u only stayed because u werent ready to stop arguing with me.",
               "expression": "cheeky",
               "next": "p1001_02_m_bold"
             }
@@ -77,13 +77,13 @@
           "choices": [
             {
               "id": "m1001_solid_eleven",
-              "text": "Eleven out of ten — docked zero points even for ur terrible espresso propaganda.",
+              "text": "Eleven out of ten — even with ur espresso propaganda.",
               "expression": "laugh",
               "next": "p1001_03_l_followup"
             },
             {
               "id": "m1001_next_shift_deal",
-              "text": "Nine point five. Leaving half a point open so u still have to impress me next shift.",
+              "text": "Nine point five. Leaving half a point so u still have to impress me next shift.",
               "expression": "cheeky",
               "next": "p1001_03_l_followup"
             }
@@ -96,21 +96,21 @@
           "choices": [
             {
               "id": "m1001_you_stayed_too",
-              "text": "Funny — I dont see u sprinting for the car park either.",
+              "text": "Dont see u sprinting for the car park either.",
               "expression": "smirk",
               "autoExchange": [
                 {
                   "speaker": "Liv",
                   "expression": "laugh",
                   "text": "Fair. Touché.",
-                  "delayMs": 780
+                  "delayMs": 760
                 }
               ],
               "next": "p1001_03_l_followup"
             },
             {
               "id": "m1001_favourite_company",
-              "text": "Guilty. Way better ending the shift like this than walking straight out into the dark.",
+              "text": "Guilty. Better ending the shift here than walking straight out into the dark.",
               "expression": "warm",
               "next": "p1001_03_l_followup"
             }
@@ -126,42 +126,61 @@
               "when": {
                 "hasSubject": "minecraft_callback"
               },
-              "text": "Next time were off-shift, ur still fixing my Minecraft server. And my sheep.",
+              "text": "Off-shift this week, ur still fixing my Minecraft server and my sheep.",
               "expression": "laugh",
-              "next": "p1001_04_m_close"
+              "next": "p1001_04_m_mid"
             },
             {
               "id": "l1001_callback_competence",
               "when": {
                 "hasJoke": "competent_slip"
               },
-              "text": "And for the record, u are NEVER bringing up that Corpuls slip again. Ever.",
+              "text": "And u are NEVER bringing up that Corpuls slip again. Ever.",
               "expression": "flustered",
-              "next": "p1001_04_m_close"
+              "next": "p1001_04_m_mid"
             },
             {
               "id": "l1001_same_rig_next_week",
-              "text": "Same rig next week? I’ll even let u pick one song on the cab radio.",
+              "text": "Same rig next week? Ill even give u one cab song.",
               "expression": "warm",
-              "next": "p1001_04_m_close"
+              "next": "p1001_04_m_mid"
             }
           ]
         },
-        "p1001_04_m_close": {
+        "p1001_04_m_mid": {
           "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "epilogue_second_round",
+          "choices": [
+            {
+              "id": "m1001_deal_next_week",
+              "text": "Deal. Dont act shocked when I show up early.",
+              "expression": "warm",
+              "next": "p1001_05_l_close"
+            },
+            {
+              "id": "m1001_prepare_indie_rock",
+              "text": "Prepare for the most aggressive British indie playlist Frankfurt has ever heard.",
+              "expression": "cheeky",
+              "next": "p1001_05_l_close"
+            }
+          ]
+        },
+        "p1001_05_l_close": {
+          "speaker": "liv",
           "choiceStyle": "personal",
           "topic": "epilogue_to_1002",
           "choices": [
             {
-              "id": "m1001_deal_next_week",
-              "text": "Deal. Just dont act shocked when I actually show up on time.",
+              "id": "l1001_veto_power",
+              "text": "I reserve full driver veto power. Still glad we stayed five more minutes.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
             {
-              "id": "m1001_prepare_indie_rock",
-              "text": "Prepare urself for the most aggressive British indie playlist Frankfurt has ever heard.",
-              "expression": "cheeky",
+              "id": "l1001_best_shift_partner",
+              "text": "Honestly, decent shift partner. Dont let it go to ur head.",
+              "expression": "smirk",
               "next": "ADVANCE_SCENE"
             }
           ]
@@ -185,8 +204,8 @@
       "asset": null,
       "tasks": [],
       "flexibleWhileActive": true,
-      "idleArrivalSeconds": 180,
-      "maxDurationSeconds": 300,
+      "idleArrivalSeconds": 200,
+      "maxDurationSeconds": 360,
       "quietAdvanceSeconds": 5,
       "entryNode": "p1003_01_l_open",
       "nodes": {
@@ -198,8 +217,8 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "Frankfurt glows softly beyond the station gates as the night crew takes over the bay.",
-              "delayMs": 1020
+              "text": "Frankfurt glows beyond the station gates as the night crew takes over the bay.",
+              "delayMs": 960
             }
           ],
           "choices": [
@@ -211,7 +230,7 @@
             },
             {
               "id": "l1003_dont_forget_keys",
-              "text": "Dont forget ur keys, dont text me at 2am about Minecraft, and get some sleep.",
+              "text": "Dont forget ur keys, dont text me at 2am about Minecraft, get some sleep.",
               "expression": "cheeky",
               "next": "p1003_02_m_final"
             }
