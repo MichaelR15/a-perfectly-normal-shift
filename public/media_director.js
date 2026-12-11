@@ -183,7 +183,9 @@ export class MediaDirector {
     else if (nodeId && /bump|brush|gihihi|distract|bold|victory/i.test(nodeId)) framing = 'crew_focus';
     else if (phase === 'hospital_handover' || phase === 'initial_assessment') framing = 'clinical_close';
 
+    const seqType = entry.sequenceType || (sceneId?.startsWith('06.') ? 'trauma_incident' : phase === 'response_journey' ? 'response_journey' : phase === 'transport' ? 'transport' : 'scene_dialogue');
     document.body.dataset.framing = framing;
+    document.body.dataset.sequenceType = seqType;
     document.body.dataset.speaker = (speaker || '').toLowerCase();
     document.body.dataset.phase = phase || '';
     document.body.dataset.location = locationId || '';
@@ -195,7 +197,8 @@ export class MediaDirector {
       this.preloadAssets(Object.values(this.manifest._cutaways).map(c => c.asset));
     }
 
-    this.setAmbientProfile(paused ? 'paused' : critical ? 'critical' : entry.ambient || 'station_evening');
+    const defaultAmbient = sceneId?.startsWith('06.') ? 'critical' : 'station_evening';
+    this.setAmbientProfile(paused ? 'paused' : critical ? 'critical' : entry.ambient || defaultAmbient);
 
     if (critical && !this.lastCritical && !alarmPaused) {
       this.playCue('urgent');

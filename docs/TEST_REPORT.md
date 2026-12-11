@@ -1,23 +1,27 @@
-# Test Report — V0.7a Core Interactive Medical Engine
+# Test Report — V0.7 Interactive Medical Gameplay & Full-Shift Integration
 
-> **Status:** All automated validators (`node scripts/validate.mjs`), unit/integration/HTTP-SSE tests (**43 / 43 PASS**), and live two-browser CDP acceptance demonstrations pass on **V0.7a** (`v0.7a-core-medical-engine`). Full incident wiring across Incidents 1, 2, and Chapter 8 physical tasks remains scoped to **Prompt 3 of 5 (V0.7b)**; see [`docs/PROCEDURE_COVERAGE_MATRIX.md`](PROCEDURE_COVERAGE_MATRIX.md) and [`docs/V07_INTEGRATION_CONTRACT.json`](V07_INTEGRATION_CONTRACT.json).
+> **Status:** All automated validators (`node scripts/validate.mjs`), unit/integration/HTTP-SSE tests (**49 / 49 PASS**), and live two-browser Edge CDP acceptance demonstrations pass on **V0.7** (`v0.7-interactive-gameplay`). All clinical protocols, drug labels, and anatomical schematics remain explicitly **fictional unvalidated prototype data** pending qualified German/Frankfurt clinical review; zero paid media budget spent.
 
 ## 1. Content & Continuity Validator (`node scripts/validate.mjs`)
-- **Result:** `PASS` (exit code 0, executed on V0.7a)
-- **Validated (V0.7a Current):**
+- **Result:** `PASS` (exit code 0, executed on V0.7)
+- **Validated (V0.7 Current):**
   - `72` main scenes, `3` epilogue scenes, `10` case variants, `115` unique frozen reference catalogue entries (all SHA-256 hashes intact).
   - **`439`** global multi-node conversation nodes (**`997`** authored choices across **`71`** migrated sequential scenes + **`4`** explicit mutual decision scenes; **`0` placeholders**).
   - `0` dangling nodes, `0` dead ends across **864** clinical/handover/backup/contamination state permutations.
 
 ## 2. Automated Test Suite (`npm test`)
-- **Result:** **43 / 43 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`, `tests/v06.test.mjs`, `tests/v061.test.mjs`, `tests/v07a.test.mjs`), 0 failures (executed on V0.7a).
-- **New V0.7a Core Interactive Medical Engine Tests (`tests/v07a.test.mjs` — 4/4 PASS):**
-  - `V0.7a-1`: Interactive 4-lead ECG placement rejects invalid/incomplete regions with `lead_off_artefact`, enforces exclusive procedure locks, deducts electrodes idempotently, and connects ECG on completion.
-  - `V0.7a-2`: Interactive SpO₂/NIBP setup, procedure interrupt/resume, reconnect state persistence mid-procedure, and authoritative abandonment/cancellation.
-  - `V0.7a-3`: Fictional medication preparation (`support_a`) enforces independent partner verification (self-verify rejected), clinical-lead administration gate (Liv), idempotent vial+syringe consumption, and double-administration prevention.
-  - `V0.7a-4`: Persistent inventory movement, PAX bag supply transfer, functional device controls (ACCUVAC, MEDUMAT, Oxygen, Kartsana Stretcher), cooperative movement, and MDT/radio actions independent of conversational turn.
-- **Live Two-Browser Edge CDP Acceptance Demo (`scratch/verify_v07a_browsers.mjs` — PASS):**
-  - Verified live across two independent Edge browser contexts (Michael & Liv): PAX bag supply transfer, device controls (ACCUVAC), MDT pre-alert, cooperative Kartsana stretcher procedure with interrupt → full page reload reconnect → resume → partner verify → dock, and granular decon UI (`docs/screenshots/v07a_*.png`).
+- **Result:** **49 / 49 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`, `tests/v06.test.mjs`, `tests/v061.test.mjs`, `tests/v07a.test.mjs`, `tests/v07b.test.mjs`), 0 failures (executed on V0.7).
+- **New V0.7b Interactive Integration & Hardening Tests (`tests/v07b.test.mjs` — 6/6 PASS):**
+  - `V0.7b-1`: Authoritative equipment accessibility blocks ambulance-rack supplies in residential flat (`08.03`) until PAX bag is retrieved (`retrieve_bag`), plus SVG electrode placement and remove/reposition (`remove_region`).
+  - `V0.7b-2`: Medication verification immutable snapshot invalidates automatically if `agent`/`amount`/`route` changes post-verification, clearing `verifiedSnapshot` & `labelled`, recording `invalidatedReason`, and rejecting administration with stale approval until re-drawn, re-labelled, and re-verified.
+  - `V0.7b-3`: Stale `expectedRev` rejected, non-owner ordinary `interrupt` rejected (while `emergency: true` succeeds), direct `kartsana_stretcher` `dock` bypass without 2-person `coordinatedBy` rejected, and insufficient supplies rejected cleanly without silent creation.
+  - `V0.7b-4`: Interactive 4-zone `physical_assessment` populates `findingsLedger` (`observed` & `documented`), multi-site trauma `bleeding_control` (`trauma_c` 3 sites incl. `chest_wall_seal`) reduces physiological drift, dynamic ETA transitions `nef` to `arrived` + sets `physicianArrived`, and running O₂ flow gradually depletes `cylinderPct`.
+  - `V0.7b-5`: Unified evidence-based handover evaluator strictly separates `patientSeverity` from handover `classification` (a critically unstable patient with `stability = 26` and complete accurate care earns `excellent_detailed`, while avoidable delay yields `professional_concern`).
+  - `V0.7b-6`: All 6 replay/practice modes (`full`, `full` + `caseVariants`, `practice_chapter`, `practice_incident`, `opening`, `pilot`) initialize cleanly with `isPractice` isolation.
+- **New V0.7b Live Two-Browser Edge CDP Verification (`scratch/verify_v07b_browsers.mjs` — PASS):**
+  - Verified live across two independent Edge browser contexts (Michael & Liv) in `08.03`: ambulance-bag accessibility warning + live retrieval, interactive SVG 4-lead ECG placement (neutral unhighlighted default zones), interactive SVG 4-zone physical exam, configurable fictional medication prep (`select_agent`/`amount`/`route`) + partner verification + live post-verification `VERIFICATION INVALIDATED` red alert banner (`docs/screenshots/v07b_*.png`).
+- **Preserved V0.7a Core Interactive Medical Engine Tests (`tests/v07a.test.mjs` — 4/4 PASS):**
+  - `V0.7a-1`..`V0.7a-4`: ECG placement, SpO₂/NIBP interrupt/resume/reconnect/cancel, fictional med prep/verify/administer, persistent PAX inventory, device controls, cooperative stretcher movement, and standby `pre_alert_hospital` context enforcement.
 - **Updated V0.6 / V0.6.1 Granular Contamination & Integration Tests (`tests/v06.test.mjs`, `tests/v061.test.mjs` — 8/8 PASS):**
   - Verified `restock` alone does NOT clear surface/PPE/uniform contamination; each of the 8 granular surfaces clears independently.
 - **Preserved V0.5.4 Global Sequential Tests (`tests/v054.test.mjs` — 3/3 PASS):**

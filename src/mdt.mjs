@@ -177,11 +177,23 @@ export function syncMdtForScene(mdt, scene, convSpec, shiftState, clockSeconds =
   }
 }
 
-export function stepMdtTimers(mdt, dt) {
+export function stepMdtTimers(mdt, dt, shiftState = null, clockSeconds = 0) {
   if (!mdt?.resources) return;
   for (const res of Object.values(mdt.resources)) {
     if (typeof res.etaSeconds === 'number' && res.etaSeconds > 0 && ['assigned', 'delayed', 'requested'].includes(res.status)) {
       res.etaSeconds = Math.max(0, Number((res.etaSeconds - dt).toFixed(1)));
+      if (res.etaSeconds === 0) {
+        res.status = 'arrived';
+        res.arrivedAt = Math.floor(clockSeconds);
+        mdt.timeline.push({ time: res.arrivedAt, label: `${res.label} arrived on scene` });
+        if (res.id === 'nef' && shiftState?.supportingResources) {
+          shiftState.supportingResources.physicianArrived = true;
+        }
+        if (res.id === 'jonas' && shiftState?.supportingResources) {
+          res.drivingActive = true;
+          shiftState.supportingResources.jonasDriving = true;
+        }
+      }
     }
   }
 }

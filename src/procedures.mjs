@@ -1,5 +1,7 @@
-// V0.7a Reusable Server-Authoritative Interactive Medical Procedure Engine
-// All clinical rules, regions, and agents remain FICTIONAL PROTOTYPE DATA pending qualified German/Frankfurt review.
+// V0.7 Reusable Server-Authoritative Interactive Medical Procedure Engine
+// Enforces immutable med verification snapshots, equipment accessibility, revision/patient isolation,
+// multi-site trauma wounds, schematic physical assessment, and authoritative findingsLedger provenance.
+// All clinical rules, regions, and agents remain FICTIONAL PROTOTYPE DATA pending qualified review.
 
 import {
   consumeSupplyIdempotent,
@@ -38,6 +40,21 @@ export const PROCEDURE_CATALOG = {
     },
     description: 'Attach the SpO₂ clip, wrap the NIBP cuff, and lock the pressure hose into the Corpuls C3.'
   },
+  physical_assessment: {
+    id: 'physical_assessment',
+    label: 'Focused Physical Assessment (Schematic)',
+    category: 'assessment',
+    exclusive: true,
+    requiresPatient: true,
+    requiredRegions: ['head_neuro', 'chest_resp', 'abdomen_pelvis', 'extremities_perfusion'],
+    regionLabels: {
+      head_neuro: 'Head & Responsiveness',
+      chest_resp: 'Chest & Breathing Effort',
+      abdomen_pelvis: 'Abdomen, Pelvis & Hip',
+      extremities_perfusion: 'Radial Pulse, Skin & Extremities'
+    },
+    description: 'Inspect individual schematic body regions to discover case-specific findings.'
+  },
   med_preparation: {
     id: 'med_preparation',
     label: 'Fictional Medication Prep & Cooperative Verification',
@@ -45,21 +62,16 @@ export const PROCEDURE_CATALOG = {
     exclusive: true,
     requiresPatient: true,
     requiresCooperativeVerify: true,
-    description: 'Select fictional protocol agent from PAX bag, draw game-defined amount, label syringe, obtain partner verification, and authorise.'
+    description: 'Select fictional protocol agent from accessible PAX bag, draw game-defined amount, label syringe, obtain immutable partner verification, and authorise.'
   },
   bleeding_control: {
     id: 'bleeding_control',
-    label: 'Haemorrhage Control & Pressure Dressing (Schematic)',
+    label: 'Multi-Site Trauma Haemorrhage Control (Schematic)',
     category: 'trauma',
     exclusive: true,
     requiresPatient: true,
-    requiredRegions: ['direct_pressure', 'dressing_pack', 'pressure_wrap'],
-    regionLabels: {
-      direct_pressure: 'Apply Direct Pressure',
-      dressing_pack: 'Place Trauma Dressing',
-      pressure_wrap: 'Secure Pressure Wrap'
-    },
-    description: 'Maintain direct pressure, select a trauma dressing from PAX Circulation, and secure the pressure wrap.'
+    requiresKind: 'trauma',
+    description: 'Inspect each wound site independently, apply direct pressure / chest seal, and secure trauma dressings.'
   },
   oxygen_ventilator_setup: {
     id: 'oxygen_ventilator_setup',
@@ -71,12 +83,12 @@ export const PROCEDURE_CATALOG = {
   },
   patient_movement: {
     id: 'patient_movement',
-    label: 'Kartsana Stretcher Transfer & Securement',
+    label: 'Kartsana Stretcher / Stair Chair Transfer & Securement',
     category: 'movement',
     exclusive: true,
     requiresPatient: false,
     requiresCooperativeVerify: true,
-    description: 'Deploy stretcher, coordinate lift with partner, raise side rails, latch belts, and dock in ambulance.'
+    description: 'Deploy movement equipment, coordinate cooperative lift with partner, secure rails & belts, and dock in ambulance.'
   },
   decon_cleanup: {
     id: 'decon_cleanup',
@@ -91,8 +103,8 @@ export const PROCEDURE_CATALOG = {
 export function createProcedureState() {
   return {
     seq: 0,
-    active: {}, // instanceId -> ProcedureInstance
-    history: [] // completed / abandoned / failed authoritative records
+    active: {},
+    history: []
   };
 }
 
@@ -100,13 +112,43 @@ function roleLabel(r) {
   return r === 'liv' ? 'Liv' : 'Michael';
 }
 
-export function startProcedure(state, { type, role, sceneId }) {
+export function getPatientIdentity(patient) {
+  return patient ? `${patient.kind}:${patient.variant}:${patient.name}` : null;
+}
+
+function recordLedger(state, bucket, entry) {
+  if (!state.findingsLedger) state.findingsLedger = { observed: [], documented: [], communicated: [] };
+  const list = state.findingsLedger[bucket];
+  if (!list) return;
+  if (!list.some(e => e.id === entry.id && e.scene === entry.scene)) {
+    list.push({ ...entry, at: Math.floor(state.clockSeconds) });
+  }
+}
+
+export function archiveObsoleteProcedures(state, reason = 'incident_changed') {
+  if (!state.procedures?.active) return;
+  const curPatId = getPatientIdentity(state.patient);
+  for (const [id, inst] of Object.entries(state.procedures.active)) {
+    if (inst.patientId && inst.patientId !== curPatId) {
+      inst.status = 'abandoned';
+      inst.interruptedReason = reason;
+      inst.completedAt = Math.floor(state.clockSeconds);
+      inst.rev++;
+      delete state.procedures.active[id];
+      state.procedures.history.push(inst);
+    }
+  }
+}
+
+export function startProcedure(state, { type, role, sceneId, envContext = {} }) {
   const spec = PROCEDURE_CATALOG[type];
   if (!spec) throw Error(`Unknown procedure type: ${type}`);
   if (spec.requiresPatient && !state.patient) throw Error('No active patient for this procedure');
+  if (spec.requiresKind && state.patient?.kind !== spec.requiresKind) {
+    throw Error(`${spec.label} is only valid for ${spec.requiresKind} incidents`);
+  }
 
   const ps = state.procedures;
-  // Prevent simultaneous incompatible/duplicate exclusive procedures
   if (spec.exclusive) {
     const existing = Object.values(ps.active).find(
       p => p.type === type && (p.status === 'in_progress' || p.status === 'interrupted')
@@ -123,14 +165,18 @@ export function startProcedure(state, { type, role, sceneId }) {
     type,
     label: spec.label,
     sceneId,
+    incidentId: state.mdt?.incidentId || null,
+    patientId: getPatientIdentity(state.patient),
+    practiceMode: Boolean(!state.patient && envContext.atStation),
     owner: role,
-    status: 'in_progress', // 'in_progress' | 'interrupted' | 'completed' | 'abandoned' | 'failed'
+    status: 'in_progress',
     startedAt: Math.floor(state.clockSeconds),
     completedAt: null,
     rev: 1,
-    steps: initStepsForType(type),
+    steps: initStepsForType(type, state.patient),
     verifiedBy: null,
     verifiedAt: null,
+    verifiedSnapshot: null,
     equipmentUsed: [],
     consumablesUsed: [],
     clinicalEffects: [],
@@ -141,18 +187,39 @@ export function startProcedure(state, { type, role, sceneId }) {
   return inst;
 }
 
-function initStepsForType(type) {
+function initStepsForType(type, patient) {
   if (type === 'ecg_placement') {
     return { placed: { ra: false, la: false, rl: false, ll: false }, signalQuality: 'disconnected', cableConnected: false };
   }
   if (type === 'spo2_nibp_setup') {
     return { placed: { finger_sensor: false, upper_arm_cuff: false, hose_lock: false }, confirmed: false };
   }
+  if (type === 'physical_assessment') {
+    return { inspected: { head_neuro: false, chest_resp: false, abdomen_pelvis: false, extremities_perfusion: false }, findings: {} };
+  }
   if (type === 'med_preparation') {
-    return { agent: null, amount: null, route: null, drawn: false, labelled: false, verified: false, administered: false };
+    return {
+      agent: null,
+      amount: null,
+      route: null,
+      prepRev: 0,
+      labelRev: 0,
+      drawn: false,
+      labelled: false,
+      verified: false,
+      administered: false,
+      invalidatedReason: null
+    };
   }
   if (type === 'bleeding_control') {
-    return { placed: { direct_pressure: false, dressing_pack: false, pressure_wrap: false } };
+    const sites = {
+      forearm_bleed: { label: 'Left Forearm Wound', status: 'uninspected' },
+      flank_bleed: { label: 'Left Flank Wound', status: 'uninspected' }
+    };
+    if (patient?.variant === 'trauma_c' || patient?.variant === 'trauma_d') {
+      sites.chest_wall_seal = { label: 'Lateral Chest Wall (Seal Required)', status: 'uninspected' };
+    }
+    return { sites };
   }
   if (type === 'oxygen_ventilator_setup') {
     return { maskAttached: false, flowLpm: 0, confirmed: false };
@@ -166,9 +233,41 @@ function initStepsForType(type) {
   return {};
 }
 
-export function stepProcedure(state, { instanceId, role, action, payload = {} }) {
+function getRegionFindingForPatient(patient, region) {
+  const k = patient?.kind;
+  const v = patient?.variant;
+  if (region === 'head_neuro') {
+    if (k === 'fall') return 'Alert and oriented, no scalp haematoma or focal neuro deficit observed.';
+    if (k === 'trauma') return v === 'trauma_d' ? 'Responds slowly to voice, pale conjunctivae, high anxiety.' : 'Alert to voice, diaphoretic, anxious.';
+    return 'Alert, oriented, mild positional lightheadedness on eye tracking.';
+  }
+  if (region === 'chest_resp') {
+    if (k === 'trauma' && (v === 'trauma_c' || v === 'trauma_d')) return 'Lateral chest wall wound with asymmetric rise — chest seal priority.';
+    if (k === 'trauma') return 'Tachypnoeic breathing effort, clear bilateral entry.';
+    return 'Unlaboured respiratory effort, no chest wall tenderness.';
+  }
+  if (region === 'abdomen_pelvis') {
+    if (v === 'fall_c') return 'Localised right hip tenderness on gentle palpation — avoid weight-bearing.';
+    if (v === 'trauma_b' || v === 'trauma_c' || v === 'trauma_d') return 'Abdominal guarding noted — suspect internal injury concern.';
+    return 'Soft, non-tender abdomen and stable pelvis.';
+  }
+  if (region === 'extremities_perfusion') {
+    if (v === 'fall_b') return 'Dry mucous membranes, cool hands, sluggish skin turgor consistent with low fluid intake.';
+    if (k === 'trauma') return 'Cool, clammy extremities; weak rapid radial pulse.';
+    return 'Radial pulse palpable; peripheral warmth and capillary refill assessed.';
+  }
+  return 'Region inspected.';
+}
+
+export function stepProcedure(state, { instanceId, role, action, payload = {}, expectedRev = undefined, envContext = {} }) {
   const inst = state.procedures.active[instanceId];
   if (!inst) throw Error('Procedure instance not found');
+  if (expectedRev !== undefined && Number(expectedRev) !== inst.rev) {
+    throw Error(`Stale procedure revision rejected (expected ${expectedRev}, current ${inst.rev})`);
+  }
+  if (inst.patientId && inst.patientId !== getPatientIdentity(state.patient)) {
+    throw Error('Procedure belongs to a different patient and cannot be applied here');
+  }
   if (inst.status === 'interrupted') throw Error('Procedure is interrupted; resume it first');
   if (inst.status !== 'in_progress') throw Error(`Procedure is already ${inst.status}`);
 
@@ -177,7 +276,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
   const p = state.patient;
   const who = roleLabel(role);
 
-  // Cooperative verify can be done by the OTHER player; ordinary steps by owner (or either player for decon/movement)
+  // Cooperative verification (must be the OTHER player!)
   if (action === 'verify') {
     if (role === inst.owner) {
       inst.errors.push({ at: Math.floor(state.clockSeconds), detail: 'Independent verification must be performed by your partner' });
@@ -188,17 +287,30 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
         throw Error('Prepare and label the fictional syringe before partner verification');
       }
       inst.steps.verified = true;
+      inst.steps.invalidatedReason = null;
       inst.verifiedBy = role;
       inst.verifiedAt = Math.floor(state.clockSeconds);
+      inst.verifiedSnapshot = {
+        instanceId: inst.instanceId,
+        agent: inst.steps.agent,
+        amount: inst.steps.amount,
+        route: inst.steps.route,
+        prepRev: inst.steps.prepRev,
+        labelRev: inst.steps.labelRev,
+        preparedBy: inst.owner,
+        verifiedBy: role,
+        verifiedAt: inst.verifiedAt
+      };
       inst.rev++;
-      return { inst, completed: false, feedback: `${who} independently verified ${inst.steps.agent} (${inst.steps.amount} · ${inst.steps.route}).` };
+      return { inst, completed: false, feedback: `${who} independently verified ${inst.steps.agent} (${inst.steps.amount} · ${inst.steps.route}, rev ${inst.steps.prepRev}).` };
     }
     if (inst.type === 'patient_movement') {
       if (!inst.steps.deployed) throw Error('Deploy stretcher before coordinated lift');
       inst.steps.partnerLifted = true;
       inst.verifiedBy = role;
       inst.verifiedAt = Math.floor(state.clockSeconds);
-      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'load', value: true, actor: role });
+      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'load', value: true, actor: inst.owner, envContext });
+      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'load', value: true, actor: role, envContext });
       inst.rev++;
       return { inst, completed: false, feedback: `${who} confirmed cooperative stretcher transfer.` };
     }
@@ -225,7 +337,8 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
           item: 'ecg_electrodes',
           qty: 1,
           actor: role,
-          refId: `${instanceId}_elec_${region}`
+          refId: `${instanceId}_elec_${region}`,
+          envContext
         });
         if (!c.duplicate) inst.consumablesUsed.push({ item: 'ecg_electrodes', qty: 1, region });
         inst.steps.placed[region] = true;
@@ -234,6 +347,14 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
       inst.steps.signalQuality = placedCount === 4 ? 'ready_to_connect' : 'partial_artefact';
       inst.rev++;
       return { inst, completed: false, feedback: `${who} placed schematic ECG lead ${region.toUpperCase()} (${placedCount}/4).` };
+    }
+    if (action === 'remove_region') {
+      const region = payload.region;
+      if (!spec.requiredRegions.includes(region)) throw Error('Invalid ECG region');
+      inst.steps.placed[region] = false;
+      inst.steps.signalQuality = 'partial_artefact';
+      inst.rev++;
+      return { inst, completed: false, feedback: `${who} repositioned ECG lead ${region.toUpperCase()}.` };
     }
     if (action === 'confirm_connection') {
       const missing = spec.requiredRegions.filter(r => !inst.steps.placed[r]);
@@ -249,6 +370,8 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
         p.equipment.ecgConnected = true;
         if (!p.completed.includes('attach_ecg')) p.completed.push('attach_ecg');
         recordFinding(p, 'ecg_leads', '4-Lead ECG (Interactive)', 'All 4 schematic leads placed & Lead II trace live', who);
+        recordLedger(state, 'observed', { id: 'ecg_leads', source: 'ecg_placement', detail: '4-lead ECG Lead II connected', actor: who, scene: inst.sceneId });
+        recordLedger(state, 'documented', { id: 'ecg_leads', source: 'ecg_placement', detail: '4-lead ECG Lead II connected', actor: who, scene: inst.sceneId });
       }
       inst.clinicalEffects.push('ecg_connected');
       return finalizeProcedure(state, inst, `${who} completed interactive 4-lead ECG placement — Lead II live.`);
@@ -278,6 +401,8 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
         p.equipment.nibpCuffApplied = true;
         if (!p.completed.includes('attach_spo2')) p.completed.push('attach_spo2');
         recordFinding(p, 'spo2_nibp', 'SpO₂ & NIBP Setup (Interactive)', 'Finger plethysmograph live & NIBP cuff locked to C3', who);
+        recordLedger(state, 'observed', { id: 'spo2_nibp', source: 'spo2_nibp_setup', detail: 'SpO2 & NIBP sensors connected', actor: who, scene: inst.sceneId });
+        recordLedger(state, 'documented', { id: 'spo2_nibp', source: 'spo2_nibp_setup', detail: 'SpO2 & NIBP sensors connected', actor: who, scene: inst.sceneId });
       }
       inst.clinicalEffects.push('spo2_connected', 'nibp_cuff_applied');
       return finalizeProcedure(state, inst, `${who} completed SpO₂ & NIBP sensor setup.`);
@@ -285,101 +410,196 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
     throw Error(`Unknown spo2_nibp_setup action: ${action}`);
   }
 
-  // --- 3. Interactive Fictional Medication Preparation & Cooperative Verification ---
+  // --- 3. Interactive Focused Physical Assessment (Item 12) ---
+  if (inst.type === 'physical_assessment') {
+    if (action === 'inspect_region') {
+      const region = payload.region;
+      if (!spec.requiredRegions.includes(region)) throw Error(`Invalid assessment region: ${region}`);
+      const findingText = getRegionFindingForPatient(p, region);
+      inst.steps.inspected[region] = true;
+      inst.steps.findings[region] = findingText;
+      if (p) {
+        recordFinding(p, `exam_${region}`, spec.regionLabels[region], findingText, who);
+        recordLedger(state, 'observed', { id: `exam_${region}`, source: 'physical_assessment', detail: findingText, actor: who, scene: inst.sceneId });
+      }
+      inst.rev++;
+      return { inst, completed: false, feedback: `${who} examined ${spec.regionLabels[region]}: ${findingText}` };
+    }
+    if (action === 'complete_assessment') {
+      const inspectedKeys = Object.entries(inst.steps.inspected).filter(([, v]) => v).map(([k]) => k);
+      if (inspectedKeys.length === 0) throw Error('Inspect at least one schematic body region before recording assessment');
+      if (p && !p.completed.includes('assessment')) p.completed.push('assessment');
+      for (const rk of inspectedKeys) {
+        recordLedger(state, 'documented', { id: `exam_${rk}`, source: 'physical_assessment', detail: inst.steps.findings[rk], actor: who, scene: inst.sceneId });
+      }
+      inst.clinicalEffects.push(`assessed:${inspectedKeys.join(',')}`);
+      return finalizeProcedure(state, inst, `${who} documented focused assessment (${inspectedKeys.length}/4 regions).`);
+    }
+    throw Error(`Unknown physical_assessment action: ${action}`);
+  }
+
+  // --- 4. Interactive Fictional Medication Prep & Immutable Verification (Items 3 & 4) ---
   if (inst.type === 'med_preparation') {
     if (action === 'select_agent') {
       const f = formulary.find(a => a.id === payload.agent);
       if (!f) throw Error('Unknown fictional protocol agent');
+      const nextAmount = payload.amount && f.amounts.includes(payload.amount) ? payload.amount : f.amount;
+      const nextRoute = payload.route && f.routeOptions.includes(payload.route) ? payload.route : f.route;
+      const changed = inst.steps.agent !== f.id || inst.steps.amount !== nextAmount || inst.steps.route !== nextRoute;
+
       inst.steps.agent = f.id;
-      inst.steps.amount = payload.amount && f.amounts.includes(payload.amount) ? payload.amount : f.amount;
-      inst.steps.route = payload.route && f.routeOptions.includes(payload.route) ? payload.route : f.route;
+      inst.steps.amount = nextAmount;
+      inst.steps.route = nextRoute;
+
+      if (changed && (inst.steps.verified || inst.steps.labelled || inst.steps.drawn)) {
+        inst.steps.prepRev++;
+        inst.steps.drawn = false;
+        inst.steps.labelled = false;
+        inst.steps.verified = false;
+        inst.verifiedBy = null;
+        inst.verifiedAt = null;
+        inst.verifiedSnapshot = null;
+        inst.steps.invalidatedReason = 'Configuration changed after preparation/verification — re-draw, re-label & re-verify required';
+      } else if (inst.steps.prepRev === 0) {
+        inst.steps.prepRev = 1;
+      }
       inst.rev++;
-      return { inst, completed: false, feedback: `${who} selected ${f.label} (${inst.steps.amount} · ${inst.steps.route}).` };
+      return {
+        inst,
+        completed: false,
+        feedback: inst.steps.invalidatedReason
+          ? `${who} changed configuration to ${f.label} (${nextAmount} · ${nextRoute}) — previous verification INVALIDATED.`
+          : `${who} selected ${f.label} (${nextAmount} · ${nextRoute}).`
+      };
     }
     if (action === 'draw_syringe') {
       if (!inst.steps.agent) throw Error('Select fictional agent first');
       const f = formulary.find(a => a.id === inst.steps.agent);
-      if (payload.amount) {
+      let modified = false;
+      if (payload.amount && payload.amount !== inst.steps.amount) {
         if (!f.amounts.includes(payload.amount)) throw Error('Invalid fictional amount');
         inst.steps.amount = payload.amount;
+        modified = true;
       }
-      if (payload.route) {
+      if (payload.route && payload.route !== inst.steps.route) {
         if (!f.routeOptions.includes(payload.route)) throw Error('Invalid fictional route');
         inst.steps.route = payload.route;
+        modified = true;
       }
-      const vialKey = inst.steps.agent === 'support_b' ? 'sim_agent_b_vials' : 'sim_agent_a_vials';
-      const c1 = consumeSupplyIdempotent(inv, { item: vialKey, qty: 1, actor: role, refId: `${instanceId}_vial` });
-      const c2 = consumeSupplyIdempotent(inv, { item: 'syringes_fictional', qty: 1, actor: role, refId: `${instanceId}_syringe` });
-      if (!c1.duplicate) inst.consumablesUsed.push({ item: vialKey, qty: 1 });
-      if (!c2.duplicate) inst.consumablesUsed.push({ item: 'syringes_fictional', qty: 1 });
+      if (modified && (inst.steps.verified || inst.steps.labelled)) {
+        inst.steps.prepRev++;
+        inst.steps.labelled = false;
+        inst.steps.verified = false;
+        inst.verifiedBy = null;
+        inst.verifiedSnapshot = null;
+        inst.steps.invalidatedReason = 'Amount/route modified — previous verification invalidated';
+      }
+      if (inst.steps.agent !== 'monitor_hold') {
+        const vialKey = inst.steps.agent === 'support_b' ? 'sim_agent_b_vials' : 'sim_agent_a_vials';
+        const c1 = consumeSupplyIdempotent(inv, { item: vialKey, qty: 1, actor: role, refId: `${instanceId}_vial_r${inst.steps.prepRev}`, envContext });
+        const c2 = consumeSupplyIdempotent(inv, { item: 'syringes_fictional', qty: 1, actor: role, refId: `${instanceId}_syr_r${inst.steps.prepRev}`, envContext });
+        if (!c1.duplicate) inst.consumablesUsed.push({ item: vialKey, qty: 1, prepRev: inst.steps.prepRev });
+        if (!c2.duplicate) inst.consumablesUsed.push({ item: 'syringes_fictional', qty: 1, prepRev: inst.steps.prepRev });
+      }
       inst.steps.drawn = true;
       inst.rev++;
-      return { inst, completed: false, feedback: `${who} drew ${inst.steps.amount} of ${f.label} into fictional syringe.` };
+      return { inst, completed: false, feedback: `${who} drew ${inst.steps.amount} of ${f.label} into fictional syringe (rev ${inst.steps.prepRev}).` };
     }
     if (action === 'label_item') {
       if (!inst.steps.drawn) throw Error('Draw syringe before labelling');
+      inst.steps.labelRev++;
       inst.steps.labelled = true;
       inst.rev++;
-      return { inst, completed: false, feedback: `${who} labelled syringe (${inst.steps.agent} · ${inst.steps.amount}). Ready for partner verification.` };
+      return { inst, completed: false, feedback: `${who} labelled syringe (${inst.steps.agent} · ${inst.steps.amount} · ${inst.steps.route}). Ready for partner verification.` };
     }
     if (action === 'administer') {
       if (role !== 'liv') throw Error('Clinical lead (Liv) authorisation required to administer');
-      if (!inst.steps.verified) throw Error('Independent partner verification required before administration');
+      if (!inst.steps.verified || !inst.verifiedSnapshot) {
+        throw Error('Independent partner verification required before administration');
+      }
+      // Strict immutable snapshot check (Item 4)
+      const snap = inst.verifiedSnapshot;
+      if (
+        snap.agent !== inst.steps.agent ||
+        snap.amount !== inst.steps.amount ||
+        snap.route !== inst.steps.route ||
+        snap.prepRev !== inst.steps.prepRev ||
+        snap.labelRev !== inst.steps.labelRev
+      ) {
+        throw Error('Stale verification snapshot — preparation changed since partner verification');
+      }
       if (inst.steps.administered) throw Error('Medication already administered for this preparation');
-      const cfg = { id: inst.steps.agent, amount: inst.steps.amount, route: inst.steps.route };
+      const cfg = { id: snap.agent, amount: snap.amount, route: snap.route };
       const { f, entry } = evaluateAndApplyTreatment(p, cfg, role, inst.sceneId, {
-        preparedBy: roleLabel(inst.owner),
+        preparedBy: roleLabel(snap.preparedBy),
         contraVerified: true,
-        contraVerifiedBy: roleLabel(inst.verifiedBy)
+        contraVerifiedBy: roleLabel(snap.verifiedBy)
       });
       inst.steps.administered = true;
       inst.clinicalEffects.push(`administered:${f.id}:${entry.appropriate ? 'appropriate' : 'adverse'}`);
-      return finalizeProcedure(state, inst, `Liv administered ${f.label} (${cfg.amount} · ${cfg.route}, prepped by ${roleLabel(inst.owner)}, verified by ${roleLabel(inst.verifiedBy)}).`);
+      recordLedger(state, 'documented', {
+        id: `tx_${inst.instanceId}`,
+        source: 'med_preparation',
+        detail: `${f.label} (${cfg.amount} · ${cfg.route}, prepped by ${roleLabel(snap.preparedBy)}, verified by ${roleLabel(snap.verifiedBy)})`,
+        actor: who,
+        scene: inst.sceneId
+      });
+      return finalizeProcedure(state, inst, `Liv administered ${f.label} (${cfg.amount} · ${cfg.route}, prepped by ${roleLabel(snap.preparedBy)}, verified by ${roleLabel(snap.verifiedBy)}).`);
     }
     throw Error(`Unknown med_preparation action: ${action}`);
   }
 
-  // --- 4. Interactive Haemorrhage Control ---
+  // --- 5. Multi-Site Trauma Haemorrhage Control (Item 13) ---
   if (inst.type === 'bleeding_control') {
-    if (action === 'place_region') {
-      const region = payload.region;
-      if (!spec.requiredRegions.includes(region)) throw Error(`Invalid haemorrhage step: ${region}`);
-      if (region === 'dressing_pack' && !inst.steps.placed.dressing_pack) {
-        const c = consumeSupplyIdempotent(inv, { item: 'pressure_dressings', qty: 1, actor: role, refId: `${instanceId}_dressing` });
-        if (!c.duplicate) inst.consumablesUsed.push({ item: 'pressure_dressings', qty: 1 });
-      }
-      inst.steps.placed[region] = true;
-      inst.rev++;
-      if (spec.requiredRegions.every(r => inst.steps.placed[r])) {
+    if (action === 'treat_site') {
+      const siteId = payload.siteId;
+      const site = inst.steps.sites?.[siteId];
+      if (!site) throw Error(`Unknown trauma site: ${siteId}`);
+      const stage = payload.stage; // 'pressure' | 'dress'
+      if (stage === 'pressure') {
+        site.status = 'pressure';
+      } else if (stage === 'dress') {
+        if (site.status !== 'pressure') throw Error('Apply direct pressure or initial seal before dressing');
+        const item = siteId === 'chest_wall_seal' ? 'chest_seals' : 'pressure_dressings';
+        const c = consumeSupplyIdempotent(inv, { item, qty: 1, actor: role, refId: `${instanceId}_${siteId}_${item}`, envContext });
+        if (!c.duplicate) inst.consumablesUsed.push({ item, qty: 1, siteId });
+        site.status = 'dressed';
         if (p) {
-          p.drift = Math.max(0.02, Number((p.drift * 0.65).toFixed(3)));
-          recordFinding(p, 'haemorrhage_control', 'Haemorrhage Control (Interactive)', 'Direct pressure & trauma pressure dressing secured', who);
+          p.drift = Math.max(0.02, Number((p.drift * 0.78).toFixed(3)));
+          recordFinding(p, `trauma_${siteId}`, site.label, `${item.replaceAll('_', ' ')} secured`, who);
+          recordLedger(state, 'documented', { id: `trauma_${siteId}`, source: 'bleeding_control', detail: `${site.label} secured (${item})`, actor: who, scene: inst.sceneId });
         }
-        inst.clinicalEffects.push('bleeding_controlled');
-        return finalizeProcedure(state, inst, `${who} secured trauma pressure dressing.`);
+      } else {
+        throw Error('Invalid site stage');
       }
-      return { inst, completed: false, feedback: `${who} completed ${spec.regionLabels[region]}.` };
+      inst.rev++;
+      const allDressed = Object.values(inst.steps.sites).every(s => s.status === 'dressed');
+      if (allDressed) {
+        inst.clinicalEffects.push('all_trauma_sites_secured');
+        return finalizeProcedure(state, inst, `${who} secured all trauma wound sites.`);
+      }
+      return { inst, completed: false, feedback: `${who} updated ${site.label} → ${site.status}.` };
     }
     throw Error(`Unknown bleeding_control action: ${action}`);
   }
 
-  // --- 5. Oxygen / Ventilator Setup ---
+  // --- 6. Oxygen / Ventilator Setup ---
   if (inst.type === 'oxygen_ventilator_setup') {
     if (action === 'attach_mask') {
-      controlMedicalDevice(inv, { deviceId: 'oxygen_unit', control: 'attach_mask', value: true, actor: role });
+      controlMedicalDevice(inv, { deviceId: 'oxygen_unit', control: 'attach_mask', value: true, actor: role, envContext });
       inst.steps.maskAttached = true;
       inst.rev++;
       return { inst, completed: false, feedback: `${who} attached fictional oxygen mask.` };
     }
     if (action === 'set_flow') {
       const lpm = Number(payload.flowLpm || 6);
-      controlMedicalDevice(inv, { deviceId: 'oxygen_unit', control: 'flow', value: lpm, actor: role });
+      controlMedicalDevice(inv, { deviceId: 'oxygen_unit', control: 'flow', value: lpm, actor: role, envContext });
       inst.steps.flowLpm = lpm;
       inst.steps.confirmed = lpm > 0;
       inst.equipmentUsed.push('oxygen_unit');
       if (p) {
-        p.physiology.oxygenation = Math.min(99, p.physiology.oxygenation + 2);
-        recordFinding(p, 'oxygen_delivery', 'Oxygen Delivery (Fictional)', `Oxygen mask running at ${lpm} L/min`, who);
+        recordFinding(p, 'oxygen_delivery', 'Oxygen Delivery (Fictional)', `Oxygen mask set to ${lpm} L/min`, who);
+        recordLedger(state, 'documented', { id: 'oxygen_delivery', source: 'oxygen_ventilator_setup', detail: `Oxygen flow ${lpm} L/min`, actor: who, scene: inst.sceneId });
       }
       inst.clinicalEffects.push(`oxygen_flow_${lpm}`);
       return finalizeProcedure(state, inst, `${who} started fictional oxygen flow (${lpm} L/min).`);
@@ -387,18 +607,18 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
     throw Error(`Unknown oxygen_ventilator_setup action: ${action}`);
   }
 
-  // --- 6. Interactive Kartsana Stretcher Movement ---
+  // --- 7. Interactive Kartsana Stretcher Movement ---
   if (inst.type === 'patient_movement') {
     if (action === 'deploy') {
-      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'deploy', value: true, actor: role });
+      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'deploy', value: true, actor: role, envContext });
       inst.steps.deployed = true;
       inst.rev++;
       return { inst, completed: false, feedback: `${who} deployed Kartsana stretcher.` };
     }
     if (action === 'rails_belts') {
       if (!inst.steps.deployed) throw Error('Deploy stretcher first');
-      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'rails', value: true, actor: role });
-      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'belts', value: true, actor: role });
+      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'rails', value: true, actor: role, envContext });
+      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'belts', value: true, actor: role, envContext });
       inst.steps.railsUp = true;
       inst.steps.beltsLatched = true;
       inst.rev++;
@@ -407,17 +627,21 @@ export function stepProcedure(state, { instanceId, role, action, payload = {} })
     if (action === 'dock') {
       if (!inst.steps.partnerLifted) throw Error('Coordinate lift with partner before docking');
       if (!inst.steps.railsUp || !inst.steps.beltsLatched) throw Error('Raise rails and latch belts before docking');
-      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'dock', value: true, actor: role });
+      controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'dock', value: true, actor: role, envContext });
       inst.steps.docked = true;
       inst.equipmentUsed.push('kartsana_stretcher');
-      if (p && !p.completed.includes('movement_plan')) p.completed.push('movement_plan');
+      if (p) {
+        p.patientLocation = 'in_ambulance';
+        if (!p.completed.includes('movement_plan')) p.completed.push('movement_plan');
+        recordLedger(state, 'documented', { id: 'patient_movement', source: 'patient_movement', detail: 'Cooperative stretcher transfer, securement & ambulance docking complete', actor: who, scene: inst.sceneId });
+      }
       inst.clinicalEffects.push('stretcher_docked');
       return finalizeProcedure(state, inst, `${who} docked and secured Kartsana stretcher in F-RK 9202.`);
     }
     throw Error(`Unknown patient_movement action: ${action}`);
   }
 
-  // --- 7. Granular Decontamination & Cleanup ---
+  // --- 8. Granular Decontamination & Cleanup ---
   if (inst.type === 'decon_cleanup') {
     if (action === 'cleanup_step') {
       const res = performGranularCleanupStep(inv, { stepId: payload.stepId, role, clockSeconds: state.clockSeconds });
@@ -453,9 +677,12 @@ function finalizeProcedure(state, inst, feedback) {
   return { inst, completed: true, feedback };
 }
 
-export function interruptProcedure(state, { instanceId, reason = 'interrupted' }) {
+export function interruptProcedure(state, { instanceId, role, emergency = false, reason = 'interrupted' }) {
   const inst = state.procedures.active[instanceId];
   if (!inst || inst.status !== 'in_progress') throw Error('No in-progress procedure to interrupt');
+  if (!emergency && role && inst.owner !== role && inst.type !== 'decon_cleanup') {
+    throw Error(`Only ${roleLabel(inst.owner)} can pause this procedure (or use emergency interrupt)`);
+  }
   inst.status = 'interrupted';
   inst.interruptedReason = reason;
   inst.rev++;

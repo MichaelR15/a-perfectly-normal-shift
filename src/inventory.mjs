@@ -1,4 +1,4 @@
-// V0.7a Persistent Equipment Inventory, Interactive PAX Bags, Device Controls & Granular Contamination
+// V0.7 Persistent Equipment Inventory, Accessibility Rules, Interactive PAX Bags, Device Simulation & Granular Contamination
 
 export const CONTAMINATION_SURFACES = [
   'michael_ppe',
@@ -146,7 +146,6 @@ export function createInventoryState() {
       }
     },
 
-    // Authoritative granular contamination map (each surface is independent!)
     contamination: {
       michael_ppe: false,
       liv_ppe: false,
@@ -159,32 +158,40 @@ export function createInventoryState() {
     },
 
     cleanupLog: [],
-    consumedLedger: {}, // refId -> { item, qty, actor, at } for strict idempotency
+    consumedLedger: {},
     vehicleReadinessConfirmed: false
   };
 }
 
-export function getTotalBagItemCount(inv, itemKey) {
-  let total = 0;
-  for (const bag of Object.values(inv.bags)) {
-    for (const comp of Object.values(bag.compartments)) {
-      if (typeof comp.items[itemKey] === 'number') total += comp.items[itemKey];
-    }
+// Item 5: Authoritative equipment accessibility based on environment!
+// When crew is away from the ambulance (residential flat / courtyard), items still on ambulance_rack/ambulance_dock are NOT accessible until retrieved!
+export function isLocationAccessible(itemLocation, envContext = {}) {
+  if (!envContext || envContext.inVehicle || envContext.atStation || envContext.allowAmbulanceAccess) {
+    return true;
   }
-  return total;
+  return itemLocation === 'carried' || itemLocation === 'patient_side';
 }
 
-export function findBagItem(inv, itemKey, preferredBags = ['pax_circulation', 'pax_airway', 'vehicle_locker']) {
+export function getAccessibleBags(inv, envContext = {}) {
+  return Object.values(inv.bags).filter(bag => isLocationAccessible(bag.location, envContext));
+}
+
+export function findBagItem(inv, itemKey, preferredBags = ['pax_circulation', 'pax_airway', 'vehicle_locker'], envContext = {}) {
+  let foundInaccessible = false;
   for (const bagId of preferredBags) {
     const bag = inv.bags[bagId];
     if (!bag) continue;
+    const accessible = isLocationAccessible(bag.location, envContext);
     for (const [compId, comp] of Object.entries(bag.compartments)) {
       if ((comp.items[itemKey] ?? 0) > 0) {
-        return { bagId, compId, count: comp.items[itemKey] };
+        if (accessible) {
+          return { bagId, compId, count: comp.items[itemKey], accessible: true };
+        }
+        foundInaccessible = true;
       }
     }
   }
-  return null;
+  return foundInaccessible ? { accessible: false, inAmbulanceOnly: true } : null;
 }
 
 export function moveEquipmentLocation(inv, equipmentId, targetLocation, actor) {
@@ -202,10 +209,16 @@ export function moveEquipmentLocation(inv, equipmentId, targetLocation, actor) {
   throw Error(`Unknown equipment: ${equipmentId}`);
 }
 
-export function transferBagItem(inv, { fromBag, fromComp, toBag, toComp, item, qty = 1, actor }) {
-  const src = inv.bags[fromBag]?.compartments?.[fromComp];
-  const dst = inv.bags[toBag]?.compartments?.[toComp];
-  if (!src || !dst) throw Error('Invalid bag or compartment');
+export function transferBagItem(inv, { fromBag, fromComp, toBag, toComp, item, qty = 1, actor, envContext = {} }) {
+  const srcBagObj = inv.bags[fromBag];
+  const dstBagObj = inv.bags[toBag];
+  if (!srcBagObj || !dstBagObj) throw Error('Invalid bag');
+  if (!isLocationAccessible(srcBagObj.location, envContext) || !isLocationAccessible(dstBagObj.location, envContext)) {
+    throw Error('Cannot transfer supplies from an inaccessible bag left in the ambulance — retrieve equipment first');
+  }
+  const src = srcBagObj.compartments?.[fromComp];
+  const dst = dstBagObj.compartments?.[toComp];
+  if (!src || !dst) throw Error('Invalid compartment');
   const amount = Math.max(1, Math.floor(Number(qty) || 1));
   const avail = src.items[item] ?? 0;
   if (avail < amount) throw Error(`Insufficient ${item} in ${fromBag}`);
@@ -214,12 +227,15 @@ export function transferBagItem(inv, { fromBag, fromComp, toBag, toComp, item, q
   return { fromBag, toBag, item, qty: amount, actor };
 }
 
-export function consumeSupplyIdempotent(inv, { item, qty = 1, actor, refId, preferredBags }) {
+export function consumeSupplyIdempotent(inv, { item, qty = 1, actor, refId, preferredBags, envContext = {} }) {
   if (refId && inv.consumedLedger[refId]) {
     return { duplicate: true, ...inv.consumedLedger[refId] };
   }
   const amount = Math.max(1, Math.floor(Number(qty) || 1));
-  const found = findBagItem(inv, item, preferredBags);
+  const found = findBagItem(inv, item, preferredBags, envContext);
+  if (found && found.inAmbulanceOnly) {
+    throw Error(`${item.replaceAll('_', ' ')} is in the ambulance — retrieve the bag first`);
+  }
   if (!found || found.count < amount) {
     throw Error(`Supply unavailable: ${item}`);
   }
@@ -229,7 +245,7 @@ export function consumeSupplyIdempotent(inv, { item, qty = 1, actor, refId, pref
   return { duplicate: false, ...record };
 }
 
-export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
+export function controlMedicalDevice(inv, { deviceId, control, value, actor, envContext = {} }) {
   const dev = inv.devices[deviceId];
   if (!dev) throw Error(`Unknown device: ${deviceId}`);
 
@@ -239,7 +255,7 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
       if (!dev.power) dev.active = false;
     } else if (control === 'attach_catheter') {
       if (!dev.catheterAttached) {
-        consumeSupplyIdempotent(inv, { item: 'suction_catheters', qty: 1, actor, refId: `accuvac_cath_${Date.now()}` });
+        consumeSupplyIdempotent(inv, { item: 'suction_catheters', qty: 1, actor, refId: `accuvac_cath_${actor}_${dev.canisterPct}`, envContext });
         dev.catheterAttached = true;
       }
     } else if (control === 'vacuum_level') {
@@ -248,7 +264,6 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
     } else if (control === 'suction_active') {
       if (!dev.power || !dev.catheterAttached) throw Error('Power on ACCUVAC and attach suction catheter first');
       dev.active = Boolean(value);
-      if (dev.active) dev.canisterPct = Math.min(100, dev.canisterPct + 12);
     } else {
       throw Error('Unknown ACCUVAC control');
     }
@@ -267,11 +282,9 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
       if (!['standby', 'assisted_sim', 'controlled_sim'].includes(value)) throw Error('Invalid MEDUMAT mode');
       dev.mode = value;
     } else if (control === 'rate') {
-      const r = Math.max(8, Math.min(24, Number(value) || 12));
-      dev.ratePerMin = r;
+      dev.ratePerMin = Math.max(8, Math.min(24, Number(value) || 12));
     } else if (control === 'volume') {
-      const v = Math.max(300, Math.min(700, Number(value) || 480));
-      dev.tidalVolumeMl = v;
+      dev.tidalVolumeMl = Math.max(300, Math.min(700, Number(value) || 480));
     } else if (control === 'connect') {
       if (!dev.power) throw Error('Power on MEDUMAT before connecting');
       dev.connected = Boolean(value);
@@ -284,14 +297,14 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
   if (deviceId === 'oxygen_unit') {
     if (control === 'attach_mask') {
       if (!dev.maskAttached) {
-        consumeSupplyIdempotent(inv, { item: 'oxygen_masks', qty: 1, actor, refId: `o2_mask_${Date.now()}` });
+        consumeSupplyIdempotent(inv, { item: 'oxygen_masks', qty: 1, actor, refId: `o2_mask_${actor}`, envContext });
         dev.maskAttached = true;
       }
     } else if (control === 'flow') {
       const lpm = Math.max(0, Math.min(15, Number(value) || 0));
       if (lpm > 0 && !dev.maskAttached) throw Error('Attach oxygen mask before opening flow');
+      if (lpm > 0 && dev.cylinderPct <= 0) throw Error('Oxygen cylinder depleted');
       dev.flowLpm = lpm;
-      if (lpm > 0) dev.cylinderPct = Math.max(0, Number((dev.cylinderPct - 1.5).toFixed(1)));
     } else {
       throw Error('Unknown oxygen control');
     }
@@ -302,6 +315,7 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
     if (control === 'deploy') {
       dev.state = 'deployed';
       dev.location = 'patient_side';
+      dev.coordinatedBy = [];
     } else if (control === 'load') {
       if (dev.state !== 'deployed' && dev.state !== 'loaded') throw Error('Deploy stretcher before loading patient');
       dev.state = 'loaded';
@@ -312,6 +326,10 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
       dev.beltsLatched = Boolean(value);
       if (dev.railsUp && dev.beltsLatched && dev.state === 'loaded') dev.state = 'secured';
     } else if (control === 'dock') {
+      // Item 8: Direct stretcher control cannot bypass cooperative movement!
+      if (dev.coordinatedBy.length < 2) {
+        throw Error('Cooperative lift by both crew members required before docking stretcher');
+      }
       if (!dev.railsUp || !dev.beltsLatched) throw Error('Raise side rails and latch belts before docking stretcher');
       dev.state = 'docked';
       dev.location = 'ambulance_dock';
@@ -325,6 +343,7 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
     if (control === 'deploy') {
       dev.state = 'deployed';
       dev.location = 'patient_side';
+      dev.coordinatedBy = [];
     } else if (control === 'coordinate') {
       if (!dev.coordinatedBy.includes(actor)) dev.coordinatedBy.push(actor);
       dev.state = 'in_use';
@@ -340,6 +359,36 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor }) {
   throw Error(`Device ${deviceId} has no direct controls here`);
 }
 
+// Item 11: Ongoing time-based device supply consumption & bounded physiological support (no toggle-spam!)
+export function stepDeviceSimulation(inv, patient, dt) {
+  if (!inv?.devices || dt <= 0) return;
+  const oxy = inv.devices.oxygen_unit;
+  if (oxy && oxy.maskAttached && oxy.flowLpm > 0 && oxy.cylinderPct > 0) {
+    const drain = (oxy.flowLpm / 15) * 0.28 * dt;
+    oxy.cylinderPct = Math.max(0, Number((oxy.cylinderPct - drain).toFixed(2)));
+    if (oxy.cylinderPct <= 0) {
+      oxy.flowLpm = 0;
+    } else if (patient && patient.physiology) {
+      // Bounded gradual oxygenation support during active flow (prevents toggle-spam!)
+      patient.physiology.oxygenation = Math.min(99, patient.physiology.oxygenation + 0.12 * dt);
+    }
+  }
+  const med = inv.devices.medumat;
+  if (med && med.power && med.connected && med.mode !== 'standby') {
+    if (oxy && oxy.cylinderPct > 0) {
+      oxy.cylinderPct = Math.max(0, Number((oxy.cylinderPct - 0.18 * dt).toFixed(2)));
+    }
+    if (patient && patient.physiology) {
+      patient.physiology.oxygenation = Math.min(99, patient.physiology.oxygenation + 0.15 * dt);
+    }
+  }
+  const acc = inv.devices.accuvac;
+  if (acc && acc.power && acc.active) {
+    acc.canisterPct = Math.min(100, Number((acc.canisterPct + 0.8 * dt).toFixed(1)));
+    if (acc.canisterPct >= 100) acc.active = false;
+  }
+}
+
 export function performGranularCleanupStep(inv, { stepId, role, clockSeconds = 0 }) {
   const spec = CLEANUP_PROCEDURES[stepId];
   if (!spec) throw Error(`Unknown cleanup step: ${stepId}`);
@@ -349,8 +398,9 @@ export function performGranularCleanupStep(inv, { stepId, role, clockSeconds = 0
       item: spec.consumes.item,
       qty: spec.consumes.qty,
       actor: role,
-      refId: `cleanup_${stepId}_${role}_${Math.floor(clockSeconds)}`,
-      preferredBags: ['vehicle_locker', 'pax_circulation']
+      refId: `cleanup_${stepId}_${role}_${inv.cleanupLog.length}`,
+      preferredBags: ['vehicle_locker', 'pax_circulation'],
+      envContext: { atStation: true }
     });
   }
 
@@ -369,14 +419,12 @@ export function performGranularCleanupStep(inv, { stepId, role, clockSeconds = 0
       cleared.push(k);
     }
   } else if (spec.restocksPpe) {
-    // Replaces personal PPE from locker without clearing surface contamination!
     const locker = inv.bags.vehicle_locker.compartments.consumables.items;
     if ((locker.nitrile_gloves ?? 0) >= 2) {
       locker.nitrile_gloves -= 2;
       inv.bags.pax_circulation.compartments.diagnostics.items.nitrile_gloves += 2;
     }
   } else if (spec.restocksBags) {
-    // Restocks consumables ONLY — NEVER clears surface contamination!
     const locker = inv.bags.vehicle_locker.compartments.consumables.items;
     const circH = inv.bags.pax_circulation.compartments.haemorrhage.items;
     const circT = inv.bags.pax_circulation.compartments.treatment_fictional.items;

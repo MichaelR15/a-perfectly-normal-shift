@@ -113,7 +113,15 @@ export function createPatientState(seed, kind, overrideId = null, startSensorsCo
       symptomLoad: v.course === 'stable' ? 12 : v.course === 'recurring' ? 28 : 34,
       variability: phys.variability ?? 1.6,
       motionArtefact: 0,
-      adverseHrOffset: 0
+      adverseHrOffset: 0,
+      // V0.7b case-specific interacting fictional variables
+      responsiveness: kind === 'trauma' ? (v.stability < 45 ? 'voice' : 'alert') : 'alert',
+      painLevel: kind === 'trauma' ? 78 : kind === 'fall' ? 54 : 18,
+      anxietyLevel: kind === 'trauma' ? 72 : kind === 'fall' ? 48 : 34,
+      cooperation: kind === 'trauma' ? 68 : 84,
+      bloodLossLoad: kind === 'trauma' ? (v.id === 'trauma_a' ? 28 : 44) : 0,
+      orthostaticSensitivity: kind === 'evening' ? (v.course === 'stable' ? 18 : 58) : kind === 'fall' ? 32 : 12,
+      patientLocation: kind === 'trauma' ? 'courtyard_ground' : kind === 'fall' ? 'hallway_floor' : 'apartment_chair'
     },
 
     // Corpuls-inspired equipment & sensor state
@@ -359,6 +367,15 @@ export function stepClinicalPhysiology(p, dt, onNibpComplete = null) {
     6,
     100
   );
+
+  // V0.7b case-specific dynamic responsiveness & trauma bloodLossLoad
+  if (p.kind === 'trauma' && p.drift > 0.15) {
+    ph.bloodLossLoad = clamp((ph.bloodLossLoad || 0) + dt * p.drift * 0.45, 0, 100);
+  }
+  if (p.stability < 28) ph.responsiveness = 'pain';
+  else if (p.stability < 46) ph.responsiveness = 'voice';
+  else ph.responsiveness = 'alert';
+  ph.anxietyLevel = Math.round(clamp((ph.anxietyLevel ?? 34) + (p.stability < 55 ? dt * 0.15 : -dt * 0.08), 8, 95));
 
   // Step active NIBP oscillometric cuff cycle if inflating/deflating
   const eq = p.equipment;

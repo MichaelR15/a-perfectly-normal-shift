@@ -33,9 +33,12 @@ import {
   CONTAMINATION_SURFACES,
   CLEANUP_PROCEDURES,
   createInventoryState,
+  isLocationAccessible,
+  getAccessibleBags,
   moveEquipmentLocation,
   transferBagItem,
   controlMedicalDevice,
+  stepDeviceSimulation,
   performGranularCleanupStep,
   getContaminatedSurfaces,
   setTraumaContamination
@@ -47,7 +50,8 @@ import {
   stepProcedure,
   interruptProcedure,
   resumeProcedure,
-  cancelProcedure
+  cancelProcedure,
+  archiveObsoleteProcedures
 } from './procedures.mjs';
 import {
   FMS_STATUS_LABELS,
@@ -221,16 +225,59 @@ function orderLegacyChoices(s, x, r) {
   );
 }
 
-export function create(seed = Number.parseInt(randomBytes(4).toString('hex'), 16), now = Date.now(), mode = 'full') {
-  const normalizedMode = mode === 'pilot' ? 'pilot' : mode === 'opening' ? 'opening' : 'full';
+const VEHICLE_SCENES = new Set([
+  '03.01', '03.08', '03.09',
+  '06.01', '06.02', '06.12', '06.13', '06.14',
+  '08.01', '08.05', '08.06', '08.07', '08.08', '08.09'
+]);
+
+export function buildEnvContext(x, convSpec) {
+  if (!x) return { inVehicle: false, atStation: true, sceneId: null };
+  const inVehicle = Boolean(convSpec?.location?.inVehicle || VEHICLE_SCENES.has(x.id));
+  const atStation = ['01', '02', '09', '10'].includes(x.chapter) || ['04.01', '04.02', '07.01'].includes(x.id);
+  return { inVehicle, atStation, sceneId: x.id };
+}
+
+export function create(
+  seed = Number.parseInt(randomBytes(4).toString('hex'), 16),
+  now = Date.now(),
+  mode = 'full',
+  opts = {}
+) {
+  const validModes = ['full', 'pilot', 'opening', 'practice_chapter', 'practice_incident'];
+  const normalizedMode = validModes.includes(mode) ? mode : 'full';
+  let startIndex = 0;
+  let practiceChapter = null;
+  if (normalizedMode === 'pilot') {
+    startIndex = scenes.findIndex(x => x.id === '08.01');
+  } else if (normalizedMode === 'practice_chapter') {
+    const ch = String(opts.chapter || '02').padStart(2, '0');
+    const idx = scenes.findIndex(x => x.chapter === ch);
+    startIndex = idx >= 0 ? idx : 0;
+    practiceChapter = ch;
+  } else if (normalizedMode === 'practice_incident') {
+    const incMap = { fall: '03.01', trauma: '06.01', evening: '08.01' };
+    const targetId = incMap[opts.incident] || '03.01';
+    const idx = scenes.findIndex(x => x.id === targetId);
+    startIndex = idx >= 0 ? idx : 0;
+    practiceChapter = scenes[startIndex]?.chapter || '03';
+  }
+
+  const caseOverride = opts.caseVariants && typeof opts.caseVariants === 'object' ? { ...opts.caseVariants } : {};
+  const isPractice = normalizedMode === 'practice_chapter' || normalizedMode === 'practice_incident';
+
   const s = {
     version: 5,
+    engineVersion: '0.7.0',
     mode: normalizedMode,
+    isPractice,
+    practiceChapter,
+    caseOverride,
     id: randomBytes(5).toString('hex'),
     seed,
     invite: randToken(),
     tokens: { michael: randToken(), liv: null },
-    index: normalizedMode === 'pilot' ? scenes.findIndex(x => x.id === '08.01') : 0,
+    index: startIndex,
     rev: 0,
     actionRev: 1,
     presence: { michael: now, liv: 0 },
@@ -458,6 +505,7 @@ function enter(s, now) {
   s.shiftState.incidentPhase = convSpec?.phase || x.phase || null;
   const caseStartKind = convSpec?.caseStart || x.caseStart;
   if (caseStartKind) {
+    archiveObsoleteProcedures(s);
     const startConnected =
       convSpec?.startSensorsConnected !== undefined
         ? convSpec.startSensorsConnected
@@ -470,6 +518,8 @@ function enter(s, now) {
     );
     s.shiftState.selectedVariants[caseStartKind] = s.patient.variant;
     log(s, `Patient contact started (${s.patient.name}).`);
+  } else if (['04', '05', '07', '09', '10'].includes(x.chapter)) {
+    archiveObsoleteProcedures(s);
   }
 
   if (s.patient && (convSpec?.mountAmbulanceSensors || x.mountAmbulanceSensors)) {
@@ -763,7 +813,8 @@ function completeTask(s, r, task) {
 
 function stepSlice(s, dt) {
   s.clockSeconds += dt;
-  if (s.mdt) stepMdtTimers(s.mdt, dt);
+  if (s.mdt) stepMdtTimers(s.mdt, dt, s.shiftState, s.clockSeconds);
+  if (s.inventory) stepDeviceSimulation(s.inventory, s.patient, dt);
   const x = scenes[s.index];
   const convSpec = getConvSpec(x);
 
@@ -791,6 +842,17 @@ function stepSlice(s, dt) {
     stepClinicalPhysiology(p, dt, (obs, actor, source) => {
       if (!p.completed.includes('measure')) p.completed.push('measure');
       if (!p.completed.includes('nibp_measure')) p.completed.push('nibp_measure');
+      if (!s.findingsLedger) s.findingsLedger = { observed: [], documented: [], communicated: [] };
+      const nibpEntry = {
+        key: 'nibp_obs',
+        source,
+        actor,
+        value: `BP ${obs.bp[0]}/${obs.bp[1]} mmHg (MAP ${obs.map}), HR ${obs.hr}, SpO₂ ${obs.spo2}%`,
+        at: Math.floor(p.age),
+        patientId: p.variant
+      };
+      s.findingsLedger.observed.push(nibpEntry);
+      s.findingsLedger.documented.push(nibpEntry);
       setFeedback(
         s,
         actor,
@@ -954,6 +1016,7 @@ export function tick(s, now = Date.now()) {
 function finishCase(s) {
   const p = s.patient;
   if (!p) return;
+  archiveObsoleteProcedures(s);
   const outcome =
     p.stability <= 0 || (p.base.unsurvivable && p.stability < 25)
       ? 'critical loss (fictional)'
@@ -963,10 +1026,21 @@ function finishCase(s) {
           ? 'ongoing concern'
           : 'handover';
 
+  const ledger = s.findingsLedger || { observed: [], documented: [], communicated: [] };
+  const procs = s.procedures?.history || [];
   const hasBp = p.observationLog.length > 0;
-  const hasHistory = p.enquiriesAsked.includes('onset') || p.completed.includes('history');
-  const hasMeds = p.enquiriesAsked.includes('meds_allergies') || p.completed.includes('history');
-  const hasAssessment = p.enquiriesAsked.includes('perfusion') || p.completed.includes('assessment');
+  const hasHistory =
+    p.enquiriesAsked.includes('onset') ||
+    p.completed.includes('history') ||
+    ledger.observed.some(f => f.key === 'onset' || f.key === 'history');
+  const hasMeds =
+    p.enquiriesAsked.includes('meds_allergies') ||
+    p.completed.includes('history') ||
+    ledger.observed.some(f => f.key === 'meds_allergies');
+  const hasAssessment =
+    p.enquiriesAsked.includes('perfusion') ||
+    p.completed.includes('assessment') ||
+    procs.some(pr => (pr.type === 'physical_assessment' || pr.type === 'bleeding_control') && pr.status === 'completed' && pr.patientId === p.variant);
 
   const omissions = [];
   if (!hasHistory) omissions.push('history');
@@ -986,7 +1060,7 @@ function finishCase(s) {
     missedPriorities.push('escalation_not_pre_alerted');
   }
 
-  const handoverSummary = p.kind === 'evening' ? evaluateHandoverSummary(s) : null;
+  const handoverSummary = evaluateHandoverSummary(s);
   const intervals = [];
   for (let i = 1; i < p.observationLog.length; i++) {
     intervals.push(p.observationLog[i].at - p.observationLog[i - 1].at);
@@ -1074,7 +1148,10 @@ function finishCase(s) {
 function advanceScene(s, now) {
   const x = scenes[s.index];
   if (x?.caseEnd) finishCase(s);
-  if ((s.mode === 'pilot' && x?.id === '08.10') || (s.mode === 'opening' && x?.id === '01.02')) {
+  const nextScene = scenes[s.index + 1];
+  const endsPractice =
+    s.isPractice && s.practiceChapter && (!nextScene || nextScene.chapter !== s.practiceChapter);
+  if ((s.mode === 'pilot' && x?.id === '08.10') || (s.mode === 'opening' && x?.id === '01.02') || endsPractice) {
     s.finished = true;
     s.actionRev++;
     s.rev++;
@@ -1518,7 +1595,7 @@ export function act(s, role, input, now = Date.now()) {
     return;
   }
 
-  // V0.7a Reusable Interactive Medical Procedure Engine (independent of conversational turn!)
+  // V0.7a–V0.7b Reusable Interactive Medical Procedure Engine (independent of conversational turn!)
   if (input.type === 'procedure') {
     if (convSpec?.location?.driverRole === role) {
       throw Error('Driver must keep hands and eyes on the road');
@@ -1527,28 +1604,36 @@ export function act(s, role, input, now = Date.now()) {
     if (!s.inventory) s.inventory = createInventoryState();
     if (s.conv) s.conv.idleSeconds = 0;
 
+    const envContext = buildEnvContext(x, convSpec);
     const op = input.op;
     let feedbackText = '';
     if (op === 'start') {
-      const inst = startProcedure(s, { type: input.procedureType, role, sceneId: x.id });
+      const inst = startProcedure(s, { type: input.procedureType, role, sceneId: x.id, envContext });
       feedbackText = `${roleLabel(role)} started ${inst.label}.`;
     } else if (op === 'step' || op === 'verify') {
       const res = stepProcedure(s, {
         instanceId: input.instanceId,
         role,
         action: op === 'verify' ? 'verify' : input.action,
-        payload: input.payload || {}
+        payload: input.payload || {},
+        expectedRev: input.expectedRev,
+        envContext
       });
       syncShiftContaminationFromInventory(s);
       feedbackText = res.feedback;
     } else if (op === 'interrupt') {
-      const inst = interruptProcedure(s, { instanceId: input.instanceId, reason: input.reason || 'paused' });
+      const inst = interruptProcedure(s, {
+        instanceId: input.instanceId,
+        role,
+        reason: input.reason || 'paused',
+        emergency: Boolean(input.emergency)
+      });
       feedbackText = `${roleLabel(role)} paused ${inst.label} (progress preserved).`;
     } else if (op === 'resume') {
       const inst = resumeProcedure(s, { instanceId: input.instanceId, role });
       feedbackText = `${roleLabel(role)} resumed ${inst.label}.`;
     } else if (op === 'cancel') {
-      const inst = cancelProcedure(s, { instanceId: input.instanceId, role });
+      const inst = cancelProcedure(s, { instanceId: input.instanceId, role, emergency: Boolean(input.emergency) });
       feedbackText = `${roleLabel(role)} abandoned ${inst.label}.`;
     } else {
       throw Error(`Unknown procedure op: ${op}`);
@@ -1561,7 +1646,7 @@ export function act(s, role, input, now = Date.now()) {
     return;
   }
 
-  // V0.7a Persistent Equipment Inventory, PAX Bags, Device Controls & Independent Granular Cleanup
+  // V0.7a–V0.7b Persistent Equipment Inventory, PAX Bags, Device Controls & Independent Granular Cleanup
   if (input.type === 'inventory') {
     if (convSpec?.location?.driverRole === role) {
       throw Error('Driver must keep hands and eyes on the road');
@@ -1569,20 +1654,26 @@ export function act(s, role, input, now = Date.now()) {
     if (!s.inventory) s.inventory = createInventoryState();
     if (s.conv) s.conv.idleSeconds = 0;
 
+    const envContext = buildEnvContext(x, convSpec);
     const op = input.op;
     let feedbackText = '';
     if (op === 'move_equipment') {
       const r = moveEquipmentLocation(s.inventory, input.equipmentId, input.targetLocation, role);
       feedbackText = `${roleLabel(role)} moved ${r.id} to ${r.location}.`;
+    } else if (op === 'retrieve_bag') {
+      const targetId = input.equipmentId || 'pax_circulation';
+      const r = moveEquipmentLocation(s.inventory, targetId, 'patient_side', role);
+      feedbackText = `${roleLabel(role)} retrieved ${r.id} from ambulance to patient side.`;
     } else if (op === 'transfer_item') {
-      const r = transferBagItem(s.inventory, { ...input, actor: role });
+      const r = transferBagItem(s.inventory, { ...input, actor: role, envContext });
       feedbackText = `${roleLabel(role)} moved ${r.qty}x ${r.item} from ${r.fromBag} to ${r.toBag}.`;
     } else if (op === 'control_device') {
       const dev = controlMedicalDevice(s.inventory, {
         deviceId: input.deviceId,
         control: input.control,
         value: input.value,
-        actor: role
+        actor: role,
+        envContext
       });
       feedbackText = `${roleLabel(role)} adjusted ${dev.label} (${input.control}).`;
     } else if (op === 'cleanup_step') {
@@ -1604,13 +1695,17 @@ export function act(s, role, input, now = Date.now()) {
     return;
   }
 
-  // V0.7a MDT & Radio Interactions + Partner Finding Sharing
+  // V0.7a–V0.7b MDT & Radio Interactions + Partner Finding Sharing (context-enforced)
   if (input.type === 'mdt_radio') {
     if (convSpec?.location?.driverRole === role) {
       throw Error('Driver must keep hands and eyes on the road; passenger operates MDT');
     }
     if (!s.mdt) s.mdt = createMdtState();
     if (s.conv) s.conv.idleSeconds = 0;
+
+    if (input.op === 'pre_alert_hospital' && !s.patient && !s.mdt.incidentId) {
+      throw Error('Hospital pre-alert requires an active patient incident');
+    }
 
     if (input.op === 'share_finding') {
       if (!s.findingsLedger) s.findingsLedger = { observed: [], documented: [], communicated: [] };
@@ -1625,6 +1720,9 @@ export function act(s, role, input, now = Date.now()) {
         actor: roleLabel(role),
         clockSeconds: s.clockSeconds
       });
+      if (input.op === 'pre_alert_hospital' && s.patient) {
+        s.patient.escalated = true;
+      }
       setFeedback(s, roleLabel(role), 'mdt_radio', res.text);
       log(s, res.text);
     }
@@ -2016,6 +2114,10 @@ export function view(s, r, now = Date.now()) {
     finished: s.finished,
     nextReplayId: s.finished && s.nextReplay ? s.nextReplay.id : null,
     appearance: s.appearance,
+    engineVersion: s.engineVersion ?? '0.7.0',
+    isPractice: Boolean(s.isPractice),
+    envContext: buildEnvContext(x, convSpec),
+    accessibleBags: getAccessibleBags(s.inventory ?? createInventoryState(), buildEnvContext(x, convSpec)),
     shiftState: s.shiftState ?? createShiftState(),
     inventory: s.inventory ?? createInventoryState(),
     procedures: {

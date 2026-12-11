@@ -19,6 +19,8 @@ function openPilotAt0803(seed = 7001) {
     act(s, mv.turn, { type: 'reply', scene: av.scene.id, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
     t += 200;
   }
+  // Bring PAX circulation bag from ambulance to patient side in 08.03 residential flat
+  act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
   return { s, t };
 }
 
@@ -167,6 +169,8 @@ test('V0.7a-4. Persistent inventory, PAX bag transfers, device controls (ACCUVAC
 
   // MDT radio actions work independently even when it is Michael's conversation turn!
   assert.equal(view(s, 'liv', t).turn, 'michael');
-  act(s, 'liv', { type: 'mdt_radio', scene: '01.01', op: 'pre_alert_hospital', detail: 'Uniklinik Schockraum 1' }, t);
-  assert.equal(view(s, 'liv', t).mdt.resources.schockraum.status, 'assigned');
+  // V0.7b: Hospital pre-alert requires an active patient incident (rejected on station standby 01.01)
+  assert.throws(() => act(s, 'liv', { type: 'mdt_radio', scene: '01.01', op: 'pre_alert_hospital', detail: 'Uniklinik Schockraum 1' }, t));
+  act(s, 'liv', { type: 'mdt_radio', scene: '01.01', op: 'request_nef_eta' }, t);
+  assert(view(s, 'liv', t).mdt.radioLog.length >= 1);
 });

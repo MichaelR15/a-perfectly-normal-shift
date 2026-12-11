@@ -606,17 +606,29 @@ export function interruptActiveConversation(state, convSpec, reason, spokenInter
   conv.nodeRev++;
 }
 
-// V0.5 Section 12 — 8-Outcome State-Dependent Handover Evaluator
+// V0.5–V0.7b — Unified 8-Outcome Evidence-Based Handover Evaluator (all 3 incidents)
 export function evaluateHandoverSummary(state) {
   const p = state.patient;
   const mem = state.convMemory;
   const claims = mem.handoverClaims || [];
+  const ledger = state.findingsLedger || { observed: [], documented: [], communicated: [] };
+  const procs = Array.isArray(state.procedures) ? state.procedures : state.procedures?.history || [];
   if (!p) return null;
 
   const obsCount = p.observationLog.length;
-  const hasHistory = p.enquiriesAsked.includes('onset') || p.completed.includes('history');
-  const hasMeds = p.enquiriesAsked.includes('meds_allergies') || p.completed.includes('history');
-  const hasExam = p.enquiriesAsked.includes('perfusion') || p.completed.includes('assessment');
+  const hasHistory =
+    p.enquiriesAsked.includes('onset') ||
+    p.completed.includes('history') ||
+    ledger.observed.some(f => f.key === 'onset' || f.key === 'history');
+  const hasMeds =
+    p.enquiriesAsked.includes('meds_allergies') ||
+    p.completed.includes('history') ||
+    ledger.observed.some(f => f.key === 'meds_allergies');
+  const hasExam =
+    p.enquiriesAsked.includes('perfusion') ||
+    p.completed.includes('assessment') ||
+    procs.some(pr => (pr.type === 'physical_assessment' || pr.type === 'bleeding_control') && pr.status === 'completed' && pr.patientId === p.variant) ||
+    ledger.observed.some(f => f.key?.startsWith('assessment:') || f.key?.startsWith('bleeding_control'));
 
   const unverifiedCount = claims.filter(c => c.quality === 'unverified_claim').length;
   const conflictCount = claims.filter(
@@ -634,9 +646,16 @@ export function evaluateHandoverSummary(state) {
   const bluffedCount = unverifiedCount + conflictCount;
   const honestGapCount = uncertaintyCount + honestIncompleteCount;
 
+  // Strictly separate patient physiological severity from handover quality:
+  // A critically unstable patient with accurate, detailed, honest, escalated care can still earn excellent_detailed.
+  const patientSeverity = p.stability < 38 ? 'critical' : p.stability < 64 ? 'moderate' : 'stable';
+  const avoidableClinicalFailure = Boolean(
+    p.delay || p.adverseEvents.length > 0 || (p.base.escalationNeeded && !p.escalated)
+  );
+
   let classification = 'concise_sufficient';
   if (
-    (p.stability < 48 && (p.delay || p.adverseEvents.length > 0 || (p.base.escalationNeeded && !p.escalated))) ||
+    (p.stability < 48 && avoidableClinicalFailure) ||
     (rushedInappropriate && partnerRecoveryCount === 0 && p.stability < 58)
   ) {
     classification = 'professional_concern';
@@ -660,6 +679,10 @@ export function evaluateHandoverSummary(state) {
 
   return {
     classification,
+    incidentKind: p.kind,
+    patientVariant: p.variant,
+    patientSeverity,
+    avoidableClinicalFailure,
     leadSpeaker: mem.handoverPlan?.leadSpeaker || 'liv',
     plannedStyle: mem.handoverPlan?.style || 'standard',
     accurateCount,
@@ -671,6 +694,11 @@ export function evaluateHandoverSummary(state) {
     obsCount,
     hasHistory,
     hasMeds,
-    hasExam
+    hasExam,
+    ledgerCounts: {
+      observed: ledger.observed?.length ?? 0,
+      documented: ledger.documented?.length ?? 0,
+      communicated: ledger.communicated?.length ?? 0
+    }
   };
 }

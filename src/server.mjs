@@ -141,13 +141,18 @@ const server = http.createServer(async (req, res) => {
       if (u.pathname === '/api/create' && req.method === 'POST') {
         const b = await body(req);
         const now = Date.now();
-        const s = create(undefined, now, b.mode);
+        const caseVariants = { ...(b.caseVariants || {}) };
         if (b.caseVariant && ['evening_a', 'evening_b', 'evening_c'].includes(b.caseVariant)) {
-          s.caseOverride = { evening: b.caseVariant };
+          caseVariants.evening = b.caseVariant;
         }
+        const s = create(undefined, now, b.mode, {
+          chapter: b.chapter,
+          incident: b.incident,
+          caseVariants
+        });
         sessions[s.id] = s;
-        markDirty();
-        return send(res, 200, { id: s.id, token: s.tokens.michael, invite: s.invite });
+        if (!s.isPractice) markDirty();
+        return send(res, 200, { id: s.id, token: s.tokens.michael, invite: s.invite, mode: s.mode, isPractice: s.isPractice });
       }
 
       const s = sessions[u.searchParams.get('id')];

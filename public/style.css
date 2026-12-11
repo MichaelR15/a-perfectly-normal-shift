@@ -1913,3 +1913,27 @@ body.reduced-motion *::after {
 .v07a-list { margin: 4px 0; padding-left: 16px; font-size: 12px; color: #d6e4f0; }
 .v07a-comp { margin-top: 6px; }
 .v07a-comp-title { font-size: 11.5px; color: #9ec2e0; margin-bottom: 4px; }
+
+/* V0.7b Interactive SVG Schematics, Sensor Tray, Configurable Med Prep & Visual Decon Grid */
+.v07a-schematic-wrap { display: grid; gap: 8px; margin-top: 6px; }
+.v07a-sensor-tray { background: rgba(11, 19, 34, 0.72); border: 1px solid rgba(145, 182, 214, 0.2); border-radius: 6px; padding: 7px 8px; }
+.v07a-lead-chip { display: inline-flex; align-items: center; gap: 5px; background: rgba(30, 44, 62, 0.92); color: #eef5fb; border: 1px solid rgba(145, 182, 214, 0.35); border-radius: 999px; padding: 4px 9px; font-size: 11.5px; cursor: grab; }
+.v07a-lead-chip.sel { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+.v07a-lead-chip.placed { opacity: 0.72; border-color: #22c55e; }
+.v07a-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.v07a-svg { width: 100%; max-width: 310px; height: auto; display: block; margin: 4px auto; user-select: none; }
+.v07a-svg-zone { cursor: pointer; transition: opacity 0.15s ease; }
+.v07a-svg-zone:hover { opacity: 0.88; }
+.v07a-svg-zone:focus { outline: 2px solid #38bdf8; }
+.v07a-hint { display: block; margin-top: 4px; color: #fbbf24; font-size: 11px; }
+.v07a-med-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin: 6px 0; }
+.v07a-med-grid label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #b7cce0; }
+.v07a-select { background: #101b29; color: #f1f5f9; border: 1px solid rgba(145, 182, 214, 0.35); border-radius: 4px; padding: 5px 6px; font-size: 12px; }
+.v07a-syringe-bar { position: relative; height: 22px; background: #0b1322; border: 1px solid rgba(145, 182, 214, 0.35); border-radius: 5px; overflow: hidden; margin: 6px 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #f8fafc; }
+.v07a-syringe-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(56, 189, 248, 0.45), rgba(34, 197, 94, 0.55)); transition: width 0.25s ease; }
+.v07a-syringe-bar span { position: relative; z-index: 1; font-weight: 600; }
+.v07a-decon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 6px; }
+.v07a-decon-tile { display: flex; justify-content: space-between; align-items: center; padding: 6px 8px; border-radius: 5px; font-size: 11.5px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); }
+.v07a-decon-tile.dirty { border-color: rgba(235, 95, 95, 0.72); background: rgba(127, 29, 29, 0.28); color: #fecaca; }
+.v07a-decon-tile.clean { border-color: rgba(88, 200, 145, 0.52); background: rgba(20, 83, 45, 0.24); color: #bbf7d0; }
+
