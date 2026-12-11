@@ -52,7 +52,16 @@ const signatures = new Map();
 // V0.5 staged dialogue reveal queue (tracked by history index so SSE re-renders never replay)
 const reveal = { convId: undefined, shown: 0, timer: null, initialised: false };
 let monitorTab = 'monitor';
-const audioWatch = { sceneId: null, pending: false, partnerPending: false, nibp: false, alarmLevel: '', interventions: -1 };
+const audioWatch = {
+  sceneId: null,
+  pending: false,
+  partnerPending: false,
+  nibp: false,
+  alarmLevel: '',
+  interventions: -1,
+  interventionsInitialised: false,
+  seenInterventions: new Set()
+};
 
 function prefersReducedMotion() {
   return Boolean(director.prefs.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -102,23 +111,48 @@ function detectAudioEvents(s) {
   const sceneId = s.scene?.id || null;
   if (audioWatch.sceneId && sceneId !== audioWatch.sceneId) director.playCue('transition');
   audioWatch.sceneId = sceneId;
+
+  const list = p?.interventions || [];
+  let newInterventionPlayed = false;
+  if (!audioWatch.interventionsInitialised) {
+    audioWatch.interventionsInitialised = true;
+    for (let i = 0; i < list.length; i++) {
+      const iv = list[i];
+      audioWatch.seenInterventions.add(`${i}:${iv.at ?? ''}:${iv.agent ?? ''}:${iv.amount ?? ''}:${iv.route ?? ''}`);
+    }
+  } else {
+    for (let i = 0; i < list.length; i++) {
+      const iv = list[i];
+      const key = `${i}:${iv.at ?? ''}:${iv.agent ?? ''}:${iv.amount ?? ''}:${iv.route ?? ''}`;
+      if (!audioWatch.seenInterventions.has(key)) {
+        audioWatch.seenInterventions.add(key);
+        if (!newInterventionPlayed) {
+          director.playCue('administered');
+          newInterventionPlayed = true;
+        }
+      }
+    }
+  }
+
   const pend = Boolean(s.pending);
   const ppend = Boolean(s.partnerPending);
-  if ((audioWatch.pending && !pend) || (audioWatch.partnerPending && !ppend)) director.playCue('task_complete');
+  if (!newInterventionPlayed && ((audioWatch.pending && !pend) || (audioWatch.partnerPending && !ppend))) {
+    director.playCue('task_complete');
+  }
   audioWatch.pending = pend;
   audioWatch.partnerPending = ppend;
+
   const nibp = Boolean(p?.equipment?.nibpCycle);
   if (nibp && !audioWatch.nibp) director.playCue('nibp_cuff');
   audioWatch.nibp = nibp;
+
   const alarms = p?.alarms || [];
   const level = alarms.some(a => a.level === 'critical') ? 'critical' : alarms.length ? 'medium' : '';
   if (level && level !== audioWatch.alarmLevel && !p?.equipment?.alarmPaused) {
     director.playCue(level === 'critical' ? 'alarm_critical' : 'alarm_medium');
   }
   audioWatch.alarmLevel = level;
-  const n = p?.interventions?.length ?? 0;
-  if (audioWatch.interventions >= 0 && n > audioWatch.interventions) director.playCue('administered');
-  audioWatch.interventions = n;
+  audioWatch.interventions = list.length;
 }
 
 const el = (tag, text, cls) => {
@@ -425,6 +459,23 @@ function syncTelemetryDomInPlace(s) {
           ? `${p.measurementAge}s ago`
           : 'NO NIBP';
     }
+
+    // V0.5.2 Continuous Sensors tab NIBP cycle progress updates on every 500ms telemetry frame
+    const sNibpRow = document.getElementById('cp-sensor-nibp-row');
+    if (sNibpRow) sNibpRow.className = 'sensor-row' + (cuff ? ' live' : '');
+    const sNibpDot = document.getElementById('cp-sensor-nibp-dot');
+    if (sNibpDot) sNibpDot.textContent = cuff ? '●' : '○';
+    const sNibpDetail = document.getElementById('cp-sensor-nibp-detail');
+    if (sNibpDetail) {
+      const pct = cuff ? Math.round((cuff.progress || 0) * 100) : 0;
+      sNibpDetail.textContent = cuff
+        ? `${cuff.actor || 'Crew'} · cuff ${cuff.cuffPressure} mmHg · ${pct}%`
+        : 'Idle';
+    }
+    const sNibpBar = document.getElementById('cp-sensor-nibp-bar');
+    if (sNibpBar) sNibpBar.hidden = !cuff;
+    const sNibpFill = document.getElementById('cp-sensor-nibp-fill');
+    if (sNibpFill) sNibpFill.style.width = `${cuff ? Math.round((cuff.progress || 0) * 100) : 0}%`;
   }
 
   const confirmEl = document.getElementById('cl-confirm');
@@ -845,29 +896,38 @@ function renderCorpulsModal(s, x) {
           r.append(el('span', ok ? '●' : '○', 'sensor-dot'), el('strong', label), el('span', detail, 'muted'));
           return r;
         };
+        const nibpRow = el('div', undefined, 'sensor-row' + (eq.nibpCycle ? ' live' : ''));
+        nibpRow.id = 'cp-sensor-nibp-row';
+        const nibpDot = el('span', eq.nibpCycle ? '●' : '○', 'sensor-dot');
+        nibpDot.id = 'cp-sensor-nibp-dot';
+        const nibpDetail = el(
+          'span',
+          eq.nibpCycle
+            ? `${eq.nibpCycle.actor || 'Crew'} · cuff ${eq.nibpCycle.cuffPressure} mmHg · ${Math.round((eq.nibpCycle.progress || 0) * 100)}%`
+            : 'Idle',
+          'muted'
+        );
+        nibpDetail.id = 'cp-sensor-nibp-detail';
+        nibpRow.append(nibpDot, el('strong', 'NIBP cycle'), nibpDetail);
+
         pane.append(
           item('ECG 4-lead', eq.ecgConnected, eq.ecgConnected ? 'Connected · HR/RR live' : 'Leads off'),
           item('SpO₂ clip', eq.spo2Connected, eq.spo2Connected ? 'Connected · pleth live' : 'Sensor off'),
           item('NIBP cuff', eq.nibpCuffApplied, eq.nibpCuffApplied ? 'Applied' : 'Standby'),
-          item(
-            'NIBP cycle',
-            Boolean(eq.nibpCycle),
-            eq.nibpCycle
-              ? `${eq.nibpCycle.actor || 'Crew'} · cuff ${eq.nibpCycle.cuffPressure} mmHg · ${Math.round((eq.nibpCycle.progress || 0) * 100)}%`
-              : 'Idle'
-          ),
+          nibpRow,
           item('Auto interval', Boolean(eq.autoNibpSeconds), eq.autoNibpSeconds ? `Every ${eq.autoNibpSeconds}s` : 'Manual'),
           item('Alarm audio', !eq.alarmPaused, eq.alarmPaused ? 'Paused 60s' : 'Active'),
           item('Treatment kit', Boolean(eq.kitPrepared), eq.kitPrepared ? `Prepared${eq.kitPreparedBy ? ' by ' + eq.kitPreparedBy : ''} (SIM)` : 'Not prepared'),
           item('Positioning', Boolean(eq.supinePositioned), eq.supinePositioned ? 'Supine' : 'Not repositioned')
         );
-        if (eq.nibpCycle) {
-          const bar = el('div', undefined, 'tx-progress');
-          const fill = el('span');
-          fill.style.width = `${Math.round((eq.nibpCycle.progress || 0) * 100)}%`;
-          bar.append(fill);
-          pane.append(bar);
-        }
+        const bar = el('div', undefined, 'tx-progress');
+        bar.id = 'cp-sensor-nibp-bar';
+        bar.hidden = !eq.nibpCycle;
+        const fill = el('span');
+        fill.id = 'cp-sensor-nibp-fill';
+        fill.style.width = `${eq.nibpCycle ? Math.round((eq.nibpCycle.progress || 0) * 100) : 0}%`;
+        bar.append(fill);
+        pane.append(bar);
         modal.append(top, tabBar, pane);
         return [modal];
       }

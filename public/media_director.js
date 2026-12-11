@@ -307,11 +307,14 @@ export class MediaDirector {
         if (lastAction.kind === 'urgent_interrupt') this.playCue('alarm_critical');
         else if (['measure', 'reassess', 'nibp_measure', 'monitor_nibp', 'auto_nibp'].includes(lastAction.kind)) {
           this.playCue('observation');
-        } else if (lastAction.kind === 'treatment' || lastAction.kind === 'treatment_admin') {
-          this.playCue('administered');
-        } else if (lastAction.kind === 'treatment_prep' || lastAction.kind === 'treatment_select' || lastAction.kind === 'verify_contra') {
+        } else if (
+          lastAction.kind === 'treatment_admin' ||
+          lastAction.kind === 'treatment_prep' ||
+          lastAction.kind === 'treatment_select' ||
+          lastAction.kind === 'verify_contra'
+        ) {
           this.playCue('confirm');
-        } else {
+        } else if (lastAction.kind !== 'treatment') {
           this.playCue('soft');
         }
       }
