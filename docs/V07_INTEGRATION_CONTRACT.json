@@ -1,12 +1,12 @@
 {
-  "version": "0.6.1",
-  "reconciledAt": "v0.7a-core-medical-engine",
+  "version": "0.7.1",
+  "reconciledAt": "v0.7.1-gameplay-integrity-candidate",
   "summary": {
     "totalClinicalScenes": 44,
-    "implemented": 10,
-    "requires_v07a": 7,
-    "requires_v07b": 27,
-    "v07ClinicalPlaceholdersTagged": 31
+    "implemented": 44,
+    "requires_v07a": 0,
+    "requires_v07b": 0,
+    "v07ClinicalPlaceholdersTagged": 0
   },
   "scenes": [
     {
@@ -15,9 +15,9 @@
       "title": "Monitor challenge",
       "phase": "equip_monitor_check",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "monitor_check"
@@ -37,7 +37,10 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07a"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "inventory:move_equipment"
+      ]
     },
     {
       "sceneId": "02.02",
@@ -45,9 +48,9 @@
       "title": "Connection status",
       "phase": "equip_connections",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "connection_check"
@@ -67,7 +70,10 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07a"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "spo2_nibp_setup"
+      ]
     },
     {
       "sceneId": "02.03",
@@ -75,9 +81,9 @@
       "title": "Supplies",
       "phase": "equip_supplies",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "supply_check",
@@ -98,7 +104,11 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07a"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "inventory:transfer_item",
+        "decon_cleanup"
+      ]
     },
     {
       "sceneId": "02.05",
@@ -106,9 +116,9 @@
       "title": "PPE readiness",
       "phase": "equip_ppe",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "ppe_check"
@@ -128,7 +138,10 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07a"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "decon_cleanup"
+      ]
     },
     {
       "sceneId": "03.01",
@@ -138,7 +151,7 @@
       "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "review_mdt_notes",
@@ -160,7 +173,11 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "review_mdt_notes",
+        "prep_gloves_radio"
+      ]
     },
     {
       "sceneId": "03.02",
@@ -168,9 +185,9 @@
       "title": "Arrival",
       "phase": "ch3_arrival",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "scene_check",
@@ -195,7 +212,11 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "scene_check",
+        "inventory:move_equipment"
+      ]
     },
     {
       "sceneId": "03.03",
@@ -203,9 +224,9 @@
       "title": "Meet Herr Weber",
       "phase": "ch3_first_contact",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "history",
@@ -238,7 +259,11 @@
         "hasVariant"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "history",
+        "physical_assessment"
+      ]
     },
     {
       "sceneId": "03.04",
@@ -246,9 +271,9 @@
       "title": "Initial assessment",
       "phase": "ch3_assessment",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "measure",
@@ -281,7 +306,11 @@
         "hasObsRecorded"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "measure",
+        "physical_assessment"
+      ]
     },
     {
       "sceneId": "03.05",
@@ -289,9 +318,9 @@
       "title": "Before the fall",
       "phase": "ch3_history",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "history",
@@ -326,7 +355,11 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "history",
+        "share_findings"
+      ]
     },
     {
       "sceneId": "03.06",
@@ -334,9 +367,9 @@
       "title": "Patient conversation",
       "phase": "ch3_patient_talk",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "reassess"
@@ -366,7 +399,10 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "reassess"
+      ]
     },
     {
       "sceneId": "03.07",
@@ -374,9 +410,9 @@
       "title": "Clinical plan",
       "phase": "ch3_plan",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "share_findings",
@@ -410,7 +446,11 @@
         "hasVariant"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "share_findings",
+        "lead_review"
+      ]
     },
     {
       "sceneId": "03.08",
@@ -418,9 +458,9 @@
       "title": "Moving the patient",
       "phase": "ch3_moving",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "movement_plan"
@@ -455,7 +495,10 @@
         "notJoke"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "patient_movement"
+      ]
     },
     {
       "sceneId": "03.09",
@@ -463,9 +506,9 @@
       "title": "Transport",
       "phase": "ch3_transport",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "reassess"
@@ -495,7 +538,10 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "reassess"
+      ]
     },
     {
       "sceneId": "03.10",
@@ -503,9 +549,9 @@
       "title": "Hospital handover",
       "phase": "ch3_handover",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive Herr Weber assessment, Corpuls NIBP/SpO2, safe transfer & evidence-based handover",
       "requiredProcedureId": [
         "handover"
@@ -539,7 +585,10 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "handover"
+      ]
     },
     {
       "sceneId": "04.02",
@@ -547,9 +596,9 @@
       "title": "Cleanup",
       "phase": "ch4_cleanup",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "restock"
@@ -569,7 +618,10 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07a"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "decon_cleanup"
+      ]
     },
     {
       "sceneId": "06.01",
@@ -579,7 +631,7 @@
       "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "review_mdt_notes",
@@ -613,7 +665,11 @@
         "traumaBackupMode"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "review_mdt_notes",
+        "prep_gloves_radio"
+      ]
     },
     {
       "sceneId": "06.02",
@@ -621,9 +677,9 @@
       "title": "Approach",
       "phase": "ch6_approach",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "scene_check"
@@ -657,7 +713,10 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "scene_check"
+      ]
     },
     {
       "sceneId": "06.03",
@@ -665,9 +724,9 @@
       "title": "First contact",
       "phase": "ch6_first_contact",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "assessment"
@@ -707,7 +766,10 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "physical_assessment"
+      ]
     },
     {
       "sceneId": "06.04",
@@ -715,9 +777,9 @@
       "title": "Immediate priorities",
       "phase": "ch6_priorities",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "assessment",
@@ -760,7 +822,11 @@
         "hasVariant"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "physical_assessment",
+        "urgent_support"
+      ]
     },
     {
       "sceneId": "06.05",
@@ -768,9 +834,9 @@
       "title": "Divide workload",
       "phase": "ch6_divide_workload",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "equipment_ready",
@@ -811,7 +877,11 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "inventory:move_equipment",
+        "share_findings"
+      ]
     },
     {
       "sceneId": "06.06",
@@ -819,9 +889,9 @@
       "title": "Observations",
       "phase": "ch6_observations",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "measure"
@@ -863,7 +933,10 @@
         "hasObsRecorded"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "measure"
+      ]
     },
     {
       "sceneId": "06.07",
@@ -871,9 +944,9 @@
       "title": "Change in condition",
       "phase": "ch6_change_in_condition",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "reassess",
@@ -914,7 +987,11 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "reassess",
+        "share_findings"
+      ]
     },
     {
       "sceneId": "06.08",
@@ -922,9 +999,9 @@
       "title": "Additional challenge",
       "phase": "ch6_additional_challenge",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "assessment",
@@ -968,7 +1045,11 @@
         "traumaBackupMode"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "physical_assessment",
+        "urgent_support"
+      ]
     },
     {
       "sceneId": "06.09",
@@ -976,9 +1057,9 @@
       "title": "Notarzt arrival",
       "phase": "ch6_notarzt_arrival",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "share_findings",
@@ -1022,7 +1103,11 @@
         "physicianArrived"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "share_findings",
+        "lead_review"
+      ]
     },
     {
       "sceneId": "06.10",
@@ -1030,9 +1115,9 @@
       "title": "Coordinated care",
       "phase": "ch6_coordinated_care",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "urgent_support",
@@ -1076,7 +1161,11 @@
         "traumaBackupMode"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "urgent_support",
+        "inventory:move_equipment"
+      ]
     },
     {
       "sceneId": "06.11",
@@ -1084,9 +1173,9 @@
       "title": "Prepare to move",
       "phase": "ch6_prepare_move",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "movement_plan"
@@ -1128,7 +1217,10 @@
         "physicianArrived"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "patient_movement"
+      ]
     },
     {
       "sceneId": "06.12",
@@ -1136,9 +1228,9 @@
       "title": "Loading",
       "phase": "ch6_loading",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "equipment_ready"
@@ -1182,7 +1274,10 @@
         "physicianArrived"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "inventory:move_equipment"
+      ]
     },
     {
       "sceneId": "06.13",
@@ -1190,9 +1285,9 @@
       "title": "Destination",
       "phase": "ch6_destination",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "share_findings"
@@ -1232,7 +1327,10 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "share_findings"
+      ]
     },
     {
       "sceneId": "06.14",
@@ -1240,9 +1338,9 @@
       "title": "Critical transport",
       "phase": "ch6_critical_transport",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "reassess",
@@ -1283,7 +1381,11 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "reassess",
+        "urgent_support"
+      ]
     },
     {
       "sceneId": "06.15",
@@ -1291,9 +1393,9 @@
       "title": "Decisive branch",
       "phase": "ch6_decisive_branch",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "reassess",
@@ -1336,7 +1438,11 @@
         "hasVariant"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "reassess",
+        "lead_review"
+      ]
     },
     {
       "sceneId": "06.16",
@@ -1344,9 +1450,9 @@
       "title": "Trauma handover",
       "phase": "ch6_handover",
       "scope": "incident_patient_care",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [
         "handover"
@@ -1389,7 +1495,10 @@
         "physicianArrived"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "handover"
+      ]
     },
     {
       "sceneId": "06.17",
@@ -1399,7 +1508,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Interactive trauma haemorrhage control, cABCDE monitoring, variable backup & Schockraum handover",
       "requiredProcedureId": [],
       "optionalInteractions": [
@@ -1437,7 +1546,8 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07b"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": []
     },
     {
       "sceneId": "07.01",
@@ -1445,9 +1555,9 @@
       "title": "Getting clean",
       "phase": "ch7_cleanup",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "restock"
@@ -1479,7 +1589,10 @@
         "hasContamination"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07a"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "decon_cleanup"
+      ]
     },
     {
       "sceneId": "08.01",
@@ -1489,7 +1602,7 @@
       "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "review_mdt_notes",
@@ -1514,7 +1627,11 @@
         "notSubject"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "review_mdt_notes",
+        "prep_gloves_radio"
+      ]
     },
     {
       "sceneId": "08.02",
@@ -1524,7 +1641,7 @@
       "scope": "scene_specific_prep_or_approach",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "check_access_route",
@@ -1550,7 +1667,13 @@
         "hasChallenge"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "check_access_route",
+        "inventory:move_equipment",
+        "inventory:retrieve_bag",
+        "ring_buzzer_enter"
+      ]
     },
     {
       "sceneId": "08.03",
@@ -1560,7 +1683,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "ask_onset",
@@ -1602,7 +1725,19 @@
         "patientCourse"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "ask_onset",
+        "ask_symptoms",
+        "ask_meds_allergies",
+        "ask_prior_episodes",
+        "check_environment",
+        "spo2_nibp_setup",
+        "ecg_placement",
+        "nibp_measure",
+        "exam_perfusion",
+        "exam_orthostatic"
+      ]
     },
     {
       "sceneId": "08.04",
@@ -1612,7 +1747,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "position_supine",
@@ -1654,7 +1789,17 @@
         "obsCountMin"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "position_supine",
+        "verify_contraindications",
+        "med_preparation",
+        "nibp_measure",
+        "ask_meds_allergies",
+        "ask_prior_episodes",
+        "exam_perfusion",
+        "patient_movement"
+      ]
     },
     {
       "sceneId": "08.05",
@@ -1664,7 +1809,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
@@ -1702,7 +1847,14 @@
         "hasSubject"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "nibp_measure",
+        "check_patient_verbal",
+        "position_supine",
+        "verify_contraindications",
+        "share_findings"
+      ]
     },
     {
       "sceneId": "08.06",
@@ -1712,7 +1864,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
@@ -1748,7 +1900,14 @@
         "hasJoke"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "nibp_measure",
+        "check_patient_verbal",
+        "exam_perfusion",
+        "verify_contraindications",
+        "share_findings"
+      ]
     },
     {
       "sceneId": "08.07",
@@ -1758,7 +1917,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
@@ -1796,7 +1955,14 @@
         "patientDrifted"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "nibp_measure",
+        "check_patient_verbal",
+        "exam_perfusion",
+        "position_supine",
+        "share_findings"
+      ]
     },
     {
       "sceneId": "08.08",
@@ -1806,7 +1972,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
@@ -1843,7 +2009,14 @@
         "hasPromise"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "nibp_measure",
+        "check_patient_verbal",
+        "exam_perfusion",
+        "pre_alert_hospital",
+        "share_findings"
+      ]
     },
     {
       "sceneId": "08.09",
@@ -1853,7 +2026,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "nibp_measure",
@@ -1890,7 +2063,17 @@
       "requiredContaminationState": null,
       "dialogueDependencies": [],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "nibp_measure",
+        "lead_review",
+        "pre_alert_hospital",
+        "urgent_support",
+        "verify_contraindications",
+        "med_preparation",
+        "share_findings",
+        "check_patient_verbal"
+      ]
     },
     {
       "sceneId": "08.10",
@@ -1900,7 +2083,7 @@
       "scope": "incident_patient_care",
       "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Chapter 8 live physiology & Corpuls C3 (timed physical tasks to migrate to V0.7a procedure engine in V0.7b)",
       "requiredProcedureId": [
         "handover"
@@ -1948,7 +2131,10 @@
         "treated"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "implemented"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "handover"
+      ]
     },
     {
       "sceneId": "09.01",
@@ -1956,9 +2142,9 @@
       "title": "Back at station",
       "phase": "ch9_station_return",
       "scope": "scene_specific_prep_or_approach",
-      "v07ClinicalPlaceholder": true,
+      "v07ClinicalPlaceholder": false,
       "v07aReusableEngineReady": true,
-      "v07bIncidentWiringComplete": false,
+      "v07bIncidentWiringComplete": true,
       "requiredInteraction": "Prep, approach, or decontamination interaction (no patient findings required prior to contact)",
       "requiredProcedureId": [
         "restock"
@@ -1979,7 +2165,27 @@
         "missingTask"
       ],
       "sceneProgressionRequirements": "Sequential conversation may advance even with incomplete optional clinical work; omissions are recorded authoritatively without soft-locking.",
-      "implementationStatus": "requires_v07a"
+      "implementationStatus": "implemented_v071",
+      "interactiveReplacements": [
+        "decon_cleanup"
+      ]
     }
-  ]
+  ],
+  "clinicalValidationGate": "CLOSED — all clinical rules, schematics, and drugs remain fictional unvalidated prototype data pending qualified German/Frankfurt clinical review",
+  "retiredPhysicalTaskBypasses": {
+    "attach_ecg": "ecg_placement",
+    "attach_spo2": "spo2_nibp_setup",
+    "assessment": "physical_assessment",
+    "movement_plan": "patient_movement",
+    "prep_carry_transfer": "patient_movement",
+    "prep_access_kit": "med_preparation",
+    "restock": "decon_cleanup",
+    "grab_corpuls": "inventory:move_equipment",
+    "grab_pax_bags": "inventory:retrieve_bag",
+    "equipment_ready": "inventory:move_equipment",
+    "connection_check": "spo2_nibp_setup",
+    "supply_check": "inventory:transfer_item",
+    "ppe_check": "decon_cleanup",
+    "monitor_check": "inventory:move_equipment"
+  }
 }

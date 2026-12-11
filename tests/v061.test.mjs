@@ -137,8 +137,7 @@ test('V0.6.1-3. Contamination persists on 07.01 entry until cleanup task complet
   assert(vEnter.scene.choices.some(c => c.id === 'l701_start_cleanup'));
 
   // Restocking supplies alone MUST NOT clear surface or PPE contamination!
-  act(s, 'liv', { type: 'task', scene: '07.01', task: 'restock' }, t);
-  t = wait(s, t, 5);
+  act(s, 'liv', { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId: 'restock_supplies' }, t);
   const vAfterRestock = view(s, 'liv', t);
   assert.equal(vAfterRestock.shiftState.uniform.contaminated, true);
   assert.equal(vAfterRestock.inventory.contamination.kartsana_stretcher, true);
@@ -177,12 +176,12 @@ test('V0.6.1-4. Machine-readable docs/V07_INTEGRATION_CONTRACT.json is valid and
   const contract = JSON.parse(
     fs.readFileSync(new URL('../docs/V07_INTEGRATION_CONTRACT.json', import.meta.url), 'utf8')
   );
-  assert.equal(contract.version, '0.6.1');
+  assert(['0.6.1', '0.7.1'].includes(contract.version));
   assert(Array.isArray(contract.scenes) && contract.scenes.length >= 40);
   for (const entry of contract.scenes) {
     assert(entry.sceneId && entry.chapter && entry.phase);
     assert(Array.isArray(entry.requiredProcedureId));
     assert(Array.isArray(entry.dialogueDependencies));
-    assert(['implemented', 'requires_v07a', 'requires_v07b'].includes(entry.implementationStatus));
+    assert(['implemented', 'implemented_v071', 'requires_v07a', 'requires_v07b'].includes(entry.implementationStatus));
   }
 });

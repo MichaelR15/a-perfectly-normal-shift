@@ -46,6 +46,7 @@ import {
 import {
   PROCEDURE_CATALOG,
   createProcedureState,
+  getAvailableProcedures,
   startProcedure,
   stepProcedure,
   interruptProcedure,
@@ -60,6 +61,23 @@ import {
   stepMdtTimers,
   handleMdtRadioAction
 } from './mdt.mjs';
+
+export const RETIRED_PHYSICAL_TASKS = {
+  attach_ecg: 'ecg_placement',
+  attach_spo2: 'spo2_nibp_setup',
+  assessment: 'physical_assessment',
+  movement_plan: 'patient_movement',
+  prep_carry_transfer: 'patient_movement',
+  prep_access_kit: 'med_preparation',
+  restock: 'decon_cleanup',
+  grab_corpuls: 'inventory:move_equipment',
+  grab_pax_bags: 'inventory:retrieve_bag',
+  equipment_ready: 'inventory:move_equipment',
+  connection_check: 'spo2_nibp_setup',
+  supply_check: 'inventory:transfer_item',
+  ppe_check: 'decon_cleanup',
+  monitor_check: 'inventory:move_equipment'
+};
 
 export { CONTAMINATION_SURFACES, CLEANUP_PROCEDURES, PROCEDURE_CATALOG, FMS_STATUS_LABELS };
 
@@ -508,8 +526,8 @@ function enter(s, now) {
     archiveObsoleteProcedures(s);
     const startConnected =
       convSpec?.startSensorsConnected !== undefined
-        ? convSpec.startSensorsConnected
-        : x.startSensorsConnected !== false;
+        ? Boolean(convSpec.startSensorsConnected)
+        : false;
     s.patient = createPatientState(
       s.seed,
       caseStartKind,
@@ -522,16 +540,8 @@ function enter(s, now) {
     archiveObsoleteProcedures(s);
   }
 
-  if (s.patient && (convSpec?.mountAmbulanceSensors || x.mountAmbulanceSensors)) {
-    const eq = s.patient.equipment;
-    const newlyDocked = !eq.ecgConnected || !eq.spo2Connected || !eq.nibpCuffApplied;
-    eq.ecgConnected = true;
-    eq.spo2Connected = true;
-    eq.nibpCuffApplied = true;
-    if (newlyDocked) {
-      recordFinding(s.patient, 'c3_docked', 'Ambulance Monitor', 'Corpuls C3 wall-docked; continuous ECG & SpO₂ live', 'Liv');
-    }
-  }
+  // V0.7.1: Never auto-connect missing sensors on scene transitions!
+  // Previously attached sensors remain attached; unattached sensors require interactive setup.
 
   if (convSpec) {
     startSceneConversation(s, convSpec, now);
@@ -554,6 +564,15 @@ function completeTask(s, r, task) {
   const convSpec = getConvSpec(x);
   delete s.pending[r];
   s.actionRev++;
+
+  if (task === 'retrieve_bag') {
+    const eqId = pending?.equipmentId || 'pax_circulation';
+    const moved = moveEquipmentLocation(s.inventory, eqId, 'patient_side', r);
+    const msg = `${who} returned from the ambulance with ${moved.id.replaceAll('_', ' ')} (now at patient side).`;
+    setFeedback(s, who, 'inv_retrieve_bag', msg);
+    log(s, msg);
+    return;
+  }
 
   if (task === 'treatment_prepare') {
     if (!p) return;
@@ -845,11 +864,14 @@ function stepSlice(s, dt) {
       if (!s.findingsLedger) s.findingsLedger = { observed: [], documented: [], communicated: [] };
       const nibpEntry = {
         key: 'nibp_obs',
+        id: `nibp_${p.observationLog.length}`,
         source,
         actor,
         value: `BP ${obs.bp[0]}/${obs.bp[1]} mmHg (MAP ${obs.map}), HR ${obs.hr}, SpO₂ ${obs.spo2}%`,
         at: Math.floor(p.age),
-        patientId: p.variant
+        patientId: p.variant,
+        patientInstanceId: p.patientInstanceId,
+        incidentId: p.incidentId
       };
       s.findingsLedger.observed.push(nibpEntry);
       s.findingsLedger.documented.push(nibpEntry);
@@ -1026,21 +1048,23 @@ function finishCase(s) {
           ? 'ongoing concern'
           : 'handover';
 
-  const ledger = s.findingsLedger || { observed: [], documented: [], communicated: [] };
-  const procs = s.procedures?.history || [];
+  const patInstId = p.patientInstanceId;
+  const rawLedger = s.findingsLedger || { observed: [], documented: [], communicated: [] };
+  const observedForPat = (rawLedger.observed || []).filter(f => !patInstId || !f.patientInstanceId || f.patientInstanceId === patInstId);
+  const procs = (s.procedures?.history || []).filter(pr => !patInstId || !pr.patientInstanceId || pr.patientInstanceId === patInstId);
   const hasBp = p.observationLog.length > 0;
   const hasHistory =
     p.enquiriesAsked.includes('onset') ||
     p.completed.includes('history') ||
-    ledger.observed.some(f => f.key === 'onset' || f.key === 'history');
+    observedForPat.some(f => f.key === 'onset' || f.key === 'history' || f.id === 'onset' || f.id === 'history');
   const hasMeds =
     p.enquiriesAsked.includes('meds_allergies') ||
     p.completed.includes('history') ||
-    ledger.observed.some(f => f.key === 'meds_allergies');
+    observedForPat.some(f => f.key === 'meds_allergies' || f.id === 'meds_allergies');
   const hasAssessment =
     p.enquiriesAsked.includes('perfusion') ||
     p.completed.includes('assessment') ||
-    procs.some(pr => (pr.type === 'physical_assessment' || pr.type === 'bleeding_control') && pr.status === 'completed' && pr.patientId === p.variant);
+    procs.some(pr => (pr.type === 'physical_assessment' || pr.type === 'bleeding_control') && pr.status === 'completed');
 
   const omissions = [];
   if (!hasHistory) omissions.push('history');
@@ -1309,7 +1333,9 @@ export function act(s, role, input, now = Date.now()) {
         s.convMemory.handoverClaims.push({
           ...ce.handoverClaim,
           actor: role,
-          choiceId: opt.id
+          choiceId: opt.id,
+          patientInstanceId: s.patient?.patientInstanceId || null,
+          incidentId: s.patient?.incidentId || s.mdt?.incidentId || null
         });
       }
     }
@@ -1382,6 +1408,9 @@ export function act(s, role, input, now = Date.now()) {
     const who = roleLabel(role);
 
     if (input.control === 'trigger_nibp') {
+      if (!p.equipment.nibpCuffApplied) {
+        throw Error('Attach NIBP cuff via interactive SpO₂ & NIBP Setup before cycling blood pressure');
+      }
       const started = startNibpCycle(p, who, 'monitor_nibp', 5.5);
       if (!started) throw Error('NIBP cuff cycle already running');
       setFeedback(s, who, 'monitor_nibp', `${who} triggered Corpuls NIBP cuff inflation...`);
@@ -1439,22 +1468,13 @@ export function act(s, role, input, now = Date.now()) {
       const targetId = input.agent || wf.selectedAgent;
       const f = formulary.find(a => a.id === targetId);
       if (!f) throw Error('Select a protocol option to prepare first');
-      if (!f.prepRequired) {
-        wf.preparedAgent = f.id;
-        wf.preparedBy = who;
-        wf.preparedAt = Math.floor(p.age);
-        setFeedback(s, who, 'treatment_prep', `${who} confirmed conservative monitoring plan ready.`);
-      } else {
-        if (roles.some(k => s.pending[k]?.task === 'treatment_prepare')) {
-          throw Error('Protocol preparation already in progress');
-        }
-        const dur = f.prepDurationSeconds ?? 2.8;
-        s.pending[role] = { task: 'treatment_prepare', remaining: dur, config: { id: f.id } };
-        setFeedback(s, who, 'treatment_prep', `${who} preparing ${f.label} kit & line...`);
-        if (typeof s.conv?.advanceHoldSeconds === 'number') {
-          s.conv.advanceHoldSeconds = Math.max(s.conv.advanceHoldSeconds, dur + 0.8);
-        }
+      if (f.prepRequired) {
+        throw Error('Active fictional medication requires interactive med_preparation procedure with independent partner verification');
       }
+      wf.preparedAgent = f.id;
+      wf.preparedBy = who;
+      wf.preparedAt = Math.floor(p.age);
+      setFeedback(s, who, 'treatment_prep', `${who} confirmed conservative monitoring plan ready.`);
     } else if (stage === 'administer') {
       if (role !== 'liv') throw Error('Clinical lead authorises and administers protocol');
       const elig = canAdministerMoreTreatments(p);
@@ -1466,24 +1486,21 @@ export function act(s, role, input, now = Date.now()) {
       if (!f || !f.amounts.includes(amount) || !f.routeOptions.includes(route)) {
         throw Error('Invalid protocol dose/route configuration');
       }
-      if (f.prepRequired && wf.preparedAgent !== f.id && !p.equipment.kitPrepared) {
-        throw Error('Complete kit & agent preparation stage before administration');
+      if (f.prepRequired) {
+        throw Error('Active fictional medication requires interactive med_preparation procedure with independent partner verification');
       }
-      const dur = f.adminDurationSeconds ?? 2.0;
+      const dur = f.adminDurationSeconds ?? 1.2;
       s.pending[role] = {
         task: 'treatment_administer',
         remaining: dur,
         config: { id: f.id, amount, route },
         provenance: {
-          preparedBy: (wf.preparedAgent === f.id ? wf.preparedBy : null) || p.equipment.kitPreparedBy || 'Liv',
+          preparedBy: wf.preparedBy || who,
           contraVerified: wf.contraVerified,
           contraVerifiedBy: wf.contraVerifiedBy
         }
       };
-      setFeedback(s, 'Liv', 'treatment_admin', `Liv administering ${f.label} (${amount} · ${route})...`);
-      if (typeof s.conv?.advanceHoldSeconds === 'number') {
-        s.conv.advanceHoldSeconds = Math.max(s.conv.advanceHoldSeconds, dur + 0.8);
-      }
+      setFeedback(s, 'Liv', 'treatment_admin', `Liv documenting conservative monitoring plan (${f.label})...`);
     } else if (stage === 'note_response') {
       wf.adverseRecognised = true;
       p.communications.push({ type: 'treatment_response_review', actor: who, at: Math.floor(p.age) });
@@ -1502,44 +1519,17 @@ export function act(s, role, input, now = Date.now()) {
     return;
   }
 
-  // Backwards-compatible combined Medication / Formulary Administration (Phase D on-scene AND Phase E transport)
+  // V0.7.1: Legacy combined treatment endpoint RETIRED to eliminate bypasses
   if (input.type === 'treatment') {
-    const treatmentAllowed = Boolean(convSpec?.allowTreatment || x.allowTreatment || x.id === '08.09');
-    if (!s.patient || !treatmentAllowed || role !== 'liv' || s.pending[role]) {
-      throw Error('Treatment unavailable');
-    }
-    const elig = canAdministerMoreTreatments(s.patient);
-    if (!elig.allowed) {
-      throw Error(elig.reason);
-    }
-    const f = formulary.find(a => a.id === input.agent);
-    if (!f || !f.amounts.includes(input.amount) || !f.routeOptions.includes(input.route)) {
-      throw Error('Invalid test configuration');
-    }
-    if (s.conv) s.conv.idleSeconds = 0;
-    const dur = formularySpec.preparationDurationSeconds ?? 3.4;
-    s.pending[role] = {
-      task: 'treatment',
-      remaining: dur,
-      config: { id: f.id, amount: input.amount, route: input.route },
-      provenance: {
-        preparedBy: s.patient.treatmentWorkflow?.preparedBy || s.patient.equipment?.kitPreparedBy || 'Liv',
-        contraVerified: s.patient.treatmentWorkflow?.contraVerified ?? false,
-        contraVerifiedBy: s.patient.treatmentWorkflow?.contraVerifiedBy ?? null
-      }
-    };
-    setFeedback(s, 'Liv', 'treatment_prep', `Liv preparing ${f.label} (${input.amount} · ${input.route})...`);
-    if (typeof s.conv?.advanceHoldSeconds === 'number') {
-      s.conv.advanceHoldSeconds = Math.max(s.conv.advanceHoldSeconds, dur + 0.8);
-    }
-    s.actionRev++;
-    s.rev++;
-    return;
+    throw Error('Legacy treatment endpoint retired — use interactive med_preparation procedure (or monitor_hold via treatment_stage)');
   }
 
-  // Clinical & Operational Tasks (available independently of whose dialogue turn it is)
+  // Clinical & Operational Tasks (verbal enquiries, MDT comms, timed NIBP cycles; retired physical tasks rejected!)
   if (input.type === 'task') {
     const t = input.task;
+    if (RETIRED_PHYSICAL_TASKS[t]) {
+      throw Error(`Retired physical task '${t}' — use interactive '${RETIRED_PHYSICAL_TASKS[t]}' workspace instead`);
+    }
     const allowedTasks = convSpec?.tasks || x.tasks || [];
     const spec = taskSpecs[t];
     if (s.pending[role]) throw Error('Finish current hands-on action first');
@@ -1554,6 +1544,9 @@ export function act(s, role, input, now = Date.now()) {
     }
     if (s.conv) s.conv.idleSeconds = 0;
     if (['nibp_measure', 'measure', 'reassess'].includes(t) && s.patient) {
+      if (!s.patient.equipment.nibpCuffApplied) {
+        throw Error('Attach NIBP cuff via interactive SpO₂ & NIBP Setup before cycling blood pressure');
+      }
       if (s.patient.equipment.nibpCycle) throw Error('NIBP cuff is already inflating');
       const cuffDuration = t === 'nibp_measure' ? 5.5 : 2.3;
       startNibpCycle(s.patient, roleLabel(role), t, cuffDuration);
@@ -1658,12 +1651,40 @@ export function act(s, role, input, now = Date.now()) {
     const op = input.op;
     let feedbackText = '';
     if (op === 'move_equipment') {
-      const r = moveEquipmentLocation(s.inventory, input.equipmentId, input.targetLocation, role);
+      const targetId = input.equipmentId;
+      const curBag = s.inventory.bags?.[targetId];
+      const curDev = s.inventory.devices?.[targetId];
+      const curLoc = curBag?.location || curDev?.location;
+      if (
+        !envContext.inVehicle &&
+        !envContext.atStation &&
+        (curLoc === 'ambulance_rack' || curLoc === 'ambulance_dock') &&
+        (input.targetLocation === 'patient_side' || input.targetLocation === 'carried')
+      ) {
+        throw Error('Equipment is in the ambulance — use retrieve_bag to go fetch it from the rig');
+      }
+      const r = moveEquipmentLocation(s.inventory, targetId, input.targetLocation, role);
       feedbackText = `${roleLabel(role)} moved ${r.id} to ${r.location}.`;
     } else if (op === 'retrieve_bag') {
       const targetId = input.equipmentId || 'pax_circulation';
-      const r = moveEquipmentLocation(s.inventory, targetId, 'patient_side', role);
-      feedbackText = `${roleLabel(role)} retrieved ${r.id} from ambulance to patient side.`;
+      const curBag = s.inventory.bags?.[targetId];
+      const curDev = s.inventory.devices?.[targetId];
+      const curLoc = curBag?.location || curDev?.location;
+      if (!curLoc) throw Error(`Unknown equipment: ${targetId}`);
+      if (curLoc === 'patient_side' || curLoc === 'carried') {
+        feedbackText = `${targetId.replaceAll('_', ' ')} is already with the crew.`;
+      } else if (!envContext.inVehicle && !envContext.atStation) {
+        if (s.pending[role]) throw Error('Finish current hands-on action first');
+        if (roles.some(k => s.pending[k]?.task === 'retrieve_bag' && s.pending[k]?.equipmentId === targetId)) {
+          throw Error('Partner is already retrieving that equipment from the ambulance');
+        }
+        const dur = 4.5;
+        s.pending[role] = { task: 'retrieve_bag', equipmentId: targetId, remaining: dur };
+        feedbackText = `${roleLabel(role)} heading down to the ambulance to retrieve ${targetId.replaceAll('_', ' ')} (${dur}s)...`;
+      } else {
+        const r = moveEquipmentLocation(s.inventory, targetId, 'patient_side', role);
+        feedbackText = `${roleLabel(role)} brought ${r.id.replaceAll('_', ' ')} to patient side.`;
+      }
     } else if (op === 'transfer_item') {
       const r = transferBagItem(s.inventory, { ...input, actor: role, envContext });
       feedbackText = `${roleLabel(role)} moved ${r.qty}x ${r.item} from ${r.fromBag} to ${r.toBag}.`;
@@ -1695,7 +1716,7 @@ export function act(s, role, input, now = Date.now()) {
     return;
   }
 
-  // V0.7a–V0.7b MDT & Radio Interactions + Partner Finding Sharing (context-enforced)
+  // V0.7a–V0.7.1 MDT & Radio Interactions + Partner Finding Sharing (context-enforced)
   if (input.type === 'mdt_radio') {
     if (convSpec?.location?.driverRole === role) {
       throw Error('Driver must keep hands and eyes on the road; passenger operates MDT');
@@ -1710,7 +1731,14 @@ export function act(s, role, input, now = Date.now()) {
     if (input.op === 'share_finding') {
       if (!s.findingsLedger) s.findingsLedger = { observed: [], documented: [], communicated: [] };
       const note = String(input.detail || 'Clinical update shared with partner').slice(0, 180);
-      s.findingsLedger.communicated.push({ from: role, text: note, at: Math.floor(s.clockSeconds), scene: x.id });
+      s.findingsLedger.communicated.push({
+        from: role,
+        text: note,
+        at: Math.floor(s.clockSeconds),
+        scene: x.id,
+        patientInstanceId: s.patient?.patientInstanceId || null,
+        incidentId: s.patient?.incidentId || s.mdt?.incidentId || null
+      });
       setFeedback(s, roleLabel(role), 'mdt_share', `${roleLabel(role)} shared finding: ${note}`);
       log(s, `${roleLabel(role)} shared finding: ${note}`);
     } else {
@@ -1748,9 +1776,11 @@ export function act(s, role, input, now = Date.now()) {
 
 function pendingTaskLabel(pendingObj) {
   if (!pendingObj) return '';
+  if (pendingObj.task === 'retrieve_bag') {
+    return `Retrieving ${(pendingObj.equipmentId || 'PAX bag').replaceAll('_', ' ')} from ambulance`;
+  }
   if (pendingObj.task === 'treatment_prepare') return 'Preparing protocol agent & line';
-  if (pendingObj.task === 'treatment_administer') return 'Administering & logging protocol';
-  if (pendingObj.task === 'treatment') return 'Preparing & recording simulated formulary entry';
+  if (pendingObj.task === 'treatment_administer') return 'Logging conservative monitoring plan';
   return taskNames[pendingObj.task] || pendingObj.task;
 }
 
@@ -2072,7 +2102,7 @@ export function view(s, r, now = Date.now()) {
           jointPartnerChoice,
           choices: renderedChoices,
           tasks: allowedTasks
-            .filter(t => (!taskSpecs[t]?.leadOnly || r === 'liv') && (!taskSpecs[t]?.passengerOnly || driverRole !== r))
+            .filter(t => !RETIRED_PHYSICAL_TASKS[t] && (!taskSpecs[t]?.leadOnly || r === 'liv') && (!taskSpecs[t]?.passengerOnly || driverRole !== r))
             .map(t => {
               const rep = isRepeatableTask(t);
               return {
@@ -2114,7 +2144,7 @@ export function view(s, r, now = Date.now()) {
     finished: s.finished,
     nextReplayId: s.finished && s.nextReplay ? s.nextReplay.id : null,
     appearance: s.appearance,
-    engineVersion: s.engineVersion ?? '0.7.0',
+    engineVersion: s.engineVersion ?? '0.7.1',
     isPractice: Boolean(s.isPractice),
     envContext: buildEnvContext(x, convSpec),
     accessibleBags: getAccessibleBags(s.inventory ?? createInventoryState(), buildEnvContext(x, convSpec)),
@@ -2122,6 +2152,7 @@ export function view(s, r, now = Date.now()) {
     inventory: s.inventory ?? createInventoryState(),
     procedures: {
       catalog: PROCEDURE_CATALOG,
+      available: getAvailableProcedures(s, r, buildEnvContext(x, convSpec)),
       active: Object.values(s.procedures?.active || {}),
       history: (s.procedures?.history || []).slice(-25)
     },

@@ -70,7 +70,9 @@ function pick(seed, key, n) {
   return h % n;
 }
 
-export function createPatientState(seed, kind, overrideId = null, startSensorsConnected = true) {
+let patientInstanceSeq = 0;
+
+export function createPatientState(seed, kind, overrideId = null, startSensorsConnected = false) {
   const list = cases[kind];
   const v =
     list.find(item => item.id === overrideId) ??
@@ -85,8 +87,13 @@ export function createPatientState(seed, kind, overrideId = null, startSensorsCo
     oxygenDrift: 0,
     variability: 1.5
   };
+  patientInstanceSeq += 1;
+  const patientInstanceId = `pat_${kind}_${v.id}_${patientInstanceSeq}`;
+  const incidentId = `inc_${kind}_${patientInstanceSeq}`;
 
   return {
+    patientInstanceId,
+    incidentId,
     kind,
     variant: v.id,
     name: v.patientName || (kind === 'fall' ? 'Herr Weber' : 'Patient'),
@@ -98,6 +105,7 @@ export function createPatientState(seed, kind, overrideId = null, startSensorsCo
     age: 0,
     lastCheck: 0,
     measured: null,
+    appliedInterventions: [],
 
     // Multi-variable coupled physiological state
     physiology: {

@@ -123,8 +123,7 @@ test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enfor
       // V0.7a Section D: entering 07.01 AND restocking supplies must NOT auto-clear PPE/uniform/surface contamination!
       assert.equal(mv.shiftState.uniform.contaminated, true);
       assert.equal(mv.shiftState.contamination.ppe, true);
-      act(s, 'liv', { type: 'task', scene: '07.01', task: 'restock' }, t);
-      t = wait(s, t, 5);
+      act(s, 'liv', { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId: 'restock_supplies' }, t);
       const afterRestockOnly = view(s, 'michael', t);
       assert.equal(afterRestockOnly.shiftState.uniform.contaminated, true, 'Restocking supplies must NOT clear contamination');
       // Now clear all independent granular surfaces

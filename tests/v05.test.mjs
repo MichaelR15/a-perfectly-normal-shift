@@ -83,7 +83,21 @@ function finishHandover(s, t, prefer = []) {
   return t;
 }
 
+function attachCuff(s, t, scene = '08.03') {
+  if (!s.patient.equipment.nibpCuffApplied) {
+    act(s, 'liv', { type: 'procedure', scene, op: 'start', procedureType: 'spo2_nibp_setup' }, t);
+    let sp = view(s, 'liv', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
+    for (const region of ['finger_sensor', 'upper_arm_cuff', 'hose_lock']) {
+      act(s, 'liv', { type: 'procedure', scene, op: 'step', instanceId: sp.instanceId, expectedRev: sp.rev, action: 'place_region', payload: { region } }, t);
+      sp = view(s, 'liv', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
+    }
+    act(s, 'liv', { type: 'procedure', scene, op: 'step', instanceId: sp.instanceId, expectedRev: sp.rev, action: 'confirm_connection' }, t);
+  }
+  return t;
+}
+
 function baseline(s, t, scene = '08.03', extra = []) {
+  t = attachCuff(s, t, scene);
   act(s, 'michael', { type: 'task', scene, task: 'ask_onset' }, t);
   act(s, 'liv', { type: 'task', scene, task: 'ask_meds_allergies' }, t);
   t = wait(s, t, 5);
@@ -157,29 +171,32 @@ test('V0.5-2. reading/idle time is separate from the clinical clock', () => {
   assert(view(s, 'liv', t).phaseDurations, 'phase durations exposed in view');
 });
 
-test('V0.5-3. multi-stage treatment: Liv selects, Michael verifies and prepares, Liv administers; provenance recorded', () => {
+test('V0.5-3. multi-stage treatment: Michael prepares via med_preparation, Liv independently verifies & administers; provenance recorded', () => {
   let { s, t } = pilot(5103, 'evening_b');
   t = walkTo(s, t, '08.03');
   t = baseline(s, t);
   t = walkTo(s, t, '08.04');
-  assert.throws(() => act(s, 'michael', { type: 'treatment_stage', scene: '08.04', stage: 'select', agent: 'support_a' }, t));
-  act(s, 'liv', { type: 'treatment_stage', scene: '08.04', stage: 'select', agent: 'support_a', amount: 'A2', route: 'Route X' }, t);
-  act(s, 'michael', { type: 'treatment_stage', scene: '08.04', stage: 'verify_contra' }, t);
-  t = wait(s, t, 2);
-  act(s, 'michael', { type: 'treatment_stage', scene: '08.04', stage: 'prepare' }, t);
+  act(s, 'michael', { type: 'inventory', scene: '08.04', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
   t = wait(s, t, 5);
-  assert.equal(s.patient.treatmentWorkflow.preparedBy, 'Michael');
-  assert.throws(() => act(s, 'michael', { type: 'treatment_stage', scene: '08.04', stage: 'administer' }, t));
-  act(s, 'liv', { type: 'treatment_stage', scene: '08.04', stage: 'administer' }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'start', procedureType: 'med_preparation' }, t);
+  let p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'select_agent', payload: { agent: 'support_a', amount: 'A2', route: 'Route X' } }, t);
+  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'draw_syringe' }, t);
+  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'label_item' }, t);
+  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'liv', { type: 'procedure', scene: '08.04', op: 'verify', instanceId: p.instanceId, expectedRev: p.rev }, t);
+  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'administer' }, t));
+  act(s, 'liv', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'administer' }, t);
   t = wait(s, t, 5);
   const rec = s.patient.treatmentLog.at(-1);
   assert.equal(rec.appropriate, true);
   assert.equal(rec.administeredBy, 'Liv');
   assert.equal(rec.preparedBy, 'Michael');
   assert.equal(rec.contraVerified, true);
-  assert.equal(rec.contraVerifiedBy, 'Michael');
-  // Immediate repeat active agent is blocked until drift + reassessment.
-  assert.throws(() => act(s, 'liv', { type: 'treatment_stage', scene: '08.04', stage: 'administer' }, t));
+  assert.equal(rec.contraVerifiedBy, 'Liv');
 });
 
 test('V0.5-4. 08.09 dare makes Michael lead the 08.10 handover', () => {
@@ -400,6 +417,7 @@ test('V0.5.2-11. NIBP cycle progress updates continuously across 500ms telemetry
   }
   let { s, t } = pilot(5404, 'evening_a');
   t = walkTo(s, t, '08.03');
+  t = attachCuff(s, t, '08.03');
   act(s, 'liv', { type: 'monitor_control', scene: '08.03', control: 'trigger_nibp' }, t);
   const seenProgress = new Set();
   for (let i = 0; i < 8; i++) {

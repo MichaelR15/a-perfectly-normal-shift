@@ -606,29 +606,41 @@ export function interruptActiveConversation(state, convSpec, reason, spokenInter
   conv.nodeRev++;
 }
 
-// V0.5–V0.7b — Unified 8-Outcome Evidence-Based Handover Evaluator (all 3 incidents)
+// V0.5–V0.7.1 — Unified 8-Outcome Evidence-Based Handover Evaluator (strictly isolated per patientInstanceId)
 export function evaluateHandoverSummary(state) {
   const p = state.patient;
   const mem = state.convMemory;
-  const claims = mem.handoverClaims || [];
-  const ledger = state.findingsLedger || { observed: [], documented: [], communicated: [] };
-  const procs = Array.isArray(state.procedures) ? state.procedures : state.procedures?.history || [];
+  const patInstId = p?.patientInstanceId || null;
+  const matchesPatient = rec => !patInstId || !rec?.patientInstanceId || rec.patientInstanceId === patInstId;
+  const claims = (mem.handoverClaims || []).filter(matchesPatient);
+  const rawLedger = state.findingsLedger || { observed: [], documented: [], communicated: [] };
+  const ledger = {
+    observed: (rawLedger.observed || []).filter(matchesPatient),
+    documented: (rawLedger.documented || []).filter(matchesPatient),
+    communicated: (rawLedger.communicated || []).filter(matchesPatient)
+  };
+  const allProcs = Array.isArray(state.procedures) ? state.procedures : state.procedures?.history || [];
+  const procs = allProcs.filter(pr => {
+    if (patInstId && pr.patientInstanceId) return pr.patientInstanceId === patInstId;
+    if (patInstId && pr.patientId) return pr.patientId === patInstId;
+    return !patInstId || pr.patientId === p?.variant;
+  });
   if (!p) return null;
 
   const obsCount = p.observationLog.length;
   const hasHistory =
     p.enquiriesAsked.includes('onset') ||
     p.completed.includes('history') ||
-    ledger.observed.some(f => f.key === 'onset' || f.key === 'history');
+    ledger.observed.some(f => f.key === 'onset' || f.key === 'history' || f.id === 'onset' || f.id === 'history');
   const hasMeds =
     p.enquiriesAsked.includes('meds_allergies') ||
     p.completed.includes('history') ||
-    ledger.observed.some(f => f.key === 'meds_allergies');
+    ledger.observed.some(f => f.key === 'meds_allergies' || f.id === 'meds_allergies');
   const hasExam =
     p.enquiriesAsked.includes('perfusion') ||
     p.completed.includes('assessment') ||
-    procs.some(pr => (pr.type === 'physical_assessment' || pr.type === 'bleeding_control') && pr.status === 'completed' && pr.patientId === p.variant) ||
-    ledger.observed.some(f => f.key?.startsWith('assessment:') || f.key?.startsWith('bleeding_control'));
+    procs.some(pr => (pr.type === 'physical_assessment' || pr.type === 'bleeding_control') && pr.status === 'completed') ||
+    ledger.observed.some(f => f.key?.startsWith('assessment:') || f.id?.startsWith('exam_') || f.id?.startsWith('trauma_'));
 
   const unverifiedCount = claims.filter(c => c.quality === 'unverified_claim').length;
   const conflictCount = claims.filter(

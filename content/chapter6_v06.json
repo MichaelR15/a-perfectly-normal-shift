@@ -207,7 +207,6 @@
       "tasks": [
         "scene_check"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -316,7 +315,6 @@
       "tasks": [
         "assessment"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -410,7 +408,6 @@
         "assessment",
         "urgent_support"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -514,7 +511,6 @@
         "equipment_ready",
         "share_findings"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -587,7 +583,6 @@
       "tasks": [
         "measure"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -667,7 +662,6 @@
         "reassess",
         "share_findings"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -748,7 +742,6 @@
         "assessment",
         "urgent_support"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -848,7 +841,6 @@
         "share_findings",
         "lead_review"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -887,7 +879,7 @@
               "when": {
                 "physicianArrived": true
               },
-              "text": "Multiple penetrating injuries, active bleeding packed with pressure dressings, monitor running — ready to scoop to Uniklinik.",
+              "text": "Multiple penetrating injuries — initial haemorrhage & airway priorities underway on the protocol. Here is what we have documented so far.",
               "expression": "serious",
               "next": "p609_02_m_with_doctor"
             },
@@ -985,7 +977,6 @@
         "urgent_support",
         "equipment_ready"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1077,7 +1068,6 @@
       "tasks": [
         "movement_plan"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1163,7 +1153,6 @@
       "tasks": [
         "equipment_ready"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1242,7 +1231,6 @@
       "tasks": [
         "share_findings"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1323,7 +1311,6 @@
         "reassess",
         "urgent_support"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1397,7 +1384,6 @@
         "reassess",
         "lead_review"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1486,7 +1472,6 @@
       "tasks": [
         "handover"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1513,9 +1498,15 @@
                 "physicianArrived": true,
                 "hasObsRecorded": true
               },
-              "text": "Multiple penetrating injuries, haemorrhage packed with pressure dressings, Dr. Becker managed physician interventions, latest BP {{lastBp}}, HR {{lastHr}}.",
+              "text": "Multiple penetrating injuries — latest recorded BP {{lastBp}}, HR {{lastHr}}, NEF arrived on scene, all completed interventions logged on protocol.",
               "expression": "serious",
-              "next": "p616_02_m_clean"
+              "next": "p616_02_m_clean",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "accurate_detailed",
+                  "claim": "trauma_atmist_with_nef"
+                }
+              }
             },
             {
               "id": "l616_atmist_solo_obs",
@@ -1523,18 +1514,30 @@
                 "physicianArrived": false,
                 "hasObsRecorded": true
               },
-              "text": "Multiple penetrating injuries, crew-only scoop-and-run (no NEF available pre-transport), haemorrhage packed, latest BP {{lastBp}}, HR {{lastHr}}.",
+              "text": "Multiple penetrating injuries, crew-only scoop-and-run (no NEF on scene), Jonas drove. Latest recorded BP {{lastBp}}, HR {{lastHr}} — documented interventions on chart.",
               "expression": "serious",
-              "next": "p616_02_m_clean"
+              "next": "p616_02_m_clean",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "accurate_detailed",
+                  "claim": "trauma_atmist_crew_only"
+                }
+              }
             },
             {
               "id": "l616_atmist_honest_no_bp",
               "when": {
                 "hasObsRecorded": false
               },
-              "text": "Multiple penetrating injuries, bleeding packed immediately — honest note, no cuff BP completed prior to arrival; continuous monitor only.",
+              "text": "Multiple penetrating injuries — we prioritised immediate scene care and rapid scoop-and-run; no cuff BP was logged in transit, triage cuff needed immediately.",
               "expression": "concerned",
-              "next": "p616_02_m_gaps"
+              "next": "p616_02_m_gaps",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "incomplete_honest",
+                  "claim": "trauma_honest_no_bp"
+                }
+              }
             }
           ]
         },
@@ -1556,13 +1559,25 @@
                   "delayMs": 920
                 }
               ],
-              "next": "ADVANCE_SCENE"
+              "next": "ADVANCE_SCENE",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "accurate_detailed",
+                  "claim": "trauma_protocol_handed_over"
+                }
+              }
             },
             {
               "id": "m616_step_out_quietly",
               "text": "Protocol left with nursing lead. Stepping back out of your way.",
               "expression": "calm",
-              "next": "ADVANCE_SCENE"
+              "next": "ADVANCE_SCENE",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "accurate_detailed",
+                  "claim": "trauma_protocol_handed_over"
+                }
+              }
             }
           ]
         },
@@ -1584,7 +1599,13 @@
                   "delayMs": 940
                 }
               ],
-              "next": "ADVANCE_SCENE"
+              "next": "ADVANCE_SCENE",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "incomplete_honest",
+                  "claim": "trauma_bp_gap_flagged"
+                }
+              }
             },
             {
               "id": "m616_step_back_honest",

@@ -153,30 +153,37 @@ function renderPanelBody(tab, s, isDriver) {
 
   if (tab === 'procedures') {
     const active = procs.active || [];
+    const avail = Array.isArray(procs.available) ? procs.available : null;
     const startBtns = [
-      { id: 'ecg_placement', label: '4-Lead ECG (SVG)', needPat: true },
-      { id: 'spo2_nibp_setup', label: 'SpO₂ & NIBP (SVG)', needPat: true },
-      { id: 'physical_assessment', label: 'Physical Exam (SVG)', needPat: true },
-      { id: 'med_preparation', label: 'Fictional Med Prep', needPat: true },
-      { id: 'bleeding_control', label: 'Multi-Site Trauma Control', needPat: true, traumaOnly: true },
-      { id: 'oxygen_ventilator_setup', label: 'Oxygen Setup', needPat: false },
-      { id: 'patient_movement', label: 'Kartsana Stretcher Move', needPat: false },
-      { id: 'decon_cleanup', label: 'Granular Decon', needPat: false }
+      { id: 'ecg_placement', label: '4-Lead ECG (SVG)' },
+      { id: 'spo2_nibp_setup', label: 'SpO₂ & NIBP (SVG)' },
+      { id: 'physical_assessment', label: 'Physical Exam (SVG)' },
+      { id: 'med_preparation', label: 'Fictional Med Prep' },
+      { id: 'bleeding_control', label: 'Multi-Site Trauma Control' },
+      { id: 'oxygen_ventilator_setup', label: 'Oxygen Setup' },
+      { id: 'patient_movement', label: 'Kartsana Stretcher Move' },
+      { id: 'decon_cleanup', label: 'Granular Decon' }
     ]
-      .filter(b => !b.traumaOnly || isTrauma)
+      .filter(b => (!avail ? true : avail.includes(b.id)))
       .map(
         b =>
-          `<button type="button" class="v07a-btn" data-proc-start="${b.id}" ${dis || (b.needPat && !hasPatient) ? 'disabled' : ''}>+ ${esc(b.label)}</button>`
+          `<button type="button" class="v07a-btn" data-proc-start="${b.id}" ${dis ? 'disabled' : ''}>+ ${esc(b.label)}</button>`
       )
       .join('');
 
+    const ownRetrieving = s.pending?.task === 'retrieve_bag';
+    const partnerRetrieving = s.partnerPending?.task === 'retrieve_bag';
     const paxInRig = !env.inVehicle && !env.atStation && !accessibleBags.includes('pax_circulation');
-    const bagBanner = paxInRig
-      ? `<div class="v07a-note warn">
-           <span>PAX Circulation bag is still in the ambulance. Retrieve it before consuming electrodes or fictional vials.</span>
-           <button type="button" class="v07a-mini" data-inv-retrieve="pax_circulation" ${dis}>Retrieve PAX Bag → Patient Side</button>
-         </div>`
-      : '';
+    const bagBanner = ownRetrieving
+      ? `<div class="v07a-note warn"><strong>LOGISTICAL RETRIEVAL IN PROGRESS:</strong> ${esc(s.pending.label)} (${s.pending.remaining}s remaining)...</div>`
+      : partnerRetrieving
+        ? `<div class="v07a-note"><strong>PARTNER AT AMBULANCE:</strong> ${esc(s.partnerPending.label)} (${s.partnerPending.remaining}s remaining)...</div>`
+        : paxInRig
+          ? `<div class="v07a-note warn">
+               <span>PAX Circulation bag is still in the ambulance. Send a crew member to retrieve it (4.5s) before consuming electrodes or vials.</span>
+               <button type="button" class="v07a-mini" data-inv-retrieve="pax_circulation" ${dis}>Retrieve PAX Bag (4.5s)</button>
+             </div>`
+          : '';
 
     const activeCards = active.map(inst => renderActiveProcedureCard(inst, s, isDriver)).join('');
     const histList = (procs.history || [])
@@ -190,7 +197,7 @@ function renderPanelBody(tab, s, isDriver) {
 
     return `
       ${bagBanner}
-      <div class="v07a-btn-row">${startBtns}</div>
+      <div class="v07a-btn-row">${startBtns || '<span class="v07a-muted">No clinical procedures available in this environment.</span>'}</div>
       ${activeCards || '<p class="v07a-muted">No active interactive procedure. Start one above independently of conversation turn.</p>'}
       ${histList ? `<div class="v07a-sub"><h4>Authoritative Procedure Log</h4><ul class="v07a-list">${histList}</ul></div>` : ''}
     `;
@@ -550,7 +557,7 @@ function renderActiveProcedureCard(inst, s, isDriver) {
             <span class="v07a-chip ${st.status === 'dressed' ? 'clean' : 'dirty'}">${esc(st.status === 'dressed' ? 'SECURED' : st.status === 'pressure' ? 'PRESSURE HELD' : 'ACTIVE BLEED')}</span>
           </div>
           <div class="v07a-btn-row">
-            <button type="button" class="v07a-mini" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="treat_site" data-site="${siteKey}" data-step="pressure" ${!canAct || st.status !== 'active' ? 'disabled' : ''}>1. Direct Pressure ${st.status !== 'active' ? '✓' : ''}</button>
+            <button type="button" class="v07a-mini" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="treat_site" data-site="${siteKey}" data-step="pressure" ${!canAct || (st.status !== 'uninspected' && st.status !== 'active') ? 'disabled' : ''}>1. Direct Pressure ${(st.status === 'pressure' || st.status === 'dressed') ? '✓' : ''}</button>
             <button type="button" class="v07a-mini" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="treat_site" data-site="${siteKey}" data-step="dress" ${!canAct || st.status !== 'pressure' ? 'disabled' : ''}>2. Dress & Secure ${st.status === 'dressed' ? '✓' : ''}</button>
           </div>
         </div>`

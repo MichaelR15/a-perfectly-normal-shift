@@ -1,25 +1,26 @@
-# Test Report — V0.7 Interactive Medical Gameplay & Full-Shift Integration
+# Test Report — V0.7.1 Clinical Integration Completion & Gameplay Integrity
 
-> **Status:** All automated validators (`node scripts/validate.mjs`), unit/integration/HTTP-SSE tests (**49 / 49 PASS**), and live two-browser Edge CDP acceptance demonstrations pass on **V0.7** (`v0.7-interactive-gameplay`). All clinical protocols, drug labels, and anatomical schematics remain explicitly **fictional unvalidated prototype data** pending qualified German/Frankfurt clinical review; zero paid media budget spent.
+> **Status:** All automated validators (`node scripts/validate.mjs`), unit/integration/HTTP-SSE tests (**56 / 56 PASS**), and live two-browser Edge CDP full-shift acceptance demonstrations pass on **V0.7.1** (`v0.7.1-gameplay-integrity-candidate`). All 44 clinical scenes are integrated (`0` `v07ClinicalPlaceholder` flags remaining), retired physical task and legacy treatment bypasses are rejected server-side, and **clinical validation remains explicitly CLOSED** (all drug/protocol/anatomical rules are fictional prototype data pending qualified German/Frankfurt clinical review). Zero paid media budget spent.
 
 ## 1. Content & Continuity Validator (`node scripts/validate.mjs`)
-- **Result:** `PASS` (exit code 0, executed on V0.7)
-- **Validated (V0.7 Current):**
+- **Result:** `PASS` (exit code 0, executed on V0.7.1)
+- **Validated (V0.7.1 Current):**
   - `72` main scenes, `3` epilogue scenes, `10` case variants, `115` unique frozen reference catalogue entries (all SHA-256 hashes intact).
-  - **`439`** global multi-node conversation nodes (**`997`** authored choices across **`71`** migrated sequential scenes + **`4`** explicit mutual decision scenes; **`0` placeholders**).
+  - **`439`** global multi-node conversation nodes (**`997`** authored choices across **`71`** migrated sequential scenes + **`4`** explicit mutual decision scenes; **`0` narrative placeholders**, **`0` clinical placeholders**).
   - `0` dangling nodes, `0` dead ends across **864** clinical/handover/backup/contamination state permutations.
 
 ## 2. Automated Test Suite (`npm test`)
-- **Result:** **49 / 49 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`, `tests/v06.test.mjs`, `tests/v061.test.mjs`, `tests/v07a.test.mjs`, `tests/v07b.test.mjs`), 0 failures (executed on V0.7).
-- **New V0.7b Interactive Integration & Hardening Tests (`tests/v07b.test.mjs` — 6/6 PASS):**
-  - `V0.7b-1`: Authoritative equipment accessibility blocks ambulance-rack supplies in residential flat (`08.03`) until PAX bag is retrieved (`retrieve_bag`), plus SVG electrode placement and remove/reposition (`remove_region`).
-  - `V0.7b-2`: Medication verification immutable snapshot invalidates automatically if `agent`/`amount`/`route` changes post-verification, clearing `verifiedSnapshot` & `labelled`, recording `invalidatedReason`, and rejecting administration with stale approval until re-drawn, re-labelled, and re-verified.
-  - `V0.7b-3`: Stale `expectedRev` rejected, non-owner ordinary `interrupt` rejected (while `emergency: true` succeeds), direct `kartsana_stretcher` `dock` bypass without 2-person `coordinatedBy` rejected, and insufficient supplies rejected cleanly without silent creation.
-  - `V0.7b-4`: Interactive 4-zone `physical_assessment` populates `findingsLedger` (`observed` & `documented`), multi-site trauma `bleeding_control` (`trauma_c` 3 sites incl. `chest_wall_seal`) reduces physiological drift, dynamic ETA transitions `nef` to `arrived` + sets `physicianArrived`, and running O₂ flow gradually depletes `cylinderPct`.
-  - `V0.7b-5`: Unified evidence-based handover evaluator strictly separates `patientSeverity` from handover `classification` (a critically unstable patient with `stability = 26` and complete accurate care earns `excellent_detailed`, while avoidable delay yields `professional_concern`).
-  - `V0.7b-6`: All 6 replay/practice modes (`full`, `full` + `caseVariants`, `practice_chapter`, `practice_incident`, `opening`, `pilot`) initialize cleanly with `isPractice` isolation.
-- **New V0.7b Live Two-Browser Edge CDP Verification (`scratch/verify_v07b_browsers.mjs` — PASS):**
-  - Verified live across two independent Edge browser contexts (Michael & Liv) in `08.03`: ambulance-bag accessibility warning + live retrieval, interactive SVG 4-lead ECG placement (neutral unhighlighted default zones), interactive SVG 4-zone physical exam, configurable fictional medication prep (`select_agent`/`amount`/`route`) + partner verification + live post-verification `VERIFICATION INVALIDATED` red alert banner (`docs/screenshots/v07b_*.png`).
+- **Result:** **56 / 56 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`, `tests/v06.test.mjs`, `tests/v061.test.mjs`, `tests/v07a.test.mjs`, `tests/v07b.test.mjs`, `tests/v071.test.mjs`), 0 failures (executed on V0.7.1).
+- **New V0.7.1 Gameplay Integrity Tests (`tests/v071.test.mjs` — 7/7 PASS):**
+  - `V0.7.1-1`: All 14 retired physical tasks (`RETIRED_PHYSICAL_TASKS`), legacy `input.type === 'treatment'`, and active-drug `treatment_stage` are rejected server-side and hidden from `view().scene.tasks`; NIBP requires interactive cuff placement first; conservative `monitor_hold` remains valid without a syringe.
+  - `V0.7.1-2`: `mountAmbulanceSensors` auto-connect removed — entering `08.05` transport without attaching sensors keeps ECG/SpO₂/NIBP disconnected (`false`), while previously attached sensors persist across transitions.
+  - `V0.7.1-3`: Mandatory `expectedRev` rejects omitted/stale revisions; transactional `draw_syringe` deducts ZERO vials when syringes are unavailable; post-draw reconfiguration logs `discardedSupplies` with the exact prior drawn agent.
+  - `V0.7.1-4`: Anti-farming guard prevents repeated trauma `bleeding_control` from applying extra physiological drift reduction on already-controlled sites.
+  - `V0.7.1-5`: Logistical `retrieve_bag` occupies the retrieving player for `4.5s` when away from the rig while the partner continues patient care independently; `move_equipment` cannot teleport ambulance bags.
+  - `V0.7.1-6`: Full-shift 3-incident `patientInstanceId` isolation (`fall` → `trauma` → `evening`) verifies Herr Weber's exam/obs/handover claims NEVER leak into later patients, while consumed supplies and trauma contamination persist accurately across incidents.
+  - `V0.7.1-7`: Complete ordinary-gameplay incident matrix verifies all 3 `fall` variants (`fall_a`/`fall_b`/`fall_c`) and all 4 `trauma` variants & 4 backup routes (including crew-only with Jonas driving) complete with evidence-based `handoverDetail`.
+- **New V0.7.1 Live Two-Browser Edge CDP Full-Shift Verification (`scratch/verify_v071_fullshift.mjs` — PASS):**
+  - Verified across two independent Edge contexts (Michael & Liv) using ordinary UI controls only: Incident 1 (`fall_c`) 4.5s logistical PAX retrieval + zero retired sidebar buttons + mid-procedure full page-reload reconnect; Crew-only Major Trauma (`trauma_c`) 3-site haemorrhage control workspace; Evening Pilot (`08.03` → `08.05`) confirming unattached sensors stay `LEADS OFF` on transport entry (`docs/screenshots/v071_*.png`).
 - **Preserved V0.7a Core Interactive Medical Engine Tests (`tests/v07a.test.mjs` — 4/4 PASS):**
   - `V0.7a-1`..`V0.7a-4`: ECG placement, SpO₂/NIBP interrupt/resume/reconnect/cancel, fictional med prep/verify/administer, persistent PAX inventory, device controls, cooperative stretcher movement, and standby `pre_alert_hospital` context enforcement.
 - **Updated V0.6 / V0.6.1 Granular Contamination & Integration Tests (`tests/v06.test.mjs`, `tests/v061.test.mjs` — 8/8 PASS):**

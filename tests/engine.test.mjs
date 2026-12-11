@@ -204,21 +204,66 @@ test('6. clinical clock pauses on disconnect and explicit pause', () => {
   assert.equal(s.clockSeconds, n);
 });
 
-test('7. timed equipment action completes; duplicate task prevented', () => {
+function retrieveAndAttachSensors(s, t, sceneId) {
+  if (s.inventory.bags.pax_circulation.location !== 'patient_side') {
+    act(s, 'michael', { type: 'inventory', scene: sceneId, op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
+    t = wait(s, t, 5);
+  }
+  if (!s.patient.equipment.ecgConnected) {
+    act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'start', procedureType: 'ecg_placement' }, t);
+    let p = view(s, 'liv', t).procedures.active.find(x => x.type === 'ecg_placement');
+    for (const region of ['ra', 'la', 'rl', 'll']) {
+      act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'place_region', payload: { region } }, t);
+      p = view(s, 'liv', t).procedures.active.find(x => x.type === 'ecg_placement');
+    }
+    act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'confirm_connection' }, t);
+  }
+  if (!s.patient.equipment.nibpCuffApplied) {
+    act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'start', procedureType: 'spo2_nibp_setup' }, t);
+    let sp = view(s, 'michael', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
+    for (const region of ['finger_sensor', 'upper_arm_cuff', 'hose_lock']) {
+      act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: sp.instanceId, expectedRev: sp.rev, action: 'place_region', payload: { region } }, t);
+      sp = view(s, 'michael', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
+    }
+    act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: sp.instanceId, expectedRev: sp.rev, action: 'confirm_connection' }, t);
+  }
+  return t;
+}
+
+function adminMedInteractive(s, t, sceneId, agent, amount, route) {
+  if (s.inventory.bags.pax_circulation.location !== 'patient_side' && !view(s, 'michael', t).envContext.inVehicle) {
+    act(s, 'michael', { type: 'inventory', scene: sceneId, op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
+    t = wait(s, t, 5);
+  }
+  act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'start', procedureType: 'med_preparation' }, t);
+  let p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'select_agent', payload: { agent, amount, route } }, t);
+  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'draw_syringe' }, t);
+  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'label_item' }, t);
+  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'verify', instanceId: p.instanceId, expectedRev: p.rev }, t);
+  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'administer' }, t);
+  return t;
+}
+
+test('7. timed operational action completes; duplicate task prevented', () => {
   let { s, t } = session();
-  while (scenes[s.index].id !== '02.01') t = stepScene(s, t);
-  act(s, 'michael', { type: 'task', scene: '02.01', task: 'monitor_check' }, t);
-  assert.throws(() => act(s, 'liv', { type: 'task', scene: '02.01', task: 'monitor_check' }, t));
+  while (scenes[s.index].id !== '03.02') t = stepScene(s, t);
+  act(s, 'michael', { type: 'task', scene: '03.02', task: 'scene_check' }, t);
+  assert.throws(() => act(s, 'liv', { type: 'task', scene: '03.02', task: 'scene_check' }, t));
   tick(s, t + 1500);
   tick(s, t + 3000);
-  assert(s.tasks.monitor_check);
-  assert(s.equipment.checked.includes('monitor_check'));
+  assert(s.tasks.scene_check);
 });
 
 test('8. BP is unavailable until cuff measurement completes; clinical lead gate enforced', () => {
   let { s, t } = session();
   while (scenes[s.index].id !== '03.04') t = stepScene(s, t);
   assert.equal(view(s, 'liv', t).patient.bp, null);
+  t = retrieveAndAttachSensors(s, t, '03.04');
   act(s, 'michael', { type: 'task', scene: '03.04', task: 'measure' }, t);
   t = wait(s, t, 3);
   assert(Array.isArray(view(s, 'liv', t).patient.bp));
@@ -372,10 +417,8 @@ test('12. apartment contact starts leads-off; non-continuous NIBP cuff & Auto-NI
   assert.equal(p0.equipment.ecgConnected, false);
   assert.equal(p0.equipment.spo2Connected, false);
 
-  // Attach SpO2 and ECG concurrently across both crew members during dialogue turn
-  act(s, 'michael', { type: 'task', scene: '08.03', task: 'attach_spo2' }, t);
-  act(s, 'liv', { type: 'task', scene: '08.03', task: 'attach_ecg' }, t);
-  t = wait(s, t, 5);
+  // Attach SpO2/NIBP and ECG interactively across both crew members during dialogue turn
+  t = retrieveAndAttachSensors(s, t, '08.03');
 
   const p1 = view(s, 'liv', t).patient;
   assert.equal(typeof p1.hr, 'number');
@@ -418,6 +461,7 @@ test('13. contextual treatment available on-scene in 08.04 AND transport; distin
   {
     let { s, t } = pilot(222, 'evening_b');
     t = to(s, t, '08.03');
+    t = retrieveAndAttachSensors(s, t, '08.03');
     act(s, 'michael', { type: 'task', scene: '08.03', task: 'ask_meds_allergies' }, t);
     act(s, 'liv', { type: 'task', scene: '08.03', task: 'nibp_measure' }, t);
     t = wait(s, t, 6);
@@ -429,7 +473,7 @@ test('13. contextual treatment available on-scene in 08.04 AND transport; distin
     assert.equal(view(s, 'michael', t).patient.treatment, null);
 
     const preloadBefore = s.patient.physiology.preload;
-    act(s, 'liv', { type: 'treatment', scene: '08.04', agent: 'support_a', amount: 'A2', route: 'Route X' }, t);
+    t = adminMedInteractive(s, t, '08.04', 'support_a', 'A2', 'Route X');
     t = wait(s, t, 12);
     assert.equal(s.patient.treatmentLog[0].appropriate, true);
     assert.equal(s.patient.treatmentLog[0].phase, 'on_scene_care');
@@ -441,10 +485,11 @@ test('13. contextual treatment available on-scene in 08.04 AND transport; distin
   {
     let { s, t } = pilot(333, 'evening_c');
     t = to(s, t, '08.04');
+    t = retrieveAndAttachSensors(s, t, '08.04');
     act(s, 'michael', { type: 'task', scene: '08.04', task: 'nibp_measure' }, t);
     t = wait(s, t, 6);
-    // Administer contraindicated support_a on F2 patient
-    act(s, 'liv', { type: 'treatment', scene: '08.04', agent: 'support_a', amount: 'A2', route: 'Route X' }, t);
+    // Administer contraindicated support_a on F2 patient via interactive med_preparation
+    t = adminMedInteractive(s, t, '08.04', 'support_a', 'A2', 'Route X');
     t = wait(s, t, 6);
     assert.equal(s.patient.treatmentLog[0].appropriate, false);
     assert.equal(s.patient.treatmentLog[0].reason, 'contraindicated');
@@ -462,10 +507,10 @@ test('13. contextual treatment available on-scene in 08.04 AND transport; distin
     assert.equal(sceneId(s), '08.09');
     assert.equal(s.patient.interrupted, true);
     assert.equal(view(s, 'liv', t).conv.nodeId, 'pE5_01_l_interrupted');
-    // Liv can still administer the indicated rescue protocol (support_b) in 08.09 because V0.4 supports up to 2 interventions!
+    // Liv can still administer the indicated rescue protocol (support_b) in 08.09
     act(s, 'michael', { type: 'task', scene: '08.09', task: 'nibp_measure' }, t);
     t = wait(s, t, 6);
-    act(s, 'liv', { type: 'treatment', scene: '08.09', agent: 'support_b', amount: 'B1', route: 'Route Y' }, t);
+    t = adminMedInteractive(s, t, '08.09', 'support_b', 'B1', 'Route Y');
     t = wait(s, t, 6);
     assert.equal(s.patient.treatmentLog.length, 2);
     assert.equal(s.patient.treatmentLog[1].appropriate, true);
@@ -487,6 +532,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     t = to(s, t, '08.03');
 
     // Complete full assessment in 08.03
+    t = retrieveAndAttachSensors(s, t, '08.03');
     act(s, 'michael', { type: 'task', scene: '08.03', task: 'ask_onset' }, t);
     act(s, 'liv', { type: 'task', scene: '08.03', task: 'ask_meds_allergies' }, t);
     t = wait(s, t, 4);
@@ -495,7 +541,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     t = wait(s, t, 6);
 
     t = to(s, t, '08.04');
-    act(s, 'liv', { type: 'treatment', scene: '08.04', agent: 'support_a', amount: 'A2', route: 'Route X' }, t);
+    t = adminMedInteractive(s, t, '08.04', 'support_a', 'A2', 'Route X');
     t = wait(s, t, 6);
 
     t = to(s, t, '08.08');
@@ -550,6 +596,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
   {
     let { s, t } = pilot(303, 'evening_a');
     t = to(s, t, '08.03');
+    t = retrieveAndAttachSensors(s, t, '08.03');
     act(s, 'michael', { type: 'task', scene: '08.03', task: 'ask_onset' }, t);
     act(s, 'liv', { type: 'task', scene: '08.03', task: 'ask_meds_allergies' }, t);
     t = wait(s, t, 4);
@@ -571,6 +618,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
   {
     let { s, t } = pilot(404, 'evening_b');
     t = to(s, t, '08.03');
+    t = retrieveAndAttachSensors(s, t, '08.03');
     act(s, 'michael', { type: 'task', scene: '08.03', task: 'ask_onset' }, t);
     act(s, 'liv', { type: 'task', scene: '08.03', task: 'nibp_measure' }, t);
     t = wait(s, t, 6);

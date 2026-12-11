@@ -19,9 +19,16 @@ function openPilotAt0803(seed = 7001) {
     act(s, mv.turn, { type: 'reply', scene: av.scene.id, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
     t += 200;
   }
-  // Bring PAX circulation bag from ambulance to patient side in 08.03 residential flat
+  // Bring PAX circulation bag from ambulance to patient side in 08.03 residential flat (4.5s logistical retrieval)
   act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
+  t += 5000;
+  view(s, 'michael', t);
+  view(s, 'liv', t);
   return { s, t };
+}
+
+function getRev(s, role, procId, t) {
+  return view(s, role, t).procedures.active.find(p => p.instanceId === procId)?.rev;
 }
 
 test('V0.7a-1. Interactive 4-lead ECG placement rejects incomplete/invalid regions, deducts electrodes idempotently, and connects ECG on completion', () => {
@@ -37,21 +44,21 @@ test('V0.7a-1. Interactive 4-lead ECG placement rejects incomplete/invalid regio
   assert.throws(() => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'ecg_placement' }, t));
 
   // Invalid region rejected
-  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'nose' } }, t));
+  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'place_region', payload: { region: 'nose' } }, t));
 
   // Place 2 leads, attempt premature confirm -> rejected with lead_off_artefact
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'ra' } }, t);
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'la' } }, t);
-  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'confirm_connection' }, t));
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'place_region', payload: { region: 'ra' } }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'place_region', payload: { region: 'la' } }, t);
+  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'confirm_connection' }, t));
 
   // Re-clicking already placed lead RA does NOT double-consume electrode!
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'ra' } }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'place_region', payload: { region: 'ra' } }, t);
   assert.equal(s.inventory.bags.pax_circulation.compartments.diagnostics.items.ecg_electrodes, beforeElec - 2);
 
   // Place remaining leads and confirm -> connects ECG!
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'rl' } }, t);
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'll' } }, t);
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'confirm_connection' }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'place_region', payload: { region: 'rl' } }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'place_region', payload: { region: 'll' } }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'confirm_connection' }, t);
 
   const after = view(s, 'michael', t);
   assert.equal(after.patient.equipment.ecgConnected, true);
@@ -64,11 +71,11 @@ test('V0.7a-2. Interactive SpO2 & NIBP setup, procedure interrupt/resume, reconn
   act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'spo2_nibp_setup' }, t);
   const procId = view(s, 'liv', t).procedures.active[0].instanceId;
 
-  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'finger_sensor' } }, t);
+  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'liv', procId, t), action: 'place_region', payload: { region: 'finger_sensor' } }, t);
 
   // Interrupt preserves partial progress
   act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'interrupt', instanceId: procId, reason: 'patient_spoke' }, t);
-  assert.throws(() => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'upper_arm_cuff' } }, t));
+  assert.throws(() => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'liv', procId, t), action: 'place_region', payload: { region: 'upper_arm_cuff' } }, t));
 
   // Simulate reconnect (fresh view after elapsed time): interrupted partial progress is intact!
   const vRe = view(s, 'liv', t + 2000);
@@ -78,9 +85,9 @@ test('V0.7a-2. Interactive SpO2 & NIBP setup, procedure interrupt/resume, reconn
 
   // Resume and finish
   act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'resume', instanceId: procId }, t + 2000);
-  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'upper_arm_cuff' } }, t + 2000);
-  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'place_region', payload: { region: 'hose_lock' } }, t + 2000);
-  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'confirm_connection' }, t + 2000);
+  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'liv', procId, t + 2000), action: 'place_region', payload: { region: 'upper_arm_cuff' } }, t + 2000);
+  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'liv', procId, t + 2000), action: 'place_region', payload: { region: 'hose_lock' } }, t + 2000);
+  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'liv', procId, t + 2000), action: 'confirm_connection' }, t + 2000);
 
   const done = view(s, 'liv', t + 2000);
   assert.equal(done.patient.equipment.spo2Connected, true);
@@ -102,28 +109,28 @@ test('V0.7a-3. Fictional medication preparation requires independent partner ver
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'med_preparation' }, t);
   const procId = view(s, 'michael', t).procedures.active[0].instanceId;
 
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'select_agent', payload: { agent: 'support_a', amount: 'A2', route: 'Route X' } }, t);
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'draw_syringe' }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'select_agent', payload: { agent: 'support_a', amount: 'A2', route: 'Route X' } }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'draw_syringe' }, t);
   // Second draw_syringe click is idempotent — does NOT double-deduct vial or syringe!
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'draw_syringe' }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'draw_syringe' }, t);
   assert.equal(s.inventory.bags.pax_circulation.compartments.treatment_fictional.items.sim_agent_a_vials, beforeVials - 1);
   assert.equal(s.inventory.bags.pax_circulation.compartments.treatment_fictional.items.syringes_fictional, beforeSyr - 1);
 
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'label_item' }, t);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'label_item' }, t);
 
   // Self-verification rejected!
-  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'verify', instanceId: procId }, t));
+  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'verify', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t) }, t));
   // Premature administration before partner verification rejected!
-  assert.throws(() => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'administer' }, t));
+  assert.throws(() => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'liv', procId, t), action: 'administer' }, t));
 
   // Liv independently verifies, then authorises & administers!
-  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'verify', instanceId: procId }, t);
+  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'verify', instanceId: procId, expectedRev: getRev(s, 'liv', procId, t) }, t);
   // Michael cannot administer (clinical lead only)
-  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'administer' }, t));
-  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'administer' }, t);
+  assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'michael', procId, t), action: 'administer' }, t));
+  act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: getRev(s, 'liv', procId, t), action: 'administer' }, t);
 
   // Double administration rejected!
-  assert.throws(() => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, action: 'administer' }, t));
+  assert.throws(() => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: procId, expectedRev: 99, action: 'administer' }, t));
 
   const done = view(s, 'liv', t);
   assert.equal(done.patient.interventions.length, 1);
@@ -136,7 +143,7 @@ test('V0.7a-4. Persistent inventory, PAX bag transfers, device controls (ACCUVAC
   const s = create(7004, t, 'full');
   join(s, s.invite, t);
 
-  // Move PAX circulation bag & Corpuls C3 to patient_side
+  // Move PAX circulation bag & Corpuls C3 to patient_side (at station 01.01)
   act(s, 'michael', { type: 'inventory', scene: '01.01', op: 'move_equipment', equipmentId: 'pax_circulation', targetLocation: 'patient_side' }, t);
   assert.equal(view(s, 'michael', t).inventory.bags.pax_circulation.location, 'patient_side');
 
@@ -161,10 +168,10 @@ test('V0.7a-4. Persistent inventory, PAX bag transfers, device controls (ACCUVAC
   // Stretcher cooperative movement procedure
   act(s, 'michael', { type: 'procedure', scene: '01.01', op: 'start', procedureType: 'patient_movement' }, t);
   const moveId = view(s, 'michael', t).procedures.active[0].instanceId;
-  act(s, 'michael', { type: 'procedure', scene: '01.01', op: 'step', instanceId: moveId, action: 'deploy' }, t);
-  act(s, 'liv', { type: 'procedure', scene: '01.01', op: 'verify', instanceId: moveId }, t);
-  act(s, 'michael', { type: 'procedure', scene: '01.01', op: 'step', instanceId: moveId, action: 'rails_belts' }, t);
-  act(s, 'michael', { type: 'procedure', scene: '01.01', op: 'step', instanceId: moveId, action: 'dock' }, t);
+  act(s, 'michael', { type: 'procedure', scene: '01.01', op: 'step', instanceId: moveId, expectedRev: getRev(s, 'michael', moveId, t), action: 'deploy' }, t);
+  act(s, 'liv', { type: 'procedure', scene: '01.01', op: 'verify', instanceId: moveId, expectedRev: getRev(s, 'liv', moveId, t) }, t);
+  act(s, 'michael', { type: 'procedure', scene: '01.01', op: 'step', instanceId: moveId, expectedRev: getRev(s, 'michael', moveId, t), action: 'rails_belts' }, t);
+  act(s, 'michael', { type: 'procedure', scene: '01.01', op: 'step', instanceId: moveId, expectedRev: getRev(s, 'michael', moveId, t), action: 'dock' }, t);
   assert.equal(view(s, 'michael', t).inventory.devices.kartsana_stretcher.state, 'docked');
 
   // MDT radio actions work independently even when it is Michael's conversation turn!

@@ -21,7 +21,6 @@
       "tasks": [
         "monitor_check"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -216,7 +215,6 @@
       "tasks": [
         "connection_check"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -406,7 +404,6 @@
         "supply_check",
         "restock"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -751,7 +748,6 @@
       "tasks": [
         "ppe_check"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,

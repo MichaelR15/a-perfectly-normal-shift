@@ -131,7 +131,6 @@
       "tasks": [
         "restock"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,

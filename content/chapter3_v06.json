@@ -264,7 +264,6 @@
         "scene_check",
         "equipment_ready"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -371,7 +370,6 @@
         "history",
         "assessment"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -519,7 +517,6 @@
         "measure",
         "assessment"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -625,7 +622,6 @@
         "history",
         "share_findings"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -743,7 +739,6 @@
       "tasks": [
         "reassess"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -838,7 +833,6 @@
         "share_findings",
         "lead_review"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -926,7 +920,6 @@
       "tasks": [
         "movement_plan"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1023,7 +1016,6 @@
       "tasks": [
         "reassess"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1105,7 +1097,6 @@
       "tasks": [
         "handover"
       ],
-      "v07ClinicalPlaceholder": true,
       "flexibleWhileActive": true,
       "idleArrivalSeconds": 200,
       "maxDurationSeconds": 360,
@@ -1134,7 +1125,13 @@
               },
               "text": "Herr Weber, 74, fall at home after prodromal symptoms. Alert, oriented, latest BP {{lastBp}}, HR {{lastHr}}, focused history and meds documented.",
               "expression": "serious",
-              "next": "p310_02_m_add_clean"
+              "next": "p310_02_m_add_clean",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "accurate_detailed",
+                  "claim": "weber_complete_obs_and_history"
+                }
+              }
             },
             {
               "id": "l310_honest_missing_obs",
@@ -1143,7 +1140,13 @@
               },
               "text": "Herr Weber, 74, fall at home, currently alert and talking — honest note, we still need a formal NIBP recorded here in triage.",
               "expression": "concerned",
-              "next": "p310_02_m_add_gaps"
+              "next": "p310_02_m_add_gaps",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "incomplete_honest",
+                  "claim": "weber_honest_missing_obs"
+                }
+              }
             },
             {
               "id": "l310_honest_missing_history",
@@ -1153,7 +1156,13 @@
               },
               "text": "Herr Weber, 74, fall at home, BP {{lastBp}}, HR {{lastHr}} — we havent completed his full medication history yet so please verify with his wife.",
               "expression": "serious",
-              "next": "p310_02_m_add_gaps"
+              "next": "p310_02_m_add_gaps",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "incomplete_honest",
+                  "claim": "weber_honest_missing_history"
+                }
+              }
             }
           ]
         },
@@ -1175,7 +1184,13 @@
                   "delayMs": 920
                 }
               ],
-              "next": "ADVANCE_SCENE"
+              "next": "ADVANCE_SCENE",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "accurate_detailed",
+                  "claim": "weber_protocol_confirmed"
+                }
+              }
             },
             {
               "id": "m310_say_bye_weber",
@@ -1190,7 +1205,13 @@
                   "delayMs": 920
                 }
               ],
-              "next": "ADVANCE_SCENE"
+              "next": "ADVANCE_SCENE",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "accurate_detailed",
+                  "claim": "weber_protocol_confirmed"
+                }
+              }
             }
           ]
         },
@@ -1212,7 +1233,13 @@
                   "delayMs": 960
                 }
               ],
-              "next": "ADVANCE_SCENE"
+              "next": "ADVANCE_SCENE",
+              "clinicalEffect": {
+                "handoverClaim": {
+                  "quality": "incomplete_honest",
+                  "claim": "weber_gap_flagged"
+                }
+              }
             },
             {
               "id": "m310_bye_weber_brief",

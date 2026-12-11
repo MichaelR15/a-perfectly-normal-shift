@@ -3388,7 +3388,6 @@
       },
       "asset": "X03",
       "allowTreatment": true,
-      "mountAmbulanceSensors": true,
       "tasks": [
         "nibp_measure",
         "check_patient_verbal",

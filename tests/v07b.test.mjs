@@ -44,21 +44,25 @@ test('V0.7b-1. Equipment accessibility blocks ambulance-rack supplies in residen
     /ambulance/i
   );
 
-  // Retrieve PAX circulation bag to patient_side -> now succeeds!
+  // Retrieve PAX circulation bag to patient_side (4.5s logistical retrieval) -> now succeeds!
   act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
+  const t2 = t + 5000;
+  view(s, 'michael', t2);
+  view(s, 'liv', t2);
   assert.equal(s.inventory.bags.pax_circulation.location, 'patient_side');
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'place_region', payload: { region: 'ra' } }, t);
-  const afterPlace = view(s, 'michael', t).procedures.active[0];
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'place_region', payload: { region: 'ra' } }, t2);
+  const afterPlace = view(s, 'michael', t2).procedures.active[0];
   assert.equal(afterPlace.steps.placed.ra, true);
 
   // Remove/reposition lead works and advances rev
-  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: afterPlace.rev, action: 'remove_region', payload: { region: 'ra' } }, t);
-  assert.equal(view(s, 'michael', t).procedures.active[0].steps.placed.ra, false);
+  act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: afterPlace.rev, action: 'remove_region', payload: { region: 'ra' } }, t2);
+  assert.equal(view(s, 'michael', t2).procedures.active[0].steps.placed.ra, false);
 });
 
 test('V0.7b-2. Medication verification snapshot invalidates automatically if agent/amount/route changes post-verification, blocking stale administration', () => {
-  const { s, t } = openScene('pilot', '08.03', 7102);
+  let { s, t } = openScene('pilot', '08.03', 7102);
   act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
+  t += 5000; view(s, 'michael', t); view(s, 'liv', t);
 
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'med_preparation' }, t);
   let proc = view(s, 'michael', t).procedures.active[0];
@@ -103,8 +107,9 @@ test('V0.7b-2. Medication verification snapshot invalidates automatically if age
 });
 
 test('V0.7b-3. Stale expectedRev, non-owner ordinary interrupt, stretcher dock bypass, and insufficient supplies are rejected server-side', () => {
-  const { s, t } = openScene('pilot', '08.03', 7103);
+  let { s, t } = openScene('pilot', '08.03', 7103);
   act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
+  t += 5000; view(s, 'michael', t); view(s, 'liv', t);
 
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'ecg_placement' }, t);
   const proc = view(s, 'michael', t).procedures.active[0];
@@ -146,9 +151,10 @@ test('V0.7b-3. Stale expectedRev, non-owner ordinary interrupt, stretcher dock b
 
 test('V0.7b-4. Physical assessment populates findingsLedger; multi-site trauma bleeding control is trauma-only and reduces drift; dynamic ETA & O2 cylinder consumption step over time', () => {
   // Trauma incident with trauma_c (3 bleed sites including chest_wall_seal)
-  const { s, t } = openScene('practice_incident', '06.03', 7104, { incident: 'trauma', caseVariants: { trauma: 'trauma_c', traumaBackupMode: 'arrives_before_transport' } });
+  let { s, t } = openScene('practice_incident', '06.03', 7104, { incident: 'trauma', caseVariants: { trauma: 'trauma_c', traumaBackupMode: 'arrives_before_transport' } });
   act(s, 'michael', { type: 'inventory', scene: '06.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
   act(s, 'liv', { type: 'inventory', scene: '06.03', op: 'retrieve_bag', equipmentId: 'pax_airway' }, t);
+  t += 5000; view(s, 'michael', t); view(s, 'liv', t);
 
   // Physical assessment records all 4 zones into findingsLedger
   act(s, 'liv', { type: 'procedure', scene: '06.03', op: 'start', procedureType: 'physical_assessment' }, t);

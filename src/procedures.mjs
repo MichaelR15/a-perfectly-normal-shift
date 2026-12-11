@@ -4,6 +4,7 @@
 // All clinical rules, regions, and agents remain FICTIONAL PROTOTYPE DATA pending qualified review.
 
 import {
+  findBagItem,
   consumeSupplyIdempotent,
   controlMedicalDevice,
   performGranularCleanupStep
@@ -113,15 +114,34 @@ function roleLabel(r) {
 }
 
 export function getPatientIdentity(patient) {
-  return patient ? `${patient.kind}:${patient.variant}:${patient.name}` : null;
+  return patient ? patient.patientInstanceId || `${patient.kind}:${patient.variant}:${patient.name}` : null;
+}
+
+export function getAvailableProcedures(state, role, envContext = {}) {
+  const hasPatient = Boolean(state.patient);
+  const kind = state.patient?.kind || null;
+  const atStation = Boolean(envContext?.atStation);
+  const contamCount = Object.values(state.inventory?.contamination || {}).filter(Boolean).length;
+  const list = [];
+  for (const spec of Object.values(PROCEDURE_CATALOG)) {
+    if (spec.requiresPatient && !hasPatient) continue;
+    if (spec.requiresKind && kind !== spec.requiresKind) continue;
+    if (spec.id === 'decon_cleanup' && !atStation && contamCount === 0) continue;
+    if (spec.id === 'patient_movement' && !hasPatient && !atStation) continue;
+    if (spec.id === 'oxygen_ventilator_setup' && !hasPatient && !atStation) continue;
+    list.push(spec.id);
+  }
+  return list;
 }
 
 function recordLedger(state, bucket, entry) {
   if (!state.findingsLedger) state.findingsLedger = { observed: [], documented: [], communicated: [] };
   const list = state.findingsLedger[bucket];
   if (!list) return;
-  if (!list.some(e => e.id === entry.id && e.scene === entry.scene)) {
-    list.push({ ...entry, at: Math.floor(state.clockSeconds) });
+  const patientInstanceId = state.patient?.patientInstanceId || null;
+  const incidentId = state.patient?.incidentId || state.mdt?.incidentId || null;
+  if (!list.some(e => e.id === entry.id && e.scene === entry.scene && e.patientInstanceId === patientInstanceId)) {
+    list.push({ ...entry, patientInstanceId, incidentId, at: Math.floor(state.clockSeconds) });
   }
 }
 
@@ -143,9 +163,13 @@ export function archiveObsoleteProcedures(state, reason = 'incident_changed') {
 export function startProcedure(state, { type, role, sceneId, envContext = {} }) {
   const spec = PROCEDURE_CATALOG[type];
   if (!spec) throw Error(`Unknown procedure type: ${type}`);
-  if (spec.requiresPatient && !state.patient) throw Error('No active patient for this procedure');
-  if (spec.requiresKind && state.patient?.kind !== spec.requiresKind) {
-    throw Error(`${spec.label} is only valid for ${spec.requiresKind} incidents`);
+  const allowed = getAvailableProcedures(state, role, envContext);
+  if (!allowed.includes(type)) {
+    if (spec.requiresPatient && !state.patient) throw Error('No active patient for this procedure');
+    if (spec.requiresKind && state.patient?.kind !== spec.requiresKind) {
+      throw Error(`${spec.label} is only valid for ${spec.requiresKind} incidents`);
+    }
+    throw Error(`${spec.label} is not available in this context`);
   }
 
   const ps = state.procedures;
@@ -165,8 +189,9 @@ export function startProcedure(state, { type, role, sceneId, envContext = {} }) 
     type,
     label: spec.label,
     sceneId,
-    incidentId: state.mdt?.incidentId || null,
+    incidentId: state.patient?.incidentId || state.mdt?.incidentId || null,
     patientId: getPatientIdentity(state.patient),
+    patientInstanceId: state.patient?.patientInstanceId || null,
     practiceMode: Boolean(!state.patient && envContext.atStation),
     owner: role,
     status: 'in_progress',
@@ -179,6 +204,7 @@ export function startProcedure(state, { type, role, sceneId, envContext = {} }) 
     verifiedSnapshot: null,
     equipmentUsed: [],
     consumablesUsed: [],
+    discardedSupplies: [],
     clinicalEffects: [],
     errors: []
   };
@@ -262,7 +288,10 @@ function getRegionFindingForPatient(patient, region) {
 export function stepProcedure(state, { instanceId, role, action, payload = {}, expectedRev = undefined, envContext = {} }) {
   const inst = state.procedures.active[instanceId];
   if (!inst) throw Error('Procedure instance not found');
-  if (expectedRev !== undefined && Number(expectedRev) !== inst.rev) {
+  if (expectedRev === undefined || expectedRev === null || Number.isNaN(Number(expectedRev))) {
+    throw Error(`Procedure revision (expectedRev) is required for ${action}`);
+  }
+  if (Number(expectedRev) !== inst.rev) {
     throw Error(`Stale procedure revision rejected (expected ${expectedRev}, current ${inst.rev})`);
   }
   if (inst.patientId && inst.patientId !== getPatientIdentity(state.patient)) {
@@ -447,11 +476,20 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       const nextRoute = payload.route && f.routeOptions.includes(payload.route) ? payload.route : f.route;
       const changed = inst.steps.agent !== f.id || inst.steps.amount !== nextAmount || inst.steps.route !== nextRoute;
 
+      const prevAgent = inst.steps.agent;
       inst.steps.agent = f.id;
       inst.steps.amount = nextAmount;
       inst.steps.route = nextRoute;
 
       if (changed && (inst.steps.verified || inst.steps.labelled || inst.steps.drawn)) {
+        if (inst.steps.drawn && prevAgent && prevAgent !== 'monitor_hold') {
+          inst.discardedSupplies.push({
+            prepRev: inst.steps.prepRev,
+            agent: prevAgent,
+            reason: 'reconfigured_after_draw',
+            at: Math.floor(state.clockSeconds)
+          });
+        }
         inst.steps.prepRev++;
         inst.steps.drawn = false;
         inst.steps.labelled = false;
@@ -496,8 +534,23 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       }
       if (inst.steps.agent !== 'monitor_hold') {
         const vialKey = inst.steps.agent === 'support_b' ? 'sim_agent_b_vials' : 'sim_agent_a_vials';
-        const c1 = consumeSupplyIdempotent(inv, { item: vialKey, qty: 1, actor: role, refId: `${instanceId}_vial_r${inst.steps.prepRev}`, envContext });
-        const c2 = consumeSupplyIdempotent(inv, { item: 'syringes_fictional', qty: 1, actor: role, refId: `${instanceId}_syr_r${inst.steps.prepRev}`, envContext });
+        const vialRef = `${instanceId}_vial_r${inst.steps.prepRev}`;
+        const syrRef = `${instanceId}_syr_r${inst.steps.prepRev}`;
+        // Transactional pre-flight check: verify BOTH vial AND syringe are available & accessible before deducting either!
+        if (!inv.consumedLedger[vialRef]) {
+          const vCheck = findBagItem(inv, vialKey, undefined, envContext);
+          if (!vCheck?.accessible) {
+            throw Error(vCheck?.inAmbulanceOnly ? `${vialKey.replaceAll('_', ' ')} is in the ambulance — retrieve the bag first` : `Supply unavailable: ${vialKey}`);
+          }
+        }
+        if (!inv.consumedLedger[syrRef]) {
+          const sCheck = findBagItem(inv, 'syringes_fictional', undefined, envContext);
+          if (!sCheck?.accessible) {
+            throw Error(sCheck?.inAmbulanceOnly ? `syringes fictional is in the ambulance — retrieve the bag first` : `Supply unavailable: syringes_fictional`);
+          }
+        }
+        const c1 = consumeSupplyIdempotent(inv, { item: vialKey, qty: 1, actor: role, refId: vialRef, envContext });
+        const c2 = consumeSupplyIdempotent(inv, { item: 'syringes_fictional', qty: 1, actor: role, refId: syrRef, envContext });
         if (!c1.duplicate) inst.consumablesUsed.push({ item: vialKey, qty: 1, prepRev: inst.steps.prepRev });
         if (!c2.duplicate) inst.consumablesUsed.push({ item: 'syringes_fictional', qty: 1, prepRev: inst.steps.prepRev });
       }
@@ -530,7 +583,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       }
       if (inst.steps.administered) throw Error('Medication already administered for this preparation');
       const cfg = { id: snap.agent, amount: snap.amount, route: snap.route };
-      const { f, entry } = evaluateAndApplyTreatment(p, cfg, role, inst.sceneId, {
+      const { f, entry } = evaluateAndApplyTreatment(p, cfg, role, state.shiftState?.incidentPhase || inst.sceneId, {
         preparedBy: roleLabel(snap.preparedBy),
         contraVerified: true,
         contraVerifiedBy: roleLabel(snap.verifiedBy)
@@ -565,8 +618,17 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
         if (!c.duplicate) inst.consumablesUsed.push({ item, qty: 1, siteId });
         site.status = 'dressed';
         if (p) {
-          p.drift = Math.max(0.02, Number((p.drift * 0.78).toFixed(3)));
-          recordFinding(p, `trauma_${siteId}`, site.label, `${item.replaceAll('_', ' ')} secured`, who);
+          if (!Array.isArray(p.appliedInterventions)) p.appliedInterventions = [];
+          const effectKey = `bleed_site:${siteId}`;
+          const firstControl = !p.appliedInterventions.includes(effectKey);
+          if (firstControl) {
+            p.appliedInterventions.push(effectKey);
+            p.drift = Math.max(0.02, Number((p.drift * 0.78).toFixed(3)));
+            if (p.physiology && typeof p.physiology.bloodLossLoad === 'number') {
+              p.physiology.bloodLossLoad = Math.max(0, Number((p.physiology.bloodLossLoad - 8).toFixed(1)));
+            }
+          }
+          recordFinding(p, `trauma_${siteId}`, site.label, `${item.replaceAll('_', ' ')} ${firstControl ? 'secured' : 're-dressed (already controlled)'}`, who);
           recordLedger(state, 'documented', { id: `trauma_${siteId}`, source: 'bleeding_control', detail: `${site.label} secured (${item})`, actor: who, scene: inst.sceneId });
         }
       } else {
