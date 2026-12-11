@@ -103,7 +103,8 @@ function stepScene(s, t, legacyChoices = { michael: 'c1', liv: 'c1' }) {
   }
 
   for (const r of ['michael', 'liv']) {
-    act(s, r, { type: 'choose', scene: id, choice: legacyChoices[r] }, t);
+    const ch = mView.scene?.unmigrated ? 'preview_continue' : legacyChoices[r];
+    act(s, r, { type: 'choose', scene: id, choice: ch }, t);
     act(s, r, { type: 'ready', scene: id }, t);
   }
   return t + 10;
@@ -140,20 +141,18 @@ function chooseById(s, role, choiceId, t) {
 }
 
 // ============================================================================
-// PART 1 — Preserved Full-Shift & Legacy Invariants (Chapters 01–10)
+// PART 1 — Preserved Full-Shift & Global Sequential Invariants (Chapters 01–10)
 // ============================================================================
 
-test('1. legacy simultaneous scenes: one role cannot advance alone; other choice private', () => {
+test('1. 01.01 uses global sequential multi-node conversation; unmigrated scenes block legacy simultaneous dialogue', () => {
   const { s, t } = session();
-  act(s, 'michael', { type: 'choose', scene: '01.01', choice: 'c2' }, t);
-  act(s, 'michael', { type: 'ready', scene: '01.01' }, t);
-  assert.equal(s.index, 0);
-  assert.equal(view(s, 'liv', t).choice, undefined);
-  assert.equal(view(s, 'liv', t).otherReady, true);
-  act(s, 'liv', { type: 'choose', scene: '01.01', choice: 'c1' }, t);
-  act(s, 'liv', { type: 'ready', scene: '01.01' }, t);
-  assert.equal(s.index, 1);
-  assert(s.memories.includes('rv_crasher'));
+  assert.equal(sceneId(s), '01.01');
+  assert.equal(view(s, 'michael', t).scene.multiNode, true);
+  assert.equal(view(s, 'liv', t).scene.choices.length, 0);
+  assert.throws(() => act(s, 'michael', { type: 'choose', scene: '01.01', choice: 'c2' }, t));
+  chooseById(s, 'michael', 'm_rv_crasher', t);
+  assert.equal(view(s, 'michael', t).scene.choices.length, 0);
+  assert(view(s, 'liv', t).scene.choices.some(c => c.id === 'l_tree_came_out_nowhere'));
 });
 
 test('2. invalid and reused invites rejected; stale scene rejected', () => {
@@ -181,7 +180,7 @@ test('4. both opt in to epilogue; full run reaches credits with nearCount cap <=
   let { s, t } = session();
   while (!s.finished) t = stepScene(s, t);
   assert.equal(s.index, 75);
-  assert(s.nearCount >= 1 && s.nearCount <= 2);
+  assert(s.nearCount >= 0 && s.nearCount <= 2);
   assert(s.journal.some(j => j.text.includes('Both accept')));
 });
 

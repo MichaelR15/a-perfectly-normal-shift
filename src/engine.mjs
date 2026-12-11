@@ -36,8 +36,14 @@ export const chapters = read('chapters.json');
 export const scenes = chapters.flatMap(c =>
   c.scenes.map(s => ({ ...s, chapter: c.id, chapterTitle: c.title, clock: c.clock }))
 );
+export const chapter1Spec = read('chapter1_v05.json');
 export const chapter8Spec = read('chapter8_v05.json');
 export const chapter8Conversations = chapter8Spec.scenes;
+export const conversationRegistry = {
+  ...chapter1Spec.scenes,
+  ...chapter8Spec.scenes
+};
+export const EXPLICIT_MUTUAL_SCENES = new Set(['05.08', '07.04', '09.04', '10.02']);
 export { cases, taskSpecs, taskNames };
 export const roles = ['michael', 'liv'];
 
@@ -46,7 +52,8 @@ const randToken = () => randomBytes(24).toString('hex');
 const hasTurns = x => Boolean(x?.turnFirst);
 const opposite = r => (r === 'michael' ? 'liv' : 'michael');
 const roleLabel = r => (r === 'liv' ? 'Liv' : 'Michael');
-const getConvSpec = x => (x ? chapter8Conversations[x.id] || null : null);
+const getConvSpec = x => (x ? conversationRegistry[x.id] || null : null);
+const isUnmigratedPreview = x => Boolean(x && !getConvSpec(x) && !hasTurns(x) && !EXPLICIT_MUTUAL_SCENES.has(x.id));
 
 function pick(seed, key, n) {
   let h = seed >>> 0;
@@ -63,6 +70,9 @@ function legacyTurn(s, x) {
 }
 
 function legacyChoicesFor(s, x, r) {
+  if (isUnmigratedPreview(x)) {
+    return [{ id: 'preview_continue', text: 'Continue development preview →' }];
+  }
   const base = x.choices[r] || [];
   const firstRole = x.turnFirst;
   const firstChoice =
@@ -96,14 +106,15 @@ function orderLegacyChoices(s, x, r) {
 }
 
 export function create(seed = Number.parseInt(randomBytes(4).toString('hex'), 16), now = Date.now(), mode = 'full') {
+  const normalizedMode = mode === 'pilot' ? 'pilot' : mode === 'opening' ? 'opening' : 'full';
   const s = {
     version: 5,
-    mode: mode === 'pilot' ? 'pilot' : 'full',
+    mode: normalizedMode,
     id: randomBytes(5).toString('hex'),
     seed,
     invite: randToken(),
     tokens: { michael: randToken(), liv: null },
-    index: mode === 'pilot' ? scenes.findIndex(x => x.id === '08.01') : 0,
+    index: normalizedMode === 'pilot' ? scenes.findIndex(x => x.id === '08.01') : 0,
     rev: 0,
     actionRev: 1,
     presence: { michael: now, liv: 0 },
@@ -806,7 +817,7 @@ function finishCase(s) {
 function advanceScene(s, now) {
   const x = scenes[s.index];
   if (x?.caseEnd) finishCase(s);
-  if (s.mode === 'pilot' && x?.id === '08.10') {
+  if ((s.mode === 'pilot' && x?.id === '08.10') || (s.mode === 'opening' && x?.id === '01.02')) {
     s.finished = true;
     s.actionRev++;
     s.rev++;
@@ -1571,6 +1582,10 @@ export function view(s, r, now = Date.now()) {
           dialogue: sceneDialogue,
           turnBased: isTurnBased,
           multiNode: Boolean(convSpec),
+          unmigrated: isUnmigratedPreview(x),
+          developmentStatus: isUnmigratedPreview(x)
+            ? 'Development preview placeholder — sequential conversation migration pending Chapter 8 approval gate'
+            : null,
           joint: isJoint,
           jointPartnerChoice,
           choices: renderedChoices,

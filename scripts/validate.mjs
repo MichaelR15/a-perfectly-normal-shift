@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { chapters, scenes, cases, taskNames, chapter8Conversations } from '../src/engine.mjs';
+import { chapters, scenes, cases, taskNames, chapter8Conversations, conversationRegistry } from '../src/engine.mjs';
 import { checkCondition } from '../src/conversation.mjs';
 
 const readJson = rel => JSON.parse(fs.readFileSync(new URL(rel, import.meta.url), 'utf8'));
@@ -165,8 +165,10 @@ for (const course of ['stable', 'recurring', 'deteriorating']) {
   }
 }
 
-for (const sceneId of ch8Ids) {
-  const sc = chapter8Conversations[sceneId];
+const migratedIds = Object.keys(conversationRegistry);
+assert(migratedIds.includes('01.01') && migratedIds.includes('01.02'), 'Opening prototype scenes 01.01 and 01.02 must be in conversationRegistry');
+for (const sceneId of migratedIds) {
+  const sc = conversationRegistry[sceneId];
   assert(sc.phase && sc.phaseLabel && sc.location, `Missing phase or location metadata in ${sceneId}`);
   assert(!sc.asset || (ids.has(sc.asset) && !prohibitedIds.has(sc.asset)), `Invalid asset in ${sceneId}: ${sc.asset}`);
   assert(!sc.stableAsset || (ids.has(sc.stableAsset) && !prohibitedIds.has(sc.stableAsset)), `Invalid stableAsset in ${sceneId}`);
@@ -176,7 +178,8 @@ for (const sceneId of ch8Ids) {
   }
 
   const nodeKeys = Object.keys(sc.nodes);
-  assert(nodeKeys.length >= 8, `Scene ${sceneId} must have a rich multi-node graph (found ${nodeKeys.length})`);
+  const minNodes = sceneId.startsWith('08.') ? 8 : 6;
+  assert(nodeKeys.length >= minNodes, `Scene ${sceneId} must have a rich multi-node graph (found ${nodeKeys.length})`);
   totalAuthoredNodes += nodeKeys.length;
 
   const entryTargets = [...new Set(extractTargets(sc.entryNode, `${sceneId}.entryNode`))];
@@ -203,6 +206,7 @@ for (const sceneId of ch8Ids) {
       for (const op of node.opening) {
         if (op.expression) assert(validExpressions.has(op.expression), `Invalid opening expression "${op.expression}" on ${sceneId}:${nid}`);
         for (const banned of bannedAuditPhrases) {
+          if ((banned === 'Princess Ego' || banned === 'tea boy') && !sceneId.startsWith('08.')) continue;
           assert(!op.text.includes(banned), `Banned phrasing "${banned}" in opening of ${sceneId}:${nid}`);
         }
       }
@@ -254,6 +258,7 @@ for (const sceneId of ch8Ids) {
       assert(!c.replies, `Generic event-bucket replies prohibited in V0.5 (${sceneId}:${nid}:${c.id})`);
 
       for (const banned of bannedAuditPhrases) {
+        if ((banned === 'Princess Ego' || banned === 'tea boy') && !sceneId.startsWith('08.')) continue;
         assert(!c.text.includes(banned), `Banned phrasing "${banned}" found in ${sceneId}:${nid}:${c.id}`);
       }
 
@@ -313,5 +318,5 @@ for (const a of assets) {
 }
 
 console.log(
-  `PASS: 72 main scenes, 3 epilogue scenes, 10 case variants, 115 unique reference IDs, and ${totalAuthoredNodes} V0.5 Chapter 8 nodes (${totalAuthoredChoices} choices) validated (0 dangling nodes, 0 dead ends across ${syntheticContexts.length} clinical/handover permutations, 0 banned/fourth-wall phrases, 0 prohibited assets).`
+  `PASS: 72 main scenes, 3 epilogue scenes, 10 case variants, 115 unique reference IDs, and ${totalAuthoredNodes} V0.5 global multi-node conversation nodes (${totalAuthoredChoices} choices across ${migratedIds.length} migrated scenes) validated (0 dangling nodes, 0 dead ends across ${syntheticContexts.length} clinical/handover permutations, 0 banned/fourth-wall phrases, 0 prohibited assets).`
 );

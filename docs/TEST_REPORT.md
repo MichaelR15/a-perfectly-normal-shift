@@ -3,17 +3,21 @@
 > **Status:** All automated validators, unit/integration tests, and live two-browser CDP checks pass on V0.5. **The Chapter 8 user approval gate remains CLOSED** pending personal user playtest.
 
 ## 1. Content & Continuity Validator (`node scripts/validate.mjs`)
-- **Result:** `PASS` (exit code 0, executed on V0.5.3)
-- **Validated (V0.5.3 Current):**
+- **Result:** `PASS` (exit code 0, executed on V0.5.4)
+- **Validated (V0.5.4 Current):**
   - `72` main scenes, `3` epilogue scenes, `10` case variants, `115` unique frozen reference catalogue entries (all SHA-256 hashes intact).
-  - `211` V0.5.3 Chapter 8 conversation nodes, `502` authored choices, `95` reading-paced automatic reaction beats (`680–1580 ms`; 5 brief 3-beat micro-exchanges, all others 1–2 beats), `25` distinct subjects.
+  - `229` V0.5.4 global multi-node conversation nodes (`546` authored choices across `12` migrated scenes: `01.01`–`01.02` + `08.01`–`08.10`).
   - `0` dangling nodes, `0` dead ends across **864** clinical/handover state permutations (`handoverLead`, `temptedRush`, enquiries, observations, treatment/adverse state, stability).
-  - `0` banned/fourth-wall phrases (`pretzels`, `door`, `assessment panel`, `missed on the panel`).
-  - `0` prohibited assets (`X05P`–`X05W`, `X05M`, `X05V`).
+  - `0` banned/fourth-wall phrases, `0` prohibited assets (`X05P`–`X05W`, `X05M`, `X05V`).
   - All `expression` tags validated against the 12 authored moods; all `choiceStyle` values validated against the 5 contextual styles (`banter`, `rapid`, `personal`, `clinical`, `handover`).
 
 ## 2. Automated Test Suite (`npm test`)
-- **Result:** **28 / 28 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`), 0 failures (executed on V0.5.3).
+- **Result:** **31 / 31 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`, `tests/v054.test.mjs`), 0 failures (executed on V0.5.4).
+- **New V0.5.4 Global Sequential Tests (`tests/v054.test.mjs` — 3/3 suites covering all 12 Section-12 checks PASS):**
+  - Scene `01.01` exposes choices exclusively to Michael; Liv receives `[]` and cannot submit before Michael commits.
+  - All three of Michael's openers (`m_pretend_happy`, `m_rv_crasher`, `m_guten_morgen`) produce completely distinct Liv reply sets.
+  - Stale `(nodeId, nodeRev)` submissions are rejected; reconnecting preserves exact turn without leaking choices.
+  - `opening` mode completes `01.01` → `01.02` with cross-scene memory callbacks; unmigrated scenes (`01.03`) block legacy simultaneous choices (`c1`/`c2`/`c3` rejected, only `preview_continue` exposed).
 - **V0.5 / V0.5.2 / V0.5.3 Acceptance & Regression Tests (`tests/v05.test.mjs` — 13/13 PASS):**
   1. `V0.5-1`: `08.01` sustains a **15+ turn** branching conversation across 15+ distinct nodes before arrival.
   2. `V0.5-2`: Reading/idle time (`conv.idleSeconds`) resets on player actions without rewinding or accelerating the clinical clock (`patient.age`).

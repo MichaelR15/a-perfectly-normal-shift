@@ -1,0 +1,572 @@
+{
+  "version": "0.5.4",
+  "chapter": 1,
+  "title": "Chapter 1 — Opening Prototype (Global Sequential Conversation Architecture)",
+  "scenes": {
+    "01.01": {
+      "id": "conv_01_01",
+      "sceneId": "01.01",
+      "phase": "station_arrival",
+      "phaseLabel": "Chapter 01 · Station Arrival",
+      "location": {
+        "id": "drk_station_locker_bay",
+        "name": "DRK Rettungswache Frankfurt · Vehicle Bay",
+        "subtitle": "Afternoon shift handover · F-RK 9202 parked under the fluorescent bay lights",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E01",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p1_01_m_open",
+      "nodes": {
+        "p1_01_m_open": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "station_arrival_opening",
+          "opening": [
+            {
+              "speaker": "Liv",
+              "expression": "deadpan",
+              "text": "Oh god.",
+              "delayMs": 720
+            },
+            {
+              "speaker": "Michael",
+              "expression": "surprised",
+              "text": "Whattt?",
+              "delayMs": 680
+            },
+            {
+              "speaker": "Liv",
+              "expression": "smirk",
+              "text": "They gave me the tea boy.",
+              "delayMs": 860
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_pretend_happy",
+              "text": "You could at least pretend ur happy to see meee.",
+              "expression": "cheeky",
+              "memory": {
+                "addSubject": "station_arrival_opening",
+                "addJoke": "pretend_happy_tease"
+              },
+              "next": "p1_02_l_from_pretend"
+            },
+            {
+              "id": "m_rv_crasher",
+              "text": "And they gave me the professional RV crasher.",
+              "expression": "smirk",
+              "memory": {
+                "addSubject": "station_arrival_opening",
+                "addJoke": "rv_crasher_tease"
+              },
+              "next": "p1_02_l_from_rv"
+            },
+            {
+              "id": "m_guten_morgen",
+              "text": "Guten Morgen, Princess Ego.",
+              "expression": "cheeky",
+              "memory": {
+                "addSubject": "station_arrival_opening",
+                "addJoke": "afternoon_german_fail"
+              },
+              "next": "p1_02_l_from_german"
+            }
+          ]
+        },
+
+        "p1_02_l_from_pretend": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "pretend_happy",
+          "choices": [
+            {
+              "id": "l_smiling_inside",
+              "text": "Im literally smiling on the inside, cant u tell?",
+              "expression": "deadpan",
+              "next": "p1_03_m_from_pretend_warm"
+            },
+            {
+              "id": "l_showed_up_early",
+              "text": "I showed up ten minutes early AND didnt steal ur locker. Thats practically a warm welcome.",
+              "expression": "smirk",
+              "next": "p1_03_m_from_pretend_warm"
+            },
+            {
+              "id": "l_carry_both_bags",
+              "text": "Keep whining and ur carrying both PAX bags up every staircase till midnight.",
+              "expression": "cheeky",
+              "next": "p1_03_m_from_pretend_challenge"
+            }
+          ]
+        },
+
+        "p1_02_l_from_rv": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "rv_crasher",
+          "choices": [
+            {
+              "id": "l_tree_came_out_nowhere",
+              "text": "THAT TREE CAME OUT OF NOWHERE AND U KNOW IT.",
+              "expression": "surprised",
+              "autoExchange": [
+                {
+                  "speaker": "Michael",
+                  "text": "It was a stationary oak tree, Liv.",
+                  "expression": "laugh",
+                  "delayMs": 940
+                }
+              ],
+              "next": "p1_03_m_from_rv_roast"
+            },
+            {
+              "id": "l_say_rv_cooked_again",
+              "text": "Say 'RV Cooked' one more time and ur jogging behind the ambulance to our first call.",
+              "expression": "glare",
+              "next": "p1_03_m_from_rv_roast"
+            },
+            {
+              "id": "l_tactical_kerb_save",
+              "text": "Excuse me — that was tactical braking. Saved us from a much worse kerb.",
+              "expression": "smirk",
+              "next": "p1_03_m_from_rv_brakes"
+            }
+          ]
+        },
+
+        "p1_02_l_from_german": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "afternoon_german",
+          "choices": [
+            {
+              "id": "l_its_afternoon_idiot",
+              "text": "Its literally two in the afternoon u idiot.",
+              "expression": "laugh",
+              "next": "p1_03_m_from_german_time"
+            },
+            {
+              "id": "l_princess_ego_bold",
+              "text": "Princess Ego? Bold talk from someone who cant even tell what time of day it is in German.",
+              "expression": "cheeky",
+              "next": "p1_03_m_from_german_ego"
+            },
+            {
+              "id": "l_two_german_words",
+              "text": "Whoa, two whole German words before coffee — careful u dont pull a muscle.",
+              "expression": "smirk",
+              "next": "p1_03_m_from_german_time"
+            }
+          ]
+        },
+
+        "p1_03_m_from_pretend_warm": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "pretend_happy",
+          "choices": [
+            {
+              "id": "m_glowing_warmth",
+              "text": "Right, radiating pure warmth. Honestly overwhelmed by the hospitality.",
+              "expression": "smirk",
+              "next": "p1_04_l_toss_keys"
+            },
+            {
+              "id": "m_admit_u_missed_me",
+              "text": "Come on, admit it — a shift without me winding u up would be dead boring.",
+              "expression": "cheeky",
+              "memory": { "addChallenge": "admit_shift_boring" },
+              "next": "p1_04_l_toss_keys"
+            },
+            {
+              "id": "m_coffee_truce",
+              "text": "Fair enough. Coffee first or straight to checking the rig?",
+              "expression": "warm",
+              "next": "p1_04_l_toss_keys"
+            }
+          ]
+        },
+
+        "p1_03_m_from_pretend_challenge": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "pretend_happy",
+          "choices": [
+            {
+              "id": "m_light_work_bags",
+              "text": "Both PAX bags? Light work. Just dont cry when I out-lift u on the second floor.",
+              "expression": "cheeky",
+              "next": "p1_04_l_toss_keys"
+            },
+            {
+              "id": "m_bossy_already",
+              "text": "Three seconds into the shift and ur already trying to boss me round.",
+              "expression": "smirk",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "Somebody has to keep u in line.",
+                  "expression": "cheeky",
+                  "delayMs": 860
+                }
+              ],
+              "next": "p1_04_l_toss_keys"
+            }
+          ]
+        },
+
+        "p1_03_m_from_rv_roast": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "rv_crasher",
+          "choices": [
+            {
+              "id": "m_checking_mirrors_today",
+              "text": "Just saying — Im double-checking our wing mirrors before we even leave the bay.",
+              "expression": "smirk",
+              "next": "p1_04_l_toss_keys"
+            },
+            {
+              "id": "m_fine_im_driving_joke",
+              "text": "Relax, I wont bring up the RV again... unless u clip a bollard before 3pm.",
+              "expression": "cheeky",
+              "memory": { "addPromise": "no_rv_roast_unless_bollard" },
+              "next": "p1_04_l_toss_keys"
+            }
+          ]
+        },
+
+        "p1_03_m_from_rv_brakes": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "rv_crasher",
+          "choices": [
+            {
+              "id": "m_tactical_braking_quote",
+              "text": "'Tactical braking' is wild. Put that on the DRK insurance form and see what happens.",
+              "expression": "laugh",
+              "next": "p1_04_l_toss_keys"
+            },
+            {
+              "id": "m_fair_u_can_drive",
+              "text": "Okay fine, u actually drive the Sprinter pretty smoothly. Just love watching u get defensive.",
+              "expression": "warm",
+              "memory": { "compliment": { "id": "sprinter_driving_praise", "from": "michael" } },
+              "next": "p1_04_l_toss_keys"
+            }
+          ]
+        },
+
+        "p1_03_m_from_german_time": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "afternoon_german",
+          "choices": [
+            {
+              "id": "m_uk_time_excuse",
+              "text": "Its still basically morning in UK time! One-hour difference, counts.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "1pm is NOT morning either!",
+                  "expression": "laugh",
+                  "delayMs": 860
+                }
+              ],
+              "next": "p1_04_l_toss_keys"
+            },
+            {
+              "id": "m_guten_tag_fix",
+              "text": "Fineee — Guten Tag. Better, Frau Perfectionist?",
+              "expression": "smirk",
+              "next": "p1_04_l_toss_keys"
+            }
+          ]
+        },
+
+        "p1_03_m_from_german_ego": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "afternoon_german",
+          "choices": [
+            {
+              "id": "m_ego_own_postcode",
+              "text": "Come on, ur ego practically needs its own Frankfurt postcode.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "Its its own federal state, actually.",
+                  "expression": "smirk",
+                  "delayMs": 920
+                }
+              ],
+              "memory": { "addJoke": "ego_federal_state" },
+              "next": "p1_04_l_toss_keys"
+            },
+            {
+              "id": "m_alright_truce_ego",
+              "text": "Alright, alright — I'll retire the nickname if u promise not to quiz my German for ten minutes.",
+              "expression": "warm",
+              "next": "p1_04_l_toss_keys"
+            }
+          ]
+        },
+
+        "p1_04_l_toss_keys": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "bay_keys_handoff",
+          "opening": [
+            {
+              "speaker": "Scene",
+              "kind": "reaction",
+              "text": "Liv grabs the F-RK 9202 key lanyard off the dispatch board and holds it out — as Michael reaches for it, both their hands wrap around the red strap at once."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_hands_off_keys",
+              "text": "Whoa, eager — Im driving, u just hold the lanyard while I grab the C3 battery.",
+              "expression": "cheeky",
+              "memory": {
+                "touch": { "id": "station_key_lanyard_brush", "summary": "Hands met on the F-RK 9202 key lanyard by the dispatch board." },
+                "addJoke": "keys_tossed"
+              },
+              "next": "p1_05_m_keys_reply"
+            },
+            {
+              "id": "l_let_go_first",
+              "text": "U gonna let go of my hand or are we walking to the truck attached like this?",
+              "expression": "smirk",
+              "memory": {
+                "touch": { "id": "station_key_lanyard_brush", "summary": "Brief hand-to-hand tug-of-war over the F-RK 9202 key lanyard." },
+                "addJoke": "keys_tossed"
+              },
+              "next": "p1_05_m_keys_reply"
+            },
+            {
+              "id": "l_straight_to_rig",
+              "text": "Here — grab the checklist and meet me at bay two.",
+              "expression": "calm",
+              "next": "p1_05_m_keys_reply"
+            }
+          ]
+        },
+
+        "p1_05_m_keys_reply": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "bay_keys_handoff",
+          "choices": [
+            {
+              "id": "m_u_didnt_let_go",
+              "text": "Pretty sure u were the one holding on, not me. Lead the way to 9202.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_ready_for_shift",
+              "text": "Got the checklist — lets check the rig before Leitstelle throws us straight into traffic.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    },
+
+    "01.02": {
+      "id": "conv_01_02",
+      "sceneId": "01.02",
+      "phase": "station_arrival",
+      "phaseLabel": "Chapter 01 · Bay Check & Dynamic",
+      "location": {
+        "id": "drk_bay_two_rtw",
+        "name": "DRK Rettungswache · Bay 2 (F-RK 9202)",
+        "subtitle": "Pre-shift rig check · Corpuls C3 docked on the charger, side doors open",
+        "indoor": true,
+        "inVehicle": false,
+        "moving": false,
+        "driverRole": null
+      },
+      "asset": "E02",
+      "tasks": [],
+      "flexibleWhileActive": true,
+      "idleArrivalSeconds": 180,
+      "maxDurationSeconds": 300,
+      "quietAdvanceSeconds": 6,
+      "entryNode": "p12_01_l_rig_check",
+      "nodes": {
+        "p12_01_l_rig_check": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "whos_in_charge",
+          "opening": [
+            {
+              "speaker": "Scene",
+              "kind": "reaction",
+              "text": "Side doors of F-RK 9202 slide open; the Corpuls C3 hums softly in its charger cradle."
+            }
+          ],
+          "choices": [
+            {
+              "id": "l_know_anything_rv_cb",
+              "when": { "hasJoke": "rv_crasher_tease" },
+              "text": "Since ur so opinionated about my driving — u actually know where everything is in this rig?",
+              "expression": "smirk",
+              "next": "p12_02_m_charge_reply"
+            },
+            {
+              "id": "l_know_anything_german_cb",
+              "when": { "hasJoke": "afternoon_german_fail" },
+              "text": "Alright, Mr 'Guten Morgen at 2pm' — u actually know anything about this job, or am I translating everything?",
+              "expression": "cheeky",
+              "next": "p12_02_m_charge_reply"
+            },
+            {
+              "id": "l_know_anything_base",
+              "text": "U actually know anything about this job, or am I babysitting all afternoon?",
+              "expression": "smirk",
+              "next": "p12_02_m_charge_reply"
+            }
+          ]
+        },
+
+        "p12_02_m_charge_reply": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "whos_in_charge",
+          "choices": [
+            {
+              "id": "m_know_ur_gonna_bully",
+              "text": "Enough to know ur gonna roast me the second I mispronounce one German medication.",
+              "expression": "laugh",
+              "next": "p12_03_l_from_bully"
+            },
+            {
+              "id": "m_basically_german",
+              "text": "Obviously. Im basically German at this point — watch me run the C3 self-test.",
+              "expression": "cheeky",
+              "memory": { "addChallenge": "basically_german_claim" },
+              "next": "p12_03_l_from_german_claim"
+            },
+            {
+              "id": "m_teach_me_lead",
+              "text": "Youre clinical lead — show me how u like the bay laid out and Ill keep up.",
+              "expression": "warm",
+              "next": "p12_03_l_from_respect"
+            }
+          ]
+        },
+
+        "p12_03_l_from_bully": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "whos_in_charge",
+          "choices": [
+            {
+              "id": "l_only_if_u_deserve_it",
+              "text": "I only roast people who walk straight into it. Which, to be fair, is u every five minutes.",
+              "expression": "cheeky",
+              "next": "p12_04_m_bay_wrap"
+            },
+            {
+              "id": "l_deal_no_roast_on_calls",
+              "text": "Deal: zero roasting in front of patients. Everywhere else is fair game.",
+              "expression": "smirk",
+              "memory": { "addPromise": "no_roast_in_front_of_patients" },
+              "next": "p12_04_m_bay_wrap"
+            }
+          ]
+        },
+
+        "p12_03_l_from_german_claim": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "whos_in_charge",
+          "choices": [
+            {
+              "id": "l_say_something_german",
+              "text": "Say 'Rettungswagen-Einsatzprotokoll' right now without tripping over it. Go.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Michael",
+                  "text": "Rettungswagen... Ein-satz-proto-koll. Nailed it.",
+                  "expression": "smirk",
+                  "delayMs": 1120
+                }
+              ],
+              "next": "p12_04_m_bay_wrap"
+            },
+            {
+              "id": "l_dont_get_over_urself",
+              "text": "Dont get ahead of urself — C3 battery’s at 100%, jump bags sealed, oxygen full.",
+              "expression": "smirk",
+              "next": "p12_04_m_bay_wrap"
+            }
+          ]
+        },
+
+        "p12_03_l_from_respect": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "whos_in_charge",
+          "choices": [
+            {
+              "id": "l_suspiciously_polite",
+              "text": "Whoa, suspiciously cooperative. Did someone swap u for a polite twin?",
+              "expression": "surprised",
+              "next": "p12_04_m_bay_wrap"
+            },
+            {
+              "id": "l_good_answer_crew",
+              "text": "Good answer. C3 is charged, red PAX bag on the left hook — were cleared to log on radio.",
+              "expression": "warm",
+              "next": "p12_04_m_bay_wrap"
+            }
+          ]
+        },
+
+        "p12_04_m_bay_wrap": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "whos_in_charge",
+          "choices": [
+            {
+              "id": "m_log_on_status_2",
+              "text": "Rig checked, doors locked — logging Status 2 with Leitstelle. Ready when u are.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_normal_shift_foreshadow",
+              "text": "Status 2 logged. Calling it now: perfectly normal shift ahead.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "Never say the N-word in an ambulance bay!",
+                  "expression": "surprised",
+                  "delayMs": 1020
+                }
+              ],
+              "next": "ADVANCE_SCENE"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

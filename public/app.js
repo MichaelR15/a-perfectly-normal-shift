@@ -2385,6 +2385,7 @@ director.setScene({ assetId: 'E01', title: 'A Perfectly Normal Shift', sceneId: 
 
 for (const [id, mode] of [
   ['create', 'full'],
+  ['opening', 'opening'],
   ['pilot', 'pilot']
 ]) {
   document.querySelector('#' + id)?.addEventListener('click', async () => {

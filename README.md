@@ -12,9 +12,12 @@ npm test
 node src/server.mjs
 ```
 
-1. Open `http://127.0.0.1:4173` in Browser Window 1 and click **Play Chapter 8 pilot →** (host plays **Michael**).
+1. Open `http://127.0.0.1:4173` in Browser Window 1 and choose:
+   - **Play Chapter 8 pilot →** *(Current detailed development candidate — full 6-phase incident)*
+   - **Play opening prototype (01.01–01.02) →** *(Global sequential conversation demo outside Chapter 8)*
+   - **Full shift (dev preview) →** *(Unfinished preview; unmigrated scenes use explicit `preview_continue` placeholders and never fall back to simultaneous dialogue)*
 2. Copy the single-use invitation link into a second private/incognito browser window (`http://127.0.0.1:4173/?join=...`) to join as **Liv**.
-3. **V0.5.3 Deep Multi-Node Conversations (`211` nodes, `502` choices, `95` reading-paced beats `680–1580 ms`, `25` subjects)**:
+3. **V0.5.4 Global Sequential Multi-Node Conversations (`229` nodes, `546` choices across `12` migrated scenes: `01.01`–`01.02` + `08.01`–`08.10`)**:
    - Only the active speaker sees dialogue choices (`1`–`5` or click to commit immediately). The waiting partner watches the live scene with zero exposure of upcoming private options.
    - New lines and rapid automatic micro-reactions (`Impossible.` / `WOWWWW.` / `EXCUSE ME?`) reveal sequentially in a staged queue with explicit expression tags (12 authored moods); click-to-skip and `prefers-reduced-motion` instant reveal are supported.
    - Five contextual choice layouts (`banter`, `rapid`, `personal`, `clinical`, `handover`) adapt the interface to the moment.
@@ -51,6 +54,7 @@ Restricted night variants (`X05P`–`X05W`, `X05M`) and prohibited kissing asset
 ## Documentation Index
 
 - [`docs/DEFINITIVE_V05_DESIGN.md`](./docs/DEFINITIVE_V05_DESIGN.md) — **Authoritative V0.5 design specification**
+- [`docs/MIGRATION_INVENTORY.md`](./docs/MIGRATION_INVENTORY.md) — **V0.5.4 global 75-scene sequential migration inventory** (12 migrated, 4 explicit mutual, 59 unmigrated placeholders)
 - [`docs/NARRATIVE_QUALITY_REPORT.md`](./docs/NARRATIVE_QUALITY_REPORT.md) — V0.5 editorial audit, graph metrics (`191` nodes / `438` choices), and verbatim branching transcripts
 - [`docs/CLINICAL_SIMULATION_AUDIT.md`](./docs/CLINICAL_SIMULATION_AUDIT.md) — V0.5 3-variant physiological audit, multi-stage treatment provenance, and known clinical limitations
 - [`docs/MEDIA_SHOT_MANIFEST.md`](./docs/MEDIA_SHOT_MANIFEST.md) — Provisional Chapter 8 shot list and missing-asset inventory
