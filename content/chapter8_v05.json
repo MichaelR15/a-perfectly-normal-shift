@@ -1529,7 +1529,7 @@
               "when": {
                 "notSubject": "innocence_admit"
               },
-              "text": "Red light anyway. Go on then — admit ittt.",
+              "text": "Red light anyway. Ur not nearly as innocent as u pretend to be, by the way.",
               "expression": "cheeky",
               "memory": {
                 "addSubject": "innocence_admit"
@@ -1537,18 +1537,44 @@
               "autoExchange": [
                 {
                   "speaker": "Michael",
-                  "text": "Admit whattt?",
-                  "expression": "smirk",
-                  "delayMs": 560
+                  "text": "EXCUSE ME?",
+                  "expression": "surprised",
+                  "delayMs": 520
                 },
                 {
                   "speaker": "Liv",
-                  "text": "U know exactly what.",
-                  "expression": "cheeky",
-                  "delayMs": 600
+                  "text": "U heard me.",
+                  "expression": "smirk",
+                  "delayMs": 560
                 }
               ],
               "next": "pA_sub_innocence_1"
+            },
+            {
+              "id": "l_hub_start_dirty_mind",
+              "when": {
+                "notSubject": "dirty_mind_reversal"
+              },
+              "text": "Stopped for the tram. Wait — u still owe me an apology for slandering my dinner before shift.",
+              "expression": "glare",
+              "memory": {
+                "addSubject": "dirty_mind_reversal"
+              },
+              "autoExchange": [
+                {
+                  "speaker": "Michael",
+                  "text": "You literally forgot the English word for casserole!",
+                  "expression": "laugh",
+                  "delayMs": 620
+                },
+                {
+                  "speaker": "Liv",
+                  "text": "WE CALL IT DIFFERENT IN GERMAN.",
+                  "expression": "surprised",
+                  "delayMs": 580
+                }
+              ],
+              "next": "pA_sub_dirty_mind_1"
             },
             {
               "id": "l_hub_start_minecraft",
@@ -1602,6 +1628,38 @@
           ],
           "choices": [
             {
+              "id": "m_hub_poke_dirty_mind",
+              "when": {
+                "notSubject": "dirty_mind_reversal"
+              },
+              "text": "Red light. Speaking of bold claims — u still insisting that casserole u cooked before shift was edible?",
+              "expression": "cheeky",
+              "memory": {
+                "addSubject": "dirty_mind_reversal"
+              },
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "OI.",
+                  "expression": "surprised",
+                  "delayMs": 480
+                },
+                {
+                  "speaker": "Michael",
+                  "text": "WHATTT.",
+                  "expression": "laugh",
+                  "delayMs": 480
+                },
+                {
+                  "speaker": "Liv",
+                  "text": "U NEVER EVEN TASTED IT.",
+                  "expression": "glare",
+                  "delayMs": 560
+                }
+              ],
+              "next": "pA_sub_dirty_mind_2"
+            },
+            {
               "id": "m_hub_poke_minecraft",
               "when": {
                 "notSubject": "minecraft_shaders"
@@ -1654,6 +1712,194 @@
             }
           ]
         },
+        "pA_sub_dirty_mind_1": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "dirty_mind_reversal",
+          "resumeNode": "pE1_resume_innocence",
+          "choices": [
+            {
+              "id": "m_dm_technique_line",
+              "text": "Hey, I took high-school cooking. Its all about knowing how to handle the heat and not rushing ittt.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "...",
+                  "expression": "deadpan",
+                  "delayMs": 520
+                },
+                {
+                  "speaker": "Liv",
+                  "text": "How did u manage to make THAT sound dirty?",
+                  "expression": "surprised",
+                  "delayMs": 620
+                }
+              ],
+              "memory": {
+                "addJoke": "dirty_mind_caught"
+              },
+              "next": "pA_sub_dirty_mind_2"
+            },
+            {
+              "id": "m_dm_failed_written",
+              "text": "I had a whole practical exam on it! Okay fine I failed the written bit, that doesnt invalidate my critique.",
+              "expression": "laugh",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "U FAILED COOKING CLASS?!",
+                  "expression": "laugh",
+                  "delayMs": 560
+                }
+              ],
+              "next": "pA_sub_dirty_mind_2"
+            },
+            {
+              "id": "m_dm_send_pic",
+              "text": "Still waiting on a photo so I can judge if ur cooking matches ur ego.",
+              "expression": "smirk",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "My ego is its own federal state, thank u very much.",
+                  "expression": "cheeky",
+                  "delayMs": 600
+                }
+              ],
+              "next": "pA_sub_dirty_mind_2"
+            }
+          ]
+        },
+        "pA_sub_dirty_mind_2": {
+          "speaker": "liv",
+          "choiceStyle": "rapid",
+          "topic": "dirty_mind_reversal",
+          "resumeNode": "pE1_resume_innocence",
+          "choices": [
+            {
+              "id": "l_dm_accuse_imagination",
+              "text": "Oh please. Stop pretending that phrasing was an accident.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Michael",
+                  "text": "I literally said nothing wronggg. Thats entirely your imagination.",
+                  "expression": "smirk",
+                  "delayMs": 620
+                },
+                {
+                  "speaker": "Liv",
+                  "text": "STHU.",
+                  "expression": "flustered",
+                  "delayMs": 480
+                },
+                {
+                  "speaker": "Michael",
+                  "text": "Exactlyyy.",
+                  "expression": "laugh",
+                  "delayMs": 500
+                }
+              ],
+              "memory": {
+                "addJoke": "who_has_dirty_mind",
+                "highlight": {
+                  "category": "funny",
+                  "summary": "Turned a casserole argument into an immediate dirty-mind accusation at the Untermainbrücke tram light."
+                }
+              },
+              "next": "pA_sub_dirty_mind_3"
+            },
+            {
+              "id": "l_dm_flip_after_8pm",
+              "text": "Bet ur twice as bad once its past 8pm anyway. Dont even deny it.",
+              "expression": "smirk",
+              "memory": {
+                "addChallenge": "after_8pm_claim"
+              },
+              "next": "pA_sub_dirty_mind_3"
+            },
+            {
+              "id": "l_dm_deadpan_bail",
+              "text": "Nope. Not touching that sentence. Eyes on the road, green light in three.",
+              "expression": "deadpan",
+              "next": "pA_hub2_l_sachsenhausen"
+            }
+          ]
+        },
+        "pA_sub_dirty_mind_3": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "dirty_mind_reversal",
+          "resumeNode": "pE1_resume_innocence",
+          "choices": [
+            {
+              "id": "m_dm_at_least_honest",
+              "text": "At least I dont pretend to be a saint. Ur the one swearing ur \"so well behaved\" every ten minutes.",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "I AM well behaved!",
+                  "expression": "surprised",
+                  "delayMs": 520
+                },
+                {
+                  "speaker": "Michael",
+                  "text": "Sureee.",
+                  "expression": "deadpan",
+                  "delayMs": 480
+                }
+              ],
+              "next": "pA_sub_dirty_mind_4"
+            },
+            {
+              "id": "m_dm_bold_reversal",
+              "text": "Careful — keep talking like that and u might actually catch me off guard one of these shifts.",
+              "expression": "smirk",
+              "next": "pA_sub_dirty_mind_4"
+            },
+            {
+              "id": "m_dm_change_subject_clean",
+              "text": "Alright, truce before we both forget which street were turning down.",
+              "expression": "warm",
+              "next": "pA_hub2_l_sachsenhausen"
+            }
+          ]
+        },
+        "pA_sub_dirty_mind_4": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "dirty_mind_reversal",
+          "choices": [
+            {
+              "id": "l_dm_not_flustered",
+              "text": "Theres zero flustering happening in this driver seat. Pure German composure.",
+              "expression": "flustered",
+              "autoExchange": [
+                {
+                  "speaker": "Michael",
+                  "text": "U literally just yelled STHU two seconds ago.",
+                  "expression": "laugh",
+                  "delayMs": 580
+                },
+                {
+                  "speaker": "Liv",
+                  "text": "GIHIHI shut up, tram cleared.",
+                  "expression": "laugh",
+                  "delayMs": 540
+                }
+              ],
+              "next": "pA_hub2_l_sachsenhausen"
+            },
+            {
+              "id": "l_dm_play_cards_right",
+              "text": "Bold talk. Lets see if u keep that confidence when we actually get upstairs.",
+              "expression": "cheeky",
+              "next": "pA_hub2_l_sachsenhausen"
+            }
+          ]
+        },
         "pA_sub_innocence_1": {
           "speaker": "michael",
           "choiceStyle": "personal",
@@ -1662,26 +1908,38 @@
           "choices": [
             {
               "id": "m_sub_oh_do_i",
-              "text": "Ohhh, do I? Spell it out for me then.",
+              "text": "Says YOU. Spell out what ur accusing me of then.",
               "expression": "cheeky",
               "autoExchange": [
                 {
                   "speaker": "Liv",
                   "text": "Dont act innocent.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 520
                 },
                 {
                   "speaker": "Michael",
                   "text": "Coming from YOU?",
                   "expression": "surprised",
-                  "delayMs": 560
+                  "delayMs": 520
+                },
+                {
+                  "speaker": "Liv",
+                  "text": "LIAR.",
+                  "expression": "laugh",
+                  "delayMs": 460
+                },
+                {
+                  "speaker": "Michael",
+                  "text": "WOWWWW.",
+                  "expression": "surprised",
+                  "delayMs": 480
                 },
                 {
                   "speaker": "Liv",
                   "text": "GIHIHI.",
                   "expression": "laugh",
-                  "delayMs": 500
+                  "delayMs": 460
                 }
               ],
               "memory": {
@@ -1690,10 +1948,28 @@
               "next": "pA_sub_innocence_2"
             },
             {
-              "id": "m_sub_admit_best_part",
-              "text": "That ur easily the loudest part of my Thursday? Yea, admitted.",
+              "id": "m_sub_terrible_influence",
+              "text": "Im perfectly innocent. Ur just a terrible influence.",
               "expression": "smirk",
               "next": "pA_sub_innocence_2"
+            },
+            {
+              "id": "m_sub_what_makes_u_think",
+              "text": "Ohhh, what makes u so sure about thattt?",
+              "expression": "cheeky",
+              "next": "pA_sub_innocence_2"
+            },
+            {
+              "id": "m_sub_admit_best_part",
+              "text": "That ur easily the most chaotic part of my Thursday? Yea, admitted.",
+              "expression": "smirk",
+              "next": "pA_sub_innocence_2"
+            },
+            {
+              "id": "m_sub_wow_anyway",
+              "text": "WOWWWW. Anywayyy — green light in five seconds.",
+              "expression": "deadpan",
+              "next": "pA_hub2_l_sachsenhausen"
             }
           ]
         },
@@ -1705,7 +1981,7 @@
           "choices": [
             {
               "id": "l_sub_favorite_partner",
-              "text": "Just say Im ur favourite person on station and save us both five minutes.",
+              "text": "Just admit u enjoy the chaos and save us both five minutes.",
               "expression": "cheeky",
               "memory": {
                 "addChallenge": "favourite_partner_claim"
@@ -1714,16 +1990,22 @@
             },
             {
               "id": "l_sub_innocent_halo",
-              "text": "Look at this face. Pure professionalism. Zero mischief.",
-              "expression": "smirk",
+              "text": "I am SO well behaved. That naughty side u keep talking about doesnt even exist.",
+              "expression": "deadpan",
               "autoExchange": [
                 {
                   "speaker": "Michael",
-                  "text": "U couldnt keep a straight face saying that!",
+                  "text": "Uh huhhh. Tell that to ur own face right now.",
                   "expression": "laugh",
                   "delayMs": 560
                 }
               ],
+              "next": "pA_sub_innocence_3"
+            },
+            {
+              "id": "l_sub_test_confidence",
+              "text": "Careful — u act brave until I actually turn a joke back on u.",
+              "expression": "smirk",
               "next": "pA_sub_innocence_3"
             }
           ]
@@ -2204,7 +2486,19 @@
                   "speaker": "Liv",
                   "text": "EXCUSE ME?",
                   "expression": "surprised",
-                  "delayMs": 520
+                  "delayMs": 480
+                },
+                {
+                  "speaker": "Michael",
+                  "text": "Very defensive all of a sudden.",
+                  "expression": "smirk",
+                  "delayMs": 540
+                },
+                {
+                  "speaker": "Liv",
+                  "text": "STHU.",
+                  "expression": "flustered",
+                  "delayMs": 460
                 }
               ],
               "next": "pB_03_l_after_warmer"
@@ -2220,6 +2514,27 @@
                 }
               },
               "next": "pB_03_l_after_blame"
+            },
+            {
+              "id": "m_mock_salute_c3",
+              "text": "(Gives an exaggeratedly formal salute with his free hand) Yes sir, lead paramedic. Carry grip is all yours.",
+              "expression": "cheeky",
+              "memory": {
+                "touch": {
+                  "id": "curb_handle_brush",
+                  "summary": "Accidental handle brush followed by an exaggerated mock salute."
+                },
+                "addJoke": "yes_sir_salute"
+              },
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "GIHIHI stop saluting me in the rain.",
+                  "expression": "laugh",
+                  "delayMs": 560
+                }
+              ],
+              "next": "pB_03_l_after_warmer"
             },
             {
               "id": "m_ive_got_it",
@@ -3780,21 +4095,33 @@
           "choices": [
             {
               "id": "m_neither_complaining",
-              "text": "And yet neither of us is complaininggg.",
+              "text": "Did I thoughhh? Very defensive all of a sudden — and yet neither of us seems particularly traumatised.",
               "expression": "cheeky",
               "memory": {
                 "addJoke": "neither_complaining",
                 "highlight": {
                   "category": "funny",
-                  "summary": "'And yet neither of us is complaininggg.' — 'GIHIHI.'"
+                  "summary": "'Very defensive all of a sudden — neither of us seems particularly traumatised.' — 'STHU.' — 'GIHIHI.'"
                 }
               },
               "autoExchange": [
                 {
                   "speaker": "Liv",
+                  "text": "STHU.",
+                  "expression": "flustered",
+                  "delayMs": 480
+                },
+                {
+                  "speaker": "Michael",
+                  "text": "Exactlyyy.",
+                  "expression": "smirk",
+                  "delayMs": 500
+                },
+                {
+                  "speaker": "Liv",
                   "text": "GIHIHI.",
                   "expression": "laugh",
-                  "delayMs": 520
+                  "delayMs": 480
                 }
               ],
               "next": "pE2_04_l_after_gihihi"
@@ -3845,8 +4172,21 @@
           "choices": [
             {
               "id": "l_bold_today",
-              "text": "Ohhh, someone got very confident all of a sudden.",
+              "text": "Ohhh, someone got very confident all of a sudden. Lets see u keep that energy.",
               "expression": "smirk",
+              "next": "pE2_05_m_bold_reply"
+            },
+            {
+              "id": "l_offer_formal_truce_fistbump",
+              "text": "(Holds out an exaggeratedly formal fist bump across the aisle, eyebrow raised) Truce before we knock the whole chart onto the floor — or too scared?",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "formal_aisle_fistbump",
+                "highlight": {
+                  "category": "funny",
+                  "summary": "Liv offered an exaggeratedly formal fist-bump truce across the ambulance aisle."
+                }
+              },
               "next": "pE2_05_m_bold_reply"
             },
             {
@@ -4963,8 +5303,34 @@
           "choices": [
             {
               "id": "m_in_a_hurry_convo",
-              "text": "Ohhh, someone's awfully keen to finish that conversation.",
+              "text": "Ohhh, someone's awfully impatient to finish that conversation.",
               "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "U started it.",
+                  "expression": "smirk",
+                  "delayMs": 480
+                },
+                {
+                  "speaker": "Michael",
+                  "text": "You're STILL thinking about that?",
+                  "expression": "cheeky",
+                  "delayMs": 540
+                },
+                {
+                  "speaker": "Liv",
+                  "text": "I DIDNT SAY THAT.",
+                  "expression": "flustered",
+                  "delayMs": 500
+                },
+                {
+                  "speaker": "Michael",
+                  "text": "GIHIHI.",
+                  "expression": "laugh",
+                  "delayMs": 460
+                }
+              ],
               "next": "pE5_03_l_from_keen"
             },
             {

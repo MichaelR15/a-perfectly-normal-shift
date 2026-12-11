@@ -4,12 +4,12 @@
 
 ## 1. Quantitative Graph Metrics (V0.4 → V0.5)
 
-| Metric | V0.4 | V0.5 | Notes |
+| Metric | V0.4 | V0.5.1 (Current) | Notes |
 | :--- | :---: | :---: | :--- |
-| Total Chapter 8 conversation nodes | 116 | **191** | +75 nodes (+65%); every scene has ≥ 8 nodes (`08.01` has 68) |
-| Total authored dialogue choices | 258 | **438** | +180 choices (+70%), all keyed to exact choice IDs & state |
-| Automatic reaction beats (`autoExchange`) | — | **75** | Staged sequentially with `delayMs` & explicit `expression` tags |
-| Distinct conversational topics (`topic`) | 8 | **15** | `normal_jinx`, `german_bet`, `rv_driving`, `station_coffee`, `innocence_admit`, `bullying_truce`, `innocence_trial`, `gaming_disasters`, `igm_revision`, `curb_brush`, `curb_pouch`, `who_moved_first`, `distraction_contest`, `victory_lap`, `handover_rush` |
+| Total Chapter 8 conversation nodes | 116 | **195** | +79 nodes (+68%); every scene has ≥ 8 nodes (`08.01` has 72) |
+| Total authored dialogue choices | 258 | **457** | +199 choices (+77%), all keyed to exact choice IDs & state |
+| Automatic reaction beats (`autoExchange`) | — | **102** | Staged sequentially with `delayMs` & explicit `expression` tags (`OI.` / `WHATTT.` / `STHU.` / `GIHIHI.`) |
+| Distinct conversational topics (`topic`) | 8 | **16** | Includes new `dirty_mind_reversal` (ordinary cooking chat → dirty-minded misunderstanding & confidence reversal) |
 | Explicit expression tags | Heuristic only | **12 authored moods** | `calm`, `serious`, `concerned`, `glare`, `talking`, `cheeky`, `smirk`, `laugh`, `surprised`, `flustered`, `deadpan`, `warm` |
 | Layout choice styles (`choiceStyle`) | 1 uniform panel | **5 contextual styles** | `banter`, `rapid`, `personal`, `clinical`, `handover` |
 | Validator permutations checked | 288 | **864** | 0 dangling nodes, 0 dead ends, 0 banned/fourth-wall phrases |

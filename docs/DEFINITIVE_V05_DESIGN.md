@@ -60,3 +60,15 @@
 - Two-browser live CDP verification across 1920×1080, 1600×900 and 1366×768 with measured FPS, SSE telemetry cadence, and focus retention.
 - Clean privacy scan (no credentials, session tokens, `.local` saves, raw private chats, or restricted reference files tracked in Git).
 - **User approval required** via personal playtest before any work on Chapters 1–7 or 9–10.
+
+## 5. V0.5.1 Mature Comedy-Drama, Physical Comedy & Post-Gate Creative Plan
+- **Voice & Rhythm Applied in Chapter 8 (`195` nodes, `457` choices, `102` staged beats):**
+  - Rapid-fire micro-exchanges (`OI.` / `WHATTT.` / `LIAR.` / `STHU.` / `GIHIHI.`), dry British comebacks, elongated words, and Liv initiating ~55–60% of the cheekier threads.
+  - Ordinary subjects (`08.01` cooking/casserole chat → `dirty_mind_reversal`) escalating unexpectedly into non-graphic adult humour and confidence reversals without graphic sexual descriptions, romantic progression meters, or private real-life disclosures.
+  - Strictly non-sexual accidental physical comedy (`08.02` Corpuls handle brush, `08.06` clipboard & shoulder collision) paired with suggestively playful, non-sexual intentional gestures (exaggerated mock salute, formal fist-bump truce across the aisle), always with clean opt-outs.
+- **Post-Gate Creative Plan for Remaining Chapters (NOT implemented until Chapter 8 is approved):**
+  - **Chapters 1–2 (Station & Morning Drive):** Establish the dry-humour / "well-behaved" dynamic and running jokes naturally before any clinical urgency.
+  - **Chapter 3 & Chapter 6 (First & Major Incidents):** Apply the 6-phase incident lifecycle; suspend cheeky humour completely during the major trauma incident (Section 20), returning to natural decompression banter afterwards.
+  - **Chapter 4–5 (Afternoon Break — Section 19):** Longest optional personal comedy branches (no active patient) featuring innocence challenges, unexpected reversals, and ordinary physical comedy.
+  - **Chapter 9 & Optional Epilogue (Sections 26–27):** Station-bay wrap-up and optional extended epilogue paying off shift-long callbacks (who won the innocence trial, who moved first, unfinished cab arguments) with zero compulsory romance or kissing.
+
