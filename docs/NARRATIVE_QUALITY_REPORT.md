@@ -4,30 +4,31 @@
 
 ## 1. Quantitative Graph Metrics (V0.4 → V0.5)
 
-| Metric | V0.4 | V0.5.1 (Current) | Notes |
-| :--- | :---: | :---: | :--- |
-| Total Chapter 8 conversation nodes | 116 | **195** | +79 nodes (+68%); every scene has ≥ 8 nodes (`08.01` has 72) |
-| Total authored dialogue choices | 258 | **457** | +199 choices (+77%), all keyed to exact choice IDs & state |
-| Automatic reaction beats (`autoExchange`) | — | **102** | Staged sequentially with `delayMs` & explicit `expression` tags (`OI.` / `WHATTT.` / `STHU.` / `GIHIHI.`) |
-| Distinct conversational topics (`topic`) | 8 | **16** | Includes new `dirty_mind_reversal` (ordinary cooking chat → dirty-minded misunderstanding & confidence reversal) |
-| Explicit expression tags | Heuristic only | **12 authored moods** | `calm`, `serious`, `concerned`, `glare`, `talking`, `cheeky`, `smirk`, `laugh`, `surprised`, `flustered`, `deadpan`, `warm` |
-| Layout choice styles (`choiceStyle`) | 1 uniform panel | **5 contextual styles** | `banter`, `rapid`, `personal`, `clinical`, `handover` |
-| Validator permutations checked | 288 | **864** | 0 dangling nodes, 0 dead ends, 0 banned/fourth-wall phrases |
+| Metric | V0.4 | V0.5 | V0.5.1 | **V0.5.2 (Current)** | Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Total Chapter 8 conversation nodes | 116 | 191 | 195 | **211** | Transport (`08.05`–`08.09`) expanded to 89 nodes |
+| Total authored dialogue choices | 258 | 438 | 457 | **497** | Includes **61** state-conditional choices |
+| Automatic reaction beats (`autoExchange`) | — | 75 | 102 | **95** | Trimmed overreach; all reading-paced (`680–1800 ms`) |
+| Distinct conversational subjects | 8 | 15 | 22 | **25** | Added cultural habits (*Stoßlüften*), first-date red flags, absurd hypotheticals |
+| Distinct physical-comedy events | 2 | 4 | 4 | **5** | `curb_handle_brush`, `curb_pouch_catch`, `seat_shoulder_brush`, `pen_catch_proximity`, `glovebox_catch_elbow` + resolved fist-bump/mock-salute |
+| Explicit expression tags | Heuristic | 12 | 12 | **12** | `calm`, `serious`, `concerned`, `glare`, `talking`, `cheeky`, `smirk`, `laugh`, `surprised`, `flustered`, `deadpan`, `warm` |
+| Layout choice styles (`choiceStyle`) | 1 | 5 | 5 | **5** | `banter`, `rapid`, `personal`, `clinical`, `handover` |
+| Validator permutations checked | 288 | 864 | 864 | **864** | 0 dangling nodes, 0 dead ends, 0 banned/fourth-wall phrases |
 
-### Scene-by-Scene Path Depth
+### Scene-by-Scene Path Depth (Auto-Calculated from `content/chapter8_v05.json`)
 
-| Scene | Phase | Nodes | Choices | Shortest Path (turns) | Longest Path (turns) |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| `08.01` | Phase A · Dispatch & Response | 68 | 156 | 6 | **15** (21+ spoken lines with auto-beats) |
-| `08.02` | Phase B · Arrival & Equipment | 14 | 30 | 4 | 6 |
-| `08.03` | Phase C · Initial Assessment | 10 | 24 | 5 | 6 |
-| `08.04` | Phase D · On-Scene Care | 8 | 19 | 4 | 4 |
-| `08.05` | Phase E · Loading & Departure | 21 | 34 | 4 | 4 |
-| `08.06` | Phase E · Proximity & Teasing | 15 | 36 | 3 | 7 |
-| `08.07` | Phase E · Competing Priorities | 16 | 39 | 4 | 5 |
-| `08.08` | Phase E · Late Transport & Cues | 10 | 20 | 3 | 4 |
-| `08.09` | Phase E · Pre-Arrival & Approach | 14 | 28 | 2 | 4 |
-| `08.10` | Phase F · Interactive Handover | 15 | 52 | 4 | 7 |
+| Scene | Phase | Nodes | Choices | Conditional | Auto Beats | Shortest (turns) | Longest (turns) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `08.01` | Phase A · Dispatch & Response | 75 | 179 | 9 | 55 | 6 | **16** |
+| `08.02` | Phase B · Arrival & Equipment | 14 | 31 | 1 | 6 | 4 | 6 |
+| `08.03` | Phase C · Initial Assessment | 10 | 24 | 1 | 1 | 5 | 6 |
+| `08.04` | Phase D · On-Scene Care | 8 | 19 | 3 | 1 | 4 | 4 |
+| `08.05` | Phase E · Loading & Departure | 21 | 34 | 4 | 5 | 4 | 4 |
+| `08.06` | Phase E · Proximity & Cultural Banter | 20 | 49 | 0 | 8 | 3 | **10** |
+| `08.07` | Phase E · Competing Priorities & Dating Hypotheticals | 20 | 51 | 2 | 7 | 4 | 6 |
+| `08.08` | Phase E · Late Transport & Hypotheticals | 14 | 29 | 1 | 1 | 3 | 6 |
+| `08.09` | Phase E · Pre-Arrival & Approach | 14 | 28 | 0 | 1 | 2 | 4 |
+| `08.10` | Phase F · Interactive Handover | 15 | 53 | 40 | 10 | 4 | 7 |
 
 ## 2. Editorial Changes Made in V0.5
 - **Removed invented private anecdotes:** Replaced the V0.4 four-pretzel bakery story and glass-door apology with established shared callbacks (`RV Cooked`, `Minecraft`, `IgM/IgG`, `Britishness`, `questionable German`, `Prince Corny`, `innocence` challenges) and enforced a validator blocklist (`pretzels`, `door`, `assessment panel`, `missed on the panel`).

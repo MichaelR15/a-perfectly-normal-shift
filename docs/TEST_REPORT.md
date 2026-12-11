@@ -4,18 +4,18 @@
 
 ## 1. Content & Continuity Validator (`node scripts/validate.mjs`)
 - **Result:** `PASS` (exit code 0)
-- **Validated:**
+- **Validated (V0.5.2 Current):**
   - `72` main scenes, `3` epilogue scenes, `10` case variants, `115` unique frozen reference catalogue entries (all SHA-256 hashes intact).
-  - `191` V0.5 Chapter 8 conversation nodes, `438` authored choices, `75` staged automatic beats.
+  - `211` V0.5.2 Chapter 8 conversation nodes, `497` authored choices (`61` conditional), `95` reading-paced automatic reaction beats (`680–1800 ms`), `25` distinct subjects.
   - `0` dangling nodes, `0` dead ends across **864** clinical/handover state permutations (`handoverLead`, `temptedRush`, enquiries, observations, treatment/adverse state, stability).
   - `0` banned/fourth-wall phrases (`pretzels`, `door`, `assessment panel`, `missed on the panel`).
   - `0` prohibited assets (`X05P`–`X05W`, `X05M`, `X05V`).
   - All `expression` tags validated against the 12 authored moods; all `choiceStyle` values validated against the 5 contextual styles (`banter`, `rapid`, `personal`, `clinical`, `handover`).
 
 ## 2. Automated Test Suite (`npm test`)
-- **Result:** **23 / 23 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`), 0 failures.
-- **New V0.5 Acceptance Tests (`tests/v05.test.mjs` — 8/8 PASS):**
-  1. `V0.5-1`: `08.01` sustains a **15-turn / 21-line** branching conversation across 15 distinct nodes before arrival.
+- **Result:** **26 / 26 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`), 0 failures.
+- **V0.5 / V0.5.2 Acceptance & Regression Tests (`tests/v05.test.mjs` — 11/11 PASS):**
+  1. `V0.5-1`: `08.01` sustains a **15+ turn** branching conversation across 15+ distinct nodes before arrival.
   2. `V0.5-2`: Reading/idle time (`conv.idleSeconds`) resets on player actions without rewinding or accelerating the clinical clock (`patient.age`).
   3. `V0.5-3`: Multi-stage cooperative treatment (`Liv selects` → `Michael verifies contraindications & prepares` → `Liv administers`) records full provenance (`preparedBy: 'Michael'`, `administeredBy: 'Liv'`, `contraVerifiedBy: 'Michael'`) and blocks unverified repeat stacking.
   4. `V0.5-4`: `08.09` dare (`l_test_michael_memory` → `m_ill_start_watch_me`) persists `handoverPlan.leadSpeaker = 'michael'` and opens `08.10` on `pF_01_m_opening_style` with Michael leading.
@@ -23,6 +23,9 @@
   6. `V0.5-6`: Handover evaluator produces all **8 classifications**: `excellent_detailed`, `concise_sufficient`, `incomplete_honest`, `uncertainty_requiring_clarification`, `conflicting_accounts`, `unverified_claims`, `significant_omissions`, `professional_concern`.
   7. `V0.5-7`: Integrated end-to-end play reaches distinct handover outcomes (`concise_sufficient`, `unverified_claims`, honest incomplete/omission).
   8. `V0.5-8`: Partner recovery (`m_recover_with_real_facts`), conflicting timeline (`l_guess_timeline` → `conflicting_accounts`), record retention on `handover` review, and neglected deteriorating `evening_c` → `professional_concern`.
+  9. `V0.5.2-9`: Fist-bump truce offer (`l_offer_formal_truce_fistbump`) requires explicit partner resolution (`pE2_05_m_fistbump_resolve`) before recording in memory.
+  10. `V0.5.2-10`: `08.07` patient-shift remark (`m_even_he_uncomfortable`) is gated strictly on observable `patientDrifted`, keeping 4 personal choices in both stable and drifted states.
+  11. `V0.5.2-11`: NIBP cycle progress updates continuously across 500 ms telemetry frames and all `autoExchange` delays are reading-paced (`680–1800 ms`).
 
 ## 3. Nine Handover & Playthrough Scenarios Verified
 
@@ -50,8 +53,10 @@ Executed with two isolated headless Chrome browser contexts (Michael & Liv) conn
   - `1366×768` (`08.04` multi-stage treatment `clinical`, `08.07` blurred distraction `personal` with `mood: cheeky`): `scrollHeight === 768`, `noVerticalScroll: true`.
 - **Console / Page Exceptions:** **0**.
 
-## 5. Known Limitations & Remaining Defects
-- **Sensors tab NIBP cycle %** updates on full state renders rather than every 500 ms telemetry frame.
-- **Treatment administration audio cue** may play twice (once when Liv initiates administration, once when the intervention completes).
-- **Placeholder artwork:** `08.03`, `08.04` and `08.10` use clearly labelled temporary location staging cards rather than finished interior artwork; all stills use subtle CSS framing, not generated video animation.
-- **Fictional clinical model:** Not clinically validated; requires qualified German/Frankfurt medical review before real drugs/doses are introduced.
+## 5. Known Limitations & Resolved V0.5.2 Defects
+- **Resolved in V0.5.2:**
+  - **Sensors tab NIBP cycle `%`:** Now updates live in-place (`#cp-sensor-nibp-detail`, `#cp-sensor-nibp-fill`) on every 500 ms SSE telemetry frame without DOM rebuild or focus loss.
+  - **Duplicate treatment administration audio:** Start of administration now plays a soft `'confirm'` cue in `media_director.js`, while `'administered'` plays strictly once per unique completed intervention via `seenInterventions` deduplication in `app.js`.
+- **Remaining Limitations:**
+  - **Placeholder artwork:** `08.03`, `08.04` and `08.10` use clearly labelled temporary location staging cards rather than finished interior artwork; all stills use subtle CSS framing, not generated video animation.
+  - **Fictional clinical model:** Not clinically validated; requires qualified German/Frankfurt medical review before real drugs/doses are introduced.

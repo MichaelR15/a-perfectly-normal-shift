@@ -14,7 +14,7 @@ node src/server.mjs
 
 1. Open `http://127.0.0.1:4173` in Browser Window 1 and click **Play Chapter 8 pilot →** (host plays **Michael**).
 2. Copy the single-use invitation link into a second private/incognito browser window (`http://127.0.0.1:4173/?join=...`) to join as **Liv**.
-3. **V0.5 Deep Multi-Node Conversations (`191` nodes, `438` choices, `75` staged beats)**:
+3. **V0.5.2 Deep Multi-Node Conversations (`211` nodes, `497` choices, `95` reading-paced beats, `25` subjects)**:
    - Only the active speaker sees dialogue choices (`1`–`5` or click to commit immediately). The waiting partner watches the live scene with zero exposure of upcoming private options.
    - New lines and rapid automatic micro-reactions (`Impossible.` / `WOWWWW.` / `EXCUSE ME?`) reveal sequentially in a staged queue with explicit expression tags (12 authored moods); click-to-skip and `prefers-reduced-motion` instant reveal are supported.
    - Five contextual choice layouts (`banter`, `rapid`, `personal`, `clinical`, `handover`) adapt the interface to the moment.

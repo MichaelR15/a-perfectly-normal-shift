@@ -27,7 +27,25 @@
 ## 3. Reusable Expression & Media-Director Mapping
 All 12 authored expression tags (`calm`, `serious`, `concerned`, `glare`, `talking`, `cheeky`, `smirk`, `laugh`, `surprised`, `flustered`, `deadpan`, `warm`) are attached directly to V0.5 dialogue choices and automatic beats in `content/chapter8_v05.json` and consumed directly by `public/media_director.js` (`resolveExpression` prefers explicit metadata over text heuristics).
 
-## 4. Missing Assets Summary
-- **Residential flat interior (`08.03`, `08.04`)**: Currently schematic placeholder; requires non-ambulance residential stills/loops.
-- **Notaufnahme Bay 2 (`08.10`)**: Currently schematic placeholder; requires hospital triage/bay stills/loops and Schwester Katja reaction plates.
-- **Motion video loops**: All scenes currently use approved stills or schematic backdrops with subtle CSS framing/transitions; no AI-generated or paid video assets exist yet.
+## 4. Missing-Assets & Production Inventory (V0.5.2 — No Paid Media Generated)
+
+| # | Environment / Beat | Asset Category | Current Prototype Fallback | Future Production Plan (Requires Separate Approval) |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | Initial response cab (`08.01`) | Reusable environment + 20–30 s loop | Approved `D05` still | 25 s multi-shot evening cab drive loop with extractable driver/passenger stills |
+| 2 | Frankfurt exterior travel (`08.01`, `08.05`–`08.09`) | Reusable environment loop | Approved `D05`/`X03`–`X07` stills | Reusable rain-lit Main bridge / Sachsenhausen street plates |
+| 3 | Wet curbside arrival (`08.02`) | Required scene reference + clip | Approved `D07` still | Short pull-up & Altbau kerb arrival clip |
+| 4 | Equipment collection (`08.02`) | Short reaction / action insert | Approved `D07` still | Side-locker C3 & PAX pull insert |
+| 5 | Property entrance (`08.02`) | Required new scene reference | Approved `D07` still | Sandstone Altbau brass buzzer & wrought-iron gate still |
+| 6 | Staircase and corridor (`08.02` → `08.03`) | Reusable environment plate | Transition cue only | 2nd-floor Altbau stairwell carry transition |
+| 7 | Initial patient contact (`08.03`) | Required new scene reference | Temporary residential staging card | Living-room sofa establishing shot with Herr Lindner |
+| 8 | Patient assessment inside flat (`08.03`) | Clinical action inserts | Temporary residential staging card | SpO₂ clip, 4-lead ECG, NIBP cuff wrap & pulse-check cutaways |
+| 9 | On-scene treatment (`08.04`) | Clinical action inserts | Temporary residential staging card | Cooperative kit prep & C3 review inserts |
+| 10 | Patient movement (`08.04` → `08.05`) | Short transition clip | Transition cue only | Stair-chair / transfer prep transition with Jonas off-camera |
+| 11 | Stretcher loading (`08.05`) | Short transition clip | Approved `X03` still | Rear doors closing & stretcher lock-in clip |
+| 12 | Rear-compartment transport (`08.05`–`08.08`) | 20–30 s multi-shot ambient loop | Approved `X03`–`X06` stills | Reusable seated two-shot loop preserving belts & stretcher geometry |
+| 13 | Character reactions (all scenes) | Character reaction references | Approved 4×3 expression master sheets | Expanded non-graphic reaction clips (suppressed laugh, deadpan, disbelief, relief) |
+| 14 | Accidental physical comedy (`08.02`, `08.06`) | Short reaction clips | Approved stills + staged text | Locker handle brush, clipboard reach, glove-box mid-air catch, aisle fist-bump |
+| 15 | Hospital approach (`08.09`) | Reusable environment plate | Approved `X07`/`X04` stills | Notaufnahme glass canopy arrival loop |
+| 16 | Receiving area (`08.10`) | Required new scene reference | Temporary Notaufnahme staging card | Bay 2 establishing plate with Schwester Katja |
+| 17 | Interactive handover (`08.10`) | 20–30 s multi-shot sequence | Temporary Notaufnahme staging card | Receiving-nurse questioning & crew chart-consult cutaways |
+| 18 | Post-handover conversation (`08.10`) | Short wrap-up plate | Temporary Notaufnahme staging card | Bay 2 corridor / ramp exit two-shot |

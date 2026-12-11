@@ -79,13 +79,13 @@
                   "speaker": "Liv",
                   "text": "OI.",
                   "expression": "surprised",
-                  "delayMs": 520
+                  "delayMs": 680
                 },
                 {
                   "speaker": "Michael",
                   "text": "WHATTT.",
                   "expression": "laugh",
-                  "delayMs": 560
+                  "delayMs": 680
                 }
               ],
               "next": "pA_02_l_from_driving"
@@ -188,13 +188,13 @@
                   "speaker": "Michael",
                   "text": "THE STATIC CUT ME OFF.",
                   "expression": "surprised",
-                  "delayMs": 560
+                  "delayMs": 980
                 },
                 {
                   "speaker": "Liv",
                   "text": "GIHIHI.",
                   "expression": "laugh",
-                  "delayMs": 520
+                  "delayMs": 680
                 }
               ],
               "next": "pA_03_m_radio_grammar"
@@ -286,13 +286,13 @@
                   "speaker": "Michael",
                   "text": "Admit whattt?",
                   "expression": "smirk",
-                  "delayMs": 560
+                  "delayMs": 800
                 },
                 {
                   "speaker": "Liv",
                   "text": "U know exactly what.",
                   "expression": "cheeky",
-                  "delayMs": 620
+                  "delayMs": 940
                 }
               ],
               "next": "pA_03_m_admit_escalate"
@@ -333,13 +333,13 @@
                   "speaker": "Liv",
                   "text": "Impossible.",
                   "expression": "deadpan",
-                  "delayMs": 540
+                  "delayMs": 760
                 },
                 {
                   "speaker": "Michael",
                   "text": "WOWWWW.",
                   "expression": "surprised",
-                  "delayMs": 560
+                  "delayMs": 680
                 }
               ],
               "next": "pA_04_l_bully_reply"
@@ -388,7 +388,7 @@
                   "speaker": "Liv",
                   "text": "Obviously.",
                   "expression": "smirk",
-                  "delayMs": 520
+                  "delayMs": 740
                 }
               ],
               "next": "pA_04_l_bully_reply"
@@ -422,7 +422,7 @@
                   "speaker": "Liv",
                   "text": "Too late. Leitstelle heard u.",
                   "expression": "laugh",
-                  "delayMs": 560
+                  "delayMs": 1120
                 }
               ],
               "next": "pA_04_l_quiet_drive_reply"
@@ -447,7 +447,7 @@
                   "speaker": "Liv",
                   "text": "I SAID OPTIMISTIC.",
                   "expression": "flustered",
-                  "delayMs": 560
+                  "delayMs": 900
                 }
               ],
               "next": "pA_04_l_cute_denial"
@@ -491,13 +491,13 @@
                   "speaker": "Liv",
                   "text": "By WHO.",
                   "expression": "surprised",
-                  "delayMs": 520
+                  "delayMs": 680
                 },
                 {
                   "speaker": "Michael",
                   "text": "People.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 680
                 }
               ],
               "next": "pA_04_l_accent_skeptic"
@@ -582,13 +582,13 @@
                   "speaker": "Liv",
                   "text": "THE BRAKES WERE GLITCHED.",
                   "expression": "surprised",
-                  "delayMs": 560
+                  "delayMs": 1040
                 },
                 {
                   "speaker": "Michael",
                   "text": "Sureeee they were.",
                   "expression": "smirk",
-                  "delayMs": 560
+                  "delayMs": 900
                 }
               ],
               "next": "pA_04_l_rv_excuse"
@@ -665,7 +665,7 @@
                   "speaker": "Liv",
                   "text": "I was cold, shut up.",
                   "expression": "flustered",
-                  "delayMs": 540
+                  "delayMs": 940
                 }
               ],
               "next": "pA_04_l_drink_reply"
@@ -719,19 +719,19 @@
                   "speaker": "Liv",
                   "text": "Dont act innocent.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 900
                 },
                 {
                   "speaker": "Michael",
                   "text": "Coming from YOU?",
                   "expression": "surprised",
-                  "delayMs": 580
+                  "delayMs": 860
                 },
                 {
                   "speaker": "Liv",
                   "text": "GIHIHI.",
                   "expression": "laugh",
-                  "delayMs": 500
+                  "delayMs": 680
                 }
               ],
               "memory": {
@@ -758,7 +758,7 @@
                   "speaker": "Liv",
                   "text": "EXCUSE ME?!",
                   "expression": "flustered",
-                  "delayMs": 540
+                  "delayMs": 760
                 }
               ],
               "next": "pA_04_l_roster_fluster"
@@ -780,7 +780,7 @@
                   "speaker": "Liv",
                   "text": "Worst lie Ive heard all week.",
                   "expression": "laugh",
-                  "delayMs": 560
+                  "delayMs": 1120
                 }
               ],
               "next": "pA_04_l_after_admit_gihihi"
@@ -1146,7 +1146,7 @@
                   "speaker": "Liv",
                   "text": "Then behave!",
                   "expression": "laugh",
-                  "delayMs": 500
+                  "delayMs": 780
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1193,7 +1193,7 @@
                   "speaker": "Liv",
                   "text": "Experience has taught me caution.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 1200
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1207,7 +1207,7 @@
                   "speaker": "Liv",
                   "text": "NO TAKE-BACKS.",
                   "expression": "laugh",
-                  "delayMs": 500
+                  "delayMs": 820
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1229,7 +1229,7 @@
                   "speaker": "Liv",
                   "text": "Likely story.",
                   "expression": "smirk",
-                  "delayMs": 500
+                  "delayMs": 800
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1269,7 +1269,7 @@
                   "speaker": "Liv",
                   "text": "AHA. That means yes.",
                   "expression": "laugh",
-                  "delayMs": 520
+                  "delayMs": 940
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1326,7 +1326,7 @@
                   "speaker": "Liv",
                   "text": "Slander. Absolute slander.",
                   "expression": "laugh",
-                  "delayMs": 540
+                  "delayMs": 1060
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1360,7 +1360,7 @@
                   "speaker": "Liv",
                   "text": "IT DID NOT.",
                   "expression": "flustered",
-                  "delayMs": 520
+                  "delayMs": 760
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1408,7 +1408,7 @@
                   "speaker": "Liv",
                   "text": "RUDE.",
                   "expression": "surprised",
-                  "delayMs": 500
+                  "delayMs": 680
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1470,7 +1470,7 @@
                   "speaker": "Liv",
                   "text": "Eyes forward, passenger!",
                   "expression": "flustered",
-                  "delayMs": 520
+                  "delayMs": 1020
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1504,7 +1504,7 @@
                   "speaker": "Liv",
                   "text": "GIHIHI shut up.",
                   "expression": "laugh",
-                  "delayMs": 480
+                  "delayMs": 840
                 }
               ],
               "next": "pA_hub1_l_bridge_light"
@@ -1539,13 +1539,13 @@
                   "speaker": "Michael",
                   "text": "EXCUSE ME?",
                   "expression": "surprised",
-                  "delayMs": 520
+                  "delayMs": 740
                 },
                 {
                   "speaker": "Liv",
                   "text": "U heard me.",
                   "expression": "smirk",
-                  "delayMs": 560
+                  "delayMs": 760
                 }
               ],
               "next": "pA_sub_innocence_1"
@@ -1565,13 +1565,13 @@
                   "speaker": "Michael",
                   "text": "You literally forgot the English word for casserole!",
                   "expression": "laugh",
-                  "delayMs": 620
+                  "delayMs": 1580
                 },
                 {
                   "speaker": "Liv",
                   "text": "WE CALL IT DIFFERENT IN GERMAN.",
                   "expression": "surprised",
-                  "delayMs": 580
+                  "delayMs": 1160
                 }
               ],
               "next": "pA_sub_dirty_mind_1"
@@ -1642,19 +1642,19 @@
                   "speaker": "Liv",
                   "text": "OI.",
                   "expression": "surprised",
-                  "delayMs": 480
+                  "delayMs": 680
                 },
                 {
                   "speaker": "Michael",
                   "text": "WHATTT.",
                   "expression": "laugh",
-                  "delayMs": 480
+                  "delayMs": 680
                 },
                 {
                   "speaker": "Liv",
                   "text": "U NEVER EVEN TASTED IT.",
                   "expression": "glare",
-                  "delayMs": 560
+                  "delayMs": 1000
                 }
               ],
               "next": "pA_sub_dirty_mind_2"
@@ -1674,7 +1674,7 @@
                   "speaker": "Liv",
                   "text": "OH HERE WE GO.",
                   "expression": "surprised",
-                  "delayMs": 540
+                  "delayMs": 820
                 }
               ],
               "next": "pA_sub_minecraft_2"
@@ -1725,15 +1725,9 @@
               "autoExchange": [
                 {
                   "speaker": "Liv",
-                  "text": "...",
-                  "expression": "deadpan",
-                  "delayMs": 520
-                },
-                {
-                  "speaker": "Liv",
                   "text": "How did u manage to make THAT sound dirty?",
                   "expression": "surprised",
-                  "delayMs": 620
+                  "delayMs": 1380
                 }
               ],
               "memory": {
@@ -1750,10 +1744,13 @@
                   "speaker": "Liv",
                   "text": "U FAILED COOKING CLASS?!",
                   "expression": "laugh",
-                  "delayMs": 560
+                  "delayMs": 1020
                 }
               ],
-              "next": "pA_sub_dirty_mind_2"
+              "memory": {
+                "addFunnyMistake": "failed_cooking_written"
+              },
+              "next": "pA_sub_dirty_mind_2b_chef"
             },
             {
               "id": "m_dm_send_pic",
@@ -1764,10 +1761,60 @@
                   "speaker": "Liv",
                   "text": "My ego is its own federal state, thank u very much.",
                   "expression": "cheeky",
-                  "delayMs": 600
+                  "delayMs": 1560
                 }
               ],
-              "next": "pA_sub_dirty_mind_2"
+              "next": "pA_sub_dirty_mind_2b_chef"
+            }
+          ]
+        },
+        "pA_sub_dirty_mind_2b_chef": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "dirty_mind_reversal",
+          "resumeNode": "pE1_resume_innocence",
+          "choices": [
+            {
+              "id": "l_dm_chef_roast",
+              "text": "Needed a whole school class to learn what a casserole is and now ur Gordon Ramsay without even tasting it.",
+              "expression": "glare",
+              "next": "pA_sub_dirty_mind_3b_chef_reply"
+            },
+            {
+              "id": "l_dm_chef_challenge",
+              "text": "Alright chef — name one thing u can actually cook without setting off a smoke alarm.",
+              "expression": "smirk",
+              "next": "pA_sub_dirty_mind_3b_chef_reply"
+            }
+          ]
+        },
+        "pA_sub_dirty_mind_3b_chef_reply": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "dirty_mind_reversal",
+          "choices": [
+            {
+              "id": "m_dm_beans_on_toast",
+              "text": "Elite beans on toast and a genuinely dangerous carbonara. Dont knock it till uve tried it.",
+              "expression": "smirk",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "British culinary peak: canned beans.",
+                  "expression": "deadpan",
+                  "delayMs": 1260
+                }
+              ],
+              "next": "pA_hub2_l_sachsenhausen"
+            },
+            {
+              "id": "m_dm_make_u_dinner_bet",
+              "text": "Keep talking and Ill cook u dinner one evening just to watch u try to find something wrong with it.",
+              "expression": "cheeky",
+              "memory": {
+                "addPromise": "cook_dinner_bet"
+              },
+              "next": "pA_hub2_l_sachsenhausen"
             }
           ]
         },
@@ -1784,28 +1831,16 @@
               "autoExchange": [
                 {
                   "speaker": "Michael",
-                  "text": "I literally said nothing wronggg. Thats entirely your imagination.",
+                  "text": "Thats entirely your imagination, not mine.",
                   "expression": "smirk",
-                  "delayMs": 620
-                },
-                {
-                  "speaker": "Liv",
-                  "text": "STHU.",
-                  "expression": "flustered",
-                  "delayMs": 480
-                },
-                {
-                  "speaker": "Michael",
-                  "text": "Exactlyyy.",
-                  "expression": "laugh",
-                  "delayMs": 500
+                  "delayMs": 1380
                 }
               ],
               "memory": {
                 "addJoke": "who_has_dirty_mind",
                 "highlight": {
                   "category": "funny",
-                  "summary": "Turned a casserole argument into an immediate dirty-mind accusation at the Untermainbrücke tram light."
+                  "summary": "Turned a casserole argument into an immediate double-meaning callout at the Untermainbrücke tram light."
                 }
               },
               "next": "pA_sub_dirty_mind_3"
@@ -1842,13 +1877,7 @@
                   "speaker": "Liv",
                   "text": "I AM well behaved!",
                   "expression": "surprised",
-                  "delayMs": 520
-                },
-                {
-                  "speaker": "Michael",
-                  "text": "Sureee.",
-                  "expression": "deadpan",
-                  "delayMs": 480
+                  "delayMs": 900
                 }
               ],
               "next": "pA_sub_dirty_mind_4"
@@ -1874,20 +1903,20 @@
           "choices": [
             {
               "id": "l_dm_not_flustered",
-              "text": "Theres zero flustering happening in this driver seat. Pure German composure.",
+              "text": "Im literally fine. Stop grinning at me, tram just cleared.",
               "expression": "flustered",
               "autoExchange": [
                 {
                   "speaker": "Michael",
-                  "text": "U literally just yelled STHU two seconds ago.",
+                  "text": "ARE YOU THOUGH.",
                   "expression": "laugh",
-                  "delayMs": 580
+                  "delayMs": 840
                 },
                 {
                   "speaker": "Liv",
-                  "text": "GIHIHI shut up, tram cleared.",
-                  "expression": "laugh",
-                  "delayMs": 540
+                  "text": "YES. Shut up.",
+                  "expression": "glare",
+                  "delayMs": 800
                 }
               ],
               "next": "pA_hub2_l_sachsenhausen"
@@ -1915,31 +1944,13 @@
                   "speaker": "Liv",
                   "text": "Dont act innocent.",
                   "expression": "smirk",
-                  "delayMs": 520
+                  "delayMs": 900
                 },
                 {
                   "speaker": "Michael",
                   "text": "Coming from YOU?",
                   "expression": "surprised",
-                  "delayMs": 520
-                },
-                {
-                  "speaker": "Liv",
-                  "text": "LIAR.",
-                  "expression": "laugh",
-                  "delayMs": 460
-                },
-                {
-                  "speaker": "Michael",
-                  "text": "WOWWWW.",
-                  "expression": "surprised",
-                  "delayMs": 480
-                },
-                {
-                  "speaker": "Liv",
-                  "text": "GIHIHI.",
-                  "expression": "laugh",
-                  "delayMs": 460
+                  "delayMs": 860
                 }
               ],
               "memory": {
@@ -1951,13 +1962,13 @@
               "id": "m_sub_terrible_influence",
               "text": "Im perfectly innocent. Ur just a terrible influence.",
               "expression": "smirk",
-              "next": "pA_sub_innocence_2"
+              "next": "pA_sub_innocence_2b_influence"
             },
             {
               "id": "m_sub_what_makes_u_think",
               "text": "Ohhh, what makes u so sure about thattt?",
               "expression": "cheeky",
-              "next": "pA_sub_innocence_2"
+              "next": "pA_sub_innocence_2b_influence"
             },
             {
               "id": "m_sub_admit_best_part",
@@ -1970,6 +1981,26 @@
               "text": "WOWWWW. Anywayyy — green light in five seconds.",
               "expression": "deadpan",
               "next": "pA_hub2_l_sachsenhausen"
+            }
+          ]
+        },
+        "pA_sub_innocence_2b_influence": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "innocence_admit",
+          "resumeNode": "pE1_resume_innocence",
+          "choices": [
+            {
+              "id": "l_sub_blame_me_again",
+              "text": "Blaming me for ur own thoughts now? Convenient.",
+              "expression": "smirk",
+              "next": "pA_sub_innocence_3"
+            },
+            {
+              "id": "l_sub_keep_guessing",
+              "text": "Not making it that easy for u. Keep guessing.",
+              "expression": "cheeky",
+              "next": "pA_sub_innocence_3"
             }
           ]
         },
@@ -1990,14 +2021,14 @@
             },
             {
               "id": "l_sub_innocent_halo",
-              "text": "I am SO well behaved. That naughty side u keep talking about doesnt even exist.",
+              "text": "I am SO well behaved. That side u keep accusing me of doesnt even exist.",
               "expression": "deadpan",
               "autoExchange": [
                 {
                   "speaker": "Michael",
                   "text": "Uh huhhh. Tell that to ur own face right now.",
                   "expression": "laugh",
-                  "delayMs": 560
+                  "delayMs": 1440
                 }
               ],
               "next": "pA_sub_innocence_3"
@@ -2025,13 +2056,13 @@
                   "speaker": "Liv",
                   "text": "JONAS ISNT EVEN IN THE CAB!",
                   "expression": "surprised",
-                  "delayMs": 560
+                  "delayMs": 1080
                 },
                 {
                   "speaker": "Michael",
                   "text": "Exactly.",
                   "expression": "laugh",
-                  "delayMs": 500
+                  "delayMs": 700
                 }
               ],
               "memory": {
@@ -2100,7 +2131,7 @@
                   "speaker": "Michael",
                   "text": "'Load-bearing files' 😭",
                   "expression": "laugh",
-                  "delayMs": 540
+                  "delayMs": 1000
                 }
               ],
               "next": "pA_sub_minecraft_3"
@@ -2137,7 +2168,7 @@
                   "speaker": "Liv",
                   "text": "GIHIHI architectural feedback.",
                   "expression": "laugh",
-                  "delayMs": 540
+                  "delayMs": 1140
                 }
               ],
               "next": "pA_hub2_l_sachsenhausen"
@@ -2292,7 +2323,7 @@
                   "speaker": "Liv",
                   "text": "'Tactically run out of road' HA.",
                   "expression": "laugh",
-                  "delayMs": 540
+                  "delayMs": 1180
                 }
               ],
               "next": "pA_06c_l_extra_street"
@@ -2486,19 +2517,19 @@
                   "speaker": "Liv",
                   "text": "EXCUSE ME?",
                   "expression": "surprised",
-                  "delayMs": 480
+                  "delayMs": 740
                 },
                 {
                   "speaker": "Michael",
                   "text": "Very defensive all of a sudden.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 1160
                 },
                 {
                   "speaker": "Liv",
                   "text": "STHU.",
                   "expression": "flustered",
-                  "delayMs": 460
+                  "delayMs": 680
                 }
               ],
               "next": "pB_03_l_after_warmer"
@@ -2531,7 +2562,7 @@
                   "speaker": "Liv",
                   "text": "GIHIHI stop saluting me in the rain.",
                   "expression": "laugh",
-                  "delayMs": 560
+                  "delayMs": 1260
                 }
               ],
               "next": "pB_03_l_after_warmer"
@@ -2606,7 +2637,7 @@
                   "speaker": "Liv",
                   "text": "THE VELCRO WAS WET!",
                   "expression": "flustered",
-                  "delayMs": 540
+                  "delayMs": 920
                 }
               ],
               "next": "pB_03_l_after_catch_flex"
@@ -2710,7 +2741,7 @@
                   "speaker": "Michael",
                   "text": "Shameless. Truly shameless.",
                   "expression": "laugh",
-                  "delayMs": 520
+                  "delayMs": 1080
                 }
               ],
               "next": "pB_04_m_brush_followup"
@@ -3040,7 +3071,7 @@
                   "speaker": "Michael",
                   "text": "(Whispering) They come pre-tangled in the pouch!",
                   "expression": "surprised",
-                  "delayMs": 540
+                  "delayMs": 1500
                 }
               ],
               "next": "pC_05_m_room_observation"
@@ -3211,7 +3242,7 @@
                   "speaker": "Liv",
                   "text": "Try not to sound quite so thrilled.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 1240
                 }
               ],
               "next": "pD_03_l_tease_back"
@@ -3625,7 +3656,7 @@
                   "speaker": "Liv",
                   "text": "WOW. Betrayed in my own truck.",
                   "expression": "surprised",
-                  "delayMs": 560
+                  "delayMs": 1140
                 }
               ],
               "next": "pE1_l_after_innocence"
@@ -3651,7 +3682,7 @@
                   "speaker": "Liv",
                   "text": "Shouldve read the fine print.",
                   "expression": "laugh",
-                  "delayMs": 520
+                  "delayMs": 1120
                 }
               ],
               "next": "pE1_l_after_truce"
@@ -3692,7 +3723,7 @@
                   "speaker": "Liv",
                   "text": "Oh?",
                   "expression": "flustered",
-                  "delayMs": 520
+                  "delayMs": 680
                 }
               ],
               "next": "pE1_l_fluster_beat"
@@ -3745,7 +3776,7 @@
                   "speaker": "Liv",
                   "text": "Smartest clinical decision uve made all day.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 1420
                 }
               ],
               "next": "pE1_l_after_jonas"
@@ -3771,7 +3802,7 @@
                   "speaker": "Liv",
                   "text": "GIHIHI cobble goes in the diamond chest.",
                   "expression": "laugh",
-                  "delayMs": 560
+                  "delayMs": 1340
                 }
               ],
               "next": "pE1_l_after_jonas"
@@ -4038,7 +4069,7 @@
                   "speaker": "Michael",
                   "text": "Cos the pen went that way!",
                   "expression": "laugh",
-                  "delayMs": 540
+                  "delayMs": 1060
                 }
               ],
               "next": "pE2_03_m_neither_complaining"
@@ -4095,13 +4126,13 @@
           "choices": [
             {
               "id": "m_neither_complaining",
-              "text": "Did I thoughhh? Very defensive all of a sudden — and yet neither of us seems particularly traumatised.",
+              "text": "Did I thoughhh? Funny how neither of us actually moved away that fast.",
               "expression": "cheeky",
               "memory": {
                 "addJoke": "neither_complaining",
                 "highlight": {
                   "category": "funny",
-                  "summary": "'Very defensive all of a sudden — neither of us seems particularly traumatised.' — 'STHU.' — 'GIHIHI.'"
+                  "summary": "Debated who moved first over the sliding clipboard on Schaumainkai."
                 }
               },
               "autoExchange": [
@@ -4109,27 +4140,15 @@
                   "speaker": "Liv",
                   "text": "STHU.",
                   "expression": "flustered",
-                  "delayMs": 480
-                },
-                {
-                  "speaker": "Michael",
-                  "text": "Exactlyyy.",
-                  "expression": "smirk",
-                  "delayMs": 500
-                },
-                {
-                  "speaker": "Liv",
-                  "text": "GIHIHI.",
-                  "expression": "laugh",
-                  "delayMs": 480
+                  "delayMs": 680
                 }
               ],
               "next": "pE2_04_l_after_gihihi"
             },
             {
               "id": "m_innocent_belted_in",
-              "text": "Look at my lap belt — physically incapable of crossing into ur airspace. Total innocence.",
-              "expression": "calm",
+              "text": "I didnt even lean over! Ur the one who lunged at the chart.",
+              "expression": "surprised",
               "next": "pE2_04_l_after_var"
             },
             {
@@ -4178,28 +4197,195 @@
             },
             {
               "id": "l_offer_formal_truce_fistbump",
-              "text": "(Holds out an exaggeratedly formal fist bump across the aisle, eyebrow raised) Truce before we knock the whole chart onto the floor — or too scared?",
+              "text": "(Holds out a fist across the aisle, eyebrow raised) Truce before we knock the whole chart onto the floor — or too scared?",
               "expression": "cheeky",
-              "memory": {
-                "addJoke": "formal_aisle_fistbump",
-                "highlight": {
-                  "category": "funny",
-                  "summary": "Liv offered an exaggeratedly formal fist-bump truce across the ambulance aisle."
-                }
-              },
-              "next": "pE2_05_m_bold_reply"
+              "next": "pE2_05_m_fistbump_resolve"
+            },
+            {
+              "id": "l_glovebox_pivot",
+              "text": "Grab me a fresh pair of gloves before I drop this box—",
+              "expression": "talking",
+              "next": "pE2_06b_m_glovebox_catch"
             },
             {
               "id": "l_flustered_denial",
               "text": "Shut uppp, I was literally reaching for the chart.",
               "expression": "flustered",
               "next": "pE2_05_m_fluster_callout"
+            }
+          ]
+        },
+        "pE2_05_m_fistbump_resolve": {
+          "speaker": "michael",
+          "choiceStyle": "rapid",
+          "topic": "who_moved_first",
+          "choices": [
+            {
+              "id": "m_fistbump_accept",
+              "text": "(Taps her fist lightly) Deal. Temporary ceasefire till Notaufnahme.",
+              "expression": "warm",
+              "memory": {
+                "addJoke": "fistbump_accepted",
+                "highlight": {
+                  "category": "warm",
+                  "summary": "Agreed to a temporary fist-bump ceasefire across the ambulance aisle."
+                }
+              },
+              "next": "pE2_06b_l_after_fistbump"
             },
             {
-              "id": "l_pretend_nothing_happened",
-              "text": "No idea what ur talking about. Just inspecting the clipboard clip. Very medical.",
-              "expression": "deadpan",
-              "next": "pE2_05_m_bold_reply"
+              "id": "m_fistbump_paper_covers_rock",
+              "text": "(Wraps his open palm flat over her fist) Paper covers rock. I win.",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "fistbump_paper_win",
+                "highlight": {
+                  "category": "funny",
+                  "summary": "Turned Liv’s truce fist bump into paper-covers-rock mid-transport."
+                }
+              },
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "ARE U FIVE YEARS OLD?!",
+                  "expression": "laugh",
+                  "delayMs": 980
+                }
+              ],
+              "next": "pE2_06b_l_after_fistbump"
+            },
+            {
+              "id": "m_fistbump_decline_playful",
+              "text": "Not signing any truce till u admit u lunged first. Nice try.",
+              "expression": "smirk",
+              "memory": {
+                "addJoke": "fistbump_declined"
+              },
+              "next": "pE2_06b_l_after_fistbump"
+            },
+            {
+              "id": "m_fistbump_back_to_work",
+              "text": "Save it — pass me the spare gloves and let me log the last strip.",
+              "expression": "calm",
+              "memory": {
+                "decline": "fistbump_truce"
+              },
+              "next": "pE2_06b_m_glovebox_catch"
+            }
+          ]
+        },
+        "pE2_06b_l_after_fistbump": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "cultural_habits",
+          "choices": [
+            {
+              "id": "l_pivot_glovebox_bump",
+              "text": "Okay grab that glove box off the shelf before Jonas hits the tram tracks—",
+              "expression": "talking",
+              "next": "pE2_06b_m_glovebox_catch"
+            },
+            {
+              "id": "l_wrap_straight_to_tunnel",
+              "text": "Alright, tunnel coming up. Keep one eye on the C3 while I finish the timings.",
+              "expression": "calm",
+              "next": "pE2_06_m_wrap"
+            }
+          ]
+        },
+        "pE2_06b_m_glovebox_catch": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "cultural_habits",
+          "opening": [
+            {
+              "speaker": "Scene",
+              "kind": "reaction",
+              "text": "The RTW dips over the tram rails; the cardboard glove box slides off the side shelf and both catch opposite corners mid-air, elbows bumping."
+            }
+          ],
+          "choices": [
+            {
+              "id": "m_british_sorry_reflex",
+              "text": "Oh sorry! — Wait why did I just apologise when the shelf threw a box at us?",
+              "expression": "laugh",
+              "memory": {
+                "touch": {
+                  "id": "glovebox_catch_elbow",
+                  "summary": "Caught a sliding glove box mid-air over the tram rails, bumping elbows."
+                },
+                "addSubject": "cultural_habits"
+              },
+              "next": "pE2_06c_l_british_apology"
+            },
+            {
+              "id": "m_elite_reflexes",
+              "text": "Elite reflexes. Should probably put that on my CV.",
+              "expression": "smirk",
+              "memory": {
+                "touch": {
+                  "id": "glovebox_catch_elbow",
+                  "summary": "Simultaneous mid-air catch of the sliding glove box."
+                },
+                "addSubject": "cultural_habits"
+              },
+              "next": "pE2_06c_l_british_apology"
+            }
+          ]
+        },
+        "pE2_06c_l_british_apology": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "cultural_habits",
+          "choices": [
+            {
+              "id": "l_why_brits_apologise",
+              "text": "Seriously though — why do British people say sorry when someone ELSE bumps into them?!",
+              "expression": "laugh",
+              "next": "pE2_06d_m_stosslueften_counter"
+            },
+            {
+              "id": "l_cold_air_comment",
+              "text": "Speaking of weird national habits, crack the roof vent a tiny bit — its getting warm in here.",
+              "expression": "talking",
+              "next": "pE2_06d_m_stosslueften_counter"
+            }
+          ]
+        },
+        "pE2_06d_m_stosslueften_counter": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "cultural_habits",
+          "choices": [
+            {
+              "id": "m_roast_stosslueften",
+              "text": "Says the country that flings every window wide open at minus three degrees and calls it Stoßlüften like its a medical cure.",
+              "expression": "cheeky",
+              "memory": {
+                "addJoke": "stosslueften_roast",
+                "highlight": {
+                  "category": "funny",
+                  "summary": "Debated British reflex apologies versus German 3°C Stoßlüften mid-transport."
+                }
+              },
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "STALE AIR KILLS PEOPLE, MICHAEL.",
+                  "expression": "surprised",
+                  "delayMs": 1180
+                }
+              ],
+              "next": "pE2_06_m_wrap"
+            },
+            {
+              "id": "m_defend_polite_chaos",
+              "text": "Its tactical politeness — u say sorry first so the other person feels guilty for the next twenty minutes.",
+              "expression": "smirk",
+              "memory": {
+                "addJoke": "tactical_british_sorry"
+              },
+              "next": "pE2_06_m_wrap"
             }
           ]
         },
@@ -4217,7 +4403,7 @@
                   "speaker": "Michael",
                   "text": "(Whispering) Deep breaths. Professional faces.",
                   "expression": "smirk",
-                  "delayMs": 560
+                  "delayMs": 1460
                 }
               ],
               "next": "pE2_06_m_wrap"
@@ -4276,7 +4462,7 @@
                   "speaker": "Liv",
                   "text": "Unbelievable.",
                   "expression": "laugh",
-                  "delayMs": 500
+                  "delayMs": 800
                 }
               ],
               "next": "pE2_05b_l_extra_spark"
@@ -4308,13 +4494,13 @@
                   "speaker": "Liv",
                   "text": "ITS THE CABIN HEATER.",
                   "expression": "flustered",
-                  "delayMs": 540
+                  "delayMs": 960
                 },
                 {
                   "speaker": "Michael",
                   "text": "Heater’s off, Liv.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 900
                 }
               ],
               "memory": {
@@ -4431,12 +4617,24 @@
             },
             {
               "id": "m_even_he_uncomfortable",
+              "when": {
+                "patientDrifted": true
+              },
               "text": "Look what youve doneee, even he cant get comfortable around you.",
               "expression": "smirk",
               "clinicalEffect": {
                 "mentionCue": true
               },
               "next": "pE3_02_l_from_shift_cue"
+            },
+            {
+              "id": "m_quiet_tunnel_alt",
+              "when": {
+                "patientDrifted": false
+              },
+              "text": "Amber tunnel lights and ur still trying to start trouble from across the aisle.",
+              "expression": "smirk",
+              "next": "pE3_02_l_from_confident"
             },
             {
               "id": "m_fallen_asleep_time",
@@ -4452,7 +4650,7 @@
             },
             {
               "id": "m_just_as_distracted",
-              "text": "Youre awfully confident for someone whos just as distracted as meee.",
+              "text": "Youre awfully confident for someone whos just as invested in this conversation as meee.",
               "expression": "smirk",
               "memory": {
                 "addChallenge": "mutual_distraction"
@@ -4468,9 +4666,18 @@
           "choices": [
             {
               "id": "l_way_too_easy",
-              "text": "GIHIHI that took literally three seconds. Way too easy.",
+              "text": "That took literally three seconds. Way too easy.",
               "expression": "laugh",
               "next": "pE3_03_m_easy_counter"
+            },
+            {
+              "id": "l_pivot_dating_hypo",
+              "text": "Unrelated question while the tunnel’s quiet — worst first-date red flag someone can drop in five minutes. Go.",
+              "expression": "cheeky",
+              "memory": {
+                "addSubject": "dating_red_flags"
+              },
+              "next": "pE3_sub_dating_1"
             },
             {
               "id": "l_what_were_u_gonna_ask",
@@ -4483,6 +4690,115 @@
               "text": "Dont blame me if ur brain short-circuits whenever I look over.",
               "expression": "cheeky",
               "next": "pE3_03_m_easy_counter"
+            }
+          ]
+        },
+        "pE3_sub_dating_1": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "dating_red_flags",
+          "choices": [
+            {
+              "id": "m_rf_checks_phone",
+              "text": "Calling themselves \"brutally honest\" before the drinks even arrive. Translation: zero filter and proud of it.",
+              "expression": "deadpan",
+              "next": "pE3_sub_dating_2"
+            },
+            {
+              "id": "m_rf_brags_smooth",
+              "text": "Anyone who announces how smooth they are. Actual smooth people never have to advertise it.",
+              "expression": "smirk",
+              "memory": {
+                "addJoke": "smooth_people_dont_advertise"
+              },
+              "next": "pE3_sub_dating_2"
+            },
+            {
+              "id": "m_rf_flip_on_liv",
+              "text": "Bringing up their own ego before starters. Wait — why does that sound weirdly familiar?",
+              "expression": "cheeky",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "RUDE.",
+                  "expression": "surprised",
+                  "delayMs": 680
+                }
+              ],
+              "next": "pE3_sub_dating_2"
+            }
+          ]
+        },
+        "pE3_sub_dating_2": {
+          "speaker": "liv",
+          "choiceStyle": "personal",
+          "topic": "dating_red_flags",
+          "choices": [
+            {
+              "id": "l_rf_bad_flirting",
+              "text": "Mine is guys who treat every sentence like a rehearsed pickup script. Like — just talk normally and be funny, its not rocket science.",
+              "expression": "cheeky",
+              "next": "pE3_sub_dating_3"
+            },
+            {
+              "id": "l_rf_overconfident_ask",
+              "text": "Fair point. So rate ur own game out of ten — and dont give me some fake humble answer either.",
+              "expression": "smirk",
+              "next": "pE3_sub_dating_3"
+            }
+          ]
+        },
+        "pE3_sub_dating_3": {
+          "speaker": "michael",
+          "choiceStyle": "personal",
+          "topic": "dating_red_flags",
+          "choices": [
+            {
+              "id": "m_rf_solid_seven",
+              "text": "Solid seven on a good day, nine if the other person actually gets dry British sarcasm.",
+              "expression": "smirk",
+              "memory": {
+                "addJoke": "dating_red_flags",
+                "highlight": {
+                  "category": "funny",
+                  "summary": "Debated first-date red flags and rated Michael’s dry-sarcasm game through the Theatertunnel."
+                }
+              },
+              "next": "pE3_sub_dating_4"
+            },
+            {
+              "id": "m_rf_zero_to_ten",
+              "text": "Depends entirely on whether Im trying. When I try, terrible. When Im not trying, weirdly effective.",
+              "expression": "laugh",
+              "memory": {
+                "addJoke": "dating_red_flags"
+              },
+              "next": "pE3_sub_dating_4"
+            },
+            {
+              "id": "m_rf_pass_to_liv",
+              "text": "Not answering that in front of a patient — ur turn, whats ur actual green flag?",
+              "expression": "warm",
+              "next": "pE3_sub_dating_4"
+            }
+          ]
+        },
+        "pE3_sub_dating_4": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "dating_red_flags",
+          "choices": [
+            {
+              "id": "l_rf_green_flag",
+              "text": "Someone who can take a roast without sulking AND fire a better one straight back. Rare species honestly.",
+              "expression": "warm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l_rf_exit_tunnel",
+              "text": "Tunnel exit ahead — Ill grade ur seven-out-of-ten claim later.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
             }
           ]
         },
@@ -4597,7 +4913,7 @@
                   "speaker": "Liv",
                   "text": "PFFFT.",
                   "expression": "laugh",
-                  "delayMs": 480
+                  "delayMs": 680
                 }
               ],
               "next": "pE3_04_l_from_eyeline"
@@ -4652,7 +4968,7 @@
                   "speaker": "Liv",
                   "text": "WOW.",
                   "expression": "surprised",
-                  "delayMs": 500
+                  "delayMs": 680
                 }
               ],
               "next": "pE3_04_l_from_hurricane"
@@ -4704,19 +5020,19 @@
                   "speaker": "Liv",
                   "text": "...No I havent.",
                   "expression": "surprised",
-                  "delayMs": 540
+                  "delayMs": 840
                 },
                 {
                   "speaker": "Michael",
                   "text": "U literally just flipped it round.",
                   "expression": "laugh",
-                  "delayMs": 560
+                  "delayMs": 1220
                 },
                 {
                   "speaker": "Liv",
                   "text": "SHUT UP.",
                   "expression": "flustered",
-                  "delayMs": 500
+                  "delayMs": 700
                 }
               ],
               "memory": {
@@ -4843,7 +5159,7 @@
                   "speaker": "Liv",
                   "text": "In ur absolute dreams.",
                   "expression": "laugh",
-                  "delayMs": 520
+                  "delayMs": 980
                 }
               ],
               "next": "ADVANCE_SCENE"
@@ -4946,6 +5262,15 @@
               "next": "pE4_03_m_rematch_stakes"
             },
             {
+              "id": "l_pivot_late_hypo",
+              "text": "Random question before we hit the ramp — would u rather explain a British supermarket meal deal to my mum or survive an apocalypse in this RTW?",
+              "expression": "laugh",
+              "memory": {
+                "addSubject": "absurd_hypothetical"
+              },
+              "next": "pE4_sub_hypo_1"
+            },
+            {
               "id": "l_after_handover_rematch",
               "text": "Big talk. Save it for outside Bay 2 and lets see what uve actually got.",
               "expression": "cheeky",
@@ -4954,6 +5279,89 @@
                 "addPromise": "post_handover_argument"
               },
               "next": "pE4_03_m_rematch_stakes"
+            }
+          ]
+        },
+        "pE4_sub_hypo_1": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "absurd_hypothetical",
+          "choices": [
+            {
+              "id": "m_hypo_apocalypse_rtw",
+              "text": "Apocalypse in the RTW, zero hesitation. Weve got sirens, blue lights, blankets, and I dont have to justify a £3.50 prawn mayo sandwich.",
+              "expression": "laugh",
+              "next": "pE4_sub_hypo_2"
+            },
+            {
+              "id": "m_hypo_defend_meal_deal",
+              "text": "Excuse me — a British meal deal is peak civilisation. Main, snack, drink, unified pricing. Ur mum would respect the efficiency.",
+              "expression": "cheeky",
+              "next": "pE4_sub_hypo_2"
+            }
+          ]
+        },
+        "pE4_sub_hypo_2": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "absurd_hypothetical",
+          "choices": [
+            {
+              "id": "l_hypo_german_bread",
+              "text": "My mum would take one look at soggy supermarket triangle bread and call an actual emergency.",
+              "expression": "laugh",
+              "next": "pE4_sub_hypo_3"
+            },
+            {
+              "id": "l_hypo_apocalypse_roles",
+              "text": "Okay fair, apocalypse RTW it is. Who’s driving and who’s in charge of snacks?",
+              "expression": "smirk",
+              "next": "pE4_sub_hypo_3"
+            }
+          ]
+        },
+        "pE4_sub_hypo_3": {
+          "speaker": "michael",
+          "choiceStyle": "banter",
+          "topic": "absurd_hypothetical",
+          "choices": [
+            {
+              "id": "m_hypo_jonas_drives",
+              "text": "Jonas drives forever, u raid the pharmacies, I manage morale and bad jokes. Unbeatable squad.",
+              "expression": "warm",
+              "memory": {
+                "addJoke": "apocalypse_rtw_squad",
+                "highlight": {
+                  "category": "funny",
+                  "summary": "Planned an apocalypse RTW crew roster while rolling down Theodor-Stern-Kai."
+                }
+              },
+              "next": "pE4_sub_hypo_4"
+            },
+            {
+              "id": "m_hypo_u_cant_drive_apocalypse",
+              "text": "Definitely not u driving — weve all seen what happens when u spot a shortcut.",
+              "expression": "cheeky",
+              "next": "pE4_sub_hypo_4"
+            }
+          ]
+        },
+        "pE4_sub_hypo_4": {
+          "speaker": "liv",
+          "choiceStyle": "banter",
+          "topic": "absurd_hypothetical",
+          "choices": [
+            {
+              "id": "l_hypo_ramp_ahead",
+              "text": "Notaufnahme ramp right ahead — apocalypse planning paused for Bay 2.",
+              "expression": "calm",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l_hypo_savour_it",
+              "text": "Deal. Remind me to keep Jonas on standby for the end of the world.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
             }
           ]
         },
@@ -4990,7 +5398,7 @@
                   "speaker": "Michael",
                   "text": "(Whispering) In ur head maybe.",
                   "expression": "smirk",
-                  "delayMs": 540
+                  "delayMs": 1140
                 }
               ],
               "next": "pE4_03_m_whisper_followup"
@@ -5303,32 +5711,14 @@
           "choices": [
             {
               "id": "m_in_a_hurry_convo",
-              "text": "Ohhh, someone's awfully impatient to finish that conversation.",
+              "text": "Ohhh, someone's awfully keen to get back to the truck.",
               "expression": "cheeky",
               "autoExchange": [
                 {
                   "speaker": "Liv",
-                  "text": "U started it.",
+                  "text": "Its freezing out there, dont flatter urself.",
                   "expression": "smirk",
-                  "delayMs": 480
-                },
-                {
-                  "speaker": "Michael",
-                  "text": "You're STILL thinking about that?",
-                  "expression": "cheeky",
-                  "delayMs": 540
-                },
-                {
-                  "speaker": "Liv",
-                  "text": "I DIDNT SAY THAT.",
-                  "expression": "flustered",
-                  "delayMs": 500
-                },
-                {
-                  "speaker": "Michael",
-                  "text": "GIHIHI.",
-                  "expression": "laugh",
-                  "delayMs": 460
+                  "delayMs": 1420
                 }
               ],
               "next": "pE5_03_l_from_keen"
@@ -6113,19 +6503,19 @@
                   "speaker": "Michael",
                   "text": "Waittt, wasnt that before the tunnel?",
                   "expression": "surprised",
-                  "delayMs": 600
+                  "delayMs": 1280
                 },
                 {
                   "speaker": "Liv",
                   "text": "Oh.",
                   "expression": "concerned",
-                  "delayMs": 550
+                  "delayMs": 680
                 },
                 {
                   "speaker": "Michael",
                   "text": "Oh nooo.",
                   "expression": "concerned",
-                  "delayMs": 600
+                  "delayMs": 700
                 }
               ],
               "memory": {
@@ -6511,13 +6901,13 @@
                   "speaker": "Liv",
                   "text": "Ughhh I knew ud remember that.",
                   "expression": "laugh",
-                  "delayMs": 540
+                  "delayMs": 1140
                 },
                 {
                   "speaker": "Michael",
                   "text": "Steel vault.",
                   "expression": "smirk",
-                  "delayMs": 500
+                  "delayMs": 780
                 }
               ],
               "memory": {
@@ -6540,7 +6930,7 @@
                   "speaker": "Liv",
                   "text": "GIHIHI no promises.",
                   "expression": "laugh",
-                  "delayMs": 520
+                  "delayMs": 920
                 }
               ],
               "memory": {
@@ -6563,13 +6953,13 @@
                   "speaker": "Liv",
                   "text": "Ohhh u DO not let anything go, do u?!",
                   "expression": "surprised",
-                  "delayMs": 560
+                  "delayMs": 1280
                 },
                 {
                   "speaker": "Michael",
                   "text": "Not when Im winning.",
                   "expression": "smirk",
-                  "delayMs": 520
+                  "delayMs": 940
                 }
               ],
               "memory": {
@@ -6582,15 +6972,38 @@
               "next": "ADVANCE_SCENE"
             },
             {
-              "id": "m_post_rematch_claim",
-              "text": "Clean handover. Now — believe u promised me another argument outside Bay 2?",
-              "expression": "smirk",
+              "id": "m_post_cultural_callback",
+              "when": {
+                "hasJoke": "stosslueften_roast"
+              },
+              "text": "Signed and sealed. Try not to fling every ambulance window open on the way back — some of us enjoy not freezing.",
+              "expression": "cheeky",
               "autoExchange": [
                 {
                   "speaker": "Liv",
-                  "text": "GIHIHI walk back to the truck before Jonas leaves both of us here.",
+                  "text": "Fresh air builds character, walk back to the truck.",
                   "expression": "laugh",
-                  "delayMs": 540
+                  "delayMs": 1560
+                }
+              ],
+              "memory": {
+                "highlight": {
+                  "category": "callback",
+                  "summary": "Brought back the German Stoßlüften joke walking out of Bay 2."
+                }
+              },
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "m_post_rematch_claim",
+              "text": "Protocol signed, bay clear. Walk back to the truck before Jonas leaves both of us here?",
+              "expression": "warm",
+              "autoExchange": [
+                {
+                  "speaker": "Liv",
+                  "text": "Move it then — next call’s probably already waiting.",
+                  "expression": "smirk",
+                  "delayMs": 1580
                 }
               ],
               "next": "ADVANCE_SCENE"

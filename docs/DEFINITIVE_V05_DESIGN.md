@@ -13,7 +13,7 @@
 ## 2. V0.5 Architectural Upgrades
 
 ### 2.1 Deepened Multi-Node Conversation Graph (`content/chapter8_v05.json`, `src/conversation.mjs`)
-- Expanded from 116 nodes / 258 choices (V0.4) to **191 nodes / 438 choices / 75 staged automatic reaction beats** across 15 distinct conversational topics.
+- Expanded from 116 nodes / 258 choices (V0.4) to **211 nodes / 497 choices (61 conditional) / 95 reading-paced automatic reaction beats (`680–1800 ms`)** across **25** distinct conversational subjects (`08.05`–`08.09` transport expanded to 89 nodes / 191 choices).
 - **No blind convergence:** Pre-handover choices in `08.09` persist `convMemory.handoverPlan { leadSpeaker, style, temptedRush }`, dynamically switching who opens the `08.10` handover (`pF_01_m_opening_style` for Michael vs `pF_01_l_opening_style` for Liv).
 - **Structured conversation memory:** Extended with `promises`, `funnyMistakes`, `achievements`, `declined`, `challenges`, `jokes`, `unfinishedTopics`, and `handoverPlan`, wired to 12+ condition evaluators (`hasPromise`, `hasFunnyMistake`, `handoverLead`, `temptedRush`, `hasCompleteBaseline`, `adverseOccurred`, etc.).
 - **Editorial authenticity:** Removed invented real-world memories (bakery/glass door); anchored callbacks to established shared jokes (`RV Cooked`, `Minecraft`, `IgM/IgG`, `Britishness`, `questionable German`, `Prince Corny`, `innocence` challenges); validator enforces blocklist.
@@ -61,11 +61,10 @@
 - Clean privacy scan (no credentials, session tokens, `.local` saves, raw private chats, or restricted reference files tracked in Git).
 - **User approval required** via personal playtest before any work on Chapters 1–7 or 9–10.
 
-## 5. V0.5.1 Mature Comedy-Drama, Physical Comedy & Post-Gate Creative Plan
-- **Voice & Rhythm Applied in Chapter 8 (`195` nodes, `457` choices, `102` staged beats):**
-  - Rapid-fire micro-exchanges (`OI.` / `WHATTT.` / `LIAR.` / `STHU.` / `GIHIHI.`), dry British comebacks, elongated words, and Liv initiating ~55–60% of the cheekier threads.
-  - Ordinary subjects (`08.01` cooking/casserole chat → `dirty_mind_reversal`) escalating unexpectedly into non-graphic adult humour and confidence reversals without graphic sexual descriptions, romantic progression meters, or private real-life disclosures.
-  - Strictly non-sexual accidental physical comedy (`08.02` Corpuls handle brush, `08.06` clipboard & shoulder collision) paired with suggestively playful, non-sexual intentional gestures (exaggerated mock salute, formal fist-bump truce across the aisle), always with clean opt-outs.
+## 5. V0.5.2 Mature Comedy-Drama, Physical Comedy & Post-Gate Creative Plan
+- **Voice, Variety & Rhythm Applied in Chapter 8 (`211` nodes, `497` choices, `95` reading-paced beats, `25` subjects):**
+  - Expanded beyond innocence/competence jokes into original adult comedy: cooking/casserole double-meaning reversal (`08.01`), British apology reflex vs German *Stoßlüften* (`08.06`), Liv-initiated first-date red-flags & smoothness banter (`08.07`), and late-transport apocalypse-RTW / meal-deal hypotheticals (`08.08`).
+  - Strictly non-sexual accidental physical comedy (`curb_handle_brush`, `curb_pouch_catch`, `seat_shoulder_brush`, `pen_catch_proximity`, `glovebox_catch_elbow`) plus resolved optional gestures (`m_mock_salute_c3`, `pE2_05_m_fistbump_resolve`), always with clean opt-outs and observable patient cue gating.
 - **Post-Gate Creative Plan for Remaining Chapters (NOT implemented until Chapter 8 is approved):**
   - **Chapters 1–2 (Station & Morning Drive):** Establish the dry-humour / "well-behaved" dynamic and running jokes naturally before any clinical urgency.
   - **Chapter 3 & Chapter 6 (First & Major Incidents):** Apply the 6-phase incident lifecycle; suspend cheeky humour completely during the major trauma incident (Section 20), returning to natural decompression banter afterwards.

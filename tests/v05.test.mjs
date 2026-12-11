@@ -343,3 +343,71 @@ test('V0.5-8. partner recovery, conflicting accounts, record retrieval, and prof
   }
 });
 
+test('V0.5.2-9. fist-bump gesture requires explicit partner resolution before recording', () => {
+  let { s, t } = pilot(5401, 'evening_a');
+  t = walkTo(s, t, '08.06');
+  const step = (role, id) => {
+    const v = view(s, role, t);
+    assert.equal(v.turn, role);
+    act(s, role, { type: 'reply', scene: '08.06', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: id }, t);
+    t += 150;
+  };
+  step('michael', 'm_that_was_ur_fault');
+  step('liv', 'l_u_moved_first');
+  step('michael', 'm_neither_complaining');
+  step('liv', 'l_offer_formal_truce_fistbump');
+  // Gesture is NOT marked completed until Michael actually resolves it
+  assert(!s.convMemory.jokes.includes('fistbump_paper_win'));
+  assert(!s.convMemory.jokes.includes('fistbump_accepted'));
+  const mv = view(s, 'michael', t);
+  assert.equal(mv.conv.nodeId, 'pE2_05_m_fistbump_resolve');
+  step('michael', 'm_fistbump_paper_covers_rock');
+  assert(s.convMemory.jokes.includes('fistbump_paper_win'));
+});
+
+test('V0.5.2-10. 08.07 gates patient-shift remark strictly on observable patientDrifted cue and keeps 4 personal choices', () => {
+  // Stable evening_a -> patientDrifted is false -> m_even_he_uncomfortable NOT offered; m_quiet_tunnel_alt IS offered
+  {
+    let { s, t } = pilot(5402, 'evening_a');
+    t = walkTo(s, t, '08.07');
+    const ids = view(s, 'michael', t).scene.choices.map(c => c.id);
+    assert.equal(ids.length, 4);
+    assert(!ids.includes('m_even_he_uncomfortable'));
+    assert(ids.includes('m_quiet_tunnel_alt'));
+  }
+  // Deteriorating evening_c -> patientDrifted is true -> m_even_he_uncomfortable IS offered
+  {
+    let { s, t } = pilot(5403, 'evening_c');
+    t = walkTo(s, t, '08.03');
+    t = wait(s, t, 35);
+    t = walkTo(s, t, '08.07');
+    const ids = view(s, 'michael', t).scene.choices.map(c => c.id);
+    assert.equal(ids.length, 4);
+    assert(ids.includes('m_even_he_uncomfortable'));
+  }
+});
+
+test('V0.5.2-11. NIBP cycle progress updates continuously across 500ms telemetry frames and all autoExchange delays are reading-paced (>=680ms)', () => {
+  const ch8 = JSON.parse(readFileSync(new URL('../content/chapter8_v05.json', import.meta.url), 'utf8'));
+  for (const sc of Object.values(ch8.scenes)) {
+    for (const n of Object.values(sc.nodes)) {
+      for (const c of n.choices || []) {
+        for (const b of c.autoExchange || []) {
+          assert(b.delayMs >= 680 && b.delayMs <= 1800, `Expected reading-paced delayMs on ${c.id}, got ${b.delayMs}`);
+        }
+      }
+    }
+  }
+  let { s, t } = pilot(5404, 'evening_a');
+  t = walkTo(s, t, '08.03');
+  act(s, 'liv', { type: 'monitor_control', scene: '08.03', control: 'trigger_nibp' }, t);
+  const seenProgress = new Set();
+  for (let i = 0; i < 8; i++) {
+    t = waitMs(s, t, 500, 500);
+    const cyc = view(s, 'michael', t).patient.equipment.nibpCycle;
+    if (cyc) seenProgress.add(Math.round((cyc.progress || 0) * 100));
+  }
+  assert(seenProgress.size >= 3, `Expected >=3 distinct NIBP progress percentages across 500ms frames, got ${seenProgress.size}`);
+});
+
+
