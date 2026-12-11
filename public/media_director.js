@@ -117,7 +117,7 @@ export class MediaDirector {
   }
 
   // Resolve temporary approved character expression portrait from 4x3 master sheet
-  resolveExpression(speaker, text = '', { critical = false, serious = false } = {}) {
+  resolveExpression(speaker, text = '', { critical = false, serious = false, expression = null } = {}) {
     const who = (speaker || '').toLowerCase();
     const sheetId =
       who === 'michael' ? 'EXPR_Michael_01_Master' : who === 'liv' ? 'EXPR_Liv_01_Master' : null;
@@ -126,7 +126,9 @@ export class MediaDirector {
 
     let mood = 'talking';
     const t = text || '';
-    if (critical || /jokes off|dropped fast|markedly unstable|No jokes on that one/i.test(t)) {
+    if (expression && EXPR_COORDS[expression]) {
+      mood = expression;
+    } else if (critical || /jokes off|dropped fast|markedly unstable|No jokes on that one/i.test(t)) {
       mood = /sorry|Oh nooo|discrepancy/i.test(t) ? 'concerned' : 'serious';
     } else if (serious || /Oh nooo|Our delay|got a bit too loose|didnt get his full/i.test(t)) {
       mood = 'concerned';
@@ -302,10 +304,12 @@ export class MediaDirector {
       const isInitialSync = this.lastActionSeq === 0;
       this.lastActionSeq = lastAction.seq;
       if (!isInitialSync) {
-        if (lastAction.kind === 'urgent_interrupt') this.playCue('urgent');
+        if (lastAction.kind === 'urgent_interrupt') this.playCue('alarm_critical');
         else if (['measure', 'reassess', 'nibp_measure', 'monitor_nibp', 'auto_nibp'].includes(lastAction.kind)) {
           this.playCue('observation');
-        } else if (lastAction.kind === 'treatment' || lastAction.kind === 'treatment_prep') {
+        } else if (lastAction.kind === 'treatment' || lastAction.kind === 'treatment_admin') {
+          this.playCue('administered');
+        } else if (lastAction.kind === 'treatment_prep' || lastAction.kind === 'treatment_select' || lastAction.kind === 'verify_contra') {
           this.playCue('confirm');
         } else {
           this.playCue('soft');
@@ -443,16 +447,60 @@ export class MediaDirector {
       osc.stop(now + startOffset + duration + 0.02);
     };
 
-    if (kind === 'urgent') {
-      tone(587.33, 0, 0.15, 0.14, 'triangle');
-      tone(880, 0.17, 0.2, 0.15, 'triangle');
-      tone(587.33, 0.39, 0.15, 0.13, 'triangle');
-    } else if (kind === 'observation') {
+    if (kind === 'urgent' || kind === 'alarm_critical') {
+      // Critical: rapid high triple-burst, repeated
+      for (let i = 0; i < 2; i++) {
+        tone(987.77, i * 0.5, 0.11, 0.14, 'square');
+        tone(987.77, i * 0.5 + 0.14, 0.11, 0.14, 'square');
+        tone(987.77, i * 0.5 + 0.28, 0.11, 0.14, 'square');
+      }
+    } else if (kind === 'alarm_medium') {
+      tone(659.25, 0, 0.22, 0.1, 'triangle');
+      tone(523.25, 0.26, 0.26, 0.09, 'triangle');
+    } else if (kind === 'observation' || kind === 'nibp_done') {
       tone(523.25, 0, 0.11, 0.075, 'sine');
       tone(659.25, 0.11, 0.15, 0.08, 'sine');
-    } else if (kind === 'confirm') {
+    } else if (kind === 'nibp_cuff') {
+      // Pump whirr: low buzzy sweep
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(70, now);
+      osc.frequency.linearRampToValueAtTime(110, now + 0.9);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.03, now + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.95);
+      osc.connect(g);
+      g.connect(this.cueGain);
+      osc.start(now);
+      osc.stop(now + 1);
+    } else if (kind === 'confirm' || kind === 'choice') {
       tone(440, 0, 0.1, 0.07, 'sine');
       tone(554.37, 0.1, 0.14, 0.07, 'sine');
+    } else if (kind === 'message') {
+      tone(880, 0, 0.05, 0.035, 'sine');
+      tone(1174.66, 0.06, 0.07, 0.03, 'sine');
+    } else if (kind === 'task_complete') {
+      tone(523.25, 0, 0.08, 0.06, 'triangle');
+      tone(659.25, 0.08, 0.08, 0.06, 'triangle');
+      tone(783.99, 0.16, 0.16, 0.06, 'triangle');
+    } else if (kind === 'administered') {
+      tone(392, 0, 0.18, 0.06, 'sine');
+      tone(587.33, 0.02, 0.3, 0.05, 'sine');
+      tone(783.99, 0.2, 0.35, 0.04, 'sine');
+    } else if (kind === 'transition') {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(440, now + 0.6);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.05, now + 0.2);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+      osc.connect(g);
+      g.connect(this.cueGain);
+      osc.start(now);
+      osc.stop(now + 0.8);
     } else if (kind === 'dialogue') {
       tone(340, 0, 0.06, 0.032, 'sine');
     } else {

@@ -1,0 +1,345 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { create, join, act, view, scenes } from '../src/engine.mjs';
+import { evaluateHandoverSummary } from '../src/conversation.mjs';
+
+// V0.5 acceptance tests: long conversation, reading/clinical time separation, multi-stage treatment
+// provenance, Michael-led handover, case-exact handover facts, and all 8 handover classifications.
+
+const cases = JSON.parse(readFileSync(new URL('../content/clinical_cases.json', import.meta.url), 'utf8'));
+function factsFor(variant) {
+  const json = JSON.stringify(cases);
+  const all = [];
+  (function walk(o) {
+    if (o && typeof o === 'object') {
+      if (o.handoverFacts && (o.id === variant || o.key === variant)) all.push(o.handoverFacts);
+      for (const k of Object.keys(o)) {
+        if (k === variant && o[k]?.handoverFacts) all.push(o[k].handoverFacts);
+        walk(o[k]);
+      }
+    }
+  })(cases);
+  assert(all.length, `handoverFacts for ${variant} missing (${json.length} bytes scanned)`);
+  return all[0];
+}
+
+const ADVANCE_RX = /handbrake|pull in|heading_up|After u|talk plan|Down to the ambulance|Smooth road|One-nil|wheel him in|sign off|back to the truck|curtain closed/i;
+const MICHAEL_LEAD = new Set(['m_ill_start_watch_me', 'l_u_start_it_test']);
+
+function pilot(seed, variant) {
+  const t = 100000;
+  const s = create(seed, t, 'pilot');
+  if (variant) s.caseOverride = { evening: variant };
+  join(s, s.invite, t);
+  return { s, t };
+}
+const sceneId = s => scenes[s.index]?.id;
+function waitMs(s, t, ms, step = 500) {
+  for (let e = 0; e < ms; e += step) {
+    t += Math.min(step, ms - e);
+    for (const r of ['michael', 'liv']) view(s, r, t);
+  }
+  return t;
+}
+const wait = (s, t, sec) => waitMs(s, t, sec * 1000);
+
+// Walk until targetScene, preferring choice IDs in `prefer`, else advancing choices, else first non-Michael-lead.
+function walkTo(s, t, target, prefer = []) {
+  let guard = 600;
+  while (sceneId(s) !== target && !s.finished && guard-- > 0) {
+    const mv = view(s, 'michael', t);
+    if (!mv.scene?.multiNode || mv.conv?.quiet || !mv.turn) {
+      t = waitMs(s, t, 1000);
+      continue;
+    }
+    const v = view(s, mv.turn, t);
+    const choices = v.scene.choices;
+    const preferred = choices.find(c => prefer.includes(c.id));
+    const pool = choices.filter(c => !MICHAEL_LEAD.has(c.id));
+    const pick = preferred || pool.find(c => ADVANCE_RX.test(c.text)) || pool[0] || choices[0];
+    assert(pick, `No choice at ${v.conv?.nodeId}`);
+    act(s, mv.turn, { type: 'reply', scene: v.scene.id, nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: pick.id }, t);
+    t += 150;
+  }
+  assert.equal(sceneId(s), target);
+  return t;
+}
+
+function finishHandover(s, t, prefer = []) {
+  let guard = 80;
+  while (!s.finished && guard-- > 0) {
+    const mv = view(s, 'michael', t);
+    if (!mv.turn || mv.conv?.quiet) {
+      t = waitMs(s, t, 1000);
+      continue;
+    }
+    const v = view(s, mv.turn, t);
+    const pick = v.scene.choices.find(c => prefer.includes(c.id)) || v.scene.choices[0];
+    act(s, mv.turn, { type: 'reply', scene: v.scene.id, nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: pick.id }, t);
+    t += 150;
+  }
+  t = wait(s, t, 3);
+  return t;
+}
+
+function baseline(s, t, scene = '08.03', extra = []) {
+  act(s, 'michael', { type: 'task', scene, task: 'ask_onset' }, t);
+  act(s, 'liv', { type: 'task', scene, task: 'ask_meds_allergies' }, t);
+  t = wait(s, t, 5);
+  for (const task of extra) {
+    act(s, 'michael', { type: 'task', scene, task }, t);
+    t = wait(s, t, 5);
+  }
+  act(s, 'liv', { type: 'task', scene, task: 'nibp_measure' }, t);
+  return wait(s, t, 7);
+}
+
+test('V0.5-1. 08.01 sustains a 15+ turn branching conversation before arrival', () => {
+  const N = JSON.parse(readFileSync(new URL('../content/chapter8_v05.json', import.meta.url), 'utf8')).scenes['08.01'].nodes;
+  const nextsOf = c => (Array.isArray(c.next) ? c.next.map(x => x.to) : [c.next]);
+  const depth = (id, stack = new Set()) => {
+    if (!N[id] || stack.has(id)) return 0;
+    stack.add(id);
+    let best = 0;
+    for (const c of N[id].choices || []) for (const n of nextsOf(c)) best = Math.max(best, 1 + depth(n, stack));
+    stack.delete(id);
+    return best;
+  };
+  const depthOf = c => Math.max(...nextsOf(c).map(n => depth(n)));
+  let { s, t } = pilot(5101, 'evening_a');
+  let turns = 0;
+  const nodes = new Set();
+  let guard = 80;
+  while (sceneId(s) === '08.01' && guard-- > 0) {
+    const mv = view(s, 'michael', t);
+    if (!mv.turn || mv.conv?.quiet) {
+      t = waitMs(s, t, 500);
+      continue;
+    }
+    const v = view(s, mv.turn, t);
+    nodes.add(v.conv.nodeId);
+    // Follow the deepest available branch (players who keep chatting); look up raw next from graph since view strips next.
+    const rawChoices = N[v.conv.nodeId]?.choices || [];
+    const depthForViewChoice = vc => {
+      const rc = rawChoices.find(x => x.id === vc.id);
+      return rc ? depthOf(rc) : 0;
+    };
+    const pick = [...v.scene.choices].sort((a, b) => depthForViewChoice(b) - depthForViewChoice(a))[0];
+    act(s, mv.turn, { type: 'reply', scene: '08.01', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: pick.id }, t);
+    turns++;
+    t = waitMs(s, t, 1500);
+  }
+  assert(turns >= 15, `Expected >=15 turns in 08.01, got ${turns}`);
+  assert(nodes.size >= 15, `Expected >=15 distinct nodes, got ${nodes.size}`);
+});
+
+test('V0.5-2. reading/idle time is separate from the clinical clock', () => {
+  let { s, t } = pilot(5102, 'evening_b');
+  t = walkTo(s, t, '08.03');
+  const age0 = s.patient.age;
+  const elapsed0 = s.conv.elapsedSeconds;
+  t = wait(s, t, 6);
+  assert(s.conv.idleSeconds >= 5, 'idle time accumulates while players read');
+  // A reply resets idle time but neither rewinds nor accelerates the clinical clock.
+  const mv = view(s, 'michael', t);
+  if (mv.turn) {
+    const v = view(s, mv.turn, t);
+    act(s, mv.turn, { type: 'reply', scene: '08.03', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: v.scene.choices[0].id }, t);
+    assert.equal(s.conv.idleSeconds, 0);
+  } else {
+    act(s, 'michael', { type: 'task', scene: '08.03', task: 'ask_onset' }, t);
+    assert.equal(s.conv.idleSeconds, 0);
+  }
+  t = wait(s, t, 4);
+  assert(Math.abs(s.patient.age - age0 - 10) < 1.1, `patient clock follows wall time (${s.patient.age - age0})`);
+  assert(s.conv.elapsedSeconds - elapsed0 >= 9, 'conversation elapsed time is not reset by replies');
+  assert(view(s, 'liv', t).phaseDurations, 'phase durations exposed in view');
+});
+
+test('V0.5-3. multi-stage treatment: Liv selects, Michael verifies and prepares, Liv administers; provenance recorded', () => {
+  let { s, t } = pilot(5103, 'evening_b');
+  t = walkTo(s, t, '08.03');
+  t = baseline(s, t);
+  t = walkTo(s, t, '08.04');
+  assert.throws(() => act(s, 'michael', { type: 'treatment_stage', scene: '08.04', stage: 'select', agent: 'support_a' }, t));
+  act(s, 'liv', { type: 'treatment_stage', scene: '08.04', stage: 'select', agent: 'support_a', amount: 'A2', route: 'Route X' }, t);
+  act(s, 'michael', { type: 'treatment_stage', scene: '08.04', stage: 'verify_contra' }, t);
+  t = wait(s, t, 2);
+  act(s, 'michael', { type: 'treatment_stage', scene: '08.04', stage: 'prepare' }, t);
+  t = wait(s, t, 5);
+  assert.equal(s.patient.treatmentWorkflow.preparedBy, 'Michael');
+  assert.throws(() => act(s, 'michael', { type: 'treatment_stage', scene: '08.04', stage: 'administer' }, t));
+  act(s, 'liv', { type: 'treatment_stage', scene: '08.04', stage: 'administer' }, t);
+  t = wait(s, t, 5);
+  const rec = s.patient.treatmentLog.at(-1);
+  assert.equal(rec.appropriate, true);
+  assert.equal(rec.administeredBy, 'Liv');
+  assert.equal(rec.preparedBy, 'Michael');
+  assert.equal(rec.contraVerified, true);
+  assert.equal(rec.contraVerifiedBy, 'Michael');
+  // Immediate repeat active agent is blocked until drift + reassessment.
+  assert.throws(() => act(s, 'liv', { type: 'treatment_stage', scene: '08.04', stage: 'administer' }, t));
+});
+
+test('V0.5-4. 08.09 dare makes Michael lead the 08.10 handover', () => {
+  let { s, t } = pilot(5104, 'evening_a');
+  t = walkTo(s, t, '08.03');
+  t = baseline(s, t, '08.03', ['exam_perfusion']);
+  t = walkTo(s, t, '08.10', ['l_test_michael_memory', 'm_ill_start_watch_me']);
+  assert.equal(s.convMemory.handoverPlan.leadSpeaker, 'michael');
+  act(s, 'michael', { type: 'task', scene: '08.10', task: 'handover' }, t);
+  t = wait(s, t, 3);
+  const mv = view(s, 'michael', t);
+  assert.equal(mv.turn, 'michael');
+  assert.equal(mv.conv.nodeId, 'pF_01_m_opening_style');
+  assert(mv.scene.choices.some(c => c.id === 'm_lead_open_detailed'));
+  t = finishHandover(s, t, ['m_lead_open_detailed']);
+  assert(s.finished);
+  assert.equal(s.outcomes[0].leadSpeaker ?? s.convMemory.handoverPlan.leadSpeaker, 'michael');
+});
+
+test('V0.5-5. handover lines quote case-exact facts for all three variants, and "unverified" when not asked', () => {
+  const seen = new Set();
+  for (const variant of ['evening_a', 'evening_b', 'evening_c']) {
+    const facts = factsFor(variant);
+    let { s, t } = pilot(5105, variant);
+    t = walkTo(s, t, '08.03');
+    t = baseline(s, t);
+    t = walkTo(s, t, '08.10', ['l_test_michael_memory', 'm_ill_start_watch_me']);
+    act(s, 'michael', { type: 'task', scene: '08.10', task: 'handover' }, t);
+    t = wait(s, t, 3);
+    // Walk the handover, collecting every offered choice and spoken line from both players.
+    let texts = '';
+    let guard = 40;
+    while (!s.finished && guard-- > 0) {
+      const mv = view(s, 'michael', t);
+      const lv = view(s, 'liv', t);
+      texts += JSON.stringify(mv.scene?.choices || []) + JSON.stringify(lv.scene?.choices || []) + JSON.stringify(mv.conv?.history || []);
+      if (!mv.turn || mv.conv?.quiet) {
+        t = waitMs(s, t, 1000);
+        continue;
+      }
+      const v = mv.turn === 'michael' ? mv : lv;
+      const pick = v.scene.choices.find(c => /\{|verified|detailed|full/i.test(c.id)) || v.scene.choices[0];
+      act(s, mv.turn, { type: 'reply', scene: '08.10', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: pick.id }, t);
+      t += 150;
+    }
+    assert(texts.includes(facts.meds), `${variant}: meds fact missing`);
+    assert(texts.includes(facts.onset), `${variant}: onset fact missing`);
+    seen.add(facts.meds);
+  }
+  assert.equal(seen.size, 3, 'each variant has distinct handover facts');
+
+  // Without asking, the placeholders never leak facts.
+  let { s, t } = pilot(5106, 'evening_c');
+  t = walkTo(s, t, '08.10', ['l_test_michael_memory', 'm_ill_start_watch_me']);
+  act(s, 'michael', { type: 'task', scene: '08.10', task: 'handover' }, t);
+  t = wait(s, t, 3);
+  const all = JSON.stringify(view(s, 'michael', t).scene.choices) + JSON.stringify(view(s, 'liv', t).scene.choices);
+  assert(!all.includes(factsFor('evening_c').meds));
+});
+
+test('V0.5-6. evaluator produces all 8 handover classifications', () => {
+  const mk = (over = {}, claims = []) => ({
+    patient: {
+      stability: 85,
+      delay: false,
+      adverseEvents: [],
+      escalated: false,
+      base: { escalationNeeded: false, conciseHandoverAppropriate: true },
+      observationLog: [{}, {}],
+      enquiriesAsked: ['onset', 'meds_allergies', 'perfusion'],
+      completed: [],
+      ...over
+    },
+    convMemory: { handoverClaims: claims.map(q => ({ quality: q })), handoverPlan: { leadSpeaker: 'liv' } }
+  });
+  const got = {
+    excellent_detailed: mk({}, ['accurate_detailed', 'accurate_detailed']),
+    concise_sufficient: mk({}, ['concise_appropriate']),
+    incomplete_honest: mk({ enquiriesAsked: ['onset'] }, ['incomplete_honest']),
+    uncertainty_requiring_clarification: mk({}, ['uncertainty_clarified']),
+    conflicting_accounts: mk({}, ['conflicting_account']),
+    unverified_claims: mk({}, ['unverified_claim']),
+    significant_omissions: mk({ enquiriesAsked: [], observationLog: [] }, []),
+    professional_concern: mk({ stability: 40, adverseEvents: [{}] }, ['accurate_detailed'])
+  };
+  for (const [expected, state] of Object.entries(got)) {
+    assert.equal(evaluateHandoverSummary(state).classification, expected);
+  }
+});
+
+test('V0.5-7. integrated play reaches distinct handover classes end-to-end', () => {
+  const results = {};
+  // Thorough + concise on stable patient
+  {
+    let { s, t } = pilot(5201, 'evening_a');
+    t = walkTo(s, t, '08.03');
+    t = baseline(s, t);
+    t = walkTo(s, t, '08.10');
+    t = finishHandover(s, t, ['l_open_concise_stable', 'm_concise_with_meds', 'l_clean_professional_close']);
+    results.concise = s.outcomes[0].handoverStyle;
+  }
+  // No assessment + bluff
+  {
+    let { s, t } = pilot(5202, 'evening_a');
+    t = walkTo(s, t, '08.10');
+    t = finishHandover(s, t, ['l_open_detailed', 'm_bluff_history']);
+    results.bluff = s.outcomes[0].handoverStyle;
+  }
+  // No assessment + honest
+  {
+    let { s, t } = pilot(5203, 'evening_a');
+    t = walkTo(s, t, '08.10');
+    t = finishHandover(s, t, ['l_open_detailed', 'm_no_history_honest']);
+    results.honest = s.outcomes[0].handoverStyle;
+  }
+  assert.equal(results.concise, 'concise_sufficient');
+  assert(['unverified_claims', 'conflicting_accounts'].includes(results.bluff), results.bluff);
+  assert(['incomplete_honest', 'significant_omissions', 'uncertainty_requiring_clarification'].includes(results.honest), results.honest);
+  assert.notEqual(results.bluff, results.honest);
+});
+
+test('V0.5-8. partner recovery, conflicting accounts, record retrieval, and professional_concern end-to-end', () => {
+  // 1) One attentive player recovers a rushed opening using verified baseline
+  {
+    let { s, t } = pilot(5301, 'evening_a');
+    t = walkTo(s, t, '08.03');
+    t = baseline(s, t, '08.03', ['exam_perfusion']);
+    t = walkTo(s, t, '08.08');
+    act(s, 'michael', { type: 'task', scene: '08.08', task: 'nibp_measure' }, t);
+    t = wait(s, t, 6);
+    t = walkTo(s, t, '08.10');
+    act(s, 'michael', { type: 'task', scene: '08.10', task: 'handover' }, t);
+    t = wait(s, t, 3);
+    assert(s.patient.observationLog.length >= 2, 'documented observations remain intact for handover review');
+    t = finishHandover(s, t, ['l_open_rushed_shortcut', 'l_open_rushed_tempted', 'm_recover_with_real_facts']);
+    assert(s.finished);
+    assert(s.convMemory.handoverClaims.some(c => c.quality === 'partner_recovery'));
+    assert.notEqual(s.outcomes[0].handoverStyle, 'significant_omissions');
+  }
+
+  // 2) Guessing timeline with <= 1 observation yields conflicting_accounts
+  {
+    let { s, t } = pilot(5302, 'evening_a');
+    t = walkTo(s, t, '08.03');
+    t = baseline(s, t);
+    t = walkTo(s, t, '08.10');
+    t = finishHandover(s, t, ['l_open_detailed', 'm_full_verified_history', 'l_guess_timeline']);
+    assert(s.finished);
+    assert.equal(s.outcomes[0].handoverStyle, 'conflicting_accounts');
+  }
+
+  // 3) Neglected deteriorating evening_c + rushed handover yields professional_concern
+  {
+    let { s, t } = pilot(5303, 'evening_c');
+    t = walkTo(s, t, '08.07');
+    t = wait(s, t, 145); // deteriorates & interrupts to 08.09
+    t = walkTo(s, t, '08.10');
+    t = finishHandover(s, t, ['l_open_rushed_shortcut', 'l_open_rushed_tempted', 'm_double_down_rushed']);
+    assert(s.finished);
+    assert.equal(s.outcomes[0].handoverStyle, 'professional_concern');
+  }
+});
+

@@ -49,6 +49,78 @@ let reconnectTimer = null;
 
 const signatures = new Map();
 
+// V0.5 staged dialogue reveal queue (tracked by history index so SSE re-renders never replay)
+const reveal = { convId: undefined, shown: 0, timer: null, initialised: false };
+let monitorTab = 'monitor';
+const audioWatch = { sceneId: null, pending: false, partnerPending: false, nibp: false, alarmLevel: '', interventions: -1 };
+
+function prefersReducedMotion() {
+  return Boolean(director.prefs.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+}
+
+function beatDelay(line) {
+  if (line && typeof line.delayMs === 'number') return Math.max(0, Math.min(2200, line.delayMs));
+  const len = (line?.text || '').length;
+  return Math.min(2200, Math.round(700 + Math.max(0, len - 40) * 14));
+}
+
+function syncReveal(s) {
+  const hist = s.conv?.history || [];
+  const id = s.conv?.id ?? null;
+  if (id !== reveal.convId) {
+    reveal.convId = id;
+    // On first page load / reconnect show existing history instantly; new conversations stage from the start
+    reveal.shown = reveal.initialised ? 0 : hist.length;
+    clearTimeout(reveal.timer);
+    reveal.timer = null;
+  }
+  reveal.initialised = true;
+  if (reveal.shown > hist.length) reveal.shown = hist.length;
+  if (prefersReducedMotion()) reveal.shown = hist.length;
+  if (reveal.shown < hist.length && !reveal.timer) {
+    const next = hist[reveal.shown];
+    const delay = reveal.shown === 0 ? 220 : beatDelay(next);
+    reveal.timer = setTimeout(() => {
+      reveal.timer = null;
+      reveal.shown = Math.min(reveal.shown + 1, (state?.conv?.history || []).length);
+      director.playCue('message');
+      render();
+    }, delay);
+  }
+  return reveal.shown >= hist.length;
+}
+
+function skipReveal() {
+  clearTimeout(reveal.timer);
+  reveal.timer = null;
+  reveal.shown = (state?.conv?.history || []).length;
+  render();
+}
+
+function detectAudioEvents(s) {
+  const p = s.patient;
+  const sceneId = s.scene?.id || null;
+  if (audioWatch.sceneId && sceneId !== audioWatch.sceneId) director.playCue('transition');
+  audioWatch.sceneId = sceneId;
+  const pend = Boolean(s.pending);
+  const ppend = Boolean(s.partnerPending);
+  if ((audioWatch.pending && !pend) || (audioWatch.partnerPending && !ppend)) director.playCue('task_complete');
+  audioWatch.pending = pend;
+  audioWatch.partnerPending = ppend;
+  const nibp = Boolean(p?.equipment?.nibpCycle);
+  if (nibp && !audioWatch.nibp) director.playCue('nibp_cuff');
+  audioWatch.nibp = nibp;
+  const alarms = p?.alarms || [];
+  const level = alarms.some(a => a.level === 'critical') ? 'critical' : alarms.length ? 'medium' : '';
+  if (level && level !== audioWatch.alarmLevel && !p?.equipment?.alarmPaused) {
+    director.playCue(level === 'critical' ? 'alarm_critical' : 'alarm_medium');
+  }
+  audioWatch.alarmLevel = level;
+  const n = p?.interventions?.length ?? 0;
+  if (audioWatch.interventions >= 0 && n > audioWatch.interventions) director.playCue('administered');
+  audioWatch.interventions = n;
+}
+
 const el = (tag, text, cls) => {
   const n = document.createElement(tag);
   if (text !== undefined) n.textContent = text;
@@ -343,6 +415,8 @@ function syncTelemetryDomInPlace(s) {
     if (cpBp) {
       cpBp.textContent = cuff ? `${cuff.cuffPressure}` : p.bp ? p.bp.join('/') : '---/--';
     }
+    const cpMap = document.getElementById('cp-v-map');
+    if (cpMap) cpMap.textContent = !cuff && p.map != null ? `(${p.map})` : '(--)';
     const cpAge = document.getElementById('cp-v-age');
     if (cpAge) {
       cpAge.textContent = cuff
@@ -522,6 +596,11 @@ function renderCorpulsModal(s, x) {
       eq.alarmPaused,
       Boolean(eq.nibpCycle),
       p?.observations,
+      monitorTab,
+      p?.map,
+      p?.bp,
+      eq.kitPrepared,
+      eq.supinePositioned,
       Boolean(s.pending),
       s.joined
     ]),
@@ -564,7 +643,7 @@ function renderCorpulsModal(s, x) {
       const fullCanvas = el('canvas');
       fullCanvas.id = 'corpuls-full-canvas';
       wavePane.append(fullCanvas);
-      queueMicrotask(() => waveforms.attachFull(fullCanvas));
+      if (monitorTab === 'monitor') queueMicrotask(() => waveforms.attachFull(fullCanvas));
 
       const digits = el('div', undefined, 'corpuls-digits');
       const makeDigit = (label, id, valText, color, subId = '', subText = '') => {
@@ -596,7 +675,8 @@ function renderCorpulsModal(s, x) {
           '#f5c984',
           'cp-v-age',
           eq.nibpCycle ? 'CUFF INFLATING' : p.measurementAge !== null ? `${p.measurementAge}s ago` : 'NO NIBP'
-        )
+        ),
+        makeDigit('MAP (mmHg)', 'cp-v-map', !eq.nibpCycle && p.map != null ? `(${p.map})` : '(--)', '#f5c984')
       );
       screenGrid.append(wavePane, digits);
 
@@ -689,7 +769,110 @@ function renderCorpulsModal(s, x) {
         trend.append(el('p', 'No recorded oscillometric NIBP measurements in memory yet.', 'muted'));
       }
 
-      modal.append(top, screenGrid, softkeys, trend);
+      const tabBar = el('div', undefined, 'corpuls-tabs');
+      tabBar.setAttribute('role', 'tablist');
+      for (const [id, lbl] of [
+        ['monitor', 'Monitor'],
+        ['trends', 'Trends'],
+        ['sensors', 'Sensors']
+      ]) {
+        const t = keyed(
+          btn(
+            lbl,
+            () => {
+              monitorTab = id;
+              render();
+            },
+            false,
+            'corpuls-tab' + (monitorTab === id ? ' active' : '')
+          ),
+          'cp-tab-' + id
+        );
+        t.setAttribute('role', 'tab');
+        t.setAttribute('aria-selected', String(monitorTab === id));
+        tabBar.append(t);
+      }
+
+      if (monitorTab === 'trends') {
+        const obs = p.observations || [];
+        const pane = el('div', undefined, 'corpuls-trends');
+        const series = [
+          ['SYS', o => o.bp?.[0], '#f5c984'],
+          ['MAP', o => o.map ?? (o.bp ? Math.round(o.bp[1] + (o.bp[0] - o.bp[1]) / 3) : null), '#f0a860'],
+          ['HR', o => o.hr, '#84f0a8'],
+          ['SpO₂', o => o.spo2, '#74d9f5'],
+          ['PI', o => o.perfusionIndex, '#c9a0f5']
+        ];
+        if (obs.length < 2) {
+          pane.append(el('p', 'Trends need at least two recorded measurements (simulated).', 'muted'));
+        }
+        for (const [name, pick, color] of series) {
+          const vals = obs.map(pick).filter(v => typeof v === 'number');
+          const row = el('div', undefined, 'trend-row');
+          row.append(el('span', name, 'trend-name'));
+          const NS = 'http://www.w3.org/2000/svg';
+          const svg = document.createElementNS(NS, 'svg');
+          svg.setAttribute('viewBox', '0 0 200 40');
+          svg.setAttribute('preserveAspectRatio', 'none');
+          svg.setAttribute('class', 'sparkline');
+          svg.setAttribute('aria-hidden', 'true');
+          if (vals.length >= 2) {
+            const min = Math.min(...vals);
+            const max = Math.max(...vals);
+            const span = max - min || 1;
+            const pts = vals
+              .map((v, i) => `${((i / (vals.length - 1)) * 196 + 2).toFixed(1)},${(36 - ((v - min) / span) * 32).toFixed(1)}`)
+              .join(' ');
+            const line = document.createElementNS(NS, 'polyline');
+            line.setAttribute('points', pts);
+            line.setAttribute('fill', 'none');
+            line.setAttribute('stroke', color);
+            line.setAttribute('stroke-width', '2');
+            svg.append(line);
+          }
+          row.append(svg, el('strong', vals.length ? String(vals.at(-1)) : '--', 'trend-last'));
+          row.querySelector('.trend-last').style.color = color;
+          pane.append(row);
+        }
+        modal.append(top, tabBar, pane);
+        return [modal];
+      }
+
+      if (monitorTab === 'sensors') {
+        const pane = el('div', undefined, 'corpuls-sensor-list');
+        const item = (label, ok, detail) => {
+          const r = el('div', undefined, 'sensor-row' + (ok ? ' live' : ''));
+          r.append(el('span', ok ? '●' : '○', 'sensor-dot'), el('strong', label), el('span', detail, 'muted'));
+          return r;
+        };
+        pane.append(
+          item('ECG 4-lead', eq.ecgConnected, eq.ecgConnected ? 'Connected · HR/RR live' : 'Leads off'),
+          item('SpO₂ clip', eq.spo2Connected, eq.spo2Connected ? 'Connected · pleth live' : 'Sensor off'),
+          item('NIBP cuff', eq.nibpCuffApplied, eq.nibpCuffApplied ? 'Applied' : 'Standby'),
+          item(
+            'NIBP cycle',
+            Boolean(eq.nibpCycle),
+            eq.nibpCycle
+              ? `${eq.nibpCycle.actor || 'Crew'} · cuff ${eq.nibpCycle.cuffPressure} mmHg · ${Math.round((eq.nibpCycle.progress || 0) * 100)}%`
+              : 'Idle'
+          ),
+          item('Auto interval', Boolean(eq.autoNibpSeconds), eq.autoNibpSeconds ? `Every ${eq.autoNibpSeconds}s` : 'Manual'),
+          item('Alarm audio', !eq.alarmPaused, eq.alarmPaused ? 'Paused 60s' : 'Active'),
+          item('Treatment kit', Boolean(eq.kitPrepared), eq.kitPrepared ? `Prepared${eq.kitPreparedBy ? ' by ' + eq.kitPreparedBy : ''} (SIM)` : 'Not prepared'),
+          item('Positioning', Boolean(eq.supinePositioned), eq.supinePositioned ? 'Supine' : 'Not repositioned')
+        );
+        if (eq.nibpCycle) {
+          const bar = el('div', undefined, 'tx-progress');
+          const fill = el('span');
+          fill.style.width = `${Math.round((eq.nibpCycle.progress || 0) * 100)}%`;
+          bar.append(fill);
+          pane.append(bar);
+        }
+        modal.append(top, tabBar, pane);
+        return [modal];
+      }
+
+      modal.append(top, tabBar, screenGrid, softkeys, trend);
       return [modal];
     }
   );
@@ -706,6 +889,7 @@ function render() {
   }
 
   shell();
+  detectAudioEvents(s);
   const x = s.scene;
   const nextKey = s.id + '|' + x.id;
   if (nextKey !== sceneKey) {
@@ -904,6 +1088,7 @@ function render() {
         x.tasks,
         Boolean(s.patient),
         Boolean(s.patient?.treatment),
+        Boolean(s.patient?.treatmentWorkflow),
         s.patient?.findings,
         s.patient?.observations,
         s.patient?.interventions,
@@ -967,10 +1152,14 @@ function render() {
           }
           nodes.push(tasks);
 
-          if (s.patient?.treatment) {
+          if (s.patient?.treatmentWorkflow || s.patient?.treatment) {
             const txBtn = keyed(
               btn(
-                treatmentOpen ? 'Close protocol formulary' : 'Protocol formulary (Lead)',
+                treatmentOpen
+                  ? 'Close treatment workflow'
+                  : s.role === 'liv'
+                    ? 'Treatment workflow (Lead · SIM)'
+                    : 'Treatment workflow (Verify/Prep · SIM)',
                 () => {
                   treatmentOpen = !treatmentOpen;
                   render();
@@ -1024,30 +1213,38 @@ function render() {
   // Mode 2: Expanded Interactive Corpuls C3 Console
   renderCorpulsModal(s, x);
 
-  // Contextual Formulary Overlay (Liv in Phase D 08.04 AND Phase E 08.05–08.09)
+  // V0.5 Multi-stage cooperative treatment workflow (SIMULATED · fictional test formulary)
   const tr = document.querySelector('#treatment-root');
-  tr.hidden = !treatmentOpen || !s.patient?.treatment;
+  const wf = s.patient?.treatmentWorkflow || null;
+  tr.hidden = !treatmentOpen || !wf;
+  const pendingAny = s.pending || s.partnerPending || null;
   region(
     'treatment-root',
     JSON.stringify([
       x.id,
+      s.role,
+      wf,
       Boolean(s.patient?.treatment),
       treatmentOpen,
       activeAgent,
       activeAmount,
       activeRoute,
-      Boolean(s.pending),
+      s.pending,
+      s.partnerPending,
+      s.patient?.interventions,
       s.joined
     ]),
     () => {
       if (tr.hidden) return [];
-      const box = el('div', undefined, 'formulary');
+      const isLead = s.role === 'liv';
+      const options = wf.options || [];
+      const box = el('div', undefined, 'formulary tx-workflow');
       box.setAttribute('role', 'region');
-      box.setAttribute('aria-label', 'Fictional test formulary');
+      box.setAttribute('aria-label', 'Simulated treatment workflow');
 
       const head = el('div', undefined, 'formulary-head');
       head.append(
-        el('h3', 'Protocol formulary'),
+        el('h3', 'Treatment workflow · SIMULATED'),
         keyed(
           btn(
             'Close',
@@ -1061,7 +1258,87 @@ function render() {
           'formulary-close'
         )
       );
-      box.append(head, el('p', 'Fictional test agents & codes pending German/Frankfurt review.', 'panel-note'));
+      box.append(head, el('p', 'Fictional test agents & codes — not medical advice, pending clinical review.', 'panel-note'));
+
+      const selected = options.find(o => o.id === wf.selectedAgent) || null;
+      const lastTx = (s.patient.interventions || []).at(-1) || null;
+      const administeredForSelected = Boolean(lastTx && wf.lastAdminAt !== null);
+      const prepNeeded = selected ? selected.prepRequired : true;
+      const prepared = Boolean(selected && wf.preparedAgent === selected.id);
+      const busyTask = t => [s.pending, s.partnerPending].find(pp => pp?.task === t) || null;
+      const prepBusy = busyTask('treatment_prepare');
+      const adminBusy = busyTask('treatment_administer');
+
+      const steps = [
+        {
+          id: 'select',
+          label: 'Select',
+          done: Boolean(selected),
+          who: selected ? 'Liv' : null,
+          detail: selected ? `${selected.label}${wf.selectedAmount ? ' · ' + wf.selectedAmount : ''}${wf.selectedRoute ? ' · ' + wf.selectedRoute : ''}` : 'Lead chooses protocol option'
+        },
+        {
+          id: 'verify_contra',
+          label: 'Verify contraindications',
+          done: wf.contraVerified,
+          who: wf.contraVerifiedBy,
+          detail: wf.contraVerified ? 'Protocol checks confirmed' : wf.flagKnown ? `Known flag: ${wf.knownFlag}` : 'History/flag not yet established'
+        },
+        {
+          id: 'prepare',
+          label: 'Prepare',
+          done: prepared || (!prepNeeded && Boolean(selected)),
+          who: prepared ? wf.preparedBy : null,
+          busy: prepBusy,
+          detail: prepBusy ? prepBusy.label || 'Preparing…' : prepared ? 'Kit & line ready' : prepNeeded ? 'Kit & line preparation' : 'No preparation needed'
+        },
+        {
+          id: 'administer',
+          label: 'Administer',
+          done: administeredForSelected,
+          who: administeredForSelected ? lastTx.actor : null,
+          busy: adminBusy,
+          detail: adminBusy ? adminBusy.label || 'Administering…' : administeredForSelected ? `${lastTx.label} recorded (SIM)` : 'Lead authorises & gives'
+        },
+        {
+          id: 'note_response',
+          label: 'Note response',
+          done: wf.reassessedAfterAdmin,
+          who: null,
+          detail: wf.reassessedAfterAdmin
+            ? wf.adverseRecognised
+              ? 'Reassessed · adverse response recognised'
+              : 'Reassessed after administration'
+            : wf.activeRampRemaining > 0
+              ? `Effect developing… ${wf.activeRampRemaining}s`
+              : 'Recheck NIBP after administration'
+        }
+      ];
+      const currentIdx = steps.findIndex(st => !st.done);
+
+      const stepper = el('ol', undefined, 'tx-stepper');
+      steps.forEach((st, i) => {
+        const li = el('li', undefined, 'tx-step' + (st.done ? ' done' : i === currentIdx ? ' current' : '') + (st.busy ? ' busy' : ''));
+        li.dataset.stage = st.id;
+        const headRow = el('div', undefined, 'tx-step-head');
+        headRow.append(el('span', st.done ? '✓' : String(i + 1), 'tx-step-num'), el('strong', st.label));
+        if (st.who) headRow.append(el('span', st.who, 'tx-step-who'));
+        li.append(headRow, el('small', st.detail, 'tx-step-detail'));
+        if (st.busy) {
+          const bar = el('div', undefined, 'tx-progress');
+          const fill = el('span');
+          const dur = st.id === 'prepare' ? 2.8 : 2.0;
+          fill.style.width = `${Math.round(Math.max(0, Math.min(1, 1 - (st.busy.remaining || 0) / dur)) * 100)}%`;
+          bar.append(fill);
+          li.append(bar, el('small', `${st.busy.actor ? st.busy.actor + ' · ' : ''}${st.busy.remaining ?? 0}s`, 'tx-step-detail'));
+        }
+        stepper.append(li);
+      });
+      box.append(stepper);
+
+      const controls = el('div', undefined, 'tx-controls');
+      const stage = (stageId, extra = {}) => perform('treatment_stage', { stage: stageId, ...extra });
+      const locked = !s.joined || Boolean(s.pending);
 
       const makeSelect = (label, focusKey, items, value, cb) => {
         const wrap = el('label', label, 'form-field');
@@ -1080,41 +1357,70 @@ function render() {
         return wrap;
       };
 
-      const selectedSpec = s.patient.treatment.find(v => v.id === activeAgent);
-      box.append(
-        makeSelect('Option', 'formulary-agent', s.patient.treatment, activeAgent, v => {
-          activeAgent = v;
-          activeAmount = selectedSpec?.id === v ? activeAmount : '';
-          activeRoute = selectedSpec?.id === v ? activeRoute : '';
-          const nextSpec = s.patient.treatment.find(item => item.id === v);
-          if (nextSpec?.amounts?.length === 1) activeAmount = nextSpec.amounts[0];
-          if (nextSpec?.routeOptions?.length === 1) activeRoute = nextSpec.routeOptions[0];
-          render();
-        })
-      );
-
-      if (selectedSpec) {
-        box.append(
-          el('p', selectedSpec.indicationsSummary || selectedSpec.reference, 'panel-note'),
-          makeSelect('Dose / code', 'formulary-amount', selectedSpec.amounts, activeAmount, v => {
-            activeAmount = v;
+      if (isLead) {
+        const agentId = activeAgent || wf.selectedAgent || '';
+        const spec = options.find(o => o.id === agentId);
+        const amount = activeAmount || (spec && wf.selectedAgent === spec.id ? wf.selectedAmount : '') || (spec?.amounts.length === 1 ? spec.amounts[0] : '');
+        const route = activeRoute || (spec && wf.selectedAgent === spec.id ? wf.selectedRoute : '') || (spec?.routeOptions.length === 1 ? spec.routeOptions[0] : '');
+        controls.append(
+          makeSelect('Option', 'formulary-agent', options, agentId, v => {
+            activeAgent = v;
+            activeAmount = '';
+            activeRoute = '';
             render();
-          }),
-          makeSelect('Route / mode', 'formulary-route', selectedSpec.routeOptions, activeRoute, v => {
-            activeRoute = v;
-            render();
-          }),
+          })
+        );
+        if (spec) {
+          controls.append(
+            el('p', spec.indicationsSummary || spec.reference || '', 'panel-note'),
+            makeSelect('Dose / code (fictional)', 'formulary-amount', spec.amounts, amount, v => {
+              activeAmount = v;
+              render();
+            }),
+            makeSelect('Route / mode', 'formulary-route', spec.routeOptions, route, v => {
+              activeRoute = v;
+              render();
+            })
+          );
+        }
+        const row = el('div', undefined, 'tx-actions');
+        row.append(
+          keyed(btn('1 · Select', () => stage('select', { agent: agentId, amount, route }), locked || !spec, ''), 'tx-select'),
+          keyed(btn('2 · Verify checks', () => stage('verify_contra'), locked || !selected || wf.contraVerified, ''), 'tx-verify'),
+          keyed(btn('3 · Prepare', () => stage('prepare', { agent: wf.selectedAgent }), locked || !selected || prepared || Boolean(prepBusy), ''), 'tx-prepare'),
           keyed(
             btn(
-              'Prepare & administer (sim)',
-              () => perform('treatment', { agent: activeAgent, amount: activeAmount, route: activeRoute }),
-              !activeAmount || !activeRoute || Boolean(s.pending) || !s.joined,
+              '4 · Administer (SIM)',
+              () => stage('administer', { agent: wf.selectedAgent, amount: wf.selectedAmount || amount, route: wf.selectedRoute || route }),
+              locked || !selected || !wf.canAdminister || Boolean(adminBusy) || (prepNeeded && !prepared && !wf.kitPrepared),
               'primary'
             ),
-            'formulary-submit'
+            'tx-admin'
           )
         );
+        controls.append(row);
+      } else {
+        controls.append(el('p', 'Michael verifies checks and prepares kit; Liv selects and administers.', 'panel-note'));
+        const row = el('div', undefined, 'tx-actions');
+        row.append(
+          keyed(btn('Verify contraindications', () => stage('verify_contra'), locked || wf.contraVerified, ''), 'tx-verify'),
+          keyed(
+            btn(
+              selected ? `Prepare ${selected.label}` : 'Prepare (await selection)',
+              () => stage('prepare', { agent: wf.selectedAgent }),
+              locked || !selected || prepared || Boolean(prepBusy),
+              'primary'
+            ),
+            'tx-prepare'
+          )
+        );
+        controls.append(row);
       }
+      if (!wf.canAdminister && wf.eligibilityNote) controls.append(el('p', wf.eligibilityNote, 'panel-note'));
+      if (pendingAny && !prepBusy && !adminBusy) {
+        controls.append(el('p', `${pendingAny.actor || 'You'}: ${pendingAny.label || 'busy'}…`, 'panel-note'));
+      }
+      box.append(controls);
       return [box];
     }
   );
@@ -1125,6 +1431,10 @@ function render() {
   if (bottomEl) {
     bottomEl.classList.toggle('partner-turn', isWaitingTurn || Boolean(s.conv?.quiet));
   }
+
+  const revealDone = x.multiNode ? syncReveal(s) : true;
+  const choiceStyle = s.conv?.choiceStyle || (x.phase === 'hospital_handover' ? 'handover' : 'banter');
+  if (bottomEl) bottomEl.dataset.choiceStyle = choiceStyle;
 
   region(
     'bottom',
@@ -1147,13 +1457,24 @@ function render() {
       s.conv?.nodeRev,
       s.conv?.quiet,
       s.conv?.history,
+      reveal.shown,
+      revealDone,
+      choiceStyle,
       director.prefs.subtitles
     ]),
     () => {
       const d = el('section', undefined, 'dialogue-wrap');
+      d.dataset.choiceStyle = choiceStyle;
 
       if (x.multiNode) {
-        const hist = s.conv?.history || [];
+        const hist = (s.conv?.history || []).slice(0, reveal.shown);
+        if (!revealDone) {
+          d.classList.add('revealing');
+          d.addEventListener('click', ev => {
+            if (ev.target.closest('button')) return;
+            skipReveal();
+          });
+        }
         const reactions = hist.filter(h => h.kind === 'reaction' || h.kind === 'interrupt');
         const spoken = hist.filter(h => h.kind !== 'reaction' && h.kind !== 'interrupt');
         const recentReaction = hist.at(-1)?.kind === 'reaction' || hist.at(-1)?.kind === 'interrupt' ? hist.at(-1) : null;
@@ -1185,10 +1506,13 @@ function render() {
           const spLow = currentLine.speaker.toLowerCase();
           const expr = director.resolveExpression(currentLine.speaker, currentLine.text, {
             critical: Boolean(s.patient?.critical),
-            serious: x.phase === 'hospital_handover' && Boolean(s.patient?.critical)
+            serious: x.phase === 'hospital_handover' && Boolean(s.patient?.critical),
+            expression: currentLine.expression || null
           });
 
           const speechRow = el('div', undefined, 'active-speech-row');
+          speechRow.classList.add('beat-enter');
+          if (expr) speechRow.dataset.mood = expr.mood;
           if (expr) {
             const badge = el('div', undefined, 'expr-badge' + (spLow === 'michael' ? ' michael' : ''));
             badge.style.backgroundImage = `url("${expr.url}")`;
@@ -1307,12 +1631,16 @@ function render() {
         );
       }
       d.append(tools);
+      if (x.multiNode && !revealDone) {
+        tools.prepend(keyed(btn('Skip ›', skipReveal, false, 'ghost skip-reveal'), 'skip-reveal'));
+      }
 
       // Right-hand Choice Cards / Minimal Partner Indicator
       const p = el('section', undefined, 'choices-panel');
+      p.dataset.choiceStyle = choiceStyle;
       if (x.turnBased) {
         const own = s.turn === s.role || s.turn === 'joint';
-        if (own && x.choices.length > 0) {
+        if (own && x.choices.length > 0 && revealDone) {
           const label = el('div', undefined, 'turn-label');
           const statusWrap = el('span', undefined, 'turn-status');
           statusWrap.append(
@@ -1327,11 +1655,13 @@ function render() {
             const b = keyed(
               btn(
                 '',
-                () =>
-                  perform('reply', {
+                () => {
+                  director.playCue('choice');
+                  return perform('reply', {
                     choice: o.id,
                     ...(s.conv ? { nodeId: s.conv.nodeId, nodeRev: s.conv.nodeRev } : {})
-                  }),
+                  });
+                },
                 !s.joined || (!x.multiNode && Boolean(s.pending)),
                 'choice cinematic-choice'
               ),
@@ -1665,7 +1995,7 @@ function renderReview(s) {
   const seriousOutcome = Boolean(s.personalHighlights?.seriousClinicalTone);
   const p = el('section', undefined, 'review');
   p.append(
-    el('div', s.mode === 'pilot' ? 'PILOT COMPLETE · CHAPTER 08 (V0.4)' : 'END OF SHIFT · EPISODE 02', 'eyebrow'),
+    el('div', s.mode === 'pilot' ? 'PILOT COMPLETE · CHAPTER 08 (V0.5)' : 'END OF SHIFT · EPISODE 02', 'eyebrow'),
     el('h1', seriousOutcome ? 'Shift call under review.' : 'Well… relatively normal.'),
     el(
       'p',
@@ -1947,7 +2277,7 @@ document.addEventListener('keydown', e => {
 
   if (/^[1-9]$/.test(e.key) && tag !== 'BUTTON') {
     const o = state.scene?.choices?.[Number(e.key) - 1];
-    if (o && !state.ready) {
+    if (o && !state.ready && !(state.scene?.multiNode && reveal.shown < (state.conv?.history || []).length)) {
       e.preventDefault();
       if (state.scene.turnBased) {
         if (state.turn === state.role || state.turn === 'joint') {
