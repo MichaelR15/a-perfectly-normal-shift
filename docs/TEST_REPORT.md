@@ -3,18 +3,18 @@
 > **Status:** All automated validators, unit/integration tests, and live two-browser CDP checks pass on V0.5. **The Chapter 8 user approval gate remains CLOSED** pending personal user playtest.
 
 ## 1. Content & Continuity Validator (`node scripts/validate.mjs`)
-- **Result:** `PASS` (exit code 0)
-- **Validated (V0.5.2 Current):**
+- **Result:** `PASS` (exit code 0, executed on V0.5.3)
+- **Validated (V0.5.3 Current):**
   - `72` main scenes, `3` epilogue scenes, `10` case variants, `115` unique frozen reference catalogue entries (all SHA-256 hashes intact).
-  - `211` V0.5.2 Chapter 8 conversation nodes, `497` authored choices (`61` conditional), `95` reading-paced automatic reaction beats (`680–1800 ms`), `25` distinct subjects.
+  - `211` V0.5.3 Chapter 8 conversation nodes, `502` authored choices, `95` reading-paced automatic reaction beats (`680–1580 ms`; 5 brief 3-beat micro-exchanges, all others 1–2 beats), `25` distinct subjects.
   - `0` dangling nodes, `0` dead ends across **864** clinical/handover state permutations (`handoverLead`, `temptedRush`, enquiries, observations, treatment/adverse state, stability).
   - `0` banned/fourth-wall phrases (`pretzels`, `door`, `assessment panel`, `missed on the panel`).
   - `0` prohibited assets (`X05P`–`X05W`, `X05M`, `X05V`).
   - All `expression` tags validated against the 12 authored moods; all `choiceStyle` values validated against the 5 contextual styles (`banter`, `rapid`, `personal`, `clinical`, `handover`).
 
 ## 2. Automated Test Suite (`npm test`)
-- **Result:** **26 / 26 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`), 0 failures.
-- **V0.5 / V0.5.2 Acceptance & Regression Tests (`tests/v05.test.mjs` — 11/11 PASS):**
+- **Result:** **28 / 28 PASS** (`tests/engine.test.mjs`, `tests/server.test.mjs`, `tests/v05.test.mjs`), 0 failures (executed on V0.5.3).
+- **V0.5 / V0.5.2 / V0.5.3 Acceptance & Regression Tests (`tests/v05.test.mjs` — 13/13 PASS):**
   1. `V0.5-1`: `08.01` sustains a **15+ turn** branching conversation across 15+ distinct nodes before arrival.
   2. `V0.5-2`: Reading/idle time (`conv.idleSeconds`) resets on player actions without rewinding or accelerating the clinical clock (`patient.age`).
   3. `V0.5-3`: Multi-stage cooperative treatment (`Liv selects` → `Michael verifies contraindications & prepares` → `Liv administers`) records full provenance (`preparedBy: 'Michael'`, `administeredBy: 'Liv'`, `contraVerifiedBy: 'Michael'`) and blocks unverified repeat stacking.
@@ -25,9 +25,11 @@
   8. `V0.5-8`: Partner recovery (`m_recover_with_real_facts`), conflicting timeline (`l_guess_timeline` → `conflicting_accounts`), record retention on `handover` review, and neglected deteriorating `evening_c` → `professional_concern`.
   9. `V0.5.2-9`: Fist-bump truce offer (`l_offer_formal_truce_fistbump`) requires explicit partner resolution (`pE2_05_m_fistbump_resolve`) before recording in memory.
   10. `V0.5.2-10`: `08.07` patient-shift remark (`m_even_he_uncomfortable`) is gated strictly on observable `patientDrifted`, keeping 4 personal choices in both stable and drifted states.
-  11. `V0.5.2-11`: NIBP cycle progress updates continuously across 500 ms telemetry frames and all `autoExchange` delays are reading-paced (`680–1800 ms`).
+  11. `V0.5.2-11`: NIBP cycle progress updates continuously across 500 ms telemetry frames and all `autoExchange` delays are reading-paced (`680–1580 ms`).
+  12. `V0.5.3-12`: `pE3_sub_dating_4` replies strictly match Michael's actual choice (declining to rate self offers `l_rf_exit_tunnel_dodged` and never cites a 7/10 claim).
+  13. `V0.5.3-13`: Clinically stable `evening_a` with a conflicting handover claim routes strictly to `l_conflict_unverified_close` → `pF_06_m_sober_exit`, never `l_clean_*` or `l_clean_dared_praise`.
 
-## 3. Nine Handover & Playthrough Scenarios Verified
+## 3. Nine Handover & Playthrough Scenarios Verified (Historical V0.5 Engine Audit + V0.5.3 Verdict Regression)
 
 | # | Scenario | Variant | Handover Outcome | Notes |
 | :---: | :--- | :--- | :--- | :--- |
@@ -38,25 +40,25 @@
 | 5 | Asymmetric Partner Recovery (Liv rushes, Michael recovers) | `evening_a` | `excellent_detailed` | `partner_recovery` claim logged; documented chart facts recover handover |
 | 6 | Unverified Claims / Bluffing | `evening_a` | `unverified_claims` | Herr Lindner and Schwester Katja immediately catch fabricated history |
 | 7 | Transport Delay + Honest Uncertainty | `evening_b` | `uncertainty_requiring_clarification` | Triggers `"Oh nooo."` realization and honest acknowledgement |
-| 8 | Michael-Led Dare (`08.09`) + Conflicting Timeline | `evening_a` | `conflicting_accounts` | `handoverPlan.leadSpeaker = michael` verified end-to-end |
+| 8 | Michael-Led Dare (`08.09`) + Conflicting Timeline | `evening_a` | `conflicting_accounts` | `handoverPlan.leadSpeaker = michael`; verified in V0.5.3-13 never to receive clean praise |
 | 9 | Neglected Deterioration + Rushed Handover | `evening_c` | `professional_concern` | Critical alarm (`< 36`) interrupts transport into `08.09` |
 
-## 4. Live Two-Browser CDP Measurements (`verify_v05_browsers.mjs`)
-Executed with two isolated headless Chrome browser contexts (Michael & Liv) connected to `src/server.mjs` over HTTP + SSE:
+## 4. Live Two-Browser CDP Measurements
 
-- **Waveform Canvas Frame Rate:** **60 FPS** measured over 2000 ms (`requestAnimationFrame`).
-- **Live SSE Numerical Telemetry Cadence:** **6 frames in 3.2 s**, intervals `[500, 513, 514, 516, 529] ms` (**mean 514 ms, median 514 ms**).
-- **Input Focus Retention:** **`true`** — focused control retained focus across 2200 ms of continuous 500 ms telemetry updates without DOM rebuild disruption.
-- **Viewport & Layout Checks (0 vertical scroll, 0 runtime console errors):**
-  - `1920×1080` (`08.01` Michael/Liv `banter`, `08.03` Corpuls Monitor/Trends/Sensors, `08.10` `handover` clipboard, Review & Highlights): `scrollHeight === 1080`, `noVerticalScroll: true`.
-  - `1600×900` (`08.02` curbside arrival `banter`): `scrollHeight === 900`, `noVerticalScroll: true`.
-  - `1366×768` (`08.04` multi-stage treatment `clinical`, `08.07` blurred distraction `personal` with `mood: cheeky`): `scrollHeight === 768`, `noVerticalScroll: true`.
-- **Console / Page Exceptions:** **0**.
+### 4.1 Newly Executed V0.5.3 Browser Regression Tests (`verify_v053_browser_regressions.mjs` — PASS)
+Executed in two isolated headless Chrome browser contexts (Michael & Liv) against `src/server.mjs` on V0.5.3:
+- **Live Sensors Tab NIBP Progress & Dual-Browser Sync:** Both Michael and Liv observed **10 identical live telemetry frames** advancing smoothly from `Liv · cuff 17 mmHg · 4%` through `157 mmHg · 42%` to `53 mmHg · 99%`, progress bar `#cp-sensor-nibp-fill` stepping `4% → 13% → 23% → 33% → 42% → 52% → 71% → 80% → 90% → 99%`, completed BP `112/73` displayed on completion, and **`focusRetainedDuringNibp: true`**.
+- **Treatment Audio Deduplication (`window.__apnsDirector.cueLog`):**
+  - Administration start (`treatment_stage: administer`): `["confirm"]` (`administered` count = `0`).
+  - Administration completion (both Liv and Michael): `["confirm", "administered"]` (`livAdminCount: 1`, `micAdminCount: 1`).
+  - Reconnect / page reload onto active session: `reconnectAdminCount: 0`.
 
-## 5. Known Limitations & Resolved V0.5.2 Defects
-- **Resolved in V0.5.2:**
-  - **Sensors tab NIBP cycle `%`:** Now updates live in-place (`#cp-sensor-nibp-detail`, `#cp-sensor-nibp-fill`) on every 500 ms SSE telemetry frame without DOM rebuild or focus loss.
-  - **Duplicate treatment administration audio:** Start of administration now plays a soft `'confirm'` cue in `media_director.js`, while `'administered'` plays strictly once per unique completed intervention via `seenInterventions` deduplication in `app.js`.
-- **Remaining Limitations:**
-  - **Placeholder artwork:** `08.03`, `08.04` and `08.10` use clearly labelled temporary location staging cards rather than finished interior artwork; all stills use subtle CSS framing, not generated video animation.
-  - **Fictional clinical model:** Not clinically validated; requires qualified German/Frankfurt medical review before real drugs/doses are introduced.
+### 4.2 Historical V0.5 Baseline Viewport & Frame-Rate Evidence (`verify_v05_browsers.mjs`, commit `ea125f0` — not re-run in V0.5.3)
+- **Waveform Canvas Frame Rate:** `60 FPS` measured over 2000 ms (`requestAnimationFrame`).
+- **Live SSE Numerical Telemetry Cadence:** `6` frames in 3.2 s, mean `514 ms` / median `514 ms`.
+- **Viewports Checked (`0` vertical scroll, `0` console errors):** `1920×1080`, `1600×900`, `1366×768`.
+
+## 5. Remaining Limitations
+- **Placeholder artwork:** `08.03`, `08.04` and `08.10` use clearly labelled temporary location staging cards rather than finished interior artwork; all stills use subtle CSS framing, not generated video animation.
+- **Fictional clinical model:** Not clinically validated; requires qualified German/Frankfurt medical review before real drugs/doses are introduced.
+- **Subjective narrative quality:** Automated validation and transcript checks confirm branching consistency, but actual enjoyment and pacing require personal user playtesting.

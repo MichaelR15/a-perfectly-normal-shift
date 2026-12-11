@@ -434,7 +434,11 @@ export class MediaDirector {
   }
 
   playCue(kind) {
-    if (!this.ctx || !this.prefs.audioEnabled || this.prefs.muted) return;
+    if (!this.cueLog) this.cueLog = [];
+    const audible = Boolean(this.ctx && this.prefs.audioEnabled && !this.prefs.muted);
+    this.cueLog.push({ kind, at: Date.now(), audible });
+    if (this.cueLog.length > 80) this.cueLog.shift();
+    if (!audible) return;
     const now = this.ctx.currentTime;
     const tone = (freq, startOffset, duration, gainPeak = 0.09, type = 'sine') => {
       const osc = this.ctx.createOscillator();

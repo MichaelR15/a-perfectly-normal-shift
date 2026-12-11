@@ -75,6 +75,17 @@ export function checkCondition(cond, ctx) {
   if (cond.temptedRush !== undefined && Boolean(memory.handoverPlan?.temptedRush) !== cond.temptedRush) {
     return false;
   }
+  if (cond.handoverClass || cond.notHandoverClass) {
+    const cls = patient ? evaluateHandoverSummary({ patient, convMemory: memory })?.classification : null;
+    if (cond.handoverClass) {
+      const allowed = Array.isArray(cond.handoverClass) ? cond.handoverClass : [cond.handoverClass];
+      if (!allowed.includes(cls)) return false;
+    }
+    if (cond.notHandoverClass) {
+      const blocked = Array.isArray(cond.notHandoverClass) ? cond.notHandoverClass : [cond.notHandoverClass];
+      if (blocked.includes(cls)) return false;
+    }
+  }
 
   if (cond.exchangeCountMin !== undefined && (conv?.exchangeCount ?? 0) < cond.exchangeCountMin) return false;
   if (cond.exchangeCountMax !== undefined && (conv?.exchangeCount ?? 0) > cond.exchangeCountMax) return false;

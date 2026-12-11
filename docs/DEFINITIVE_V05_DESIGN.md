@@ -13,7 +13,7 @@
 ## 2. V0.5 Architectural Upgrades
 
 ### 2.1 Deepened Multi-Node Conversation Graph (`content/chapter8_v05.json`, `src/conversation.mjs`)
-- Expanded from 116 nodes / 258 choices (V0.4) to **211 nodes / 497 choices (61 conditional) / 95 reading-paced automatic reaction beats (`680–1800 ms`)** across **25** distinct conversational subjects (`08.05`–`08.09` transport expanded to 89 nodes / 191 choices).
+- Expanded from 116 nodes / 258 choices (V0.4) to **211 nodes / 502 choices / 95 reading-paced automatic reaction beats (`680–1580 ms`; max 3 brief beats)** across **25** distinct conversational subjects (`08.05`–`08.09` transport: 89 nodes).
 - **No blind convergence:** Pre-handover choices in `08.09` persist `convMemory.handoverPlan { leadSpeaker, style, temptedRush }`, dynamically switching who opens the `08.10` handover (`pF_01_m_opening_style` for Michael vs `pF_01_l_opening_style` for Liv).
 - **Structured conversation memory:** Extended with `promises`, `funnyMistakes`, `achievements`, `declined`, `challenges`, `jokes`, `unfinishedTopics`, and `handoverPlan`, wired to 12+ condition evaluators (`hasPromise`, `hasFunnyMistake`, `handoverLead`, `temptedRush`, `hasCompleteBaseline`, `adverseOccurred`, etc.).
 - **Editorial authenticity:** Removed invented real-world memories (bakery/glass door); anchored callbacks to established shared jokes (`RV Cooked`, `Minecraft`, `IgM/IgG`, `Britishness`, `questionable German`, `Prince Corny`, `innocence` challenges); validator enforces blocklist.

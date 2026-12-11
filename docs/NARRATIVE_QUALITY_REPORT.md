@@ -4,12 +4,12 @@
 
 ## 1. Quantitative Graph Metrics (V0.4 → V0.5)
 
-| Metric | V0.4 | V0.5 | V0.5.1 | **V0.5.2 (Current)** | Notes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| Total Chapter 8 conversation nodes | 116 | 191 | 195 | **211** | Transport (`08.05`–`08.09`) expanded to 89 nodes |
-| Total authored dialogue choices | 258 | 438 | 457 | **497** | Includes **61** state-conditional choices |
-| Automatic reaction beats (`autoExchange`) | — | 75 | 102 | **95** | Trimmed overreach; all reading-paced (`680–1800 ms`) |
-| Distinct conversational subjects | 8 | 15 | 22 | **25** | Added cultural habits (*Stoßlüften*), first-date red flags, absurd hypotheticals |
+| Metric | V0.4 | V0.5 | V0.5.1 | V0.5.2 | **V0.5.3 (Current)** | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| Total Chapter 8 conversation nodes | 116 | 191 | 195 | 211 | **211** | Transport (`08.05`–`08.09`) expanded to 89 nodes |
+| Total authored dialogue choices | 258 | 438 | 457 | 497 | **502** | Context-gated replies in `08.06`, `08.07`, `08.08`, and `08.10` |
+| Automatic reaction beats (`autoExchange`) | — | 75 | 102 | 95 | **95** | Reading-paced **`680–1580 ms`**; 5 brief 3-beat micro-exchanges, all others 1–2 beats |
+| Distinct conversational subjects | 8 | 15 | 22 | 25 | **25** | Includes cultural habits (*Stoßlüften*), first-date red flags, absurd hypotheticals |
 | Distinct physical-comedy events | 2 | 4 | 4 | **5** | `curb_handle_brush`, `curb_pouch_catch`, `seat_shoulder_brush`, `pen_catch_proximity`, `glovebox_catch_elbow` + resolved fist-bump/mock-salute |
 | Explicit expression tags | Heuristic | 12 | 12 | **12** | `calm`, `serious`, `concerned`, `glare`, `talking`, `cheeky`, `smirk`, `laugh`, `surprised`, `flustered`, `deadpan`, `warm` |
 | Layout choice styles (`choiceStyle`) | 1 | 5 | 5 | **5** | `banter`, `rapid`, `personal`, `clinical`, `handover` |

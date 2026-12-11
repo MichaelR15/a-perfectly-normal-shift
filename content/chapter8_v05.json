@@ -4280,8 +4280,26 @@
           "topic": "cultural_habits",
           "choices": [
             {
+              "id": "l_after_fb_paper",
+              "when": {
+                "hasJoke": "fistbump_paper_win"
+              },
+              "text": "Still not over u pulling paper-covers-rock on me — grab that glove pack sliding between our seats before it hits the floor!",
+              "expression": "laugh",
+              "next": "pE2_06b_m_glovebox_catch"
+            },
+            {
+              "id": "l_after_fb_declined",
+              "when": {
+                "hasJoke": "fistbump_declined"
+              },
+              "text": "Fine, no ceasefire then — catch that glove pack sliding along the armrest sill before it drops!",
+              "expression": "smirk",
+              "next": "pE2_06b_m_glovebox_catch"
+            },
+            {
               "id": "l_pivot_glovebox_bump",
-              "text": "Okay grab that glove box off the shelf before Jonas hits the tram tracks—",
+              "text": "Grab that spare glove pack sliding between our seats before Jonas hits the tram tracks—",
               "expression": "talking",
               "next": "pE2_06b_m_glovebox_catch"
             },
@@ -4301,18 +4319,18 @@
             {
               "speaker": "Scene",
               "kind": "reaction",
-              "text": "The RTW dips over the tram rails; the cardboard glove box slides off the side shelf and both catch opposite corners mid-air, elbows bumping."
+              "text": "The RTW dips over the tram rails; the spare nitrile glove pack slides forward along the narrow right-side tray between their two belted seats — both reach down at once and catch opposite ends, elbows bumping."
             }
           ],
           "choices": [
             {
               "id": "m_british_sorry_reflex",
-              "text": "Oh sorry! — Wait why did I just apologise when the shelf threw a box at us?",
+              "text": "Oh sorry! — Wait why did I just apologise when a cardboard box slid at us?",
               "expression": "laugh",
               "memory": {
                 "touch": {
                   "id": "glovebox_catch_elbow",
-                  "summary": "Caught a sliding glove box mid-air over the tram rails, bumping elbows."
+                  "summary": "Caught a sliding glove pack between the two belted attendant seats, bumping elbows."
                 },
                 "addSubject": "cultural_habits"
               },
@@ -4325,7 +4343,7 @@
               "memory": {
                 "touch": {
                   "id": "glovebox_catch_elbow",
-                  "summary": "Simultaneous mid-air catch of the sliding glove box."
+                  "summary": "Simultaneous catch of the sliding glove pack between the belted seats."
                 },
                 "addSubject": "cultural_habits"
               },
@@ -4758,7 +4776,7 @@
               "text": "Solid seven on a good day, nine if the other person actually gets dry British sarcasm.",
               "expression": "smirk",
               "memory": {
-                "addJoke": "dating_red_flags",
+                "addJoke": "rated_self_seven",
                 "highlight": {
                   "category": "funny",
                   "summary": "Debated first-date red flags and rated Michael’s dry-sarcasm game through the Theatertunnel."
@@ -4771,14 +4789,17 @@
               "text": "Depends entirely on whether Im trying. When I try, terrible. When Im not trying, weirdly effective.",
               "expression": "laugh",
               "memory": {
-                "addJoke": "dating_red_flags"
+                "addJoke": "rated_self_chaotic"
               },
               "next": "pE3_sub_dating_4"
             },
             {
               "id": "m_rf_pass_to_liv",
-              "text": "Not answering that in front of a patient — ur turn, whats ur actual green flag?",
+              "text": "Not rating myself in the back of an ambulance — ur turn, whats ur actual green flag?",
               "expression": "warm",
+              "memory": {
+                "decline": "rate_own_game"
+              },
               "next": "pE3_sub_dating_4"
             }
           ]
@@ -4789,15 +4810,36 @@
           "topic": "dating_red_flags",
           "choices": [
             {
-              "id": "l_rf_green_flag",
-              "text": "Someone who can take a roast without sulking AND fire a better one straight back. Rare species honestly.",
+              "id": "l_rf_exit_tunnel_seven",
+              "when": {
+                "hasJoke": "rated_self_seven"
+              },
+              "text": "Tunnel exit ahead — Ill let u keep that seven-out-of-ten claim for now, nine is pushing it.",
+              "expression": "cheeky",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l_rf_exit_tunnel_chaotic",
+              "when": {
+                "hasJoke": "rated_self_chaotic"
+              },
+              "text": "Honestly \"terrible when trying, effective by accident\" is painfully accurate for u. Tunnel exit ahead.",
+              "expression": "laugh",
+              "next": "ADVANCE_SCENE"
+            },
+            {
+              "id": "l_rf_exit_tunnel_dodged",
+              "when": {
+                "hasDeclined": "rate_own_game"
+              },
+              "text": "Smooth dodge. Green flag? Someone who can take a roast without sulking and fire a better one straight back.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
             {
-              "id": "l_rf_exit_tunnel",
-              "text": "Tunnel exit ahead — Ill grade ur seven-out-of-ten claim later.",
-              "expression": "cheeky",
+              "id": "l_rf_green_flag",
+              "text": "Fair answer. Tunnel lights clearing — clinic’s two minutes up the river.",
+              "expression": "calm",
               "next": "ADVANCE_SCENE"
             }
           ]
@@ -5289,14 +5331,20 @@
           "choices": [
             {
               "id": "m_hypo_apocalypse_rtw",
-              "text": "Apocalypse in the RTW, zero hesitation. Weve got sirens, blue lights, blankets, and I dont have to justify a £3.50 prawn mayo sandwich.",
+              "text": "Apocalypse in the RTW, zero hesitation. Weve got sirens, blankets, and I dont have to justify a £3.50 prawn mayo sandwich.",
               "expression": "laugh",
+              "memory": {
+                "addJoke": "picked_apocalypse_rtw"
+              },
               "next": "pE4_sub_hypo_2"
             },
             {
               "id": "m_hypo_defend_meal_deal",
               "text": "Excuse me — a British meal deal is peak civilisation. Main, snack, drink, unified pricing. Ur mum would respect the efficiency.",
               "expression": "cheeky",
+              "memory": {
+                "addJoke": "defended_meal_deal"
+              },
               "next": "pE4_sub_hypo_2"
             }
           ]
@@ -5308,13 +5356,25 @@
           "choices": [
             {
               "id": "l_hypo_german_bread",
-              "text": "My mum would take one look at soggy supermarket triangle bread and call an actual emergency.",
+              "when": {
+                "hasJoke": "defended_meal_deal"
+              },
+              "text": "My mum would take one look at soggy supermarket triangle bread and call an actual emergency. So apocalypse RTW by default — whos driving?",
               "expression": "laugh",
               "next": "pE4_sub_hypo_3"
             },
             {
               "id": "l_hypo_apocalypse_roles",
-              "text": "Okay fair, apocalypse RTW it is. Who’s driving and who’s in charge of snacks?",
+              "when": {
+                "hasJoke": "picked_apocalypse_rtw"
+              },
+              "text": "Smart choice, my mum would destroy u over prawn mayo. Alright, apocalypse RTW — whos driving and whos on snacks?",
+              "expression": "smirk",
+              "next": "pE4_sub_hypo_3"
+            },
+            {
+              "id": "l_hypo_either_way",
+              "text": "Either way were definitely taking this truck if the world ends — whos driving?",
               "expression": "smirk",
               "next": "pE4_sub_hypo_3"
             }
@@ -6521,7 +6581,7 @@
               "memory": {
                 "highlight": {
                   "category": "accountability",
-                  "summary": "Realised during Nurse Katja’s questioning that banter caused an unmonitored transport NIBP gap."
+                  "summary": "Realised during Nurse Katja’s questioning that an unmonitored transport NIBP interval had slipped past schedule."
                 }
               },
               "next": "pF_03b_m_after_realization"
@@ -6709,26 +6769,34 @@
           "opening": [
             {
               "when": {
-                "patientCritical": true
+                "handoverClass": "professional_concern"
               },
               "speaker": "Schwester Katja",
-              "text": "Er ist deutlich instabil — ich hole sofort den Dienstarzt dazu. Gut, dass er hier ist, aber der Verlauf unterwegs war eng.",
-              "translation": "Hes markedly unstable — pulling the duty doctor in immediately. Good that hes here, though that transport timeline was tight."
+              "text": "Er ist deutlich instabil und die Übergabe weist gravierende Lücken auf — ich hole sofort den Dienstarzt dazu.",
+              "translation": "Hes markedly unstable and the handover has serious gaps — pulling the duty doctor in immediately."
             },
             {
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": true
+                "handoverClass": [
+                  "conflicting_accounts",
+                  "unverified_claims"
+                ]
               },
               "speaker": "Schwester Katja",
-              "text": "Gut, dass ihr die Reaktion offen benannt habt — wir hängen ihn sofort an unser Monitoring und lassen den Arzt draufschauen.",
-              "translation": "Good that you flagged the reaction openly — hooking him straight onto our monitor for physician review."
+              "text": "Eure Angaben widersprechen sich oder sind nicht belegt — ich lasse den Arzt die Basiswerte jetzt direkt selbst erheben.",
+              "translation": "Your statements conflict or arent verified — having the physician re-establish the full baseline directly."
             },
             {
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": false,
-                "hasDelay": true
+                "handoverClass": "significant_omissions"
+              },
+              "speaker": "Schwester Katja",
+              "text": "Da fehlen wesentliche Basisangaben — wir holen die komplette Erhebung hier im Schockraum sofort nach.",
+              "translation": "Key baseline information is missing — running the full workup ourselves right away in the bay."
+            },
+            {
+              "when": {
+                "handoverClass": "uncertainty_requiring_clarification"
               },
               "speaker": "Schwester Katja",
               "text": "Danke für die ehrliche Klärung der Zeitlücke im C3-Protokoll — wir übernehmen das Monitoring ab hier.",
@@ -6736,21 +6804,18 @@
             },
             {
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": false,
-                "hasDelay": false,
-                "incompleteWorkup": true
+                "handoverClass": "incomplete_honest"
               },
               "speaker": "Schwester Katja",
-              "text": "Danke für die Offenheit — ohne komplette Basiswerte und Medikationsliste holen wir die Erhebung jetzt direkt selbst nach.",
-              "translation": "Thanks for being candid — without complete baseline pressures and medication history well run those right away ourselves."
+              "text": "Danke für die Offenheit — die fehlenden Basiswerte und Angaben ergänzen wir jetzt direkt selbst.",
+              "translation": "Thanks for being candid — well fill in the missing baseline readings and history directly."
             },
             {
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": false,
-                "hasDelay": false,
-                "incompleteWorkup": false
+                "handoverClass": [
+                  "excellent_detailed",
+                  "concise_sufficient"
+                ]
               },
               "speaker": "Schwester Katja",
               "text": "Sauber und strukturiert, danke euch beiden. Einmal Unterschrift aufs Protokoll, dann seid ihr frei.",
@@ -6761,52 +6826,52 @@
             {
               "id": "l_serious_close",
               "when": {
-                "patientCritical": true
+                "handoverClass": "professional_concern"
               },
               "text": "Staying right beside Bay 2 if ur doctor needs anything else from our C3 strip, Katja.",
               "expression": "serious",
               "next": "pF_06_m_sober_exit"
             },
             {
-              "id": "l_adverse_reflective_close",
+              "id": "l_conflict_unverified_close",
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": true
+                "handoverClass": [
+                  "conflicting_accounts",
+                  "unverified_claims"
+                ]
               },
-              "text": "Understood, Katja — full protocol log attached and signed.",
-              "expression": "concerned",
+              "text": "Fair call, Katja — leaving only the verified C3 log without assumptions. Protocol signed.",
+              "expression": "serious",
               "next": "pF_06_m_sober_exit"
             },
             {
               "id": "l_delayed_reflective_close",
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": false,
-                "hasDelay": true
+                "handoverClass": "uncertainty_requiring_clarification"
               },
-              "text": "Appreciate it, Katja. Protocol signed. — (Low to Michael) We let that cuff interval drift way too far.",
+              "text": "Appreciate it, Katja. Protocol signed. — (Low to Michael) We let that monitoring interval slip too far.",
               "expression": "concerned",
               "next": "pF_06_m_reflective_exit"
             },
             {
               "id": "l_incomplete_reflective_close",
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": false,
-                "hasDelay": false,
-                "incompleteWorkup": true
+                "handoverClass": [
+                  "incomplete_honest",
+                  "significant_omissions"
+                ]
               },
-              "text": "Fair call, Katja — protocol signed. — (Low to Michael) Definitely skipped too much baseline upstairs.",
+              "text": "Understood, Katja — protocol signed. — (Low to Michael) Definitely left gaps in the baseline workup.",
               "expression": "concerned",
               "next": "pF_06_m_reflective_exit"
             },
             {
               "id": "l_clean_dared_praise",
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": false,
-                "hasDelay": false,
-                "incompleteWorkup": false,
+                "handoverClass": [
+                  "excellent_detailed",
+                  "concise_sufficient"
+                ],
                 "handoverLead": "michael"
               },
               "text": "Danke Katja! — (Outside the curtain to Michael) Okay fine. Steel vault held up. Dont become unbearable.",
@@ -6826,10 +6891,10 @@
             {
               "id": "l_clean_professional_close",
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": false,
-                "hasDelay": false,
-                "incompleteWorkup": false
+                "handoverClass": [
+                  "excellent_detailed",
+                  "concise_sufficient"
+                ]
               },
               "text": "Danke Katja. Alles Gute Ihnen, Herr Lindner! — Curtain drawn, protocol signed.",
               "expression": "warm",
@@ -6838,10 +6903,10 @@
             {
               "id": "l_clean_cheeky_close",
               "when": {
-                "patientCritical": false,
-                "adverseOccurred": false,
-                "hasDelay": false,
-                "incompleteWorkup": false
+                "handoverClass": [
+                  "excellent_detailed",
+                  "concise_sufficient"
+                ]
               },
               "text": "Vielen Dank, Katja. — (To Michael) See? Clean up pretty nicely when it counts, dont we.",
               "expression": "cheeky",

@@ -410,4 +410,78 @@ test('V0.5.2-11. NIBP cycle progress updates continuously across 500ms telemetry
   assert(seenProgress.size >= 3, `Expected >=3 distinct NIBP progress percentages across 500ms frames, got ${seenProgress.size}`);
 });
 
+test('V0.5.3-12. pE3_sub_dating_4 replies match Michael’s actual choice and never cite an unmade 7/10 claim', () => {
+  // Path A: Michael declines to rate himself -> Liv gets l_rf_exit_tunnel_dodged, NOT l_rf_exit_tunnel_seven
+  {
+    let { s, t } = pilot(5501, 'evening_a');
+    t = walkTo(s, t, '08.07');
+    const step = (role, id) => {
+      const v = view(s, role, t);
+      act(s, role, { type: 'reply', scene: '08.07', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: id }, t);
+      t += 150;
+    };
+    step('michael', 'm_forgot_question');
+    step('liv', 'l_pivot_dating_hypo');
+    step('michael', 'm_rf_brags_smooth');
+    step('liv', 'l_rf_overconfident_ask');
+    step('michael', 'm_rf_pass_to_liv');
+    const lChoices = view(s, 'liv', t).scene.choices.map(c => c.id);
+    assert(lChoices.includes('l_rf_exit_tunnel_dodged'));
+    assert(!lChoices.includes('l_rf_exit_tunnel_seven'));
+    assert(!lChoices.includes('l_rf_exit_tunnel_chaotic'));
+  }
+  // Path B: Michael rates himself 7/10 -> Liv gets l_rf_exit_tunnel_seven
+  {
+    let { s, t } = pilot(5502, 'evening_a');
+    t = walkTo(s, t, '08.07');
+    const step = (role, id) => {
+      const v = view(s, role, t);
+      act(s, role, { type: 'reply', scene: '08.07', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: id }, t);
+      t += 150;
+    };
+    step('michael', 'm_forgot_question');
+    step('liv', 'l_pivot_dating_hypo');
+    step('michael', 'm_rf_brags_smooth');
+    step('liv', 'l_rf_overconfident_ask');
+    step('michael', 'm_rf_solid_seven');
+    const lChoices = view(s, 'liv', t).scene.choices.map(c => c.id);
+    assert(lChoices.includes('l_rf_exit_tunnel_seven'));
+    assert(!lChoices.includes('l_rf_exit_tunnel_dodged'));
+  }
+});
+
+test('V0.5.3-13. clinically stable patient with conflicting or incomplete handover never receives clean praise or playful exit', () => {
+  // Clinically stable evening_a, Michael leads, but makes an unverified/conflicting claim -> verdict MUST NOT offer l_clean_* or l_clean_dared_praise
+  let { s, t } = pilot(5503, 'evening_a');
+  t = walkTo(s, t, '08.03');
+  t = baseline(s, t); // 1 NIBP obs, onset + meds asked, patient is 100% stable (stability ~90, delay false)
+  t = walkTo(s, t, '08.10', ['l_test_michael_memory', 'm_ill_start_watch_me']);
+  // Inject a conflicting timeline claim at pF_03_l_timeline_q -> forces conflicting_accounts even on stable evening_a
+  const mv0 = view(s, 'michael', t);
+  assert.equal(mv0.conv.nodeId, 'pF_01_m_opening_style');
+  act(s, 'michael', { type: 'reply', scene: '08.10', nodeId: mv0.conv.nodeId, nodeRev: mv0.conv.nodeRev, choice: 'm_lead_open_detailed' }, t);
+  t += 150;
+  // Simulate reaching pF_05_l_nurse_verdict with a conflicting_account claim recorded on a stable patient
+  s.convMemory.handoverClaims.push({ question: 'timeline_obs', quality: 'conflicting_account', detail: 'Guessed timeline on stable patient' });
+  const evalCls = evaluateHandoverSummary(s).classification;
+  assert.equal(evalCls, 'conflicting_accounts');
+  // Advance to pF_05_l_nurse_verdict by setting node directly via honest path on treatment or walking
+  const lv1 = view(s, 'liv', t);
+  act(s, 'liv', { type: 'reply', scene: '08.10', nodeId: lv1.conv.nodeId, nodeRev: lv1.conv.nodeRev, choice: 'l_single_or_zero_bp_honest' }, t);
+  t += 150;
+  const mv2 = view(s, 'michael', t);
+  act(s, 'michael', { type: 'reply', scene: '08.10', nodeId: mv2.conv.nodeId, nodeRev: mv2.conv.nodeRev, choice: 'm_report_no_tx' }, t);
+  t += 150;
+  const verdictView = view(s, 'liv', t);
+  assert.equal(verdictView.conv.nodeId, 'pF_05_l_nurse_verdict');
+  const verdictChoiceIds = verdictView.scene.choices.map(c => c.id);
+  assert(verdictChoiceIds.includes('l_conflict_unverified_close'), `Expected l_conflict_unverified_close, got ${verdictChoiceIds}`);
+  assert(!verdictChoiceIds.includes('l_clean_professional_close'));
+  assert(!verdictChoiceIds.includes('l_clean_dared_praise'));
+  assert(!verdictChoiceIds.includes('l_clean_cheeky_close'));
+  const katjaLine = verdictView.conv.history.at(-1)?.text || '';
+  assert(!/Sauber und strukturiert/i.test(katjaLine), 'Katja must not praise a conflicting handover');
+});
+
+
 

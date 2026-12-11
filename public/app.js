@@ -12,6 +12,7 @@ const director = new MediaDirector({
   missingTitleEl: document.querySelector('#missing-title'),
   cutawayEl: document.querySelector('#cutaway')
 });
+window.__apnsDirector = director;
 
 const waveforms = new CorpulsWaveformRenderer();
 
