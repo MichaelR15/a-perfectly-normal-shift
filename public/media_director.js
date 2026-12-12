@@ -317,6 +317,10 @@ export class MediaDirector {
           lastAction.kind === 'verify_contra'
         ) {
           this.playCue('confirm');
+        } else if (lastAction.kind === 'proc_step' && /completed|secured|accepted|confirmed vehicle|administered|started fictional/.test(lastAction.text)) {
+          this.playCue('task_complete');
+        } else if (lastAction.kind === 'proc_verify') {
+          this.playCue('confirm');
         } else if (lastAction.kind !== 'treatment') {
           this.playCue('soft');
         }

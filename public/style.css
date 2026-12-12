@@ -2048,14 +2048,10 @@ button.v07a-btn.primary { color: #eaf2f8; }
   .hud-right { position: absolute; top: 9px; right: var(--pad); flex-wrap: nowrap; }
   .hud-right .pill { font-size: 10px; padding: 5px 7px; gap: 4px; }
   .in-care .clinical { top: 86px; width: calc(100vw - 2 * var(--pad)); }
-  .in-care .clinical #clinical-live > :not(.clinical-title):not(.stats) { display: none; }
-  .in-care .clinical .clinical-head-btns { display: none; }
   .in-care .clinical .clinical-title { margin-bottom: 4px; }
   .v07a-workspace, .care-sheet { top: 58px; }
   .v07a-drawer, .care-sheet, .corpuls-modal, .treatment-root { max-height: calc(100dvh - 250px); }
   .work-launch { min-height: 40px; font-size: 14px; }
-  .care-surface-open.in-care .clinical #clinical-live > :not(.clinical-title):not(.stats) { display: none; }
-  .care-surface-open.in-care .clinical .clinical-head-btns { display: none; }
   .care-surface-open.in-care .clinical .clinical-title { margin-bottom: 4px; }
   .in-care .v07a-workspace,
   .in-care .care-sheet,

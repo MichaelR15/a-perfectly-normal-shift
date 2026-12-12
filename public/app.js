@@ -2,6 +2,8 @@ import { MediaDirector } from './media_director.js';
 import { CorpulsWaveformRenderer } from './monitor_canvas.js';
 import { renderV07aWorkspace, clearV07aWorkspace } from './procedures_ui.js';
 import { captionDurationMs } from './dialogue_timing.mjs';
+import { SceneStage } from './scene_stage.js';
+import { resolveSceneAsset } from './scene_media.mjs';
 
 const app = document.querySelector('#app');
 const toast = document.querySelector('#toast');
@@ -17,6 +19,7 @@ const director = new MediaDirector({
 window.__apnsDirector = director;
 
 const waveforms = new CorpulsWaveformRenderer();
+const sceneStage = new SceneStage(document.getElementById('world'));
 
 const AUTH_KEY = 'shift_auth_v04';
 let auth = null;
@@ -43,6 +46,15 @@ let corpulsExpanded = false;
 let fit = false;
 let screen = '';
 let toastTimer = null;
+let actionError = '';
+let restoreFocus = null;
+let measuredBottom = null;
+let endingSession = null;
+let endingPanel = 'landing';
+let observedActionSeq = null;
+const layoutObserver = new ResizeObserver(entries => {
+  for (const entry of entries) document.documentElement.style.setProperty('--caption-height', `${Math.ceil(entry.target.getBoundingClientRect().height)}px`);
+});
 
 // SSE stream state
 let streamAbort = null;
@@ -52,7 +64,7 @@ let reconnectTimer = null;
 const signatures = new Map();
 
 // V0.5 staged dialogue reveal queue (tracked by history index so SSE re-renders never replay)
-const reveal = { convId: undefined, shown: 0, timer: null, shownAt: 0, initialised: false };
+const reveal = { convId: undefined, shown: 0, timer: null, shownAt: 0, initialised: false, pausedAt: null, manualReady: false, length: 0 };
 let monitorTab = 'monitor';
 const audioWatch = {
   sceneId: null,
@@ -67,6 +79,7 @@ const audioWatch = {
 
 function showSurface(next, taskId = null) {
   const previous = surface;
+  if (next && !previous) restoreFocus = document.activeElement;
   surface = next;
   procedureId = taskId;
   clinicalOpen = next === 'actions' || next === 'record';
@@ -76,6 +89,9 @@ function showSurface(next, taskId = null) {
   transcriptOpen = next === 'transcript';
   menuOpen = next === 'menu';
   render();
+  if (!next) {
+    (restoreFocus?.isConnected ? restoreFocus : document.querySelector('.work-launch'))?.focus({ preventScroll: true });
+  }
   if (next && previous !== next) {
     const containers = { actions: 'clinical-drawer', record: 'clinical-drawer', monitor: 'corpuls-root', 'observation-plan': 'treatment-root', transcript: 'transcript', menu: 'menu' };
     const root = document.getElementById(containers[next]);
@@ -93,13 +109,43 @@ function syncReveal(s) {
     reveal.shownAt = performance.now();
     clearTimeout(reveal.timer);
     reveal.timer = null;
+    reveal.manualReady = false;
+    reveal.pausedAt = null;
+    if (!reveal.initialised) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(`caption-position-${s.id}-${s.role}`));
+        if (saved?.conversation === id && saved.shown > 0 && saved.shown <= hist.length) {
+          reveal.shown = saved.shown;
+          reveal.shownAt = performance.now() - (saved.elapsed || 0);
+          reveal.manualReady = Boolean(saved.manualReady);
+        }
+      } catch {}
+    }
   }
   reveal.initialised = true;
+  if (hist.length !== reveal.length) {
+    reveal.length = hist.length;
+    reveal.manualReady = false;
+  }
+  const paused = s.paused || !s.partnerOnline;
+  if (paused) {
+    reveal.pausedAt ??= performance.now();
+    clearTimeout(reveal.timer);
+    reveal.timer = null;
+    return false;
+  }
+  if (reveal.pausedAt !== null) {
+    reveal.shownAt += performance.now() - reveal.pausedAt;
+    reveal.pausedAt = null;
+  }
   if (reveal.shown > hist.length) reveal.shown = hist.length;
   if (!reveal.shown && hist.length) {
     reveal.shown = 1;
     reveal.shownAt = performance.now();
+    reveal.manualReady = false;
   }
+  const manual = director.prefs.readingSpeed === 'manual';
+  if (manual) return reveal.shown >= hist.length && reveal.manualReady;
   // Alarms take priority over queued conversation. The transcript retains prior beats.
   if (hist.at(-1)?.kind === 'interrupt' && reveal.shown < hist.length) {
     clearTimeout(reveal.timer);
@@ -109,7 +155,7 @@ function syncReveal(s) {
   }
   if (reveal.shown < hist.length && !reveal.timer) {
     const visible = hist[reveal.shown - 1];
-    const delay = Math.max(0, captionDurationMs(visible, director.prefs.subtitles) - (performance.now() - reveal.shownAt));
+    const delay = Math.max(0, captionDurationMs(visible, director.prefs.subtitles, director.prefs.readingSpeed) - (performance.now() - reveal.shownAt));
     reveal.timer = setTimeout(() => {
       reveal.timer = null;
       reveal.shown = Math.min(reveal.shown + 1, (state?.conv?.history || []).length);
@@ -119,7 +165,7 @@ function syncReveal(s) {
     }, delay);
   }
   if (reveal.shown < hist.length) return false;
-  const remaining = captionDurationMs(hist.at(-1), director.prefs.subtitles) - (performance.now() - reveal.shownAt);
+  const remaining = captionDurationMs(hist.at(-1), director.prefs.subtitles, director.prefs.readingSpeed) - (performance.now() - reveal.shownAt);
   if (hist.length && s.turn && remaining > 0) {
     if (!reveal.timer) {
       reveal.timer = setTimeout(() => {
@@ -135,9 +181,21 @@ function syncReveal(s) {
 function skipReveal() {
   clearTimeout(reveal.timer);
   reveal.timer = null;
-  reveal.shown = (state?.conv?.history || []).length;
+  const history = state?.conv?.history || [];
+  if (director.prefs.readingSpeed === 'manual') {
+    if (reveal.shown < history.length) {
+      reveal.shown++;
+      reveal.shownAt = performance.now();
+    } else {
+      reveal.manualReady = true;
+      perform('caption_ack', { conversation: state.conv.id, seq: history.length });
+    }
+    render();
+    return;
+  }
+  reveal.shown = history.length;
   const last = state?.conv?.history?.at(-1);
-  reveal.shownAt = performance.now() - captionDurationMs(last, director.prefs.subtitles);
+  reveal.shownAt = performance.now() - captionDurationMs(last, director.prefs.subtitles, director.prefs.readingSpeed);
   render();
 }
 
@@ -313,6 +371,7 @@ async function connectStream() {
 
 function applyTelemetryFrame(tv) {
   if (!state || state.id !== tv.id || state.finished) return;
+  const pausedChanged = state.paused !== tv.paused || state.partnerOnline !== tv.partnerOnline;
   state.rev = tv.rev;
   state.clockSeconds = tv.clockSeconds;
   state.partnerOnline = tv.partnerOnline;
@@ -323,6 +382,8 @@ function applyTelemetryFrame(tv) {
 
   waveforms.updateParams(state.patient?.waveform || null, Boolean(state.paused || !state.partnerOnline));
   syncTelemetryDomInPlace(state);
+  syncActivity();
+  if (pausedChanged) render();
 }
 
 function region(id, signature, build) {
@@ -348,17 +409,20 @@ function region(id, signature, build) {
 async function perform(type, extra = {}) {
   if (busy || !state) return;
   busy = true;
+  actionError = '';
   epoch++;
+  render();
   try {
     if (type === 'reply' || type === 'choose' || type === 'ready') {
       director.playCue('dialogue');
     }
     state = await api('action', { type, scene: state.scene?.id, ...extra });
-    render();
   } catch (e) {
+    actionError = e.message;
     notify(e.message);
   } finally {
     busy = false;
+    render();
   }
 }
 
@@ -408,6 +472,76 @@ function shell() {
   drawer.className = 'care-sheet';
   cl.append(live);
   app.append(drawer);
+  const activity = el('aside', undefined, 'scene-activity');
+  activity.id = 'scene-activity';
+  activity.setAttribute('aria-live', 'polite');
+  app.append(activity);
+}
+
+function syncActivity() {
+  const root = document.getElementById('scene-activity');
+  if (!root || !state) return;
+  const s = state;
+  root.replaceChildren();
+  if (s.paused || !s.partnerOnline) {
+    root.append(el('strong', s.paused ? 'Shift paused' : 'Waiting for connection'),
+      el('span', s.paused ? 'Patient time and captions are paused.' : 'Patient time is paused. Your task will resume when both crew members are connected.', 'pause-explanation'));
+    if (s.ownPause) root.append(btn('Resume shift', () => perform('pause', { value: false })));
+  } else if (s.pending) {
+    root.append(el('strong', s.pending.label), el('span', `${Math.ceil(s.pending.remaining)} seconds remaining`));
+  } else if (s.partnerPending) {
+    root.append(el('strong', `${s.partnerPending.actor} · ${s.partnerPending.label}`), el('span', `${Math.ceil(s.partnerPending.remaining)} seconds remaining`));
+  }
+  const request = s.procedures?.active.find(p => p.owner !== s.role && p.status === 'in_progress' &&
+    (p.type === 'med_preparation' && p.steps.labelled && !p.steps.verified ||
+      p.type === 'patient_movement' && (p.steps.prepared || p.steps.deployed) && !p.steps.partnerLifted));
+  if (request && surface !== 'procedures') root.append(btn('Confirm with your partner', () => showSurface('procedures', request.instanceId)));
+  if (actionError) root.append(el('strong', actionError, 'action-error'));
+  if (busy) root.append(el('span', 'Saving action…'));
+  root.hidden = !root.childElementCount;
+  document.body.classList.toggle('has-activity', !root.hidden);
+}
+
+function activeSurface() {
+  if (!state?.joined) return document.querySelector('.lobby');
+  if (surface === 'monitor') return document.querySelector('#corpuls-root .corpuls-modal');
+  const ids = { actions: 'clinical-drawer', record: 'clinical-drawer', monitor: 'corpuls-root', 'observation-plan': 'treatment-root', transcript: 'transcript', menu: 'menu' };
+  return document.getElementById(ids[surface]) || document.querySelector('.v07a-drawer');
+}
+
+function syncSurface() {
+  const modal = activeSurface();
+  for (const id of ['hud', 'bottom', 'clinical-live', 'clinical-drawer', 'corpuls-root', 'treatment-root', 'transcript', 'menu', 'v07a-workspace']) {
+    const node = document.getElementById(id);
+    if (node) node.inert = Boolean(modal && node !== modal && !node.contains(modal));
+  }
+  if (modal) {
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    if (!modal.contains(document.activeElement)) modal.querySelector('button:not(:disabled), select:not(:disabled), input:not(:disabled)')?.focus({ preventScroll: true });
+    for (const button of modal.querySelectorAll('button, select')) {
+      if (busy && !button.disabled) {
+        button.dataset.requestDisabled = 'true';
+        button.disabled = true;
+      } else if (!busy && button.dataset.requestDisabled) {
+        button.disabled = false;
+        delete button.dataset.requestDisabled;
+      }
+    }
+  }
+  const bottom = document.getElementById('bottom');
+  if (bottom && bottom !== measuredBottom) {
+    layoutObserver.disconnect();
+    layoutObserver.observe(bottom);
+    measuredBottom = bottom;
+  }
+  syncActivity();
+  try {
+    sessionStorage.setItem(`caption-position-${state.id}-${state.role}`, JSON.stringify({
+      conversation: reveal.convId, shown: reveal.shown, manualReady: reveal.manualReady,
+      elapsed: Math.max(0, (reveal.pausedAt ?? performance.now()) - reveal.shownAt)
+    }));
+  } catch {}
 }
 
 // Updates numerical vitals, cuff inflation progress, alarms, and timers IN-PLACE (0 DOM rebuilds, 0 focus loss!)
@@ -952,6 +1086,26 @@ function renderCorpulsModal(s, x) {
 function render() {
   if (!state) return;
   const s = state;
+  if (s.lastAction?.seq !== observedActionSeq) {
+    observedActionSeq = s.lastAction?.seq;
+    const enquiry = ['ask_onset', 'ask_symptoms', 'ask_meds_allergies', 'ask_prior_episodes', 'check_patient_verbal'];
+    if (surface === 'actions' && s.lastAction?.actor === (s.role === 'liv' ? 'Liv' : 'Michael') && enquiry.includes(s.lastAction.kind)) {
+      surface = null;
+      clinicalOpen = false;
+      procedureId = null;
+    }
+  }
+  const prefs = s.accessibility || {};
+  const effectiveSpeed = prefs.readingSpeed || 'normal';
+  if ((prefs.reducedMotion !== undefined && prefs.reducedMotion !== director.prefs.reducedMotion) ||
+    effectiveSpeed !== director.prefs.readingSpeed) {
+    director.savePrefs({ reducedMotion: prefs.reducedMotion ?? director.prefs.reducedMotion,
+      readingSpeed: effectiveSpeed });
+    clearTimeout(reveal.timer);
+    reveal.timer = null;
+  }
+  document.body.classList.toggle('low-injury', prefs.injuryIntensity === 'low');
+  document.body.classList.toggle('work-open', Boolean(surface));
   if (s.finished) {
     clearTimeout(lineTimer);
     waveforms.updateParams(null, true);
@@ -985,7 +1139,7 @@ function render() {
   renderV07aWorkspace(s, payload => {
     const { type, ...rest } = payload;
     return perform(type, rest);
-  }, { surface, procedureId, navigate: showSurface });
+  }, { surface, procedureId, navigate: showSurface, assets, busy, actionError });
   document.body.classList.toggle('care-surface-open', Boolean(surface && !['menu', 'transcript', 'a11y'].includes(surface)));
   document.body.classList.toggle('surface-open', Boolean(surface));
   lineIndex = Math.min(lineIndex, Math.max(0, x.dialogue.length - 1));
@@ -997,11 +1151,13 @@ function render() {
   const historyLines = x.multiNode ? (s.conv?.history || []).slice(0, reveal.shown) : x.dialogue || [];
   const activeLine = x.multiNode ? historyLines.at(-1) : historyLines[lineIndex];
 
+  const sceneAsset = resolveSceneAsset(s);
+  sceneStage.update({ ...s, scene: { ...x, asset: sceneAsset } }, activeLine);
   director.setScene({
-    assetId: x.asset,
+    assetId: sceneAsset,
     title: x.location?.name || x.title,
     sceneId: x.id,
-    nodeId: s.conv?.nodeId || '',
+    nodeId: activeLine?.nodeId || '',
     phase: x.phase || '',
     locationId: x.location?.id || '',
     speaker: activeLine?.speaker || '',
@@ -1056,14 +1212,13 @@ function render() {
       } else {
         topRow.append(el('span', 'FRANKFURT · EPISODE 02', 'eyebrow'));
       }
-      const sceneInline = el('span', `${x.id} · ${x.title}`, 'scene-inline');
+      const sceneInline = el('span', x.title, 'scene-inline');
       sceneInline.id = 'scene-label';
       topRow.append(sceneInline);
       meta.append(topRow, el('div', x.location?.name || x.chapterTitle, 'chapter-title'));
       left.append(el('span', x.chapter, 'chapter-no'), meta);
 
       const right = el('div', undefined, 'hud-right');
-      right.append(el('span', x.clock, 'pill'));
 
       const connection = el('span', undefined, 'pill');
       const roleName = s.role === 'liv' ? 'Liv' : 'Michael';
@@ -1076,23 +1231,6 @@ function render() {
       right.append(connection);
 
       if (s.paused) right.append(el('span', 'Paused', 'pill paused-label'));
-
-      const soundBtn = keyed(
-        btn(
-          audioActive ? '🔊 Sound' : '🔇 Sound',
-          async () => {
-            await director.toggleAudio();
-            signatures.delete('hud');
-            signatures.delete('menu');
-            render();
-          },
-          false,
-          'icon-btn'
-        ),
-        'hud-sound'
-      );
-      soundBtn.setAttribute('aria-pressed', String(audioActive));
-      right.append(soundBtn);
 
       const menuBtn = keyed(
         btn(
@@ -1145,7 +1283,11 @@ function render() {
         );
         if (!s.patient || clinicalTab === 'actions') {
           const tasks = el('div', undefined, 'task-list' + (x.tasks.length >= 4 ? ' compact-grid' : ''));
-          for (const t of x.tasks) {
+          const availableTasks = x.tasks.filter(task => !task.done);
+          const primaryTasks = availableTasks.slice(0, 3);
+          const more = el('details', undefined, 'work-details');
+          more.append(el('summary', 'More questions and actions'));
+          for (const t of availableTasks) {
             const prefix = t.done ? '✓ ' : t.busy ? '… ' : '';
             const b = keyed(
               btn(
@@ -1158,8 +1300,9 @@ function render() {
               ),
               'task-' + t.id
             );
-            tasks.append(b);
+            (primaryTasks.includes(t) ? tasks : more).append(b);
           }
+          if (availableTasks.length > primaryTasks.length) tasks.append(more);
           if (!x.tasks.length) {
             tasks.append(el('p', s.patient?.careStatus === 'crew' ? 'Continuous monitoring active.' : 'Crew records available.', 'empty-tasks'));
           }
@@ -1182,24 +1325,23 @@ function render() {
           }
         } else {
           const rec = el('div', undefined, 'findings-box');
+          rec.append(el('h3', 'History and examination'));
           for (const f of s.patient.findings || []) {
             const row = el('div', undefined, 'finding-row');
             row.append(el('strong', `${f.label} · ${f.actor} (${f.at}s)`), el('span', f.detail));
             rec.append(row);
           }
           if (s.patient.observations?.length) {
-            const obsRow = el('div', undefined, 'finding-row');
-            obsRow.append(
-              el('strong', 'Corpuls NIBP & Pulse Log'),
-              el(
-                'span',
-                s.patient.observations
-                  .map(o => `${o.at}s: ${o.bp.join('/')} · HR ${o.hr}`)
-                  .join('  |  ')
-              )
-            );
-            rec.append(obsRow);
+            rec.append(el('h3', 'Recorded measurements'));
+            for (const observation of [...s.patient.observations].reverse()) {
+              const obsRow = el('div', undefined, 'finding-row');
+              obsRow.append(el('strong', `${observation.at}s · ${observation.actor || 'Recorded observation'}`),
+                el('span', `NIBP ${observation.bp.join('/')} · HR ${observation.hr}${Number.isFinite(observation.map) ? ` · MAP ${observation.map}` : ''}`));
+              rec.append(obsRow);
+            }
           }
+          rec.append(el('h3', 'Care and interventions'));
+          if (!s.patient.interventions?.length) rec.append(el('p', 'No protocol entries recorded.'));
           for (const iv of s.patient.interventions || []) {
             const row = el('div', undefined, 'finding-row');
             row.append(
@@ -1208,7 +1350,7 @@ function render() {
             );
             rec.append(row);
           }
-          if (!rec.childElementCount) {
+          if (!s.patient.findings?.length && !s.patient.observations?.length) {
             rec.append(el('p', 'No history, exam findings or NIBP logged yet.', 'empty-tasks'));
           }
           nodes.push(rec);
@@ -1344,6 +1486,7 @@ function render() {
                 : spLow !== 'liv'
                   ? ' clinical-npc'
                   : '');
+          if (currentLine.direction) body.append(el('p', currentLine.direction, 'silent-action'));
           body.append(el('span', currentLine.speaker, spkCls), el('p', currentLine.text, 'line'));
           if (currentLine.translation && director.prefs.subtitles) {
             body.append(el('p', currentLine.translation, 'translation'));
@@ -1438,7 +1581,8 @@ function render() {
       }
       d.append(tools);
       if (x.multiNode && !revealDone) {
-        tools.prepend(keyed(btn('Skip ›', skipReveal, false, 'ghost skip-reveal'), 'skip-reveal'));
+        tools.prepend(keyed(btn(director.prefs.readingSpeed === 'manual' ? 'Continue' : 'Skip ›', skipReveal,
+          s.paused || !s.partnerOnline, 'ghost skip-reveal'), 'skip-reveal'));
       }
 
       // Right-hand Choice Cards / Minimal Partner Indicator
@@ -1473,7 +1617,10 @@ function render() {
               ),
               'choice-' + o.id
             );
-            b.append(el('span', String(i + 1), 'key'), el('span', o.text));
+            const copy = el('span', undefined, 'choice-copy');
+            if (o.direction && o.kind !== 'action') copy.append(el('small', o.direction, 'choice-direction'));
+            copy.append(el('span', o.text));
+            b.append(el('span', String(i + 1), 'key'), copy);
             b.style.setProperty('--stagger', `${i * 45}ms`);
             opts.append(b);
           });
@@ -1535,7 +1682,7 @@ function render() {
 
       const confirm = keyed(
         btn(
-          s.ready ? 'Waiting for partner…' : x.joint ? 'Confirm joint approach  →' : 'Confirm and continue  →',
+          s.ready ? 'Waiting for partner…' : x.joint ? 'Offer this approach' : 'Choose this response',
           () => perform('ready'),
           !s.joined || !s.choice || s.ready || Boolean(s.pending),
           'primary confirm'
@@ -1569,7 +1716,8 @@ function render() {
       if (!menuOpen) return [];
       const prefs = director.prefs;
       const nodes = [
-        el('div', 'SHIFT & ACCESSIBILITY MENU', 'label'),
+        btn('Return to scene', () => showSurface(null), false, 'ghost'),
+        el('div', 'Pause & settings', 'label'),
         keyed(btn('Crew tasks and equipment', () => showSurface('work')), 'menu-work'),
         keyed(btn('Accessibility options', () => showSurface('a11y')), 'menu-accessibility'),
         keyed(
@@ -1585,10 +1733,8 @@ function render() {
           'fit'
         ),
         keyed(
-          btn(prefs.reducedMotion ? 'Motion: reduced (instant cuts)' : 'Motion: film transitions', () => {
-            director.savePrefs({ reducedMotion: !prefs.reducedMotion });
-            render();
-          }),
+          btn(prefs.reducedMotion ? 'Motion: reduced' : 'Motion: film transitions', () =>
+            perform('accessibility', { prefs: { reducedMotion: !prefs.reducedMotion } })),
           'motion-toggle'
         ),
         keyed(
@@ -1619,16 +1765,15 @@ function render() {
       for (const [key, label] of [
         ['relaxed', 'Relaxed'],
         ['normal', 'Normal'],
-        ['fast', 'Brisk']
+        ['fast', 'Brisk'],
+        ['manual', 'Continue when ready']
       ]) {
         speedRow.append(
           keyed(
             btn(
               label,
               () => {
-                director.savePrefs({ readingSpeed: key });
-                scheduleAutoLine(x);
-                render();
+                perform('accessibility', { prefs: { readingSpeed: key } });
               },
               false,
               prefs.readingSpeed === key ? 'active' : ''
@@ -1694,7 +1839,7 @@ function render() {
         ),
         el(
           'p',
-          `Asset: ${x.asset || 'temporary location card'} · Temporary expression stills & schematic waveforms`,
+          `${x.location?.name || x.title} · ${x.clock}. Patient time continues while browsing. Use Pause shift clock to stop the shift.`,
           'panel-note'
         )
       );
@@ -1748,7 +1893,7 @@ function render() {
     p.append(
       el('div', 'PRIVATE LOCAL SESSION', 'eyebrow'),
       el('h2', 'Invite Liv'),
-      el('p', 'Open this single-use link in a second browser window to play Liv alongside Michael.')
+      el('p', 'Michael is ready. Open this invitation in a second browser window on this computer to play as Liv. Both crew members must be connected.')
     );
     const input = el('input', undefined, 'invite');
     input.readOnly = true;
@@ -1779,10 +1924,12 @@ function render() {
     p.append(w);
     return [mask, p];
   });
+  syncSurface();
 }
 
 function renderReview(s) {
-  const reviewSig = JSON.stringify([s.id, s.role, s.nextReplayId, s.outcomes, s.personalHighlights]);
+  if (endingSession !== s.id) { endingSession = s.id; endingPanel = 'landing'; }
+  const reviewSig = JSON.stringify([s.id, s.role, s.nextReplayId, s.outcomes, s.personalHighlights, endingPanel]);
   if (screen === 'review' && signatures.get('review') === reviewSig) return;
   screen = 'review';
   sceneKey = s.id;
@@ -1799,9 +1946,24 @@ function renderReview(s) {
     paused: false
   });
   director.handleActionFeedback(null, null, false);
+  document.body.classList.remove('work-open', 'in-care', 'care-surface-open', 'surface-open');
+  sceneStage.update({ ...s, patient: null, scene: { id: 'ending', asset: null, location: { id: 'station_outside' } } });
+  if (endingPanel === 'landing') {
+    const closing = el('section', undefined, 'ending-shot');
+    closing.append(el('h1', s.personalHighlights?.seriousClinicalTone ? 'A moment of quiet.' : 'Shift complete.'),
+      el('p', s.personalHighlights?.seriousClinicalTone ? 'The radio is quiet. Take the time you need.' :
+        s.mode === 'pilot' ? 'The receiving team takes over. Time to catch your breath.' : 'The engine settles as the night crew takes over.'));
+    const actions = el('div', undefined, 'row');
+    actions.append(btn('Review the shift', () => { endingPanel = 'review'; renderReview(s); }),
+      btn('Play again', () => { endingPanel = 'replay'; renderReview(s); }));
+    closing.append(actions);
+    app.append(closing);
+    return;
+  }
 
   const seriousOutcome = Boolean(s.personalHighlights?.seriousClinicalTone);
   const p = el('section', undefined, 'review');
+  p.append(btn('Return to the closing scene', () => { endingPanel = 'landing'; renderReview(s); }, false, 'ghost'));
   p.append(
     el('div', s.mode === 'pilot' ? 'PILOT COMPLETE · CHAPTER 08' : 'END OF SHIFT · EPISODE 02', 'eyebrow'),
     el('h1', seriousOutcome ? 'Shift call under review.' : 'Well… relatively normal.'),
@@ -1870,11 +2032,11 @@ function renderReview(s) {
     clinicalDetails.append(card);
   }
   clinicalDetails.append(el('p', 'Fictional test model and placeholder agents · not medical advice.', 'muted'));
-  p.append(clinicalDetails);
+  if (endingPanel === 'review') p.append(clinicalDetails);
 
   // 2. Separate Optional Personal Highlights Section (ungraded, never frames neglect as achievement)
   const ph = s.personalHighlights;
-  if (ph) {
+  if (ph && endingPanel === 'review') {
     const personalDetails = el('details', undefined, 'personal-details');
     personalDetails.append(el('summary', 'Optional personal & crew highlights'));
     const list = el('div', undefined, 'highlight-list');
@@ -2022,6 +2184,19 @@ document.addEventListener('keydown', e => {
   if (!state || e.ctrlKey || e.metaKey || e.altKey) return;
   const tag = document.activeElement?.tagName;
   const inFormField = ['INPUT', 'SELECT', 'TEXTAREA'].includes(tag);
+  if (e.key === 'Tab' && activeSurface()) {
+    const modal = activeSurface();
+    const focusable = [...modal.querySelectorAll('button:not(:disabled), select:not(:disabled), input:not(:disabled), a[href], summary, canvas[tabindex="0"]')]
+      .filter(node => node.getClientRects().length && !node.closest('[inert]'));
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      e.preventDefault(); last?.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      e.preventDefault(); first?.focus();
+    }
+    return;
+  }
 
   if (e.key === 'Escape') {
     if (state.finished) return;
@@ -2069,7 +2244,7 @@ document.addEventListener('keydown', e => {
     return;
   }
 
-  if (/^[1-9]$/.test(e.key) && tag !== 'BUTTON') {
+  if (/^[1-9]$/.test(e.key)) {
     const o = state.scene?.choices?.[Number(e.key) - 1];
     if (o && !state.ready && !(state.scene?.multiNode && !syncReveal(state))) {
       e.preventDefault();

@@ -2067,7 +2067,7 @@ function buildPatientView(s, x, convSpec, r) {
           ? p.findings.find(f => f.key === 'onset')?.detail ?? null
           : null,
     findings: p.findings,
-    observations: p.observationLog.slice(-10),
+    observations: p.observationLog,
     patientDialogue: p.patientDialogueLog.slice(-6),
     interventions: p.treatmentLog.map(
       ({ label, agent, amount, route, at, actor, administeredBy, preparedBy, contraVerified, contraVerifiedBy, bpAtAdmin, phase, adverse, appropriate }) => ({
@@ -2198,6 +2198,8 @@ export function view(s, r, now = Date.now()) {
     renderedChoices = getAvailableNodeChoices(s, convSpec, r).map(o => ({
       id: o.id,
       text: o.renderedText,
+      ...(o.direction ? { direction: o.direction } : {}),
+      ...(o.kind ? { kind: o.kind } : {}),
       ...(o.expression ? { expression: o.expression } : {})
     }));
     sceneDialogue = s.conv.history;

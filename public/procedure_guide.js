@@ -76,6 +76,11 @@ export function guideProcedure(inst, s) {
       return next('Transfer to receiving staff', 'Clinical handover opens after the transfer.', [step('Transfer to staff', 'transfer_to_staff')]);
     }
     if (!st.railsUp || !st.beltsLatched) return next('Secure the stretcher', 'The cooperative lift is complete.', [step('Secure rails and belts', 'rails_belts')]);
+    const route = st.routeRequired?.find(stage => !st.routeCompleted.includes(stage));
+    if (route) {
+      const labels = { landing: 'Move to the landing', stairs: 'Descend the stairs together', courtyard_exit: 'Move out of the courtyard', ambulance_rear: 'Move to the ambulance' };
+      return next(labels[route], 'Both crew members remain with the secured patient.', [step(labels[route], 'move_route', { step: route })]);
+    }
     return next('Dock the stretcher', 'The stretcher is secured. Complete docking before departure.', [step('Dock in ambulance', 'dock')]);
   }
   if (inst.type === 'med_preparation') {

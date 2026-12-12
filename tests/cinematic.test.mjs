@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, view, scenes } from '../src/engine.mjs';
+import { create, join, act, view, scenes, conversationRegistry } from '../src/engine.mjs';
+import { startSceneConversation, enterConversationNode } from '../src/conversation.mjs';
 import { createPatientState } from '../src/clinical.mjs';
 import { controlMedicalDevice, createInventoryState } from '../src/inventory.mjs';
 import { captionDurationMs } from '../public/dialogue_timing.mjs';
 import { procedureInteraction, validateInteraction } from '../public/interaction_rules.mjs';
+import { usesSceneStaging } from '../public/scene_media.mjs';
 
 function atPatient() {
   const now = 100000;
@@ -173,4 +175,31 @@ test('Crew interaction attempts do not overwrite each other on cooperative movem
   engage('liv', 'verify');
   assert.equal(inst.engagements.michael.token, first);
   assert.notEqual(inst.engagements.liv.token, first);
+});
+
+test('The patient chart retains earlier measurements after more than ten readings', () => {
+  const { s, now } = atPatient();
+  s.patient.observationLog = Array.from({ length: 12 }, (_, index) => ({ at: index * 60, actor: 'Michael', hr: 70 + index, bp: [120, 80], map: 93 }));
+  const chart = view(s, 'liv', now).patient.observations;
+  assert.equal(chart.length, 12);
+  assert.equal(chart[0].at, 0);
+  assert.equal(chart.at(-1).at, 660);
+});
+
+test('Severe outcomes select quiet reflection staging before the end-of-shift review', () => {
+  const base = { scene: { id: '09.02', asset: 'E01' }, shiftState: { patientOutcomes: { trauma: 'loss', evening: 'stabilised' } } };
+  assert.equal(usesSceneStaging(base), true);
+  base.shiftState.patientOutcomes.trauma = 'stabilised';
+  assert.equal(usesSceneStaging(base), false);
+});
+
+test('Private reply options retain the delivery direction needed to choose the intended action', () => {
+  const { s, now } = atPatient();
+  const spec = conversationRegistry['08.03'];
+  const nodeId = Object.entries(spec.nodes).find(([, node]) => node.choices?.some(choice => choice.id === 'm_notice_stairs_aside'))[0];
+  startSceneConversation(s, spec, now);
+  enterConversationNode(s, spec, nodeId, now);
+  const own = view(s, 'michael', now).scene.choices.find(choice => choice.id === 'm_notice_stairs_aside');
+  assert.equal(own.direction, 'Quietly to Liv');
+  assert.equal(view(s, 'liv', now).scene.choices.length, 0);
 });
