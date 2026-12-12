@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "milestone": "V0.7.2",
+  "approvalStatus": "review_required",
+  "inventory": [
+    {
+      "topic": "patient_assessment",
+      "procedureIds": [
+        "physical_assessment",
+        "patient_positioning"
+      ],
+      "reviewRequired": "Case findings, history and exam coverage, methods, contraindications and role scope",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "observation_interpretation",
+      "procedureIds": [
+        "ecg_placement",
+        "spo2_nibp_setup"
+      ],
+      "reviewRequired": "Measurement timing, alarms, waveforms, sensor artefact and interpretation",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "sensor_placement",
+      "procedureIds": [
+        "ecg_placement",
+        "spo2_nibp_setup"
+      ],
+      "reviewRequired": "Regions, connections, quality and training suitability",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "treatment_indications",
+      "procedureIds": [
+        "med_preparation",
+        "bleeding_control",
+        "oxygen_ventilator_setup"
+      ],
+      "reviewRequired": "Scenario eligibility, alerting, stop rules and escalation",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "medication_selection",
+      "procedureIds": [
+        "med_preparation"
+      ],
+      "reviewRequired": "Coded placeholder agents, role scope and locally governed options",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "dose_and_preparation",
+      "procedureIds": [
+        "med_preparation"
+      ],
+      "reviewRequired": "Fictional amounts, preparation, labels, routes and administration mechanics",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "contraindications",
+      "procedureIds": [
+        "med_preparation",
+        "patient_positioning"
+      ],
+      "reviewRequired": "History reliability, fictional flags, interaction and repeat guardrails",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "ventilation",
+      "procedureIds": [
+        "oxygen_ventilator_setup"
+      ],
+      "reviewRequired": "Schematic console, oxygen and ventilation simulation",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "suction",
+      "procedureIds": [
+        "oxygen_ventilator_setup"
+      ],
+      "reviewRequired": "Schematic controls, indications and scene-specific consequences",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "movement_and_handover",
+      "procedureIds": [
+        "patient_movement"
+      ],
+      "reviewRequired": "Patient movement, equipment operation, unloading, responsibility transfer and record standards",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "contamination",
+      "procedureIds": [
+        "decon_cleanup",
+        "equipment_inspection"
+      ],
+      "reviewRequired": "Equipment and uniform cleaning, readiness and contamination model",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    },
+    {
+      "topic": "patient_outcomes",
+      "procedureIds": [],
+      "reviewRequired": "Simulated physiology, outcome timing, alternative dispatch closure and clinical/legal review before any real-world protocol",
+      "clinicalStatus": "fictional_unvalidated",
+      "approvalStatus": "qualified_review_pending"
+    }
+  ],
+  "procedures": [
+    {
+      "id": "ecg_placement",
+      "label": "4-Lead ECG Placement (Schematic)",
+      "category": "monitoring",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "spo2_nibp_setup",
+      "label": "SpO₂ Sensor & NIBP Cuff Setup (Schematic)",
+      "category": "monitoring",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "physical_assessment",
+      "label": "Focused Physical Assessment (Schematic)",
+      "category": "assessment",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "med_preparation",
+      "label": "Fictional Medication Prep & Cooperative Verification",
+      "category": "treatment",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "bleeding_control",
+      "label": "Multi-Site Trauma Haemorrhage Control (Schematic)",
+      "category": "trauma",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "oxygen_ventilator_setup",
+      "label": "Oxygen / MEDUMAT / ACCUVAC Setup (Fictional)",
+      "category": "airway",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "patient_movement",
+      "label": "Kartsana Stretcher / Stair Chair Transfer & Securement",
+      "category": "movement",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "decon_cleanup",
+      "label": "Granular Decontamination & Restock",
+      "category": "cleanup",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "equipment_inspection",
+      "label": "Station Equipment & Rig Readiness Inspection",
+      "category": "readiness",
+      "clinicallyValidated": false
+    },
+    {
+      "id": "patient_positioning",
+      "label": "Interactive Patient Positioning (Fictional)",
+      "category": "care",
+      "clinicallyValidated": false
+    }
+  ],
+  "cases": {
+    "fall": [
+      "fall_a",
+      "fall_b",
+      "fall_c"
+    ],
+    "trauma": [
+      "trauma_a",
+      "trauma_b",
+      "trauma_c",
+      "trauma_d"
+    ],
+    "evening": [
+      "evening_a",
+      "evening_b",
+      "evening_c"
+    ]
+  },
+  "contaminationSurfaces": [
+    "michael_ppe",
+    "liv_ppe",
+    "michael_uniform",
+    "liv_uniform",
+    "corpuls_c3",
+    "kartsana_stretcher",
+    "vehicle_surfaces",
+    "used_supplies"
+  ],
+  "cleanupSteps": [
+    "remove_ppe",
+    "dispose_supplies",
+    "clean_equipment",
+    "clean_stretcher",
+    "clean_vehicle",
+    "change_clothing",
+    "replace_ppe",
+    "restock_supplies",
+    "confirm_readiness"
+  ]
+}

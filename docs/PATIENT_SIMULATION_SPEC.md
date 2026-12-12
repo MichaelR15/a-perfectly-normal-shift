@@ -1,0 +1,7 @@
+# Fictional patient simulation
+
+Selecting a case sets a profile and seed-driven behavioural variation. The server advances a coupled synthetic patient state with an independent, pause-aware clock. It updates cues, waveform inputs, timed measurements, equipment state and gradual intervention response. Partners can report findings and act while the other player has the dialogue turn. Case data includes fall, trauma and evening profiles. Generated totals and case IDs are in the [manifest](MEDIA_SHOT_MANIFEST.md) and [clinical validation status](production/clinical-validation-status.json).
+
+Baseline and treatment provenance distinguish acquired findings from facts as yet unverified. Case-local patient identity scopes observations and procedure evidence. Handover evaluation combines genuine records, explicit gaps, communication and conflicting or unverified claims. Patient severity and handover quality are separate. No real readings or human-care recommendations derive from the model.
+
+The physical path uses scene location, supported scene stretcher, ambulance, receiving bay stretcher, receiving area and receiving staff. Fictional critical transport suppresses incompatible ordinary dialogue. Scripted loss switches to on-scene, safe-stop or receiving-bay closure and preserves the physically reached patient location. Staff transfer stops crew-owned physiological progression and opens the receiving conversation.

@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "milestone": "V0.7.2",
+  "approvalStatus": "review_required",
+  "procedures": [
+    {
+      "procedureId": "ecg_placement",
+      "representativeSceneIds": [
+        "03.04",
+        "06.06",
+        "08.03"
+      ],
+      "assetIds": [
+        "IMG-PROC-ECG_PLACEMENT",
+        "VID-PROC-ECG_PLACEMENT"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "4-Lead ECG Placement (Schematic)"
+      }
+    },
+    {
+      "procedureId": "spo2_nibp_setup",
+      "representativeSceneIds": [
+        "03.04",
+        "06.06",
+        "08.03"
+      ],
+      "assetIds": [
+        "IMG-PROC-SPO2_NIBP_SETUP",
+        "VID-PROC-SPO2_NIBP_SETUP"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "SpO₂ Sensor & NIBP Cuff Setup (Schematic)"
+      }
+    },
+    {
+      "procedureId": "physical_assessment",
+      "representativeSceneIds": [
+        "03.04",
+        "06.03",
+        "08.03"
+      ],
+      "assetIds": [
+        "IMG-PROC-PHYSICAL_ASSESSMENT",
+        "VID-PROC-PHYSICAL_ASSESSMENT"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "Focused Physical Assessment (Schematic)"
+      }
+    },
+    {
+      "procedureId": "med_preparation",
+      "representativeSceneIds": [
+        "08.04",
+        "08.09"
+      ],
+      "assetIds": [
+        "IMG-PROC-MED_PREPARATION",
+        "VID-PROC-MED_PREPARATION"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "Fictional Medication Prep & Cooperative Verification"
+      }
+    },
+    {
+      "procedureId": "bleeding_control",
+      "representativeSceneIds": [
+        "06.04",
+        "06.07",
+        "06.08"
+      ],
+      "assetIds": [
+        "IMG-PROC-BLEEDING_CONTROL",
+        "VID-PROC-BLEEDING_CONTROL"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "Multi-Site Trauma Haemorrhage Control (Schematic)"
+      }
+    },
+    {
+      "procedureId": "oxygen_ventilator_setup",
+      "representativeSceneIds": [
+        "02.05",
+        "06.08",
+        "08.04"
+      ],
+      "assetIds": [
+        "IMG-PROC-OXYGEN_VENTILATOR_SETUP",
+        "VID-PROC-OXYGEN_VENTILATOR_SETUP"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "Oxygen / MEDUMAT / ACCUVAC Setup (Fictional)"
+      }
+    },
+    {
+      "procedureId": "decon_cleanup",
+      "representativeSceneIds": [
+        "04.02",
+        "07.01",
+        "09.01"
+      ],
+      "assetIds": [
+        "IMG-PROC-DECON_CLEANUP",
+        "VID-PROC-DECON_CLEANUP"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "Granular Decontamination & Restock"
+      }
+    },
+    {
+      "procedureId": "equipment_inspection",
+      "representativeSceneIds": [
+        "02.01",
+        "02.03",
+        "02.05"
+      ],
+      "assetIds": [
+        "IMG-PROC-EQUIPMENT_INSPECTION",
+        "VID-PROC-EQUIPMENT_INSPECTION"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "Station Equipment & Rig Readiness Inspection"
+      }
+    },
+    {
+      "procedureId": "patient_positioning",
+      "representativeSceneIds": [
+        "03.07",
+        "06.10",
+        "08.04"
+      ],
+      "assetIds": [
+        "IMG-PROC-PATIENT_POSITIONING",
+        "VID-PROC-PATIENT_POSITIONING"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "Interactive Patient Positioning (Fictional)"
+      }
+    },
+    {
+      "procedureId": "patient_movement",
+      "representativeSceneIds": [
+        "03.07",
+        "03.08",
+        "03.10",
+        "06.11",
+        "06.12",
+        "06.16",
+        "08.04",
+        "08.05",
+        "08.10"
+      ],
+      "triggerContract": {
+        "loading": [
+          "deploy",
+          "verify",
+          "rails_belts",
+          "dock"
+        ],
+        "receiving": [
+          "hospital_arrival",
+          "prepare_unload",
+          "verify",
+          "unload",
+          "move_to_receiving",
+          "transfer_to_staff",
+          "clinical_handover"
+        ]
+      },
+      "byIncident": {
+        "fall": {
+          "load_start": "IMG-FALL-LOAD_START",
+          "load_end": "IMG-FALL-LOAD_END",
+          "hospital_approach": "IMG-FALL-HOSPITAL_APPROACH",
+          "parked_bay": "IMG-FALL-PARKED_BAY",
+          "unloaded_bay": "IMG-FALL-UNLOADED_BAY",
+          "receiving_area": "IMG-FALL-RECEIVING_AREA",
+          "staff_transfer": "IMG-FALL-STAFF_TRANSFER",
+          "load": "VID-FALL-LOAD",
+          "arrive": "VID-FALL-ARRIVE",
+          "unload": "VID-FALL-UNLOAD",
+          "move": "VID-FALL-MOVE",
+          "transfer": "VID-FALL-TRANSFER",
+          "critical_transport": "IMG-FALL-CRITICAL_TRANSPORT",
+          "loss_on_scene": "IMG-FALL-LOSS_ON_SCENE",
+          "loss_in_transit": "IMG-FALL-LOSS_IN_TRANSIT",
+          "loss_at_bay": "IMG-FALL-LOSS_AT_BAY"
+        },
+        "trauma": {
+          "load_start": "IMG-TRAUMA-LOAD_START",
+          "load_end": "IMG-TRAUMA-LOAD_END",
+          "hospital_approach": "IMG-TRAUMA-HOSPITAL_APPROACH",
+          "parked_bay": "IMG-TRAUMA-PARKED_BAY",
+          "unloaded_bay": "IMG-TRAUMA-UNLOADED_BAY",
+          "receiving_area": "IMG-TRAUMA-RECEIVING_AREA",
+          "staff_transfer": "IMG-TRAUMA-STAFF_TRANSFER",
+          "load": "VID-TRAUMA-LOAD",
+          "arrive": "VID-TRAUMA-ARRIVE",
+          "unload": "VID-TRAUMA-UNLOAD",
+          "move": "VID-TRAUMA-MOVE",
+          "transfer": "VID-TRAUMA-TRANSFER",
+          "critical_transport": "IMG-TRAUMA-CRITICAL_TRANSPORT",
+          "loss_on_scene": "IMG-TRAUMA-LOSS_ON_SCENE",
+          "loss_in_transit": "IMG-TRAUMA-LOSS_IN_TRANSIT",
+          "loss_at_bay": "IMG-TRAUMA-LOSS_AT_BAY"
+        },
+        "evening": {
+          "load_start": "IMG-EVENING-LOAD_START",
+          "load_end": "IMG-EVENING-LOAD_END",
+          "hospital_approach": "IMG-EVENING-HOSPITAL_APPROACH",
+          "parked_bay": "IMG-EVENING-PARKED_BAY",
+          "unloaded_bay": "IMG-EVENING-UNLOADED_BAY",
+          "receiving_area": "IMG-EVENING-RECEIVING_AREA",
+          "staff_transfer": "IMG-EVENING-STAFF_TRANSFER",
+          "load": "VID-EVENING-LOAD",
+          "arrive": "VID-EVENING-ARRIVE",
+          "unload": "VID-EVENING-UNLOAD",
+          "move": "VID-EVENING-MOVE",
+          "transfer": "VID-EVENING-TRANSFER",
+          "critical_transport": "IMG-EVENING-CRITICAL_TRANSPORT",
+          "loss_on_scene": "IMG-EVENING-LOSS_ON_SCENE",
+          "loss_in_transit": "IMG-EVENING-LOSS_IN_TRANSIT",
+          "loss_at_bay": "IMG-EVENING-LOSS_AT_BAY"
+        }
+      },
+      "assetIds": [
+        "IMG-FALL-LOAD_START",
+        "IMG-FALL-LOAD_END",
+        "IMG-FALL-HOSPITAL_APPROACH",
+        "IMG-FALL-PARKED_BAY",
+        "IMG-FALL-UNLOADED_BAY",
+        "IMG-FALL-RECEIVING_AREA",
+        "IMG-FALL-STAFF_TRANSFER",
+        "VID-FALL-LOAD",
+        "VID-FALL-ARRIVE",
+        "VID-FALL-UNLOAD",
+        "VID-FALL-MOVE",
+        "VID-FALL-TRANSFER",
+        "IMG-FALL-CRITICAL_TRANSPORT",
+        "IMG-FALL-LOSS_ON_SCENE",
+        "IMG-FALL-LOSS_IN_TRANSIT",
+        "IMG-FALL-LOSS_AT_BAY",
+        "IMG-TRAUMA-LOAD_START",
+        "IMG-TRAUMA-LOAD_END",
+        "IMG-TRAUMA-HOSPITAL_APPROACH",
+        "IMG-TRAUMA-PARKED_BAY",
+        "IMG-TRAUMA-UNLOADED_BAY",
+        "IMG-TRAUMA-RECEIVING_AREA",
+        "IMG-TRAUMA-STAFF_TRANSFER",
+        "VID-TRAUMA-LOAD",
+        "VID-TRAUMA-ARRIVE",
+        "VID-TRAUMA-UNLOAD",
+        "VID-TRAUMA-MOVE",
+        "VID-TRAUMA-TRANSFER",
+        "IMG-TRAUMA-CRITICAL_TRANSPORT",
+        "IMG-TRAUMA-LOSS_ON_SCENE",
+        "IMG-TRAUMA-LOSS_IN_TRANSIT",
+        "IMG-TRAUMA-LOSS_AT_BAY",
+        "IMG-EVENING-LOAD_START",
+        "IMG-EVENING-LOAD_END",
+        "IMG-EVENING-HOSPITAL_APPROACH",
+        "IMG-EVENING-PARKED_BAY",
+        "IMG-EVENING-UNLOADED_BAY",
+        "IMG-EVENING-RECEIVING_AREA",
+        "IMG-EVENING-STAFF_TRANSFER",
+        "VID-EVENING-LOAD",
+        "VID-EVENING-ARRIVE",
+        "VID-EVENING-UNLOAD",
+        "VID-EVENING-MOVE",
+        "VID-EVENING-TRANSFER",
+        "IMG-EVENING-CRITICAL_TRANSPORT",
+        "IMG-EVENING-LOSS_ON_SCENE",
+        "IMG-EVENING-LOSS_IN_TRANSIT",
+        "IMG-EVENING-LOSS_AT_BAY"
+      ],
+      "fallback": {
+        "type": "implemented_schematic_interface",
+        "description": "Kartsana procedure, shared action feedback and neutral staging"
+      }
+    }
+  ]
+}

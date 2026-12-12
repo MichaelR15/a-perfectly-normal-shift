@@ -1,0 +1,674 @@
+{
+  "schemaVersion": 1,
+  "milestone": "V0.7.2",
+  "approvalStatus": "review_required",
+  "dependencies": {
+    "IMG-GEOMETRY-REAR": [],
+    "IMG-CREW-CLEAN": [],
+    "IMG-PATIENT-FALL": [],
+    "IMG-PATIENT-TRAUMA": [],
+    "IMG-PATIENT-EVENING": [],
+    "IMG-SCENE-01.01": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-01.02": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-01.03": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-01.04": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-01.05": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-02.01": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-02.03": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-02.05": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-02.06": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-02.07": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-03.01": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-03.02": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-FALL"
+    ],
+    "IMG-SCENE-03.03": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-FALL"
+    ],
+    "IMG-SCENE-03.04": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-FALL"
+    ],
+    "IMG-SCENE-03.08": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-FALL"
+    ],
+    "IMG-SCENE-03.09": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-FALL"
+    ],
+    "IMG-SCENE-03.10": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-FALL"
+    ],
+    "IMG-SCENE-04.01": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-04.02": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-04.03": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-04.05": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-05.01": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-05.02": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-05.04": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-05.05": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-05.06": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-05.09": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-06.01": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-06.02": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.03": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.09": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.11": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.12": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.13": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.14": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.15": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.16": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-06.17": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-SCENE-07.01": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-07.02": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-07.03": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-SCENE-07.05": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-08.01": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-08.02": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-08.03": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-SCENE-08.04": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-SCENE-08.05": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-SCENE-08.06": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-SCENE-08.07": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-SCENE-08.08": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-SCENE-08.09": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-SCENE-08.10": [
+      "IMG-CREW-CLEAN",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-SCENE-09.01": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-09.02": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-09.03": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-10.01": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-SCENE-10.03": [
+      "IMG-CREW-CLEAN"
+    ],
+    "IMG-FALL-LOAD_START": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.04"
+    ],
+    "IMG-FALL-LOAD_END": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.04"
+    ],
+    "IMG-FALL-HOSPITAL_APPROACH": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-FALL"
+    ],
+    "IMG-FALL-PARKED_BAY": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.10"
+    ],
+    "IMG-FALL-UNLOADED_BAY": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.10"
+    ],
+    "IMG-FALL-RECEIVING_AREA": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.10"
+    ],
+    "IMG-FALL-STAFF_TRANSFER": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.10"
+    ],
+    "IMG-FALL-CRITICAL_TRANSPORT": [
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.09",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-FALL-LOSS_ON_SCENE": [
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.10",
+      "IMG-CREW-CLEAN",
+      "IMG-SCENE-03.04"
+    ],
+    "IMG-FALL-LOSS_IN_TRANSIT": [
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.10",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-FALL-LOSS_AT_BAY": [
+      "IMG-PATIENT-FALL",
+      "IMG-SCENE-03.10",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-TRAUMA-LOAD_START": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.11"
+    ],
+    "IMG-TRAUMA-LOAD_END": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.11"
+    ],
+    "IMG-TRAUMA-HOSPITAL_APPROACH": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA"
+    ],
+    "IMG-TRAUMA-PARKED_BAY": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.16"
+    ],
+    "IMG-TRAUMA-UNLOADED_BAY": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.16"
+    ],
+    "IMG-TRAUMA-RECEIVING_AREA": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.16"
+    ],
+    "IMG-TRAUMA-STAFF_TRANSFER": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.16"
+    ],
+    "IMG-TRAUMA-CRITICAL_TRANSPORT": [
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.13",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-TRAUMA-LOSS_ON_SCENE": [
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.16",
+      "IMG-CREW-CLEAN",
+      "IMG-SCENE-06.11"
+    ],
+    "IMG-TRAUMA-LOSS_IN_TRANSIT": [
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.16",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-TRAUMA-LOSS_AT_BAY": [
+      "IMG-PATIENT-TRAUMA",
+      "IMG-SCENE-06.16",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-EVENING-LOAD_START": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.04"
+    ],
+    "IMG-EVENING-LOAD_END": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.04"
+    ],
+    "IMG-EVENING-HOSPITAL_APPROACH": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING"
+    ],
+    "IMG-EVENING-PARKED_BAY": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.10"
+    ],
+    "IMG-EVENING-UNLOADED_BAY": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.10"
+    ],
+    "IMG-EVENING-RECEIVING_AREA": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.10"
+    ],
+    "IMG-EVENING-STAFF_TRANSFER": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.10"
+    ],
+    "IMG-EVENING-CRITICAL_TRANSPORT": [
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.05",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-EVENING-LOSS_ON_SCENE": [
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.10",
+      "IMG-CREW-CLEAN",
+      "IMG-SCENE-08.04"
+    ],
+    "IMG-EVENING-LOSS_IN_TRANSIT": [
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.10",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-EVENING-LOSS_AT_BAY": [
+      "IMG-PATIENT-EVENING",
+      "IMG-SCENE-08.10",
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR"
+    ],
+    "IMG-DISPATCH": [
+      "IMG-SCENE-02.07",
+      "IMG-SCENE-05.09",
+      "IMG-SCENE-08.01"
+    ],
+    "IMG-CALLER-FALL": [
+      "IMG-SCENE-03.03"
+    ],
+    "IMG-CALLER-TRAUMA": [
+      "IMG-SCENE-06.02"
+    ],
+    "IMG-CALLER-EVENING": [
+      "IMG-SCENE-08.03"
+    ],
+    "IMG-STAIR-ACCESS": [
+      "IMG-SCENE-08.02",
+      "IMG-SCENE-08.04"
+    ],
+    "IMG-TRAUMA-SUPPORT": [
+      "IMG-SCENE-06.02",
+      "IMG-SCENE-06.09"
+    ],
+    "IMG-TRAUMA-SOILING": [
+      "IMG-CREW-CLEAN",
+      "IMG-GEOMETRY-REAR",
+      "IMG-SCENE-07.01"
+    ],
+    "IMG-AFTERMATH-CLEANUP": [
+      "IMG-SCENE-04.02",
+      "IMG-SCENE-07.01",
+      "IMG-SCENE-09.01"
+    ],
+    "IMG-AFTERMATH-REFLECTION": [
+      "IMG-SCENE-04.01",
+      "IMG-SCENE-04.03",
+      "IMG-SCENE-06.17",
+      "IMG-SCENE-07.02",
+      "IMG-SCENE-09.02"
+    ],
+    "IMG-HAIR-AND-JACKETS": [
+      "IMG-SCENE-05.04",
+      "IMG-SCENE-05.09"
+    ],
+    "IMG-REACTIONS": [
+      "IMG-SCENE-02.03",
+      "IMG-SCENE-05.06",
+      "IMG-SCENE-08.06",
+      "IMG-SCENE-09.02"
+    ],
+    "IMG-PROC-ECG_PLACEMENT": [
+      "IMG-SCENE-03.04",
+      "IMG-SCENE-06.03",
+      "IMG-SCENE-08.03"
+    ],
+    "IMG-PROC-SPO2_NIBP_SETUP": [
+      "IMG-SCENE-03.04",
+      "IMG-SCENE-06.03",
+      "IMG-SCENE-08.03"
+    ],
+    "IMG-PROC-PHYSICAL_ASSESSMENT": [
+      "IMG-SCENE-03.04",
+      "IMG-SCENE-06.03",
+      "IMG-SCENE-08.03"
+    ],
+    "IMG-PROC-MED_PREPARATION": [
+      "IMG-SCENE-08.04",
+      "IMG-SCENE-08.09"
+    ],
+    "IMG-PROC-BLEEDING_CONTROL": [
+      "IMG-SCENE-06.03"
+    ],
+    "IMG-PROC-OXYGEN_VENTILATOR_SETUP": [
+      "IMG-SCENE-02.05",
+      "IMG-SCENE-06.03",
+      "IMG-SCENE-08.04"
+    ],
+    "IMG-PROC-DECON_CLEANUP": [
+      "IMG-SCENE-04.02",
+      "IMG-SCENE-07.01",
+      "IMG-SCENE-09.01"
+    ],
+    "IMG-PROC-EQUIPMENT_INSPECTION": [
+      "IMG-SCENE-02.01",
+      "IMG-SCENE-02.03",
+      "IMG-SCENE-02.05"
+    ],
+    "IMG-PROC-PATIENT_POSITIONING": [
+      "IMG-SCENE-03.04",
+      "IMG-SCENE-06.09",
+      "IMG-SCENE-08.04"
+    ],
+    "VID-TRAVEL-03.01": [
+      "IMG-SCENE-03.01"
+    ],
+    "VID-TRAVEL-03.09": [
+      "IMG-SCENE-03.09"
+    ],
+    "VID-TRAVEL-06.01": [
+      "IMG-SCENE-06.01"
+    ],
+    "VID-TRAVEL-06.13": [
+      "IMG-SCENE-06.13"
+    ],
+    "VID-TRAVEL-06.14": [
+      "IMG-SCENE-06.14"
+    ],
+    "VID-TRAVEL-06.15": [
+      "IMG-SCENE-06.15"
+    ],
+    "VID-TRAVEL-08.01": [
+      "IMG-SCENE-08.01"
+    ],
+    "VID-TRAVEL-08.05": [
+      "IMG-SCENE-08.05"
+    ],
+    "VID-TRAVEL-08.06": [
+      "IMG-SCENE-08.06"
+    ],
+    "VID-TRAVEL-08.07": [
+      "IMG-SCENE-08.07"
+    ],
+    "VID-TRAVEL-08.08": [
+      "IMG-SCENE-08.08"
+    ],
+    "VID-TRAVEL-08.09": [
+      "IMG-SCENE-08.09"
+    ],
+    "VID-FALL-LOAD": [
+      "IMG-FALL-LOAD_START",
+      "IMG-FALL-LOAD_END"
+    ],
+    "VID-FALL-ARRIVE": [
+      "IMG-FALL-HOSPITAL_APPROACH",
+      "IMG-FALL-PARKED_BAY"
+    ],
+    "VID-FALL-UNLOAD": [
+      "IMG-FALL-PARKED_BAY",
+      "IMG-FALL-UNLOADED_BAY"
+    ],
+    "VID-FALL-MOVE": [
+      "IMG-FALL-UNLOADED_BAY",
+      "IMG-FALL-RECEIVING_AREA"
+    ],
+    "VID-FALL-TRANSFER": [
+      "IMG-FALL-RECEIVING_AREA",
+      "IMG-FALL-STAFF_TRANSFER"
+    ],
+    "VID-FALL-CRITICAL_TRANSPORT": [
+      "IMG-FALL-CRITICAL_TRANSPORT"
+    ],
+    "VID-FALL-LOSS_IN_TRANSIT": [
+      "IMG-FALL-LOSS_IN_TRANSIT"
+    ],
+    "VID-TRAUMA-LOAD": [
+      "IMG-TRAUMA-LOAD_START",
+      "IMG-TRAUMA-LOAD_END"
+    ],
+    "VID-TRAUMA-ARRIVE": [
+      "IMG-TRAUMA-HOSPITAL_APPROACH",
+      "IMG-TRAUMA-PARKED_BAY"
+    ],
+    "VID-TRAUMA-UNLOAD": [
+      "IMG-TRAUMA-PARKED_BAY",
+      "IMG-TRAUMA-UNLOADED_BAY"
+    ],
+    "VID-TRAUMA-MOVE": [
+      "IMG-TRAUMA-UNLOADED_BAY",
+      "IMG-TRAUMA-RECEIVING_AREA"
+    ],
+    "VID-TRAUMA-TRANSFER": [
+      "IMG-TRAUMA-RECEIVING_AREA",
+      "IMG-TRAUMA-STAFF_TRANSFER"
+    ],
+    "VID-TRAUMA-CRITICAL_TRANSPORT": [
+      "IMG-TRAUMA-CRITICAL_TRANSPORT"
+    ],
+    "VID-TRAUMA-LOSS_IN_TRANSIT": [
+      "IMG-TRAUMA-LOSS_IN_TRANSIT"
+    ],
+    "VID-EVENING-LOAD": [
+      "IMG-EVENING-LOAD_START",
+      "IMG-EVENING-LOAD_END"
+    ],
+    "VID-EVENING-ARRIVE": [
+      "IMG-EVENING-HOSPITAL_APPROACH",
+      "IMG-EVENING-PARKED_BAY"
+    ],
+    "VID-EVENING-UNLOAD": [
+      "IMG-EVENING-PARKED_BAY",
+      "IMG-EVENING-UNLOADED_BAY"
+    ],
+    "VID-EVENING-MOVE": [
+      "IMG-EVENING-UNLOADED_BAY",
+      "IMG-EVENING-RECEIVING_AREA"
+    ],
+    "VID-EVENING-TRANSFER": [
+      "IMG-EVENING-RECEIVING_AREA",
+      "IMG-EVENING-STAFF_TRANSFER"
+    ],
+    "VID-EVENING-CRITICAL_TRANSPORT": [
+      "IMG-EVENING-CRITICAL_TRANSPORT"
+    ],
+    "VID-EVENING-LOSS_IN_TRANSIT": [
+      "IMG-EVENING-LOSS_IN_TRANSIT"
+    ],
+    "VID-DISPATCH": [
+      "IMG-DISPATCH"
+    ],
+    "VID-STAIR-ACCESS": [
+      "IMG-STAIR-ACCESS"
+    ],
+    "VID-TRAUMA-SUPPORT": [
+      "IMG-TRAUMA-SUPPORT"
+    ],
+    "VID-AFTERMATH-CLEANUP": [
+      "IMG-AFTERMATH-CLEANUP"
+    ],
+    "VID-HAIR-AND-JACKETS": [
+      "IMG-HAIR-AND-JACKETS"
+    ],
+    "VID-REACTIONS": [
+      "IMG-REACTIONS"
+    ],
+    "VID-PROC-ECG_PLACEMENT": [
+      "IMG-PROC-ECG_PLACEMENT"
+    ],
+    "VID-PROC-SPO2_NIBP_SETUP": [
+      "IMG-PROC-SPO2_NIBP_SETUP"
+    ],
+    "VID-PROC-PHYSICAL_ASSESSMENT": [
+      "IMG-PROC-PHYSICAL_ASSESSMENT"
+    ],
+    "VID-PROC-MED_PREPARATION": [
+      "IMG-PROC-MED_PREPARATION"
+    ],
+    "VID-PROC-BLEEDING_CONTROL": [
+      "IMG-PROC-BLEEDING_CONTROL"
+    ],
+    "VID-PROC-OXYGEN_VENTILATOR_SETUP": [
+      "IMG-PROC-OXYGEN_VENTILATOR_SETUP"
+    ],
+    "VID-PROC-DECON_CLEANUP": [
+      "IMG-PROC-DECON_CLEANUP"
+    ],
+    "VID-PROC-EQUIPMENT_INSPECTION": [
+      "IMG-PROC-EQUIPMENT_INSPECTION"
+    ],
+    "VID-PROC-PATIENT_POSITIONING": [
+      "IMG-PROC-PATIENT_POSITIONING"
+    ]
+  }
+}

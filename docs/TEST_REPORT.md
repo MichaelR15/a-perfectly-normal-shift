@@ -1,4 +1,52 @@
-# Test Report — V0.7.2 Physical Continuity, Welcome Replay Controls & Full-Shift Acceptance
+# V0.7.2 test report
+
+## Prompt 5 verification
+
+| Requirement | Evidence |
+| --- | --- |
+| Full shift, all case variants, variable supporting resources, optional ending | Twenty named ordinary-action runs in [v072-production.test.mjs](../tests/v072-production.test.mjs). Each starts at 01.01 and checks each incident outcome. The broader traversal test visits every original scene ID. |
+| No unfinished Continue-only scene placeholders or fallback ordinary conversations | Content validator and full-shift privacy/regression tests. Four explicit consent scenes use the existing mutual decision flow. |
+| Calls and response journeys, equipment, patient behaviour, assessment, treatment and procedures | Content audit and existing engine, conversation and procedure regressions. Personal tone, pacing and humour remain subject to user playtest. |
+| Loading, critical transport, alternate loss closure, unload and transfer, evidence and cleanup | Movement-stage regressions, route tests, patient-location and patient-instance assertions, and the two-view Chapter 8 browser walkthrough described below. |
+| Saving, reconnection, private turns and telemetry | Live HTTP/SSE integration, independent client reload and serialised mid-transfer reconnect assertion. |
+| Production deliverables and canonical integrity | `node scripts/production-manifests.mjs --check` verifies current manifests. `node scripts/assets.mjs` independently checked all 115 source hashes in dry-run mode. |
+| User approvals, clinical review and live media | See [remaining limitations](REMAINING_LIMITATIONS.md). Zero paid generation or public deployment. |
+
+Deterministic engine tests use accelerated simulated time. Terminal test duration is wall-clock test runtime. Historic browser FPS and cadence figures below refer to the listed historic commits and are not results for the revised build.
+
+### Current results
+
+- Gameplay checkpoint `b9b6d35fb47996c5dedbb5096be56bf61b8bc400`, Node 24.16.0. The content validator passed, the manifest regeneration check passed, and `npm test` passed all 85 tests in 37.1 seconds. The suite includes all 20 full-shift combinations, covering all ten case variants and all four trauma backup modes.
+- An existing ordinary-browser full-shift walk visited all original scenes on the reviewed baseline `2311645`. On the revised working tree, both browser sessions completed each Chapter 8 variant using ordinary controls, including replay, cooperative loading, receiving transfer and the end review. The stable case completed on the first revision. The recurring and deteriorating cases completed after the transfer wording, controls and monitor state were updated. The deterioration and loss routes themselves have deterministic test coverage.
+- The final gameplay checkpoint was checked in both browser roles using an isolated, pre-arrival save produced through the engine action paths. The browser completed the five receiving steps and opened the ordinary handover. The Universitätsklinikum name remained consistent from receiving bay to handover. The client showed recorded NIBP, stable keyboard focus during spot checks and no document overflow at 1366×768. The receiver role also passed screenshot review at 1600×900 and 1920×1080 on the preceding revision. The host’s observed in-app viewport was 818×889, where open procedures partly obscure secondary staging information.
+- The live transport integration observed multiple telemetry frames in a 1.65-second window, against the server’s configured 500 ms publish interval. Current waveform FPS, wider performance profiling and a fresh all-scenes browser traversal on the gameplay checkpoint remain unmeasured. Do not carry older CDP measurements forward as current results.
+
+### Full-shift scenario results
+
+| Run | Fall | Trauma | Evening | Backup route | Ending | Result |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | a | a | a | Before transport | Main | Pass |
+| 2 | b | b | b | Late on scene | Credits | Pass |
+| 3 | c | c | c | Unavailable | Main | Pass |
+| 4 | a | d | a | Hospital only | Credits | Pass |
+| 5 | b | a | c | Late on scene | Main | Pass |
+| 6 | c | b | a | Unavailable | Credits | Pass |
+| 7 | a | c | b | Hospital only | Main | Pass |
+| 8 | b | d | c | Before transport | Credits | Pass |
+| 9 | c | a | b | Unavailable | Main | Pass |
+| 10 | a | b | c | Hospital only | Credits | Pass |
+| 11 | b | c | a | Before transport | Main | Pass |
+| 12 | c | d | b | Late on scene | Credits | Pass |
+| 13 | a | a | a | Hospital only | Main | Pass |
+| 14 | b | b | b | Before transport | Credits | Pass |
+| 15 | c | c | c | Late on scene | Main | Pass |
+| 16 | a | d | a | Unavailable | Credits | Pass |
+| 17 | b | a | c | Before transport | Main | Pass |
+| 18 | c | b | a | Late on scene | Credits | Pass |
+| 19 | a | c | b | Unavailable | Main | Pass |
+| 20 | b | d | c | Hospital only | Credits | Pass |
+
+## Archived baseline evidence at `2311645`
 
 > **Status:** All automated validators (`node scripts/validate.mjs`), unit/integration/HTTP-SSE tests (**62 / 62 PASS**), and a live uninterrupted two-browser Edge CDP full-shift acceptance playthrough (`01.01` → `10.03`, **75/75 scenes**) pass on **V0.7.2** (`v0.7.2-polish-candidate`). Physical loading gates (`patient_movement` required before ambulance departure in `03.07`, `06.11`, `08.04`), unfinished procedure holds, dynamic incident-specific MDT notes, strict `patientInstanceId` isolation in `checkCondition()`, interactive `equipment_inspection` & `patient_positioning`, all 6 welcome-screen replay/practice modes, and a server-side SSE `actionRev` catch-up broadcast fix are verified. **Personal approval, clinical validation, media production approval, and release approval gates remain explicitly CLOSED.** Zero paid media budget spent.
 

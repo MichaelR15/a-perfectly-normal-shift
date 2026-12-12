@@ -1,0 +1,11 @@
+# Media production handover
+
+The [production manifests](MEDIA_SHOT_MANIFEST.md) define provider-independent requirements for a separate user-controlled PowerShell pipeline. Every entry starts at `pending_manifest_review`. The pipeline should resolve `assetId`, exact `sceneBindings` and `patientVariant`, then verify only the associated approved canonical reference IDs against their local SHA-256 hashes. Keep output outside the immutable library. Reject entries without approved references where referenced material is required. Original fictional identity frames explicitly begin with an art review and can have an empty canonical list.
+
+1. Approve clean crew identity, patient identity, residential environments and ambulance geometry before dependent variants or treatment inserts. Approve clean wardrobe before any soiled layer. Use the dependency graph to order records.
+2. Produce a small visual quality batch after approval. Check geometry, scale, patient condition, arm/hand fidelity, exposure, reflective markings, PPE and subtitle safe area. Prefer discounted image batching where the selected provider supports appropriate queueing. Preserve approved images and seeds, settings, provenance and review notes.
+3. Approve the precise start and end plates before complex image-to-video work. Align timing with the procedure trigger rather than the pace of live dialogue. Keep the video interruptible by gameplay and retain the neutral fallback. Export short reusable holds and event inserts where indicated.
+4. Use a hard cumulative spend cap and a user-approved per-batch limit. Verify current model availability and billing separately after manifest review. Keep a local ledger keyed by asset, variant and settings. Prevent duplicate submissions and automatic paid retries. Require explicit review before replacing an approved result. Prefer local crop, grade and transcode when practical. Alibaba and its services are excluded.
+5. Import only approved results in a separate integration stage and review both client layouts, transitions and continuity. Clinical depiction still needs the separate clinical approval.
+
+The totals in the [generated inventory](MEDIA_SHOT_MANIFEST.md) are planning footage and reuse estimates. The proposed scope carries no price or fit guarantee.

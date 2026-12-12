@@ -1,4 +1,6 @@
-# Global Sequential Conversation Migration Inventory (V0.6)
+# Global sequential conversation migration inventory
+
+V0.7.2 preserves the anchor migration and adds contextual receiving-bay, critical-transport and incident-closure conversation specs through the same sequential resolver. They are selected by authoritative patient movement and outcome. The four explicit two-player consent anchors retain their existing decision rules. See [generated current source counts](MEDIA_SHOT_MANIFEST.md) for the complete registry including route variants. The table below preserves the archived V0.6 authoring inventory.
 
 > Auto-generated from `content/chapters.json`, `content/chapter*_v06.json`, `content/chapter8_v05.json`, and `src/engine.mjs`.
 > **V0.6 Status:** Complete full-shift sequential migration — **0 unmigrated preview placeholders remain**.

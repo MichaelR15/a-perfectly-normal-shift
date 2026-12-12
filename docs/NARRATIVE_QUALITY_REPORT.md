@@ -1,4 +1,13 @@
-# Narrative Quality Report — Chapter 8 Pilot (V0.5)
+# Narrative quality report
+
+## V0.7.2 route and evidence review
+
+- Ordinary transport now reaches a parked unloading chapter beat, followed by cooperative physical transfer. Ordinary bedside dialogue starts only after staff acceptance.
+- Critical transport uses focused crew dialogue. Critical loss branches to on-scene, transit safe-stop or bay-specific closure, with quiet cleanup and reflection as indicated by the actual disposition.
+- The fall and trauma handovers report record-backed observations and acknowledge gaps. A goodbye or an offer to answer questions adds no detailed clinical claim. Unsupported contact details, complete charts, timings and paper strips were removed. The evening sequence now also refers to recorded care where it previously implied a printed strip or unrecorded treatment.
+- The current source measures are in the [generated production inventory](MEDIA_SHOT_MANIFEST.md). Automated traversal, privacy and evidence-path results are listed in the [test report](TEST_REPORT.md). Naturalness, reciprocity, humour and overall pacing remain subject to personal playtest approval.
+
+## Archived Chapter 8 pilot review
 
 > **Purpose:** Editorial, structural and playtest audit of the V0.5 Chapter 8 conversation graph (`content/chapter8_v05.json`), evaluating authenticity, branching depth, reciprocal teasing, callbacks, accidental physical comedy, clinical interruptions and state-dependent handovers.
 

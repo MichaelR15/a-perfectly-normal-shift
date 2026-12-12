@@ -1,0 +1,812 @@
+{
+  "schemaVersion": 1,
+  "milestone": "V0.7.2",
+  "approvalStatus": "review_required",
+  "existing": [
+    {
+      "canonicalId": "D10",
+      "relativeReferencePath": "01_Main_64\\05_Operational_States\\FRT_D10_Ops_Interior_Night_Response.png",
+      "sourceHash": "F2B7327D81B7CAD1D6B48E1E1B746DFC11FEA04ECE3207DB68E5AE62AB5E0C1A",
+      "previewFile": "public/preview/D10.webp",
+      "sceneIds": [],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E01",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E01_Scene_Station_Arrival.png",
+      "sourceHash": "D2668791820F1514A79E180389DD84A7A9DC0CBE0872BCA9DE29C921183EFABC",
+      "previewFile": "public/preview/E01.webp",
+      "sceneIds": [
+        "01.01",
+        "09.01",
+        "09.04"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "X04",
+      "relativeReferencePath": "02_Supplementary\\04_Night_Anchors\\X04.png",
+      "sourceHash": "8DB263E216B57FF7C8CCD1A1BA6C24E9AB85FC7CDBB4799407996F17EC183A92",
+      "previewFile": "public/preview/X04.webp",
+      "sceneIds": [
+        "08.06",
+        "08.09"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "X05",
+      "relativeReferencePath": "02_Supplementary\\04_Night_Anchors\\X05.png",
+      "sourceHash": "2E788DC9F967E7C977414D6253666D33DF896CA2CF1D02A50598CBA823596C48",
+      "previewFile": "public/preview/X05.webp",
+      "sceneIds": [
+        "08.07",
+        "08.08"
+      ],
+      "reuse": "Existing runtime preview only. Withhold from production references pending shot review."
+    },
+    {
+      "canonicalId": "X06",
+      "relativeReferencePath": "02_Supplementary\\04_Night_Anchors\\X06.png",
+      "sourceHash": "B2E07C1C55D7C75E395EE3612461F26C5317C7920630F2F124F7B4F1F31B377A",
+      "previewFile": "public/preview/X06.webp",
+      "sceneIds": [
+        "08.08"
+      ],
+      "reuse": "Existing runtime preview only. Withhold from production references pending shot review."
+    },
+    {
+      "canonicalId": "X07",
+      "relativeReferencePath": "02_Supplementary\\04_Night_Anchors\\X07.png",
+      "sourceHash": "FE1F9551430E6C6FFF2313DF7D57EA5F6E614177F21476B77F968BB383F827C8",
+      "previewFile": "public/preview/X07.webp",
+      "sceneIds": [
+        "08.09"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E02",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E02_Scene_Walking_Toward_RTW.png",
+      "sourceHash": "1343E76A6322F2010BDA9F386BF11601D62873A066C1C8D81FDACCC25B8D65CD",
+      "previewFile": null,
+      "sceneIds": [
+        "01.02"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "F02",
+      "relativeReferencePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F02_Trans_Pair1_RearDoors_Open.png",
+      "sourceHash": "540DE6D615AE72D82C71469D0DA54387C3F907A056FC649D80875A6845F975EA",
+      "previewFile": null,
+      "sceneIds": [
+        "01.03"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "F04",
+      "relativeReferencePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F04_Trans_Pair2_SideDoor_Inside.png",
+      "sourceHash": "7F249EB9F349A0433ECC9454381DAD23C80A950704B29493C964490F902FEC8B",
+      "previewFile": null,
+      "sceneIds": [
+        "01.04"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E04",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E04_Scene_Seated_PreShift_Pilot.png",
+      "sourceHash": "2EF189E0B4D77E06D594C46AC4AFADC069E8EF3C0E48F4FCC7F72EBD52C9EF7B",
+      "previewFile": null,
+      "sceneIds": [
+        "01.05"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "C01",
+      "relativeReferencePath": "01_Main_64\\04_Medical_Equipment\\FRT_C01_Equip_Kartsana_Stretcher_Transport.png",
+      "sourceHash": "2E6E472CB17574F20807792B5F9AB4FE0431D3883B9B981E6202AAE23BEA18CB",
+      "previewFile": null,
+      "sceneIds": [
+        "02.01"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E10",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E10_Scene_Clinical_Discussion.png",
+      "sourceHash": "6692EC7509B6135FEF0384BDE4E7AB5297AAA49CB69DB629C62ED7A294106E49",
+      "previewFile": null,
+      "sceneIds": [
+        "02.02",
+        "02.04",
+        "04.03",
+        "04.04",
+        "06.13",
+        "07.03",
+        "09.02"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E05",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E05_Scene_Equipment_Inventory.png",
+      "sourceHash": "4FBBA292F3BE9DB0271EA7A5E78EC84840EAE2095AC4280855488BF3F63BA77A",
+      "previewFile": null,
+      "sceneIds": [
+        "02.03"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E06",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E06_Scene_Clinical_Prep_PPE.png",
+      "sourceHash": "BA1A94E97C733F3BFD17EC413A85A9D6EBF9D050FDD17A5BE9A61F995EE93D4C",
+      "previewFile": null,
+      "sceneIds": [
+        "02.05"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "B01",
+      "relativeReferencePath": "01_Main_64\\03_Interior\\FRT_B01_Interior_Rear_To_Front_Master.png",
+      "sourceHash": "EA3ECDAB48C9A5F6A809DC1C2C6C6C0631DBBA9B8CC1A09BF8E3407D592C289F",
+      "previewFile": null,
+      "sceneIds": [
+        "02.06"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "D01",
+      "relativeReferencePath": "01_Main_64\\05_Operational_States\\FRT_D01_Ops_Station_Garage.png",
+      "sourceHash": "B78A717988F80E2612CC35DD9631B7422FBBF99092A8482DC1E242DB71B081CB",
+      "previewFile": null,
+      "sceneIds": [
+        "02.07"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "A01",
+      "relativeReferencePath": "01_Main_64\\02_Exterior\\FRT_A01_Exterior_Front_Right_Master.png",
+      "sourceHash": "4135FFEA96DF78DCDE32F80C88BADB4E76DFA10C0E190CF699B4FDFA72A83134",
+      "previewFile": null,
+      "sceneIds": [
+        "03.01",
+        "06.01"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E07",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E07_Scene_Stretcher_Deployment.png",
+      "sourceHash": "5379C28EED82A59E564840E3E981D970ECA742F8F45C55E5687EFD1531BF3E5C",
+      "previewFile": null,
+      "sceneIds": [
+        "03.08"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E09",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E09_Scene_Travelling_Restrained.png",
+      "sourceHash": "10A98B2DC89AF0AACF9622C97F64C1B2DDE06FC53473B85DC007385427BBF906",
+      "previewFile": null,
+      "sceneIds": [
+        "03.09",
+        "06.14"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "F05",
+      "relativeReferencePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F05_Trans_Pair3_Stretcher_Docked.png",
+      "sourceHash": "9560E9102846286E299E1D161AB77E08B51E5ED539E18147C7BEFDAD88A99402",
+      "previewFile": null,
+      "sceneIds": [
+        "04.01",
+        "06.17"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E11",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E11_Scene_PostHandover_Cleanup.png",
+      "sourceHash": "C9F48B76F50F535989F31B49CC1C593A29595EC45F758CB51C11809AE99D27CE",
+      "previewFile": null,
+      "sceneIds": [
+        "04.02",
+        "07.01"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E12",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E12_Scene_Warm_Afternoon_Break.png",
+      "sourceHash": "E84776D4D62A61558D660AEFCC78B2DA8D890F2487E374A4F69161B34B6D0E1C",
+      "previewFile": null,
+      "sceneIds": [
+        "04.05",
+        "05.01",
+        "05.06",
+        "05.08",
+        "07.04",
+        "09.03"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E14",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E14_Scene_Close_Conversation.png",
+      "sourceHash": "1D83D7AB433997BC492FAF05C954231ECAD42ABE9EB0B999E79E3F7A1B56E5F3",
+      "previewFile": null,
+      "sceneIds": [
+        "05.02",
+        "05.03",
+        "05.05",
+        "05.07"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "F08",
+      "relativeReferencePath": "01_Main_64\\07_Cinematic_Transitions\\FRT_F08_Trans_Pair4_HairRelease_After.png",
+      "sourceHash": "AF32F7955D6EB5356A0FC0600A2202B6D108A389FCCC6E6AD91C4EB16306D030",
+      "previewFile": null,
+      "sceneIds": [
+        "05.04"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "D03",
+      "relativeReferencePath": "01_Main_64\\05_Operational_States\\FRT_D03_Ops_Departing_Lights_On.png",
+      "sourceHash": "9ABD8261262C8CC3D34FFFB1A30542D14F66E734DBE6C4B34662FD3CF1C3EAE0",
+      "previewFile": null,
+      "sceneIds": [
+        "05.09"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "E08",
+      "relativeReferencePath": "01_Main_64\\06_Character_Integration\\FRT_E08_Scene_Stretcher_Loading.png",
+      "sourceHash": "F28877772F036F9CB31E8F9594C278C78CF927ECF6CF641F22AD7A16EF9BF8F3",
+      "previewFile": null,
+      "sceneIds": [
+        "06.12"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "D05",
+      "relativeReferencePath": "01_Main_64\\05_Operational_States\\FRT_D05_Ops_Urban_Response_Blue_Lights.png",
+      "sourceHash": "4EF3231FE0864D72B085220A5CD711A98C9DD4D7EC84FB3C14213CE8C7DCD068",
+      "previewFile": null,
+      "sceneIds": [
+        "08.01"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "D07",
+      "relativeReferencePath": "01_Main_64\\05_Operational_States\\FRT_D07_Ops_Wet_Evening_Rain.png",
+      "sourceHash": "FFEE64B10F7D6FDE11400E22E6616C8A741225E02F84B861F7CE30BC44CEFE81",
+      "previewFile": null,
+      "sceneIds": [
+        "08.02"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "X03",
+      "relativeReferencePath": "02_Supplementary\\04_Night_Anchors\\X03.png",
+      "sourceHash": "A40D139CC25536983CCE0759442DC6CA7A7550B6773D2E3C646122E467A3E206",
+      "previewFile": null,
+      "sceneIds": [
+        "08.05"
+      ],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "C05",
+      "relativeReferencePath": "01_Main_64\\04_Medical_Equipment\\FRT_C05_Equip_Corpuls_C3_Portable.png",
+      "sourceHash": "AF3422F44211AB55AFDADE3D08E1F29F825EBF64E27A9AEAA1258F04312CB7FB",
+      "previewFile": null,
+      "sceneIds": [],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "C09",
+      "relativeReferencePath": "01_Main_64\\04_Medical_Equipment\\FRT_C09_Equip_PAX_Circulation_Backpack.png",
+      "sourceHash": "3E83612E7F784F1908F19C819A69B408CC2C77FEBC3E56CB1F6B39069BED0F8F",
+      "previewFile": null,
+      "sceneIds": [],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "C04",
+      "relativeReferencePath": "01_Main_64\\04_Medical_Equipment\\FRT_C04_Equip_Corpuls_C3_Mounted.png",
+      "sourceHash": "EF4CB74193948AE6DF00B04B9C66A2F2B0BDBCE22DA5964592755ECC4EBBE8DC",
+      "previewFile": null,
+      "sceneIds": [],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "C12",
+      "relativeReferencePath": "01_Main_64\\04_Medical_Equipment\\FRT_C12_Equip_Stryker_STAIRPro_Chair.png",
+      "sourceHash": "BCD8F45258AE91FC135C2E2875B6A8C2275F17ACAEB7FC8CD02F2D96E9C37E0F",
+      "previewFile": null,
+      "sceneIds": [],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "C08",
+      "relativeReferencePath": "01_Main_64\\04_Medical_Equipment\\FRT_C08_Equip_Oxygen_Delivery_System.png",
+      "sourceHash": "B91E1F0F21F1F527522D4B9D80C3BD1F53FA75F9A9576166278AF5515059D7F2",
+      "previewFile": null,
+      "sceneIds": [],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "EXPR_Michael_01_Master",
+      "relativeReferencePath": "02_Supplementary\\03_Expressions\\EXPR_Michael_01_Master.png",
+      "sourceHash": "5DD2A0E3DEF3BB627732C651738D40B29E3EF025EB3BA97224A0F861D3D0F0D9",
+      "previewFile": null,
+      "sceneIds": [],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    },
+    {
+      "canonicalId": "EXPR_Liv_01_Master",
+      "relativeReferencePath": "02_Supplementary\\03_Expressions\\EXPR_Liv_01_Master.png",
+      "sourceHash": "F0221C693614609B7051C48500C7A4220C0649A0E132A1B1D89F0666FB90B2FA",
+      "previewFile": null,
+      "sceneIds": [],
+      "reuse": "Fallback only. Original hash identifies canonical source, preview copies have independent encoding."
+    }
+  ],
+  "scenePlates": {
+    "01.01": "IMG-SCENE-01.01",
+    "01.02": "IMG-SCENE-01.02",
+    "01.03": "IMG-SCENE-01.03",
+    "01.04": "IMG-SCENE-01.04",
+    "01.05": "IMG-SCENE-01.05",
+    "02.01": "IMG-SCENE-02.01",
+    "02.02": "IMG-SCENE-02.01",
+    "02.03": "IMG-SCENE-02.03",
+    "02.04": "IMG-SCENE-02.03",
+    "02.05": "IMG-SCENE-02.05",
+    "02.06": "IMG-SCENE-02.06",
+    "02.07": "IMG-SCENE-02.07",
+    "03.01": "IMG-SCENE-03.01",
+    "03.02": "IMG-SCENE-03.02",
+    "03.03": "IMG-SCENE-03.03",
+    "03.04": "IMG-SCENE-03.04",
+    "03.05": "IMG-SCENE-03.04",
+    "03.06": "IMG-SCENE-03.04",
+    "03.07": "IMG-SCENE-03.04",
+    "03.08": "IMG-SCENE-03.08",
+    "03.09": "IMG-SCENE-03.09",
+    "03.10": "IMG-SCENE-03.10",
+    "04.01": "IMG-SCENE-04.01",
+    "04.02": "IMG-SCENE-04.02",
+    "04.03": "IMG-SCENE-04.03",
+    "04.04": "IMG-SCENE-04.03",
+    "04.05": "IMG-SCENE-04.05",
+    "05.01": "IMG-SCENE-05.01",
+    "05.02": "IMG-SCENE-05.02",
+    "05.03": "IMG-SCENE-05.02",
+    "05.04": "IMG-SCENE-05.04",
+    "05.05": "IMG-SCENE-05.05",
+    "05.06": "IMG-SCENE-05.06",
+    "05.07": "IMG-SCENE-05.04",
+    "05.08": "IMG-SCENE-05.04",
+    "05.09": "IMG-SCENE-05.09",
+    "06.01": "IMG-SCENE-06.01",
+    "06.02": "IMG-SCENE-06.02",
+    "06.03": "IMG-SCENE-06.03",
+    "06.04": "IMG-SCENE-06.03",
+    "06.05": "IMG-SCENE-06.03",
+    "06.06": "IMG-SCENE-06.03",
+    "06.07": "IMG-SCENE-06.03",
+    "06.08": "IMG-SCENE-06.03",
+    "06.09": "IMG-SCENE-06.09",
+    "06.10": "IMG-SCENE-06.09",
+    "06.11": "IMG-SCENE-06.11",
+    "06.12": "IMG-SCENE-06.12",
+    "06.13": "IMG-SCENE-06.13",
+    "06.14": "IMG-SCENE-06.14",
+    "06.15": "IMG-SCENE-06.15",
+    "06.16": "IMG-SCENE-06.16",
+    "06.17": "IMG-SCENE-06.17",
+    "07.01": "IMG-SCENE-07.01",
+    "07.02": "IMG-SCENE-07.02",
+    "07.03": "IMG-SCENE-07.03",
+    "07.04": "IMG-SCENE-07.03",
+    "07.05": "IMG-SCENE-07.05",
+    "08.01": "IMG-SCENE-08.01",
+    "08.02": "IMG-SCENE-08.02",
+    "08.03": "IMG-SCENE-08.03",
+    "08.04": "IMG-SCENE-08.04",
+    "08.05": "IMG-SCENE-08.05",
+    "08.06": "IMG-SCENE-08.06",
+    "08.07": "IMG-SCENE-08.07",
+    "08.08": "IMG-SCENE-08.08",
+    "08.09": "IMG-SCENE-08.09",
+    "08.10": "IMG-SCENE-08.10",
+    "09.01": "IMG-SCENE-09.01",
+    "09.02": "IMG-SCENE-09.02",
+    "09.03": "IMG-SCENE-09.03",
+    "09.04": "IMG-SCENE-09.03",
+    "10.01": "IMG-SCENE-10.01",
+    "10.02": "IMG-SCENE-10.01",
+    "10.03": "IMG-SCENE-10.03"
+  },
+  "travelLoops": {
+    "03.01": "VID-TRAVEL-03.01",
+    "03.09": "VID-TRAVEL-03.09",
+    "06.01": "VID-TRAVEL-06.01",
+    "06.13": "VID-TRAVEL-06.13",
+    "06.14": "VID-TRAVEL-06.14",
+    "06.15": "VID-TRAVEL-06.15",
+    "08.01": "VID-TRAVEL-08.01",
+    "08.05": "VID-TRAVEL-08.05",
+    "08.06": "VID-TRAVEL-08.06",
+    "08.07": "VID-TRAVEL-08.07",
+    "08.08": "VID-TRAVEL-08.08",
+    "08.09": "VID-TRAVEL-08.09"
+  },
+  "sceneFallbacks": {
+    "01.01": {
+      "type": "existing_still",
+      "assetId": "E01",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "01.02": {
+      "type": "existing_still",
+      "assetId": "E02",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "01.03": {
+      "type": "existing_still",
+      "assetId": "F02",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "01.04": {
+      "type": "existing_still",
+      "assetId": "F04",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "01.05": {
+      "type": "existing_still",
+      "assetId": "E04",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "02.01": {
+      "type": "existing_still",
+      "assetId": "C01",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "02.02": {
+      "type": "existing_still",
+      "assetId": "E10",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "02.03": {
+      "type": "existing_still",
+      "assetId": "E05",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "02.04": {
+      "type": "existing_still",
+      "assetId": "E10",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "02.05": {
+      "type": "existing_still",
+      "assetId": "E06",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "02.06": {
+      "type": "existing_still",
+      "assetId": "B01",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "02.07": {
+      "type": "existing_still",
+      "assetId": "D01",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.01": {
+      "type": "existing_still",
+      "assetId": "A01",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.02": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.03": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.04": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.05": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.06": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.07": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.08": {
+      "type": "existing_still",
+      "assetId": "E07",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.09": {
+      "type": "existing_still",
+      "assetId": "E09",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "03.10": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "04.01": {
+      "type": "existing_still",
+      "assetId": "F05",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "04.02": {
+      "type": "existing_still",
+      "assetId": "E11",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "04.03": {
+      "type": "existing_still",
+      "assetId": "E10",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "04.04": {
+      "type": "existing_still",
+      "assetId": "E10",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "04.05": {
+      "type": "existing_still",
+      "assetId": "E12",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.01": {
+      "type": "existing_still",
+      "assetId": "E12",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.02": {
+      "type": "existing_still",
+      "assetId": "E14",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.03": {
+      "type": "existing_still",
+      "assetId": "E14",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.04": {
+      "type": "existing_still",
+      "assetId": "F08",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.05": {
+      "type": "existing_still",
+      "assetId": "E14",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.06": {
+      "type": "existing_still",
+      "assetId": "E12",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.07": {
+      "type": "existing_still",
+      "assetId": "E14",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.08": {
+      "type": "existing_still",
+      "assetId": "E12",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "05.09": {
+      "type": "existing_still",
+      "assetId": "D03",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.01": {
+      "type": "existing_still",
+      "assetId": "A01",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.02": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.03": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.04": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.05": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.06": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.07": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.08": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.09": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.10": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.11": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.12": {
+      "type": "existing_still",
+      "assetId": "E08",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.13": {
+      "type": "existing_still",
+      "assetId": "E10",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.14": {
+      "type": "existing_still",
+      "assetId": "E09",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.15": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.16": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "06.17": {
+      "type": "existing_still",
+      "assetId": "F05",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "07.01": {
+      "type": "existing_still",
+      "assetId": "E11",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "07.02": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "07.03": {
+      "type": "existing_still",
+      "assetId": "E10",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "07.04": {
+      "type": "existing_still",
+      "assetId": "E12",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "07.05": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.01": {
+      "type": "existing_still",
+      "assetId": "D05",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.02": {
+      "type": "existing_still",
+      "assetId": "D07",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.03": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.04": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.05": {
+      "type": "existing_still",
+      "assetId": "X03",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.06": {
+      "type": "existing_still",
+      "assetId": "X04",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.07": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.08": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.09": {
+      "type": "existing_still",
+      "assetId": "X07",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "08.10": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "09.01": {
+      "type": "existing_still",
+      "assetId": "E01",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "09.02": {
+      "type": "existing_still",
+      "assetId": "E10",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "09.03": {
+      "type": "existing_still",
+      "assetId": "E12",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "09.04": {
+      "type": "existing_still",
+      "assetId": "E01",
+      "alternate": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "10.01": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "10.02": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    },
+    "10.03": {
+      "type": "neutral_staging",
+      "description": "Neutral location staging with existing public dialogue, action and monitor overlays"
+    }
+  }
+}
