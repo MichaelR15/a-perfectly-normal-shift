@@ -196,16 +196,19 @@ export class CorpulsWaveformRenderer {
 
   syncCanvasSize(canvas) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(120, Math.floor(canvas.clientWidth * dpr));
-    const h = Math.max(24, Math.floor(canvas.clientHeight * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
+    const w = Math.max(120, canvas.clientWidth);
+    const h = Math.max(24, canvas.clientHeight);
+    const pixelWidth = Math.round(w * dpr);
+    const pixelHeight = Math.round(h * dpr);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
     }
+    canvas.getContext('2d')?.setTransform(dpr, 0, 0, dpr, 0, 0);
     return { w, h, dpr };
   }
 
-  drawSweepChannel(ctx, { buf, mask, yMid, yScale, w, color, live, offLabel, reduced }) {
+  drawSweepChannel(ctx, { buf, mask, yMid, yScale, w, color, live, offLabel, showOffLabel = true, reduced }) {
     if (!live) {
       ctx.save();
       ctx.strokeStyle = 'rgba(150, 184, 196, 0.28)';
@@ -216,8 +219,8 @@ export class CorpulsWaveformRenderer {
       ctx.lineTo(w, yMid);
       ctx.stroke();
       ctx.fillStyle = 'rgba(216, 192, 140, 0.82)';
-      ctx.font = '600 10px ui-monospace, Consolas, monospace';
-      ctx.fillText(offLabel, 8, yMid - 5);
+      ctx.font = '600 12px ui-monospace, Consolas, monospace';
+      if (showOffLabel) ctx.fillText(offLabel, 8, yMid - 5);
       ctx.restore();
       return;
     }
@@ -354,13 +357,13 @@ export class CorpulsWaveformRenderer {
     ctx.lineTo(w, bandH * 2);
     ctx.stroke();
 
-    ctx.font = '700 10px ui-monospace, Consolas, monospace';
+    ctx.font = '600 12px ui-monospace, Consolas, monospace';
     ctx.fillStyle = 'rgba(118, 239, 158, 0.82)';
-    ctx.fillText('II  ECG (10 mm/mV)', 8, 14);
+    ctx.fillText(this.params.ecgLive ? 'II · ECG (10 mm/mV)' : 'ECG · leads off', 8, 14);
     ctx.fillStyle = 'rgba(111, 216, 245, 0.82)';
-    ctx.fillText(`PLETH  SpO₂ (PI ${this.params.spo2Live ? this.params.perfusionIndex.toFixed(2) : '--'})`, 8, bandH + 14);
+    ctx.fillText(this.params.spo2Live ? `PLETH · SpO₂ (PI ${this.params.perfusionIndex.toFixed(2)})` : 'PLETH · sensor off', 8, bandH + 14);
     ctx.fillStyle = 'rgba(232, 212, 122, 0.82)';
-    ctx.fillText('RESP  Impedance', 8, bandH * 2 + 14);
+    ctx.fillText(this.params.respLive ? 'RESP · impedance' : 'RESP · leads off', 8, bandH * 2 + 14);
     ctx.restore();
 
     this.drawSweepChannel(ctx, {
@@ -372,6 +375,7 @@ export class CorpulsWaveformRenderer {
       color: '#76ef9e',
       live: this.params.ecgLive,
       offLabel: '4-LEAD ECG DISCONNECTED',
+      showOffLabel: false,
       reduced
     });
 
@@ -384,6 +388,7 @@ export class CorpulsWaveformRenderer {
       color: '#6fd8f5',
       live: this.params.spo2Live,
       offLabel: 'SpO₂ FINGER SENSOR OFF',
+      showOffLabel: false,
       reduced
     });
 
@@ -396,6 +401,7 @@ export class CorpulsWaveformRenderer {
       color: '#e8d47a',
       live: this.params.respLive,
       offLabel: 'RESP VIA ECG LEADS OFF',
+      showOffLabel: false,
       reduced
     });
   }
