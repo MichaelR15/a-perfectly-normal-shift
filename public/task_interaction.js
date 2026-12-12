@@ -1,7 +1,8 @@
+import { taskPresentation, drawTaskObject } from './task_visuals.js';
 const attempts = new Map();
 const points = [[0.15, 0.65], [0.38, 0.3], [0.64, 0.65], [0.85, 0.3]];
 
-export function mountInteraction(root, { challenge, paused, error, onComplete, onRestart }) {
+export function mountInteraction(root, { challenge, procedureType, reducedMotion, paused, error, onComplete, onRestart }) {
   if (!root) return;
   const key = challenge.token;
   if (!attempts.has(key)) attempts.set(key, { progress: 0, count: 0, order: [], x: 0.15, y: 0.5, sent: false });
@@ -14,12 +15,16 @@ export function mountInteraction(root, { challenge, paused, error, onComplete, o
   root.replaceChildren();
   const instruction = document.createElement('p');
   instruction.textContent = challenge.instruction;
+  const presentation = taskPresentation(procedureType, challenge.action, challenge.payload);
+  if (presentation.instruction) instruction.textContent = presentation.instruction;
+  const objectName = document.createElement('strong');
+  objectName.className = 'interaction-object'; objectName.textContent = presentation.title;
   const canvas = document.createElement('canvas');
-  canvas.width = 600;
-  canvas.height = 200;
+  canvas.width = 1200;
+  canvas.height = 400;
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'application');
-  canvas.setAttribute('aria-label', `${challenge.label}. ${challenge.instruction}`);
+  canvas.setAttribute('aria-label', `${presentation.title}. ${instruction.textContent}`);
   const progress = document.createElement('progress');
   progress.max = 1;
   progress.setAttribute('aria-label', 'Current interaction progress');
@@ -30,9 +35,11 @@ export function mountInteraction(root, { challenge, paused, error, onComplete, o
   const restart = document.createElement('button');
   restart.textContent = 'Restart interaction';
   restart.className = 'work-back';
+  restart.disabled = paused;
   restart.onclick = onRestart;
-  root.append(instruction, canvas, progress, feedback, restart);
+  root.append(objectName, instruction, canvas, progress, feedback, restart);
   const c = canvas.getContext('2d');
+  c.scale(2,2);
 
   function finish(values) {
     if (attempt.sent || paused) return;
@@ -42,7 +49,7 @@ export function mountInteraction(root, { challenge, paused, error, onComplete, o
   }
 
   function target() {
-    return [0.5 + Math.sin(attempt.elapsed * 1.2) * 0.08, 0.5];
+    return [0.5 + (reducedMotion ? 0 : Math.sin(attempt.elapsed * 1.2) * 0.08), 0.5];
   }
 
   function release() {
@@ -84,7 +91,7 @@ export function mountInteraction(root, { challenge, paused, error, onComplete, o
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
       if (Math.hypot(x - attempt.x, y - attempt.y) > 0.12) {
-        feedback.textContent = 'Grab the marked connector first, then drag it to the socket.';
+        feedback.textContent = 'Grab the bright marker first, then drag it to the highlighted stop.';
         return;
       }
     }
@@ -127,8 +134,7 @@ export function mountInteraction(root, { challenge, paused, error, onComplete, o
     previousTime = time;
     if (!paused && !attempt.sent) attempt.elapsed += dt;
     c.clearRect(0, 0, 600, 200);
-    c.strokeStyle = '#a0c8cb55'; c.lineWidth = 2;
-    c.beginPath(); c.moveTo(30, 165); c.lineTo(570, 165); c.stroke();
+    drawTaskObject(c, presentation, attempt.progress);
     if (challenge.mode === 'hold') {
       c.fillStyle = '#91c9b34d'; c.fillRect(420, 65, 120, 50);
       if (pressed && !paused && !attempt.sent) attempt.progress = Math.min(1, attempt.progress + dt / (challenge.seconds / 0.7));
@@ -156,7 +162,7 @@ export function mountInteraction(root, { challenge, paused, error, onComplete, o
       }
       if (attempt.progress === 1 && attempt.elapsed >= challenge.seconds) finish([...attempt.order]);
     } else {
-      for (let i = 0; i < 8; i++) dot(0.1 + i * 0.8 / 7, 0.5, i < attempt.count ? '#aed6bf' : '#58798166', 14);
+      for (let i = 0; i < 8; i++) dot(0.1 + i * 0.8 / 7, 0.5, i < attempt.count ? '#aed6bf' : '#58798166', 9);
       if (attempt.count >= 8 && attempt.elapsed >= challenge.seconds) finish([attempt.count]);
     }
     progress.value = attempt.progress;

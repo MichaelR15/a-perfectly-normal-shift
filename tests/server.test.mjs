@@ -128,6 +128,13 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
       headers: { Authorization: 'Bearer invalid' }
     });
     assert.equal(badStream.status, 403);
+    const badHistory = await req(`/api/history?id=${id}`, { token: 'invalid' });
+    assert.equal(badHistory.status, 403);
+    const sharedHistory = await req(`/api/history?id=${id}`, { token: lToken });
+    assert.equal(sharedHistory.status, 200);
+    assert(Array.isArray(sharedHistory.json.transcript));
+    assert(Array.isArray(sharedHistory.json.journal));
+    assert(!('choices' in sharedHistory.json));
 
     // Asset map serves approved canonical/preview URLs and excludes restricted X05V
     const assetMap = await req('/asset-map');

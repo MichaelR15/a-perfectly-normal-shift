@@ -74,13 +74,14 @@ export function renderV07aWorkspace(s, sendAct, ui) {
 
   const direct = s.shiftState?.uniform?.contaminated && !s.patient ? 'decon' : gate || active.length ? 'procedures' : 'work';
   const launch = s.joined && !ui.surface && prompt
-    ? `<button type="button" class="work-launch ${gate || needsPartner ? 'work-required' : ''}" data-v07-tab="${direct}">${esc(prompt === 'Patient care' ? `Attend to ${s.patient.name}` : prompt)}</button>`
+    ? `<button type="button" class="work-launch ${gate || needsPartner ? 'work-required' : ''}" data-v07-tab="${direct}">${esc(prompt === 'Patient care' ? `Attend to ${s.patient.name === 'Patient' ? 'the patient' : s.patient.name}` : prompt)}</button>`
     : '';
   const body = activePanel === 'work' ? renderWork(s, isDriver) : activePanel ? renderPanelBody(activePanel, s, isDriver, ui) : '';
+  const heading = activePanel === 'work' && s.patient ? s.patient.name : panelTitle(activePanel);
   root.innerHTML = launch + (activePanel ? `<section class="v07a-drawer" role="dialog" aria-label="${esc(panelTitle(activePanel))}">
       <header class="v07a-drawer-head">
         <div>${activePanel !== 'work' ? '<button type="button" class="work-back" data-v07-tab="work" aria-label="Back to tasks">‹ Tasks</button>' : ''}
-          <h2>${esc(panelTitle(activePanel))}</h2></div>
+          <h2>${esc(heading)}</h2></div>
         <button type="button" class="v07a-close" data-v07-close aria-label="Close work panel">×</button>
       </header>
       ${isDriver && activePanel !== 'a11y' ? '<p class="work-hint">You are driving. Your partner can operate the equipment.</p>' : ''}
@@ -89,6 +90,9 @@ export function renderV07aWorkspace(s, sendAct, ui) {
   bindEvents(root, s, sendAct, ui);
   const drawer = root.querySelector('.v07a-drawer');
   if (drawer) {
+    const recovery = drawer.querySelector('.task-recovery');
+    if (recovery) drawer.append(recovery);
+    for (const details of drawer.querySelectorAll('.v07a-drawer-body > details, .v07a-drawer-body > article > details')) details.name = 'work-details';
     for (const details of drawer.querySelectorAll('details[data-section]')) details.open = expanded.includes(details.dataset.section);
     drawer.querySelector('.v07a-drawer-body').scrollTop = sameContent && wasOpen ? scroll : 0;
     const interaction = drawer.querySelector('.task-interaction');
@@ -115,7 +119,7 @@ function focusKey(control) {
 
 function panelTitle(key) {
   return ({
-    work: 'Tasks', procedures: 'Procedure', bags: 'Kit and supplies', equipment: 'Equipment',
+    work: 'Crew tasks', procedures: 'Patient care', bags: 'Kit and supplies', equipment: 'Equipment',
     decon: 'Clean and restock', mdt: 'Dispatch and radio', a11y: 'Accessibility'
   })[key];
 }
@@ -362,8 +366,9 @@ function renderTaskVisual(inst, s, guide, assets) {
     med_preparation: 'C09', oxygen_ventilator_setup: 'C08', patient_movement: inst.steps.direction === 'unload' ? 'C02' : 'C01',
     equipment_inspection: 'B04', decon_cleanup: 'C04', patient_positioning: 'C01' }[inst.type];
   const image = assets?.[equipment]?.url;
+  const labels = { finger_sensor:'Finger clip',upper_arm_cuff:'Cuff',hose_lock:'Hose',head_neuro:'Responsiveness',chest_resp:'Breathing',abdomen_pelvis:'Abdomen / pelvis',extremities_perfusion:'Circulation',corpuls_battery:'Monitor power',pax_seals:'Bag seals',oxygen_pressure:'Cylinder',ppe_stock:'PPE' };
   const placed = Object.entries(inst.steps.placed ?? inst.steps.inspected ?? inst.steps.checked ?? {}).map(([key, done]) =>
-    `<span class="task-mark ${done ? 'done' : ''}">${esc(key.replaceAll('_', ' ').toUpperCase())} ${done ? '✓' : '○'}</span>`).join('');
+    `<span class="task-mark ${done ? 'done' : ''}">${esc(labels[key] || key.toUpperCase())} ${done ? '✓' : '○'}</span>`).join('');
   const sites = Object.values(inst.steps.sites ?? {}).map(site => `<span class="task-mark ${site.status === 'dressed' ? 'done' : ''}">${esc(site.label)} · ${site.status === 'dressed' ? 'Secured' : site.status === 'pressure' ? 'In progress' : 'To do'}</span>`).join('');
   const cleaned = inst.type === 'decon_cleanup' ? Object.entries(s.inventory.contamination ?? {}).map(([key, dirty]) =>
     `<span class="task-mark ${dirty ? '' : 'done'}">${esc(key.replaceAll('_', ' '))} · ${dirty ? 'Needs cleaning' : 'Clear'}</span>`).join('') : '';
@@ -428,6 +433,15 @@ function renderActiveProcedureCard(inst, s, isDriver, bag, ui) {
 
 function bindEvents(root, s, sendAct, ui) {
   const scene = s.scene.id;
+  if (s.paused || !s.partnerOnline || !s.joined) {
+    for (const control of root.querySelectorAll('[data-proc-start], [data-proc-step], [data-proc-verify], [data-proc-op], [data-inv-move], [data-inv-retrieve], [data-inv-transfer], [data-dev], [data-cleanup-step], [data-mdt-op]')) control.disabled = true;
+  }
+  if (s.pending) {
+    for (const control of root.querySelectorAll('[data-proc-start], [data-proc-step], [data-proc-verify], [data-proc-op], [data-inv-move], [data-inv-retrieve], [data-inv-transfer], [data-dev], [data-cleanup-step]')) control.disabled = true;
+  }
+  if (s.partnerPending?.task === 'retrieve_bag') {
+    for (const control of root.querySelectorAll('[data-inv-retrieve]')) control.disabled = true;
+  }
   root.querySelectorAll('[data-v07-tab]').forEach(btn => {
     btn.onclick = () => ui.navigate(btn.dataset.v07Tab);
   });
@@ -502,7 +516,8 @@ function bindEvents(root, s, sendAct, ui) {
     const challenge = inst.engagements?.[s.role] ?? inst.engagement;
     const base = { type: 'procedure', scene, instanceId: inst.instanceId, expectedRev: inst.rev };
     mountInteraction(node, {
-      challenge, paused: s.paused || !s.partnerOnline || ui.busy, error: ui.actionError,
+      challenge, procedureType: inst.type, reducedMotion: s.accessibility?.reducedMotion,
+      paused: Boolean(s.paused || !s.partnerOnline || s.pending || s.scene.location?.driverRole === s.role || ui.busy), error: ui.actionError,
       onComplete: proof => sendAct({ ...base, op: challenge.action === 'verify' ? 'verify' : 'step', action: challenge.action, payload: { ...challenge.payload, proof } }),
       onRestart: () => sendAct({ ...base, op: 'engage', action: challenge.action, payload: challenge.payload })
     });

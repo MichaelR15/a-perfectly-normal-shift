@@ -27,10 +27,12 @@ export class SceneStage {
     if (!staged) return;
     const location = x.location?.id || '';
     const patientLocation = state.patient?.location;
-    const kind = ['landing', 'stairs'].includes(patientLocation) ? 'stairs' :
+    const kind = /^10\.(01|02)$/.test(x.id) || /crew_room|crewroom/.test(location) ? 'crew_room' :
+      ['landing', 'stairs'].includes(patientLocation) ? 'stairs' :
       /courtyard|trauma_scene/.test(location) && !/bay|hospital/.test(location) ? 'courtyard' :
       /receiv|bay|handover|notaufnahme|schock/.test(location) ? 'hospital' :
-      /flat|weber|lindner|apartment/.test(location) ? 'apartment' : 'outside';
+      /flat|weber|lindner|apartment/.test(location) ? 'apartment' :
+      /rtw_|rear_compartment|drk_cab/.test(location) ? 'ambulance' : 'outside';
     const width = this.canvas.clientWidth;
     const height = this.canvas.clientHeight;
     const signature = [x.id, kind, patientLocation, state.patient?.careStatus, state.patient?.equipment?.spo2Connected, serious, width, height].join('|');
@@ -56,7 +58,7 @@ export class SceneStage {
       c.closePath(); c.fillStyle = color; c.fill();
     };
     const gradient = c.createLinearGradient(0, 0, 0, 900);
-    const warm = kind === 'apartment' || kind === 'stairs';
+    const warm = kind === 'apartment' || kind === 'stairs' || kind === 'crew_room';
     gradient.addColorStop(0, warm ? '#645342' : '#354752');
     gradient.addColorStop(1, '#101c23');
     rect(0, 0, 1600, 900, gradient);
@@ -101,6 +103,19 @@ export class SceneStage {
         rect(1110, 475, 36, 30, '#dad9c4');
         rect(610, 280, 7, 250, '#a99d79');
         poly([[570, 288], [657, 288], [641, 240], [585, 240]], '#d5b985');
+      }
+      if (kind === 'crew_room') {
+        rect(315, 430, 390, 130, '#625347'); rect(330, 400, 360, 48, '#87705a');
+        rect(650, 520, 420, 32, '#8a7254'); rect(680, 552, 20, 150, '#403d35'); rect(1010, 552, 20, 150, '#403d35');
+        rect(745, 478, 43, 42, '#c4cabb'); rect(922, 478, 43, 42, '#aab8af');
+        rect(420, 220, 160, 110, '#1b2c37'); rect(430, 230, 140, 90, '#273e4b');
+        line([[500, 230],[500, 320]], '#899c96', 5);
+      }
+      if (kind === 'ambulance') {
+        rect(115, 240, 445, 190, '#a0a8a04d'); rect(140, 260, 170, 140, '#38505a'); rect(330, 260, 205, 140, '#405660');
+        rect(1040, 425, 340, 52, '#536a6c'); rect(1070, 477, 38, 190, '#3c535b'); rect(1320, 477, 38, 190, '#3c535b');
+        line([[180, 452],[535, 452]], '#a8c3bb', 9); line([[615, 115],[615, 370]], '#c0cbbb', 8);
+        rect(760, 90, 260, 14, '#d5e9df'); rect(142, 290, 95, 72, '#213a44');
       }
       if (kind === 'hospital') {
         rect(70, 315, 500, 13, '#9bb5b4'); rect(1260, 315, 340, 13, '#9bb5b4');

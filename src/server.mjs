@@ -171,6 +171,9 @@ const server = http.createServer(async (req, res) => {
       const token = req.headers.authorization?.replace(/^Bearer /, '');
       const role = Object.keys(s.tokens).find(r => s.tokens[r] && s.tokens[r] === token);
       if (!role) return send(res, 403, { error: 'Invalid session token' });
+      if (u.pathname === '/api/history' && req.method === 'GET') {
+        return send(res, 200, { transcript: s.transcript, journal: s.journal });
+      }
 
       // V0.4 Server-Sent Events stream (authenticated via Authorization header, zero URL token leakage)
       if (u.pathname === '/api/stream' && req.method === 'GET') {
