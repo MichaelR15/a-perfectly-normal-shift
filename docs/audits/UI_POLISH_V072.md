@@ -2,6 +2,8 @@
 
 12 December 2026 · Local branch `codex/cinematic-shift` · Code checkpoint `5719da8` · Supersedes the UI presentation status in [Cinematic corrections](CINEMATIC_CORRECTIONS.md). The original audit and earlier checkpoints remain intact.
 
+**Historical checkpoint:** the subsequent [full responsive correction and audit](UI_FOCUS_V072.md) supersedes this visual assessment and resolves the browser rechecks noted below.
+
 The shared cinematic presentation has been applied across all **75 scene anchors**. Audit items **45 and 46 remain excluded**: no role tutorial or new waiting-player activity was added. This pass preserves the authored scenes, private choices, fictional clinical model, all 38 task definitions, all 10 procedures, patient observations and saved checkpoints.
 
 ## Changes
