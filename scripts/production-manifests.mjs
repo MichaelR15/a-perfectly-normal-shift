@@ -386,7 +386,7 @@ procedureMap.push({
   procedureId: 'patient_movement',
   representativeSceneIds: Object.values(INCIDENT_ROUTES).flatMap(r => [r.loading, r.departure, r.handover]),
   triggerContract: {
-    loading: ['deploy', 'verify', 'rails_belts', 'dock'],
+    loading: ['deploy', 'verify', 'rails_belts', 'move_route', 'dock'],
     receiving: ['hospital_arrival', 'prepare_unload', 'verify', 'unload', 'move_to_receiving', 'transfer_to_staff', 'clinical_handover']
   },
   byIncident: movementIds,

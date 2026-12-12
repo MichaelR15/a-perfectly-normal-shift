@@ -1,0 +1,826 @@
+{
+  "procedures": [
+    {
+      "id": "ecg_placement",
+      "label": "4-Lead ECG Placement (Schematic)",
+      "steps": [
+        {
+          "action": "place_region",
+          "payload": {
+            "region": "ra"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "place_region",
+          "payload": {
+            "region": "la"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "place_region",
+          "payload": {
+            "region": "rl"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "place_region",
+          "payload": {
+            "region": "ll"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "remove_region",
+          "payload": {},
+          "interaction": "deliberate click / clinical choice",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "confirm_connection",
+          "payload": {},
+          "interaction": "deliberate click / clinical choice",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "spo2_nibp_setup",
+      "label": "SpO₂ Sensor & NIBP Cuff Setup (Schematic)",
+      "steps": [
+        {
+          "action": "place_region",
+          "payload": {
+            "region": "finger_sensor"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "place_region",
+          "payload": {
+            "region": "upper_arm_cuff"
+          },
+          "interaction": "trace",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "place_region",
+          "payload": {
+            "region": "hose_lock"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "confirm_connection",
+          "payload": {},
+          "interaction": "deliberate click / clinical choice",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "physical_assessment",
+      "label": "Focused Physical Assessment (Schematic)",
+      "steps": [
+        {
+          "action": "inspect_region",
+          "payload": {
+            "region": "head_neuro"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "inspect_region",
+          "payload": {
+            "region": "chest_resp"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "inspect_region",
+          "payload": {
+            "region": "abdomen_pelvis"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "inspect_region",
+          "payload": {
+            "region": "extremities_perfusion"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "complete_assessment",
+          "payload": {},
+          "interaction": "deliberate click / clinical choice",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "med_preparation",
+      "label": "Fictional Medication Prep & Cooperative Verification",
+      "steps": [
+        {
+          "action": "select_agent",
+          "payload": {},
+          "interaction": "deliberate click / clinical choice",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "draw_syringe",
+          "payload": {},
+          "interaction": "hold",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "label_item",
+          "payload": {},
+          "interaction": "sequence",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "verify",
+          "payload": {},
+          "interaction": "hold",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "administer",
+          "payload": {},
+          "interaction": "hold",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "bleeding_control",
+      "label": "Multi-Site Trauma Haemorrhage Control (Schematic)",
+      "steps": [
+        {
+          "action": "treat_site",
+          "payload": {
+            "stage": "pressure"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "treat_site",
+          "payload": {
+            "stage": "dress"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "oxygen_ventilator_setup",
+      "label": "Oxygen / MEDUMAT / ACCUVAC Setup (Fictional)",
+      "steps": [
+        {
+          "action": "attach_mask",
+          "payload": {},
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "set_flow",
+          "payload": {},
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "patient_movement",
+      "label": "Kartsana Stretcher / Stair Chair Transfer & Securement",
+      "steps": [
+        {
+          "action": "deploy",
+          "payload": {},
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "verify",
+          "payload": {},
+          "interaction": "hold",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "rails_belts",
+          "payload": {},
+          "interaction": "sequence",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "move_route",
+          "payload": {
+            "stage": "landing"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "move_route",
+          "payload": {
+            "stage": "stairs"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "move_route",
+          "payload": {
+            "stage": "courtyard_exit"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "move_route",
+          "payload": {
+            "stage": "ambulance_rear"
+          },
+          "interaction": "steady",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "dock",
+          "payload": {},
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "prepare_unload",
+          "payload": {},
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "unload",
+          "payload": {},
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "move_to_receiving",
+          "payload": {},
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "transfer_to_staff",
+          "payload": {},
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "decon_cleanup",
+      "label": "Granular Decontamination & Restock",
+      "steps": [
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "remove_ppe"
+          },
+          "interaction": "trace",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "dispose_supplies"
+          },
+          "interaction": "trace",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "clean_equipment"
+          },
+          "interaction": "trace",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "clean_stretcher"
+          },
+          "interaction": "trace",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "clean_vehicle"
+          },
+          "interaction": "trace",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "change_clothing"
+          },
+          "interaction": "trace",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "replace_ppe"
+          },
+          "interaction": "repeat",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "restock_supplies"
+          },
+          "interaction": "repeat",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "cleanup_step",
+          "payload": {
+            "stepId": "confirm_readiness"
+          },
+          "interaction": "sequence",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "equipment_inspection",
+      "label": "Station Equipment & Rig Readiness Inspection",
+      "steps": [
+        {
+          "action": "inspect_item",
+          "payload": {
+            "item": "corpuls_battery"
+          },
+          "interaction": "sequence",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "inspect_item",
+          "payload": {
+            "item": "pax_seals"
+          },
+          "interaction": "repeat",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "inspect_item",
+          "payload": {
+            "item": "oxygen_pressure"
+          },
+          "interaction": "sequence",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "inspect_item",
+          "payload": {
+            "item": "ppe_stock"
+          },
+          "interaction": "sequence",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "confirm_inspection",
+          "payload": {},
+          "interaction": "deliberate click / clinical choice",
+          "simulatedGameOnly": true
+        }
+      ]
+    },
+    {
+      "id": "patient_positioning",
+      "label": "Interactive Patient Positioning (Fictional)",
+      "steps": [
+        {
+          "action": "set_position",
+          "payload": {
+            "position": "supine"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "set_position",
+          "payload": {
+            "position": "leg_elevation"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        },
+        {
+          "action": "set_position",
+          "payload": {
+            "position": "semi_recumbent"
+          },
+          "interaction": "drag",
+          "simulatedGameOnly": true
+        }
+      ]
+    }
+  ],
+  "timedActions": [
+    {
+      "id": "monitor_check",
+      "label": "Identify ECG monitor",
+      "mode": "retired: equipment_inspection",
+      "availableScenes": [
+        "02.01"
+      ]
+    },
+    {
+      "id": "connection_check",
+      "label": "Check connection status",
+      "mode": "retired: spo2_nibp_setup",
+      "availableScenes": [
+        "02.02"
+      ]
+    },
+    {
+      "id": "supply_check",
+      "label": "Inspect supplies",
+      "mode": "retired: equipment_inspection",
+      "availableScenes": [
+        "02.03"
+      ]
+    },
+    {
+      "id": "restock",
+      "label": "Restore supplies",
+      "mode": "retired: decon_cleanup",
+      "availableScenes": [
+        "02.03",
+        "04.02",
+        "07.01",
+        "09.01"
+      ]
+    },
+    {
+      "id": "ppe_check",
+      "label": "Check PPE",
+      "mode": "retired: equipment_inspection",
+      "availableScenes": [
+        "02.05"
+      ]
+    },
+    {
+      "id": "scene_check",
+      "label": "Confirm scene safety",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.02",
+        "06.02"
+      ]
+    },
+    {
+      "id": "equipment_ready",
+      "label": "Prepare monitoring & response kit",
+      "mode": "retired: equipment_inspection",
+      "availableScenes": [
+        "03.02",
+        "06.05",
+        "06.10",
+        "06.12"
+      ]
+    },
+    {
+      "id": "history",
+      "label": "Take focused symptom history",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.03",
+        "03.05"
+      ]
+    },
+    {
+      "id": "assessment",
+      "label": "Perform physical assessment",
+      "mode": "retired: physical_assessment",
+      "availableScenes": [
+        "03.03",
+        "03.04",
+        "06.03",
+        "06.04",
+        "06.08"
+      ]
+    },
+    {
+      "id": "measure",
+      "label": "Run NIBP blood pressure cycle",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.04",
+        "06.06"
+      ]
+    },
+    {
+      "id": "reassess",
+      "label": "Run repeat NIBP & observation check",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.06",
+        "03.09",
+        "06.07",
+        "06.14",
+        "06.15"
+      ]
+    },
+    {
+      "id": "share_findings",
+      "label": "Cross-check findings & trend with partner",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.05",
+        "03.07",
+        "06.05",
+        "06.07",
+        "06.09",
+        "06.13",
+        "08.05",
+        "08.06",
+        "08.07",
+        "08.08",
+        "08.09"
+      ]
+    },
+    {
+      "id": "lead_review",
+      "label": "Clinical lead plan review",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.07",
+        "06.09",
+        "06.15",
+        "08.09"
+      ]
+    },
+    {
+      "id": "movement_plan",
+      "label": "Coordinate movement",
+      "mode": "retired: patient_movement",
+      "availableScenes": [
+        "03.08",
+        "06.11"
+      ]
+    },
+    {
+      "id": "handover",
+      "label": "Compile & sign receiving protocol",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.10",
+        "06.16",
+        "08.10"
+      ]
+    },
+    {
+      "id": "urgent_support",
+      "label": "Pre-alert Notaufnahme / urgent escalation",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "06.04",
+        "06.08",
+        "06.10",
+        "06.14",
+        "08.09"
+      ]
+    },
+    {
+      "id": "review_mdt_notes",
+      "label": "Read MDT dispatch details & previous call notes",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.01",
+        "06.01",
+        "08.01"
+      ]
+    },
+    {
+      "id": "prep_gloves_radio",
+      "label": "Check portable radio channel & nitrile gloves",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "03.01",
+        "06.01",
+        "08.01"
+      ]
+    },
+    {
+      "id": "check_access_route",
+      "label": "Inspect street curb clearance & Altbau stairwell",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.02"
+      ]
+    },
+    {
+      "id": "grab_corpuls",
+      "label": "Unlatch portable Corpuls C3 monitor",
+      "mode": "retired: inventory:move_equipment",
+      "availableScenes": [
+        "08.02"
+      ]
+    },
+    {
+      "id": "grab_pax_bags",
+      "label": "Shoulder PAX circulation & airway packs",
+      "mode": "retired: inventory:retrieve_bag",
+      "availableScenes": [
+        "08.02"
+      ]
+    },
+    {
+      "id": "ring_buzzer_enter",
+      "label": "Check street entrance & buzz 2. OG",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.02"
+      ]
+    },
+    {
+      "id": "ask_onset",
+      "label": "Ask how and when symptoms started",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.03"
+      ]
+    },
+    {
+      "id": "ask_symptoms",
+      "label": "Ask about chest pain, breathing, nausea or vision",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.03"
+      ]
+    },
+    {
+      "id": "ask_meds_allergies",
+      "label": "Ask medications, allergies & today’s fluid intake",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.03",
+        "08.04"
+      ]
+    },
+    {
+      "id": "ask_prior_episodes",
+      "label": "Ask about prior episodes & baseline health",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.03",
+        "08.04"
+      ]
+    },
+    {
+      "id": "check_environment",
+      "label": "Inspect room & bedside clues",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.03"
+      ]
+    },
+    {
+      "id": "attach_spo2",
+      "label": "Attach SpO₂ finger sensor",
+      "mode": "retired: spo2_nibp_setup",
+      "availableScenes": [
+        "08.03"
+      ]
+    },
+    {
+      "id": "attach_ecg",
+      "label": "Attach 4-lead ECG electrodes",
+      "mode": "retired: ecg_placement",
+      "availableScenes": [
+        "08.03"
+      ]
+    },
+    {
+      "id": "nibp_measure",
+      "label": "Cycle NIBP blood pressure cuff",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.03",
+        "08.04",
+        "08.05",
+        "08.06",
+        "08.07",
+        "08.08",
+        "08.09"
+      ]
+    },
+    {
+      "id": "exam_perfusion",
+      "label": "Check radial pulse quality, skin warmth & colour",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.03",
+        "08.04",
+        "08.06",
+        "08.07",
+        "08.08"
+      ]
+    },
+    {
+      "id": "exam_orthostatic",
+      "label": "Focused neuro & positional tolerance check",
+      "mode": "retired: physical_assessment",
+      "availableScenes": [
+        "08.03"
+      ]
+    },
+    {
+      "id": "position_supine",
+      "label": "Position flat / elevate legs for preload",
+      "mode": "retired: patient_positioning",
+      "availableScenes": [
+        "08.04",
+        "08.05",
+        "08.07"
+      ]
+    },
+    {
+      "id": "verify_contraindications",
+      "label": "Cross-check protocol flag & NIBP currency",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.04",
+        "08.05",
+        "08.06",
+        "08.09"
+      ]
+    },
+    {
+      "id": "prep_access_kit",
+      "label": "Prepare treatment kit & line (fictional)",
+      "mode": "retired: med_preparation",
+      "availableScenes": [
+        "08.04",
+        "08.09"
+      ]
+    },
+    {
+      "id": "prep_carry_transfer",
+      "label": "Prepare transfer & coordinate with driver Jonas",
+      "mode": "retired: patient_movement",
+      "availableScenes": [
+        "08.04"
+      ]
+    },
+    {
+      "id": "check_patient_verbal",
+      "label": "Ask Herr Lindner how he feels right now",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.05",
+        "08.06",
+        "08.07",
+        "08.08",
+        "08.09"
+      ]
+    },
+    {
+      "id": "pre_alert_hospital",
+      "label": "Radio pre-alert to receiving Notaufnahme",
+      "mode": "contextual click with server-timed result",
+      "availableScenes": [
+        "08.08",
+        "08.09"
+      ]
+    }
+  ],
+  "directDeviceControls": "Suction, ventilator, oxygen, chair and monitor controls remain deliberate buttons/selectors. Cooperative patient movement must use the movement procedure. These direct configuration controls do not yet have object-specific motor minigames.",
+  "limitations": [
+    "Interaction canvas uses generic markers, not finished equipment animation",
+    "Existing checkpoints retain their original step controls",
+    "Decision, record and enquiry controls intentionally remain readable choices",
+    "Motor task proof validates nonce, server elapsed time and completion bounds, not an anti-cheat pointer trace",
+    "Clinical content is fictional and unvalidated"
+  ]
+}

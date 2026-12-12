@@ -164,6 +164,7 @@
           "deploy",
           "verify",
           "rails_belts",
+          "move_route",
           "dock"
         ],
         "receiving": [

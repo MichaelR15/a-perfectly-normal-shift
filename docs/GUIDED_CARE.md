@@ -1,5 +1,7 @@
 # Guided patient care
 
+For the current gradient presentation and hands-on controls, see the [cinematic correction report](audits/CINEMATIC_CORRECTIONS.md), [complete medical task audit](audits/MEDICAL_TASK_AUDIT.md) and [75-scene media inventory](audits/SCENE_MEDIA_AUDIT.md). The research and earlier verification below describe the preceding guided-care checkpoint.
+
 Open **Patient care** for the actions that fit the scene. The current procedure shows what to do, who should act and when a partner must confirm. Use **Task details** for recorded findings and secondary controls. The compact monitor, a safety alert when one is active, and the current caption can stay in view. The monitor, chart, equipment, dispatch and transcript each open in the same work area.
 
 - The phase-by-phase structure of [Ambulance Life](https://www.ambulancelife.com/en/) informed the progression from assessment through stretcher movement and handover.
