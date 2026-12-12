@@ -66,17 +66,19 @@ export const RETIRED_PHYSICAL_TASKS = {
   attach_ecg: 'ecg_placement',
   attach_spo2: 'spo2_nibp_setup',
   assessment: 'physical_assessment',
+  exam_orthostatic: 'physical_assessment',
+  position_supine: 'patient_positioning',
   movement_plan: 'patient_movement',
   prep_carry_transfer: 'patient_movement',
   prep_access_kit: 'med_preparation',
   restock: 'decon_cleanup',
   grab_corpuls: 'inventory:move_equipment',
   grab_pax_bags: 'inventory:retrieve_bag',
-  equipment_ready: 'inventory:move_equipment',
+  equipment_ready: 'equipment_inspection',
   connection_check: 'spo2_nibp_setup',
-  supply_check: 'inventory:transfer_item',
-  ppe_check: 'decon_cleanup',
-  monitor_check: 'inventory:move_equipment'
+  supply_check: 'equipment_inspection',
+  ppe_check: 'equipment_inspection',
+  monitor_check: 'equipment_inspection'
 };
 
 export { CONTAMINATION_SURFACES, CLEANUP_PROCEDURES, PROCEDURE_CATALOG, FMS_STATUS_LABELS };
@@ -642,24 +644,19 @@ function completeTask(s, r, task) {
 
     if (task === 'review_mdt_notes') {
       s.convMemory.clinicalNotes.push('mdt_reviewed');
-      setFeedback(
-        s,
-        who,
-        task,
-        `${who} checked MDT: Markus Lindner, 46, 2. OG left, self-referred via 112 for dizziness & weakness, responsive.`
-      );
+      const m = s.mdt || {};
+      const summary = `${m.incidentId || 'Standby'} · ${m.category || 'Dispatch'} · ${m.location || 'Frankfurt'} — Reported: ${m.reportedPatient || 'Unconfirmed'}. Access: ${m.accessInfo || 'Check on arrival'}.`;
+      setFeedback(s, who, task, `${who} reviewed MDT: ${summary}`);
     } else if (task === 'prep_gloves_radio') {
       s.convMemory.clinicalNotes.push('radio_gloves_ready');
       setFeedback(s, who, task, `${who} switched portable TETRA radio to tactical talkgroup & laid out gloves.`);
     } else if (task === 'check_access_route') {
       s.convMemory.clinicalNotes.push('access_checked');
-      setFeedback(s, who, task, `${who} verified curb space for Jonas and checked the curving 2nd-floor Altbau oak stairwell.`);
-    } else if (task === 'grab_corpuls') {
-      setFeedback(s, who, task, `${who} unlatched portable Corpuls C3 unit and checked battery (94%).`);
-    } else if (task === 'grab_pax_bags') {
-      setFeedback(s, who, task, `${who} shouldered red PAX circulation and diagnostic packs.`);
+      const acc = s.mdt?.accessInfo || 'curb clearance and entry route';
+      setFeedback(s, who, task, `${who} verified curb clearance and approach (${acc}).`);
     } else if (task === 'ring_buzzer_enter') {
-      setFeedback(s, who, task, `${who} buzzed 2. OG Lindner — stairwell latch released.`);
+      const loc = s.mdt?.location || 'entrance';
+      setFeedback(s, who, task, `${who} checked entry access at ${loc} — door latch released.`);
     } else {
       setFeedback(s, who, task, `${who}: ${taskNames[task] || task} complete.`);
     }
@@ -941,6 +938,24 @@ function stepSlice(s, dt) {
   }
 }
 
+const TRANSPORT_ENTRY_SCENES = new Set(['03.08', '06.12', '08.05']);
+
+export function getPhysicalGate(s) {
+  const nextScene = scenes[s.index + 1];
+  if (!nextScene || !TRANSPORT_ENTRY_SCENES.has(nextScene.id)) return null;
+  const p = s.patient;
+  if (!p) return null;
+  // Alternative non-transport route if patient is in critical loss (stability <= 0): never dead-end!
+  if (p.stability <= 0) return null;
+  const loaded = p.patientLocation === 'in_ambulance' || p.physiology?.patientLocation === 'in_ambulance';
+  if (loaded) return null;
+  return {
+    required: 'patient_movement',
+    targetScene: nextScene.id,
+    message: 'Complete cooperative Kartsana stretcher loading & securement (patient_movement) before departing in the ambulance.'
+  };
+}
+
 export function tick(s, now = Date.now()) {
   const rawDt = Math.max(0, (now - s.lastTick) / 1000);
   s.lastTick = now;
@@ -966,6 +981,8 @@ export function tick(s, now = Date.now()) {
   const convSpec = getConvSpec(x);
   const anyPending = roles.some(r => s.pending[r]);
   const cuffRunning = Boolean(s.patient?.equipment?.nibpCycle);
+  const hasActiveProcedure = Object.values(s.procedures?.active || {}).some(pr => pr.status === 'in_progress');
+  const physGate = getPhysicalGate(s);
 
   // Unmistakable critical clinical deterioration interrupts ongoing transport banter immediately
   if (
@@ -993,9 +1010,16 @@ export function tick(s, now = Date.now()) {
     return;
   }
 
-  // V0.5 Multi-Node Conversation scene progression (pause-safe & slow-reader-safe!)
+  // V0.5–V0.7.2 Multi-Node Conversation scene progression (respects active procedures & physical loading gate!)
   if (convSpec && s.conv) {
-    if (typeof s.conv.advanceHoldSeconds === 'number' && s.conv.advanceHoldSeconds <= 0 && !anyPending && !cuffRunning) {
+    if (
+      typeof s.conv.advanceHoldSeconds === 'number' &&
+      s.conv.advanceHoldSeconds <= 0 &&
+      !anyPending &&
+      !cuffRunning &&
+      !hasActiveProcedure &&
+      !physGate
+    ) {
       advanceScene(s, now);
       return;
     }
@@ -1004,7 +1028,9 @@ export function tick(s, now = Date.now()) {
       s.conv.advanceHoldSeconds === null &&
       (s.conv.quietElapsedSeconds ?? 0) >= (convSpec.quietAdvanceSeconds ?? 10) &&
       !anyPending &&
-      !cuffRunning
+      !cuffRunning &&
+      !hasActiveProcedure &&
+      !physGate
     ) {
       advanceScene(s, now);
       return;
@@ -1017,7 +1043,7 @@ export function tick(s, now = Date.now()) {
         (convSpec.maxDurationSeconds && elapsedSec >= convSpec.maxDurationSeconds)
       : Boolean(convSpec.maxDurationSeconds && elapsedSec >= convSpec.maxDurationSeconds && idleSec >= 18);
 
-    if (shouldArriveInterrupt && !anyPending && !cuffRunning) {
+    if (shouldArriveInterrupt && !anyPending && !cuffRunning && !hasActiveProcedure && !physGate) {
       const beforeLen = s.conv.history.length;
       interruptActiveConversation(s, convSpec, 'environmental_progression', convSpec.interruptOnTimeout || null);
       syncConvHistoryToTranscript(s, beforeLen);
@@ -1028,9 +1054,9 @@ export function tick(s, now = Date.now()) {
   }
 
   // Legacy Chapters 01–07 & 09–10 scene progression
-  if (hasTurns(x) && roles.every(r => s.ready[r]) && !anyPending && now >= s.advanceAt) {
+  if (hasTurns(x) && roles.every(r => s.ready[r]) && !anyPending && !hasActiveProcedure && !physGate && now >= s.advanceAt) {
     resolveLegacyScene(s, now);
-  } else if (!hasTurns(x) && roles.every(r => s.ready[r]) && !anyPending) {
+  } else if (!hasTurns(x) && roles.every(r => s.ready[r]) && !anyPending && !hasActiveProcedure && !physGate) {
     resolveLegacyScene(s, now);
   }
 }
@@ -1038,7 +1064,7 @@ export function tick(s, now = Date.now()) {
 function finishCase(s) {
   const p = s.patient;
   if (!p) return;
-  archiveObsoleteProcedures(s);
+  archiveObsoleteProcedures(s, 'case_closed', true);
   const outcome =
     p.stability <= 0 || (p.base.unsurvivable && p.stability < 25)
       ? 'critical loss (fictional)'
@@ -2144,8 +2170,9 @@ export function view(s, r, now = Date.now()) {
     finished: s.finished,
     nextReplayId: s.finished && s.nextReplay ? s.nextReplay.id : null,
     appearance: s.appearance,
-    engineVersion: s.engineVersion ?? '0.7.1',
+    engineVersion: s.engineVersion ?? '0.7.2',
     isPractice: Boolean(s.isPractice),
+    physicalGate: getPhysicalGate(s),
     envContext: buildEnvContext(x, convSpec),
     accessibleBags: getAccessibleBags(s.inventory ?? createInventoryState(), buildEnvContext(x, convSpec)),
     shiftState: s.shiftState ?? createShiftState(),

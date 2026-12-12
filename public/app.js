@@ -2389,25 +2389,53 @@ try {
 
 director.setScene({ assetId: 'E01', title: 'A Perfectly Normal Shift', sceneId: 'welcome' });
 
+async function launchSession(payload) {
+  if (busy) return;
+  busy = true;
+  try {
+    save(await api('create', payload, {}));
+    state = await api('state');
+    render();
+  } catch (e) {
+    notify(e.message);
+  } finally {
+    busy = false;
+  }
+}
+
 for (const [id, mode] of [
   ['create', 'full'],
   ['opening', 'opening'],
   ['pilot', 'pilot']
 ]) {
-  document.querySelector('#' + id)?.addEventListener('click', async () => {
-    if (busy) return;
-    busy = true;
-    try {
-      save(await api('create', { mode }, {}));
-      state = await api('state');
-      render();
-    } catch (e) {
-      notify(e.message);
-    } finally {
-      busy = false;
-    }
-  });
+  document.querySelector('#' + id)?.addEventListener('click', () => launchSession({ mode }));
 }
+
+document.querySelector('#create-custom')?.addEventListener('click', () =>
+  launchSession({
+    mode: 'full',
+    caseVariants: {
+      fall: document.querySelector('#sel-fall')?.value,
+      trauma: document.querySelector('#sel-trauma')?.value,
+      traumaBackupMode: document.querySelector('#sel-backup')?.value,
+      evening: document.querySelector('#sel-evening')?.value
+    }
+  })
+);
+
+document.querySelector('#practice-chapter')?.addEventListener('click', () =>
+  launchSession({
+    mode: 'practice_chapter',
+    chapter: document.querySelector('#sel-chapter')?.value || '02'
+  })
+);
+
+document.querySelector('#practice-incident')?.addEventListener('click', () =>
+  launchSession({
+    mode: 'practice_incident',
+    incident: document.querySelector('#sel-incident')?.value || 'fall'
+  })
+);
 
 if (auth) {
   await fallbackRefresh();

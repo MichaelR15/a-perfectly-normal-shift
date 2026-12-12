@@ -115,8 +115,13 @@ export function checkCondition(cond, ctx) {
   }
   if (cond.hasProcedureCompleted) {
     const reqs = Array.isArray(cond.hasProcedureCompleted) ? cond.hasProcedureCompleted : [cond.hasProcedureCompleted];
-    const hist = state?.procedures?.history || [];
-    if (!reqs.every(t => hist.some(p => p.type === t && p.status === 'completed'))) return false;
+    const patInstId = patient?.patientInstanceId || null;
+    const hist = (state?.procedures?.history || []).filter(p => {
+      if (p.status !== 'completed') return false;
+      if (patInstId) return p.patientInstanceId === patInstId;
+      return !p.patientInstanceId;
+    });
+    if (!reqs.every(t => hist.some(p => p.type === t))) return false;
   }
   if (cond.hasResourceStatus) {
     const { id, status } = cond.hasResourceStatus;
@@ -125,8 +130,18 @@ export function checkCondition(cond, ctx) {
     if (!allowed.includes(actual)) return false;
   }
   if (cond.hasDocumentedFinding) {
-    const docs = state?.findingsLedger?.documented || [];
-    if (!docs.includes(cond.hasDocumentedFinding)) return false;
+    const target = cond.hasDocumentedFinding;
+    const patInstId = patient?.patientInstanceId || null;
+    const docs = (state?.findingsLedger?.documented || []).filter(d => {
+      if (patInstId) return d && typeof d === 'object' && d.patientInstanceId === patInstId;
+      return true;
+    });
+    const matched = docs.some(d =>
+      typeof d === 'string'
+        ? !patInstId && d === target
+        : d && (d.id === target || d.key === target || d.source === target)
+    );
+    if (!matched) return false;
   }
   if (cond.cleanupComplete !== undefined) {
     const cl = ss?.cleanup;
@@ -611,19 +626,19 @@ export function evaluateHandoverSummary(state) {
   const p = state.patient;
   const mem = state.convMemory;
   const patInstId = p?.patientInstanceId || null;
-  const matchesPatient = rec => !patInstId || !rec?.patientInstanceId || rec.patientInstanceId === patInstId;
-  const claims = (mem.handoverClaims || []).filter(matchesPatient);
+  const matchesClaim = rec => !patInstId || !rec?.patientInstanceId || rec.patientInstanceId === patInstId;
+  const matchesEvidence = rec => !patInstId ? true : Boolean(rec && rec.patientInstanceId === patInstId);
+  const claims = (mem.handoverClaims || []).filter(matchesClaim);
   const rawLedger = state.findingsLedger || { observed: [], documented: [], communicated: [] };
   const ledger = {
-    observed: (rawLedger.observed || []).filter(matchesPatient),
-    documented: (rawLedger.documented || []).filter(matchesPatient),
-    communicated: (rawLedger.communicated || []).filter(matchesPatient)
+    observed: (rawLedger.observed || []).filter(matchesEvidence),
+    documented: (rawLedger.documented || []).filter(matchesEvidence),
+    communicated: (rawLedger.communicated || []).filter(matchesEvidence)
   };
   const allProcs = Array.isArray(state.procedures) ? state.procedures : state.procedures?.history || [];
   const procs = allProcs.filter(pr => {
-    if (patInstId && pr.patientInstanceId) return pr.patientInstanceId === patInstId;
-    if (patInstId && pr.patientId) return pr.patientId === patInstId;
-    return !patInstId || pr.patientId === p?.variant;
+    if (patInstId) return pr.patientInstanceId === patInstId;
+    return true;
   });
   if (!p) return null;
 

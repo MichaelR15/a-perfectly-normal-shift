@@ -1190,6 +1190,9 @@
                   "quality": "accurate_detailed",
                   "claim": "weber_protocol_confirmed"
                 }
+              },
+              "when": {
+                "hasObsRecorded": true
               }
             },
             {
@@ -1205,13 +1208,7 @@
                   "delayMs": 920
                 }
               ],
-              "next": "ADVANCE_SCENE",
-              "clinicalEffect": {
-                "handoverClaim": {
-                  "quality": "accurate_detailed",
-                  "claim": "weber_protocol_confirmed"
-                }
-              }
+              "next": "ADVANCE_SCENE"
             }
           ]
         },

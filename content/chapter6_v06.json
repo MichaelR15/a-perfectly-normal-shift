@@ -1548,7 +1548,7 @@
           "choices": [
             {
               "id": "m616_hand_strip",
-              "text": "C3 trend printout on the desk, all dressing timings logged. He’s yours.",
+              "text": "C3 observations and documented intervention timings are on the desk. Stepping back so your team has room.",
               "expression": "serious",
               "autoExchange": [
                 {
@@ -1565,19 +1565,16 @@
                   "quality": "accurate_detailed",
                   "claim": "trauma_protocol_handed_over"
                 }
+              },
+              "when": {
+                "hasObsRecorded": true
               }
             },
             {
               "id": "m616_step_out_quietly",
               "text": "Protocol left with nursing lead. Stepping back out of your way.",
               "expression": "calm",
-              "next": "ADVANCE_SCENE",
-              "clinicalEffect": {
-                "handoverClaim": {
-                  "quality": "accurate_detailed",
-                  "claim": "trauma_protocol_handed_over"
-                }
-              }
+              "next": "ADVANCE_SCENE"
             }
           ]
         },

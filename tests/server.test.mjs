@@ -202,6 +202,25 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
       }
 
       if (mState.conv?.quiet || !mState.turn) {
+        if (mState.physicalGate?.required === 'patient_movement') {
+          const sc = mState.scene.id;
+          let inst = mState.procedures?.active?.find(p => p.type === 'patient_movement');
+          if (!inst) {
+            await req(`/api/action?id=${id}`, { method: 'POST', token: mToken, body: { type: 'procedure', scene: sc, op: 'start', procedureType: 'patient_movement' } });
+            inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.type === 'patient_movement');
+          }
+          if (inst) {
+            await req(`/api/action?id=${id}`, { method: 'POST', token: mToken, body: { type: 'procedure', scene: sc, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'deploy' } });
+            inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.instanceId === inst.instanceId);
+            await req(`/api/action?id=${id}`, { method: 'POST', token: lToken, body: { type: 'procedure', scene: sc, op: 'verify', instanceId: inst.instanceId, expectedRev: inst.rev } });
+            inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.instanceId === inst.instanceId);
+            await req(`/api/action?id=${id}`, { method: 'POST', token: mToken, body: { type: 'procedure', scene: sc, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'rails_belts' } });
+            inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.instanceId === inst.instanceId);
+            await req(`/api/action?id=${id}`, { method: 'POST', token: mToken, body: { type: 'procedure', scene: sc, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'dock' } });
+          }
+          await sleep(150);
+          continue;
+        }
         await sleep(450);
         continue;
       }

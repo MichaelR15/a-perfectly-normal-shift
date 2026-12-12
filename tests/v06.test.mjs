@@ -9,6 +9,7 @@ import {
   conversationRegistry,
   EXPLICIT_MUTUAL_SCENES
 } from '../src/engine.mjs';
+import { completeMovementIfGated } from './helpers.mjs';
 
 function openSession(seed = 6000, mode = 'full') {
   const t = 100000;
@@ -34,6 +35,10 @@ function advanceOneScene(s, t, preferChoiceIds = [], mutualChoices = { michael: 
     const lv = view(s, 'liv', t);
     if (mv.scene.multiNode) {
       if (!mv.turn || mv.conv?.quiet) {
+        if (completeMovementIfGated(s, t)) {
+          t += 200;
+          continue;
+        }
         t = wait(s, t, 1);
         continue;
       }

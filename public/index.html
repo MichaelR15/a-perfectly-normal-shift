@@ -27,16 +27,16 @@
 
   <main id="app">
     <section class="welcome">
-      <div class="eyebrow">FRANKFURT · EPISODE 02 · V0.7</div>
+      <div class="eyebrow">FRANKFURT · EPISODE 02 · V0.7.2</div>
       <h1>A Perfectly<br>Normal Shift<span>.</span></h1>
-      <p>Two paramedics. One damp Frankfurt shift. Complete 10-chapter sequential narrative &amp; interactive SVG medical gameplay.</p>
+      <p>Two paramedics. One damp Frankfurt shift. Complete 10-chapter sequential cooperative medical comedy-drama.</p>
       <div class="welcome-actions">
         <button id="create" class="primary">
-          <span>Begin full shift (Chapters 1–10)</span>
+          <span>Begin full shift (Random cases · Ch 1–10)</span>
           <span aria-hidden="true">→</span>
         </button>
         <button id="pilot" class="secondary-start">
-          <span>Play Chapter 8 pilot</span>
+          <span>Play Chapter 8 pilot (08.01–08.10)</span>
           <span aria-hidden="true">→</span>
         </button>
         <button id="opening" class="secondary-start">
@@ -44,11 +44,40 @@
           <span aria-hidden="true">→</span>
         </button>
       </div>
-      <small>V0.7 interactive SVG clinical workspaces, PAX accessibility, unified 8-outcome handovers &amp; granular decon</small>
+      <details class="welcome-modes">
+        <summary>Custom Full Shift &amp; Practice Modes (Practice saves stay separate)</summary>
+        <div class="welcome-mode-grid">
+          <div class="welcome-mode-card">
+            <strong>Full Shift · Manual Case &amp; Backup Selection</strong>
+            <div class="welcome-select-row">
+              <label>Fall: <select id="sel-fall"><option value="fall_a">fall_a</option><option value="fall_b">fall_b</option><option value="fall_c">fall_c</option></select></label>
+              <label>Trauma: <select id="sel-trauma"><option value="trauma_a">trauma_a</option><option value="trauma_b">trauma_b</option><option value="trauma_c">trauma_c</option><option value="trauma_d">trauma_d</option></select></label>
+              <label>NEF Backup: <select id="sel-backup"><option value="arrives_before_transport">Arrives before transport</option><option value="arrives_late_on_scene">Arrives late on scene</option><option value="unavailable_before_transport">Unavailable (Jonas drives)</option><option value="hospital_only">Hospital only (Jonas drives)</option></select></label>
+              <label>Evening: <select id="sel-evening"><option value="evening_a">evening_a</option><option value="evening_b">evening_b</option><option value="evening_c">evening_c</option></select></label>
+            </div>
+            <button id="create-custom" class="secondary-start">Start Custom Full Shift →</button>
+          </div>
+          <div class="welcome-mode-card">
+            <strong>Chapter Practice (Isolated Save)</strong>
+            <div class="welcome-select-row">
+              <label>Chapter: <select id="sel-chapter"><option value="01">Ch 01 · Arrival</option><option value="02">Ch 02 · Station Prep</option><option value="03">Ch 03 · Incident 1 (Fall)</option><option value="04">Ch 04 · Cleanup</option><option value="05">Ch 05 · Break</option><option value="06">Ch 06 · Major Trauma</option><option value="07">Ch 07 · Recovery</option><option value="08">Ch 08 · Evening Call</option><option value="09">Ch 09 · End of Shift</option><option value="10">Ch 10 · Epilogue</option></select></label>
+            </div>
+            <button id="practice-chapter" class="secondary-start">Practice Chapter →</button>
+          </div>
+          <div class="welcome-mode-card">
+            <strong>Incident Practice (Isolated Save)</strong>
+            <div class="welcome-select-row">
+              <label>Incident: <select id="sel-incident"><option value="fall">Incident 1 · Herr Weber (Fall)</option><option value="trauma">Incident 2 · Major Trauma</option><option value="evening">Incident 3 · Herr Lindner (Evening)</option></select></label>
+            </div>
+            <button id="practice-incident" class="secondary-start">Practice Incident →</button>
+          </div>
+        </div>
+      </details>
+      <small>Temporary staging artwork pending final media generation · All medical protocols &amp; schematics are fictional unvalidated prototype data.</small>
     </section>
   </main>
 
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js?v=071"></script>
+  <script type="module" src="/app.js?v=072"></script>
 </body>
 </html>

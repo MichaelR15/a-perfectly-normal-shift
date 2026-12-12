@@ -307,7 +307,8 @@ setInterval(() => {
     tick(s, now);
     markDirty();
 
-    if (s.actionRev !== prevActionRev) {
+    const anyBehind = set && Array.from(set).some(sub => sub.lastActionRev !== s.actionRev);
+    if (s.actionRev !== prevActionRev || anyBehind) {
       broadcastState(s, now);
     } else if (sendTelemetryThisFrame && set && set.size > 0) {
       broadcastTelemetry(s, now);

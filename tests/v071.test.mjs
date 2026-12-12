@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, join, act, view, scenes, RETIRED_PHYSICAL_TASKS } from '../src/engine.mjs';
+import { completeMovementIfGated } from './helpers.mjs';
 
 function tickMs(s, t, ms) {
   const next = t + ms;
@@ -24,6 +25,10 @@ function advanceToScene(s, t, targetId) {
       continue;
     }
     if (!mv.turn || mv.conv?.quiet) {
+      if (completeMovementIfGated(s, t)) {
+        t += 200;
+        continue;
+      }
       t = tickMs(s, t, 1000);
       continue;
     }
@@ -293,7 +298,11 @@ test('V0.7.1-7. Complete ordinary-gameplay incident matrix: all 3 fall variants 
     while (!s.finished && guard < 400) {
       guard++;
       const mv = view(s, 'michael', t);
-      if (!mv.turn || mv.conv?.quiet) { t = tickMs(s, t, 1000); continue; }
+      if (!mv.turn || mv.conv?.quiet) {
+        if (completeMovementIfGated(s, t)) { t += 200; continue; }
+        t = tickMs(s, t, 1000);
+        continue;
+      }
       const av = view(s, mv.turn, t);
       act(s, mv.turn, { type: 'reply', scene: av.scene.id, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
       t += 200;
@@ -329,7 +338,11 @@ test('V0.7.1-7. Complete ordinary-gameplay incident matrix: all 3 fall variants 
     while (!s.finished && guard < 600) {
       guard++;
       const mv = view(s, 'michael', t);
-      if (!mv.turn || mv.conv?.quiet) { t = tickMs(s, t, 1000); continue; }
+      if (!mv.turn || mv.conv?.quiet) {
+        if (completeMovementIfGated(s, t)) { t += 200; continue; }
+        t = tickMs(s, t, 1000);
+        continue;
+      }
       const av = view(s, mv.turn, t);
       act(s, mv.turn, { type: 'reply', scene: av.scene.id, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
       t += 200;

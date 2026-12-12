@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { create, join, act, view, scenes } from '../src/engine.mjs';
 import { evaluateHandoverSummary } from '../src/conversation.mjs';
+import { completeMovementIfGated } from './helpers.mjs';
 
 // V0.5 acceptance tests: long conversation, reading/clinical time separation, multi-stage treatment
 // provenance, Michael-led handover, case-exact handover facts, and all 8 handover classifications.
@@ -50,6 +51,10 @@ function walkTo(s, t, target, prefer = []) {
   while (sceneId(s) !== target && !s.finished && guard-- > 0) {
     const mv = view(s, 'michael', t);
     if (!mv.scene?.multiNode || mv.conv?.quiet || !mv.turn) {
+      if (completeMovementIfGated(s, t)) {
+        t += 200;
+        continue;
+      }
       t = waitMs(s, t, 1000);
       continue;
     }

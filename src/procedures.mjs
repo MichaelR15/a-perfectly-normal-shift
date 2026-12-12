@@ -98,6 +98,24 @@ export const PROCEDURE_CATALOG = {
     exclusive: false,
     requiresPatient: false,
     description: 'Independently clear contaminated PPE, uniforms, equipment, stretcher, and vehicle surfaces; restock PAX bags separately.'
+  },
+  equipment_inspection: {
+    id: 'equipment_inspection',
+    label: 'Station Equipment & Rig Readiness Inspection',
+    category: 'readiness',
+    exclusive: true,
+    requiresPatient: false,
+    requiredChecks: ['corpuls_battery', 'pax_seals', 'oxygen_pressure', 'ppe_stock'],
+    description: 'Inspect Corpuls C3 power/leads, PAX bag seals, O₂ cylinder gauge, and PPE stock; records actual readiness condition.'
+  },
+  patient_positioning: {
+    id: 'patient_positioning',
+    label: 'Interactive Patient Positioning (Fictional)',
+    category: 'care',
+    exclusive: true,
+    requiresPatient: true,
+    positions: ['supine', 'leg_elevation', 'semi_recumbent'],
+    description: 'Position patient supine, elevate legs for preload support, or adjust semi-recumbent posture.'
   }
 };
 
@@ -121,14 +139,17 @@ export function getAvailableProcedures(state, role, envContext = {}) {
   const hasPatient = Boolean(state.patient);
   const kind = state.patient?.kind || null;
   const atStation = Boolean(envContext?.atStation);
+  const inVehicle = Boolean(envContext?.inVehicle);
+  const awayRetrieving = state.pending?.[role]?.task === 'retrieve_bag';
   const contamCount = Object.values(state.inventory?.contamination || {}).filter(Boolean).length;
   const list = [];
   for (const spec of Object.values(PROCEDURE_CATALOG)) {
-    if (spec.requiresPatient && !hasPatient) continue;
+    if (spec.requiresPatient && (!hasPatient || awayRetrieving)) continue;
     if (spec.requiresKind && kind !== spec.requiresKind) continue;
+    if (spec.id === 'equipment_inspection' && !atStation) continue;
     if (spec.id === 'decon_cleanup' && !atStation && contamCount === 0) continue;
-    if (spec.id === 'patient_movement' && !hasPatient && !atStation) continue;
-    if (spec.id === 'oxygen_ventilator_setup' && !hasPatient && !atStation) continue;
+    if (spec.id === 'patient_movement' && ((!hasPatient || inVehicle) && !atStation)) continue;
+    if (spec.id === 'oxygen_ventilator_setup' && (!hasPatient || awayRetrieving) && !atStation) continue;
     list.push(spec.id);
   }
   return list;
@@ -145,11 +166,11 @@ function recordLedger(state, bucket, entry) {
   }
 }
 
-export function archiveObsoleteProcedures(state, reason = 'incident_changed') {
+export function archiveObsoleteProcedures(state, reason = 'incident_changed', forceAllPatientProcs = false) {
   if (!state.procedures?.active) return;
   const curPatId = getPatientIdentity(state.patient);
   for (const [id, inst] of Object.entries(state.procedures.active)) {
-    if (inst.patientId && inst.patientId !== curPatId) {
+    if (inst.patientId && (forceAllPatientProcs || inst.patientId !== curPatId)) {
       inst.status = 'abandoned';
       inst.interruptedReason = reason;
       inst.completedAt = Math.floor(state.clockSeconds);
@@ -163,6 +184,9 @@ export function archiveObsoleteProcedures(state, reason = 'incident_changed') {
 export function startProcedure(state, { type, role, sceneId, envContext = {} }) {
   const spec = PROCEDURE_CATALOG[type];
   if (!spec) throw Error(`Unknown procedure type: ${type}`);
+  if (spec.requiresPatient && state.pending?.[role]?.task === 'retrieve_bag') {
+    throw Error('Cannot start a hands-on patient procedure while away retrieving equipment from the ambulance');
+  }
   const allowed = getAvailableProcedures(state, role, envContext);
   if (!allowed.includes(type)) {
     if (spec.requiresPatient && !state.patient) throw Error('No active patient for this procedure');
@@ -256,6 +280,12 @@ function initStepsForType(type, patient) {
   if (type === 'decon_cleanup') {
     return { stepsDone: [] };
   }
+  if (type === 'equipment_inspection') {
+    return { checked: { corpuls_battery: false, pax_seals: false, oxygen_pressure: false, ppe_stock: false }, findings: {} };
+  }
+  if (type === 'patient_positioning') {
+    return { position: null, applied: false };
+  }
   return {};
 }
 
@@ -301,6 +331,9 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
   if (inst.status !== 'in_progress') throw Error(`Procedure is already ${inst.status}`);
 
   const spec = PROCEDURE_CATALOG[inst.type];
+  if (spec?.requiresPatient && state.pending?.[role]?.task === 'retrieve_bag') {
+    throw Error('Cannot perform hands-on patient procedure while away retrieving equipment from the ambulance');
+  }
   const inv = state.inventory;
   const p = state.patient;
   const who = roleLabel(role);
@@ -694,6 +727,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       inst.equipmentUsed.push('kartsana_stretcher');
       if (p) {
         p.patientLocation = 'in_ambulance';
+        if (p.physiology) p.physiology.patientLocation = 'in_ambulance';
         if (!p.completed.includes('movement_plan')) p.completed.push('movement_plan');
         recordLedger(state, 'documented', { id: 'patient_movement', source: 'patient_movement', detail: 'Cooperative stretcher transfer, securement & ambulance docking complete', actor: who, scene: inst.sceneId });
       }
@@ -719,6 +753,73 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       };
     }
     throw Error(`Unknown decon_cleanup action: ${action}`);
+  }
+
+  // --- 9. Station Equipment & Rig Readiness Inspection ---
+  if (inst.type === 'equipment_inspection') {
+    if (action === 'inspect_item') {
+      const item = payload.item;
+      if (!spec.requiredChecks.includes(item)) throw Error(`Invalid inspection item: ${item}`);
+      const oxyPct = inv?.devices?.oxygen_unit?.cylinderPct ?? 100;
+      const reportMap = {
+        corpuls_battery: 'Corpuls C3 battery 94%, ECG/SpO₂/NIBP leads intact and coiled.',
+        pax_seals: 'PAX Circulation & Airway bag seals checked; compartments stocked.',
+        oxygen_pressure: `Portable O₂ cylinder verified at ${oxyPct}% capacity.`,
+        ppe_stock: 'Nitrile gloves, safety glasses, and trauma PPE kits stocked and clean.'
+      };
+      inst.steps.checked[item] = true;
+      inst.steps.findings[item] = reportMap[item];
+      inst.rev++;
+      return { inst, completed: false, feedback: `${who} inspected ${item.replaceAll('_', ' ')}: ${reportMap[item]}` };
+    }
+    if (action === 'confirm_inspection') {
+      const doneKeys = Object.entries(inst.steps.checked).filter(([, v]) => v).map(([k]) => k);
+      if (doneKeys.length === 0) throw Error('Inspect at least one station readiness item before signing off');
+      if (state.shiftState?.equipment) {
+        for (const k of doneKeys) {
+          if (!state.shiftState.equipment.checked.includes(k)) state.shiftState.equipment.checked.push(k);
+        }
+        if (doneKeys.length === spec.requiredChecks.length) {
+          state.shiftState.equipment.vehicleReady = true;
+        }
+      }
+      if (state.equipment?.checked) {
+        for (const k of doneKeys) {
+          if (!state.equipment.checked.includes(k)) state.equipment.checked.push(k);
+        }
+      }
+      inst.clinicalEffects.push(`inspected:${doneKeys.join(',')}`);
+      return finalizeProcedure(state, inst, `${who} signed off station equipment inspection (${doneKeys.length}/${spec.requiredChecks.length} checks).`);
+    }
+    throw Error(`Unknown equipment_inspection action: ${action}`);
+  }
+
+  // --- 10. Interactive Patient Positioning (Fictional) ---
+  if (inst.type === 'patient_positioning') {
+    if (action === 'set_position') {
+      const pos = payload.position;
+      if (!spec.positions.includes(pos)) throw Error(`Invalid patient position: ${pos}`);
+      inst.steps.position = pos;
+      inst.steps.applied = true;
+      if (p) {
+        if (!Array.isArray(p.appliedInterventions)) p.appliedInterventions = [];
+        const effectKey = 'position_preload_support';
+        const firstApply = !p.appliedInterventions.includes(effectKey);
+        if (pos === 'supine' || pos === 'leg_elevation') {
+          p.equipment.supinePositioned = true;
+          if (firstApply && p.physiology) {
+            p.appliedInterventions.push(effectKey);
+            p.physiology.preload = Math.min(100, p.physiology.preload + 6);
+            p.physiology.preloadDrift = Number((p.physiology.preloadDrift * 0.85).toFixed(4));
+          }
+        }
+        recordFinding(p, 'patient_position', 'Patient Positioning', `Positioned ${pos.replaceAll('_', ' ')}`, who);
+        recordLedger(state, 'documented', { id: 'patient_positioning', source: 'patient_positioning', detail: `Patient positioned ${pos.replaceAll('_', ' ')}`, actor: who, scene: inst.sceneId });
+      }
+      inst.clinicalEffects.push(`position:${pos}`);
+      return finalizeProcedure(state, inst, `${who} positioned patient (${pos.replaceAll('_', ' ')}).`);
+    }
+    throw Error(`Unknown patient_positioning action: ${action}`);
   }
 
   throw Error(`Unhandled procedure type: ${inst.type}`);

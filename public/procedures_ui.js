@@ -79,6 +79,7 @@ export function renderV07aWorkspace(s, sendAct) {
         (p.type === 'patient_movement' && p.steps?.deployed && !p.steps?.partnerLifted))
   );
 
+  const hasGate = Boolean(s.physicalGate);
   const sig = JSON.stringify([
     activePanel,
     s.scene.id,
@@ -87,6 +88,7 @@ export function renderV07aWorkspace(s, sendAct) {
     contamCount,
     activeCount,
     partnerNeedsVerify,
+    hasGate,
     selectedLead,
     medDraft
   ]);
@@ -98,8 +100,8 @@ export function renderV07aWorkspace(s, sendAct) {
 
   root.innerHTML = `
     <div class="v07a-dock" role="toolbar" aria-label="Clinical equipment controls">
-      <button type="button" class="v07a-tab ${activePanel === 'procedures' ? 'on' : ''} ${partnerNeedsVerify ? 'alert' : ''}" data-v07-tab="procedures">
-        Procedures${activeCount ? ` (${activeCount})` : ''}${partnerNeedsVerify ? ' · VERIFY' : ''}
+      <button type="button" class="v07a-tab ${activePanel === 'procedures' ? 'on' : ''} ${partnerNeedsVerify || hasGate ? 'alert' : ''}" data-v07-tab="procedures">
+        Procedures${activeCount ? ` (${activeCount})` : ''}${partnerNeedsVerify ? ' · VERIFY' : hasGate ? ' · LOAD' : ''}
       </button>
       <button type="button" class="v07a-tab ${activePanel === 'bags' ? 'on' : ''}" data-v07-tab="bags">PAX Bags</button>
       <button type="button" class="v07a-tab ${activePanel === 'equipment' ? 'on' : ''}" data-v07-tab="equipment">Devices</button>
@@ -155,9 +157,11 @@ function renderPanelBody(tab, s, isDriver) {
     const active = procs.active || [];
     const avail = Array.isArray(procs.available) ? procs.available : null;
     const startBtns = [
+      { id: 'equipment_inspection', label: 'Station Rig Inspection' },
       { id: 'ecg_placement', label: '4-Lead ECG (SVG)' },
       { id: 'spo2_nibp_setup', label: 'SpO₂ & NIBP (SVG)' },
       { id: 'physical_assessment', label: 'Physical Exam (SVG)' },
+      { id: 'patient_positioning', label: 'Patient Positioning' },
       { id: 'med_preparation', label: 'Fictional Med Prep' },
       { id: 'bleeding_control', label: 'Multi-Site Trauma Control' },
       { id: 'oxygen_ventilator_setup', label: 'Oxygen Setup' },
@@ -170,6 +174,10 @@ function renderPanelBody(tab, s, isDriver) {
           `<button type="button" class="v07a-btn" data-proc-start="${b.id}" ${dis ? 'disabled' : ''}>+ ${esc(b.label)}</button>`
       )
       .join('');
+
+    const gateBanner = s.physicalGate
+      ? `<div class="v07a-note warn"><strong>PHYSICAL TRANSITION REQUIRED:</strong> ${esc(s.physicalGate.message)}</div>`
+      : '';
 
     const ownRetrieving = s.pending?.task === 'retrieve_bag';
     const partnerRetrieving = s.partnerPending?.task === 'retrieve_bag';
@@ -196,6 +204,7 @@ function renderPanelBody(tab, s, isDriver) {
       .join('');
 
     return `
+      ${gateBanner}
       ${bagBanner}
       <div class="v07a-btn-row">${startBtns || '<span class="v07a-muted">No clinical procedures available in this environment.</span>'}</div>
       ${activeCards || '<p class="v07a-muted">No active interactive procedure. Start one above independently of conversation turn.</p>'}
@@ -582,6 +591,47 @@ function renderActiveProcedureCard(inst, s, isDriver) {
         <button type="button" class="v07a-btn primary" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="set_flow" data-flow="6" ${!canAct || !st.maskAttached ? 'disabled' : ''}>2. Open 6 L/min Flow</button>
       </div>
     `;
+  } else if (inst.type === 'equipment_inspection') {
+    const chk = inst.steps?.checked || {};
+    const items = [
+      { id: 'corpuls_battery', label: 'Corpuls C3 Battery & Self-Test' },
+      { id: 'pax_seals', label: 'PAX Bag Seals & Supplies' },
+      { id: 'oxygen_pressure', label: 'O₂ Cylinder Pressure' },
+      { id: 'ppe_stock', label: 'PPE & Gloves Stock' }
+    ];
+    const doneCount = items.filter(i => chk[i.id]).length;
+    body = `
+      <div class="v07a-btn-row">
+        ${items
+          .map(
+            it =>
+              `<button type="button" class="v07a-btn" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="inspect_item" data-item="${it.id}" ${!canAct || chk[it.id] ? 'disabled' : ''}>${esc(it.label)} ${chk[it.id] ? '✓' : ''}</button>`
+          )
+          .join('')}
+      </div>
+      <div class="v07a-row" style="margin-top:6px">
+        <small>Checked: ${doneCount}/${items.length} · Rev ${rev}</small>
+        <button type="button" class="v07a-btn primary" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="confirm_inspection" ${!canAct || doneCount < items.length ? 'disabled' : ''}>Confirm Vehicle Readiness</button>
+      </div>
+    `;
+  } else if (inst.type === 'patient_positioning') {
+    const curPos = inst.steps?.position || 'baseline';
+    const positions = [
+      { id: 'supine', label: 'Supine (Flat)' },
+      { id: 'leg_elevation', label: 'Supine + Leg Elevation' },
+      { id: 'semi_recumbent', label: 'Semi-Recumbent (30°)' }
+    ];
+    body = `
+      <div class="v07a-note">Current position: <b>${esc(curPos)}</b></div>
+      <div class="v07a-btn-row">
+        ${positions
+          .map(
+            pos =>
+              `<button type="button" class="v07a-btn primary" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="set_position" data-position="${pos.id}" ${!canAct ? 'disabled' : ''}>${esc(pos.label)}</button>`
+          )
+          .join('')}
+      </div>
+    `;
   }
 
   return `
@@ -643,6 +693,8 @@ function bindEvents(root, s, sendAct) {
     if (el.dataset.region) payload.region = el.dataset.region;
     if (el.dataset.site) payload.siteId = el.dataset.site;
     if (el.dataset.step) payload.stage = el.dataset.step;
+    if (el.dataset.item) payload.item = el.dataset.item;
+    if (el.dataset.position) payload.position = el.dataset.position;
     if (el.dataset.useDraft) {
       payload.agent = medDraft.agent;
       payload.amount = medDraft.amount;

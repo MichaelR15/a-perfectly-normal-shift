@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { create, join, act, view, telemetryView, tick, scenes, replay } from '../src/engine.mjs';
+import { completeMovementIfGated } from './helpers.mjs';
 
 function session(seed = 123) {
   const t = 100000;
@@ -52,12 +53,20 @@ function stepScene(s, t, legacyChoices = { michael: 'c1', liv: 'c1' }) {
       if (mv.finished || mv.scene?.id !== id) break;
 
       if (mv.conv?.quiet) {
+        if (completeMovementIfGated(s, t)) {
+          t += 200;
+          continue;
+        }
         t = waitMs(s, t, 1000, 500);
         continue;
       }
 
       const activeRole = mv.turn === 'michael' ? 'michael' : mv.turn === 'liv' ? 'liv' : null;
       if (!activeRole) {
+        if (completeMovementIfGated(s, t)) {
+          t += 200;
+          continue;
+        }
         t = waitMs(s, t, 1000, 500);
         continue;
       }
