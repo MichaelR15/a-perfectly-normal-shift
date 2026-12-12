@@ -2,6 +2,8 @@
 
 12 December 2026 · Local branch `codex/cinematic-shift` · Supersedes the visual assessment in [the previous polish report](UI_POLISH_V072.md).
 
+**Subsequent visual-quality findings:** the [medical artwork audit](MEDICAL_ART_QUALITY_V072.md) finds all ten procedure games below the cinematic production bar, including canvas distortion and targets detached from their objects. The layout/control results below do not establish finished task artwork.
+
 The submitted phone monitor was not acceptable: it duplicated the device view, crowded task and dialogue surfaces together, and applied scene gradients to controls. This correction separates the visual roles of scene text, buttons and instruments. The result has flat controls, transparent scene scrims, one focused work surface, and a compact route back to the full bilingual dialogue.
 
 The scope is the shared UI across all **75 scene anchors**, not a new story or engine architecture. The authored scenes, private options, 38 task definitions, ten procedure types, clinical model, saved checkpoints, character/vehicle references and read-only 115-entry catalogue are preserved. **Original audit items 45 and 46 remain excluded:** no role tutorial or new waiting-player activity was added.
