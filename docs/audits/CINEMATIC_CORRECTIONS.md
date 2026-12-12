@@ -1,5 +1,7 @@
 # Cinematic UI correction checkpoint
 
+The later [75-scene UI polish report](UI_POLISH_V072.md) records the completed shared presentation pass, per-scene checks, live controls and remaining verification / production limits. This checkpoint is retained as historical evidence.
+
 Local work on `codex/cinematic-shift`. The original [whole-game audit](WHOLE_GAME_REAUDIT.md) remains unchanged as historical evidence. Items **45 and 46 remain excluded**, as requested. No role tutorial or extra waiting-player activity has been added.
 
 ## Implemented corrections
