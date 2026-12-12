@@ -49,9 +49,9 @@ export function lossClosure(base, routeState) {
   const arrival = routeState.outcome === 'loss_at_bay';
   const transit = routeState.outcome === 'loss_in_transit';
   return { ...routeConversation(base, routeState.outcome, routeState.location,
-    arrival ? 'The receiving team stops the routine transfer. This incident has reached its scripted critical-loss outcome.'
-      : transit ? 'The ambulance pulls into a safe stopping area. Dispatch switches the incident to its scripted critical-loss closure.'
-        : 'The crew stays at the scene. Dispatch switches the incident to its scripted critical-loss closure.',
+    arrival ? 'The receiving team asks the crew to stay in the bay. Liv lowers the radio and takes a breath.'
+      : transit ? 'The ambulance pulls over. Liv lets dispatch know where they have stopped.'
+        : 'The crew stays with the patient. Liv calls dispatch from the scene.',
     [], [
       ['account', 'Let’s record what we actually saw and what we did. Dispatch has the incident from here.'],
       ['pause', 'Give me a moment. Then we can confirm the incident closure with dispatch together.']

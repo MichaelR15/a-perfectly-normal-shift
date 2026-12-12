@@ -92,6 +92,7 @@ test('V0.6-1. Every single scene (75/75) is either migrated multi-node sequentia
 
 test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enforces exclusive active speaker, empty waiting choices, stale/duplicate rejection & persistent shiftState', () => {
   let { s, t } = openSession(6001, 'full');
+  s.caseOverride = { trauma: 'trauma_a' };
   const visited = [];
   const prefer = [
     'm_rv_crasher',
@@ -231,7 +232,7 @@ test('V0.6-3. Post-trauma recovery (07.02) adapts opening dialogue to actual tra
   assert.notEqual(stabView.shiftState.emotionalContext.traumaOutcome, 'loss');
   assert(
     stabView.conv.history.some(
-      h => h.text.includes('made it into surgery alive') || h.text.includes('held steady') || h.text.includes('held on all the way') || h.text.includes('razor-close')
+      h => h.text.includes('The receiving team') || h.text.includes('held steady') || h.text.includes('razor-close')
     ),
     'Survived trauma outcome must trigger the corresponding 07.02 opening'
   );

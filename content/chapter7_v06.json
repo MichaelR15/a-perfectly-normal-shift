@@ -85,7 +85,7 @@
               "when": {
                 "hasContamination": false
               },
-              "text": "Contamination cleared, fresh clothes on, rig restocked. Feels human again.",
+              "text": "The contaminated surfaces are clear. Feels human again.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
@@ -94,7 +94,7 @@
               "when": {
                 "hasContamination": true
               },
-              "text": "Working through the washdown — make sure we actually finish the restock action so the rig isn’t still flagged contaminated.",
+              "text": "There’s still kit to clean. Let’s get that done before we check the supplies.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             }
@@ -148,7 +148,7 @@
                 "hasOmissions": true
               },
               "expression": "serious",
-              "text": "He made it into surgery alive, which is huge — though we had a couple of gaps under pressure we should learn from.",
+              "text": "The receiving team took over, which is huge — though we had a couple of gaps under pressure we should learn from.",
               "delayMs": 1080
             },
             {
@@ -161,7 +161,7 @@
                 "hasOmissions": false
               },
               "expression": "serious",
-              "text": "That was razor-close. He reached the surgeons alive, and we kept our process clean when it counted.",
+              "text": "That was razor-close. We got him to the receiving team and told them what we knew.",
               "delayMs": 1040
             },
             {
@@ -181,7 +181,7 @@
                 "hasOmissions": false
               },
               "expression": "warm",
-              "text": "He held on all the way into Schockraum 1, and every check was logged clean. Solid work under pressure.",
+              "text": "The receiving team has him now. Let’s go through our notes while we still remember the details.",
               "delayMs": 1020
             }
           ],
@@ -373,6 +373,7 @@
               "speaker": "MDT",
               "kind": "env",
               "text": "FMS STATUS 1 — EINSATZBEREIT ÜBER FUNK · 19:25 UHR.",
+              "translation": "Status 1. Available by radio at 19:25.",
               "delayMs": 780
             },
             {

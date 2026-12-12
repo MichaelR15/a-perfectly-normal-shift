@@ -170,19 +170,11 @@ body[data-framing="monitor_tension"]:not(.fit):not(.reduced-motion) #scene-image
   text-align: left;
   width: min(46vw, 520px);
   padding: 20px 24px;
-  border-radius: 10px;
-  background: linear-gradient(145deg, rgba(20, 34, 45, 0.72), rgba(10, 18, 26, 0.82));
-  border: 1px solid rgba(169, 206, 222, 0.2);
-  border-left: 3px solid rgba(157, 226, 239, 0.58);
   color: #dce9ef;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 9px #07101c;
 }
 
-body[data-location="lindner_flat"] #missing,
-body[data-location="lindner_flat_prep"] #missing {
-  border-left-color: var(--warm);
-  background: linear-gradient(145deg, rgba(42, 31, 24, 0.78), rgba(16, 18, 24, 0.85));
-}
+.surface-open #missing { visibility: hidden; }
 
 .eyebrow, .label {
   font-size: 10.5px;
@@ -197,17 +189,6 @@ body[data-location="lindner_flat_prep"] #missing {
   font-weight: 600;
   letter-spacing: -0.025em;
   margin: 7px 0 5px;
-}
-
-.missing-subtitle {
-  font-size: 13px;
-  color: #e9d5be;
-  margin-bottom: 6px;
-}
-
-#missing p {
-  font-size: 12.5px;
-  color: var(--muted);
 }
 
 .cutaway {
@@ -1986,6 +1967,100 @@ button.v07a-btn.primary { color: #eaf2f8; }
   border-radius: 6px;
   padding: 5px 7px;
   font-size: 11.5px;
+}
+
+/* One work surface above the scene, with room below for captions. */
+.v07a-workspace { top: 64px; right: var(--pad); gap: 0; max-width: calc(100vw - 2 * var(--pad)); }
+.work-launch {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 9px 17px;
+  color: #edf5f6;
+  background: #162934;
+  border: 1px solid #658b96;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.work-launch.work-required { background: #cae8e9; color: #12202a; }
+.v07a-drawer, .care-sheet {
+  width: min(475px, calc(100vw - 2 * var(--pad)));
+  max-height: calc(100dvh - 255px);
+  overflow: auto;
+  padding: clamp(14px, 2vw, 24px);
+  background: #111d27;
+  border: 1px solid #36505c;
+  border-radius: 16px;
+  box-shadow: 0 18px 64px #04080dad;
+  color: #edf5f6;
+}
+.care-sheet { position: fixed; top: 64px; right: var(--pad); z-index: 45; }
+.care-sheet[hidden] { display: none; }
+.v07a-drawer h2, .care-sheet h2 { font-size: clamp(20px, 2.2vw, 27px); line-height: 1.16; margin: 6px 0 3px; }
+.care-sheet-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.care-sheet-heading h2 { flex: 1; margin: 0; }
+.work-back, .v07a-close { min-height: 36px; min-width: 36px; font-size: 16px; color: #c6e4e8; }
+.work-back { padding: 0; background: transparent; border: 0; }
+.v07a-drawer-head { align-items: flex-start; }
+.work-step h3 { margin: 7px 0 8px; font-size: clamp(21px, 2.5vw, 31px); line-height: 1.12; }
+.work-step p, .work-hint, .v07a-note, .v07a-muted, .v07a-list, .v07a-card, .care-sheet p, .findings-box { font-size: 16px; line-height: 1.45; }
+.work-kicker { font-size: 14px; font-weight: 650; color: #9ec4ca; }
+.work-list, .work-step-buttons { display: grid; gap: 8px; }
+.work-step-buttons { margin-top: 14px; }
+.work-card {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.22;
+  color: #edf5f6;
+  background: #1b303d;
+  border: 1px solid #3c5964;
+  border-radius: 10px;
+}
+.work-card span { font-size: 15px; color: #b9d0d4; }
+.work-card:hover:not(:disabled), .work-card:focus-visible { background: #27424d; border-color: #8dbcc1; }
+.work-details { margin-top: 16px; padding-block: 8px; border-top: 1px solid #3c5964; }
+.work-details summary { cursor: pointer; padding-block: 6px; font-size: 16px; color: #c6e4e8; }
+.work-details li { margin-block: 6px; font-size: 15px; }
+.work-step-buttons button, .care-sheet button, .v07a-btn, .v07a-select { min-height: 43px; font-size: 16px; line-height: 1.25; }
+.work-step-buttons button { text-align: left; padding: 11px 14px; }
+.work-step-buttons button.primary { color: #10212b; background: #c4e6e8; border-color: #c4e6e8; }
+.care-sheet .task-list { display: grid; grid-template-columns: 1fr; gap: 7px; }
+.care-sheet .task-list button { text-align: left; }
+.treatment-root { max-height: calc(100dvh - 255px); overflow: auto; font-size: 16px; }
+.corpuls-modal { width: min(720px, calc(100vw - 2 * var(--pad))); max-height: calc(100dvh - 245px); }
+.compact-nibp-bar button { white-space: normal; }
+.surface-open .clinical .clinical-head-btns,
+.surface-open .clinical .compact-nibp-bar { display: none; }
+.surface-open #cutaway { visibility: hidden; }
+.corpuls-modal .corpuls-digit-box span, .corpuls-modal .sensor-row, .corpuls-modal th, .corpuls-modal td { font-size: 14px; }
+.corpuls-modal .corpuls-tab, .corpuls-modal .corpuls-softkeys button { font-size: 16px; min-height: 42px; }
+.corpuls-modal .work-details label { display: grid; gap: 6px; max-width: 310px; margin: 6px 0; }
+.choices-panel[inert] { visibility: hidden; }
+@media (max-width: 740px) {
+  .hud .chapter { padding-top: 34px; width: 100%; }
+  .hud .chapter-top-row { display: none; }
+  .hud .chapter-title { font-size: 14px; }
+  .hud-right { position: absolute; top: 9px; right: var(--pad); flex-wrap: nowrap; }
+  .hud-right .pill { font-size: 10px; padding: 5px 7px; gap: 4px; }
+  .in-care .clinical { top: 86px; width: calc(100vw - 2 * var(--pad)); }
+  .in-care .clinical #clinical-live > :not(.clinical-title):not(.stats) { display: none; }
+  .in-care .clinical .clinical-head-btns { display: none; }
+  .in-care .clinical .clinical-title { margin-bottom: 4px; }
+  .v07a-workspace, .care-sheet { top: 58px; }
+  .v07a-drawer, .care-sheet, .corpuls-modal, .treatment-root { max-height: calc(100dvh - 250px); }
+  .work-launch { min-height: 40px; font-size: 14px; }
+  .care-surface-open.in-care .clinical #clinical-live > :not(.clinical-title):not(.stats) { display: none; }
+  .care-surface-open.in-care .clinical .clinical-head-btns { display: none; }
+  .care-surface-open.in-care .clinical .clinical-title { margin-bottom: 4px; }
+  .in-care .v07a-workspace,
+  .in-care .care-sheet,
+  .in-care .corpuls-modal,
+  .in-care .treatment-root { top: 174px; max-height: calc(100dvh - 350px); }
 }
 
 

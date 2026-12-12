@@ -799,7 +799,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
   // --- 8. Granular Decontamination & Cleanup ---
   if (inst.type === 'decon_cleanup') {
     if (action === 'cleanup_step') {
-      const res = performGranularCleanupStep(inv, { stepId: payload.stepId, role, clockSeconds: state.clockSeconds });
+      const res = performGranularCleanupStep(inv, { stepId: payload.stepId, role, sceneId: envContext.sceneId, clockSeconds: state.clockSeconds });
       inst.steps.stepsDone.push({ stepId: payload.stepId, role });
       inst.rev++;
       if (payload.stepId === 'confirm_readiness') {

@@ -150,6 +150,7 @@ export function syncMdtForScene(mdt, scene, convSpec, shiftState, clockSeconds =
   } else if (id === '07.05') {
     mdt.vehicleStatus = 1;
   } else if (id === '08.01') {
+    if (mdt.incidentId !== 'FFM-2026-0519') mdt.resources = createMdtState().resources;
     mdt.incidentId = 'FFM-2026-0519';
     mdt.dispatchTime = '19:35';
     mdt.category = 'Schwindel / Schwäche (Evening Dizziness)';

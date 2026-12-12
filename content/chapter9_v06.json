@@ -73,7 +73,7 @@
               "when": {
                 "hasTaskDone": "restock"
               },
-              "text": "Final restock logged and shoreline plugged in. Officially clear.",
+              "text": "Final restock logged. Let’s leave the keys for night shift.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
@@ -82,7 +82,7 @@
               "when": {
                 "missingTask": "restock"
               },
-              "text": "Plugging shoreline in — still need to log the final restock before we hand keys to night shift.",
+              "text": "We still need to log the final restock before we hand the keys to night shift.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             },
@@ -138,7 +138,7 @@
                 "hasOutcomeDelay": false
               },
               "expression": "warm",
-              "text": "Three wildly different calls, zero missed intervals, and somehow we still have energy to argue.",
+              "text": "Three wildly different calls. Let’s sit for a minute before we call it a night.",
               "delayMs": 980
             }
           ],

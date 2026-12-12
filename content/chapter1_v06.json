@@ -1154,6 +1154,7 @@
               "speaker": "MDT",
               "kind": "env",
               "text": "FMS STATUS 2 — EINSATZBEREIT AUF WACHE (F-RK 9202).",
+              "translation": "Status 2. Ambulance F-RK 9202 is available at the station.",
               "delayMs": 720
             },
             {

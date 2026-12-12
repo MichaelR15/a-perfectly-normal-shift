@@ -180,7 +180,7 @@
               "when": {
                 "hasTaskDone": "restock"
               },
-              "text": "Restock logged, rails clean. Quick turnaround.",
+              "text": "Restock logged. Quick turnaround.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             },
@@ -236,7 +236,7 @@
                 "hasOmissions": true
               },
               "expression": "serious",
-              "text": "Honest debrief: we left at least one check or history piece unrecorded on Herr Weber. Patient was fine this time, but on a sicker call those gaps bite.",
+              "text": "Honest debrief: we left at least one check or history piece unrecorded on Herr Weber. We should be clear about those gaps next time.",
               "delayMs": 1080
             },
             {
@@ -245,7 +245,7 @@
                 "hasOmissions": false
               },
               "expression": "warm",
-              "text": "Honest debrief: clean baseline, calm pace, no missed checks. Patients feel that immediately.",
+              "text": "You kept the pace calm. Let’s review what we actually logged while it’s still fresh.",
               "delayMs": 960
             }
           ],
@@ -451,6 +451,7 @@
               "speaker": "MDT",
               "kind": "env",
               "text": "FMS STATUS 1 — EINSATZBEREIT ÜBER FUNK. KEIN FOLGEEINSATZ.",
+              "translation": "Status 1. Available by radio. No further assignment.",
               "delayMs": 780
             }
           ],

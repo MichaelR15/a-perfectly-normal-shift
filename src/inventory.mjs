@@ -389,7 +389,7 @@ export function stepDeviceSimulation(inv, patient, dt) {
   }
 }
 
-export function performGranularCleanupStep(inv, { stepId, role, clockSeconds = 0 }) {
+export function performGranularCleanupStep(inv, { stepId, role, clockSeconds = 0, sceneId = null }) {
   const spec = CLEANUP_PROCEDURES[stepId];
   if (!spec) throw Error(`Unknown cleanup step: ${stepId}`);
 
@@ -450,7 +450,7 @@ export function performGranularCleanupStep(inv, { stepId, role, clockSeconds = 0
     inv.vehicleReadinessConfirmed = true;
   }
 
-  inv.cleanupLog.push({ stepId, role, cleared, at: Math.floor(clockSeconds) });
+  inv.cleanupLog.push({ stepId, role, sceneId, cleared, at: Math.floor(clockSeconds) });
   return { stepId, role, cleared, remainingContamination: getContaminatedSurfaces(inv) };
 }
 

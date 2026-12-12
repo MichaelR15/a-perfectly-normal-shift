@@ -2892,7 +2892,7 @@
             {
               "speaker": "Markus Lindner",
               "text": "Guten Abend... kommen Sie rein. Entschuldigen Sie die Umstände, ich habe mich lieber gleich aufs Sofa gesetzt.",
-              "translation": "Good evening... come on in. Sorry for the trouble, I thought Id better sit straight down on the sofa."
+              "translation": "Good evening… come in. Sorry for the trouble. I thought I’d better sit down on the sofa."
             }
           ],
           "choices": [
@@ -2902,6 +2902,7 @@
                 "hasChallenge": "german_intro_bet"
               },
               "text": "Guten Abend, Herr Lindner — ich bin Michael, das ist Liv. Alles richtig gemacht, bleiben Sie ganz in Ruhe sitzen.",
+              "translation": "Good evening, Mr Lindner. I’m Michael, and this is Liv. You did the right thing. Just stay seated.",
               "expression": "warm",
               "memory": {
                 "addJoke": "pulled_off_german",
@@ -2933,13 +2934,15 @@
           "choices": [
             {
               "id": "l_impressed_aside",
-              "text": "(Low to Michael) Annoyingly decent pronunciation. — Herr Lindner, wir schauen Sie uns jetzt ganz in Ruhe an.",
+              "text": "Annoyingly decent pronunciation, Michael. Herr Lindner, wir schauen Sie uns jetzt ganz in Ruhe an.",
+              "translation": "Annoyingly decent pronunciation, Michael. Mr Lindner, we’ll take a look and give you time.",
               "expression": "smirk",
               "next": "pC_03_m_crew_split"
             },
             {
               "id": "l_dont_smirk",
-              "text": "(Low to Michael) Wipe that victory grin off ur face and get the finger clip ready. — Guten Abend, Herr Lindner.",
+              "text": "Wipe that grin off ur face and get the finger clip ready. Guten Abend, Herr Lindner.",
+              "translation": "Wipe that grin off your face and get the finger clip ready. Good evening, Mr Lindner.",
               "expression": "cheeky",
               "next": "pC_03_m_crew_split"
             }
@@ -3078,7 +3081,8 @@
             },
             {
               "id": "l_patient_smiling_at_us",
-              "text": "(Low) Behave, hes right here. — Alles gut, Herr Lindner, der Ärmel reicht völlig so.",
+              "text": "Behave, he’s right here. Alles gut, Herr Lindner, der Ärmel reicht völlig so.",
+              "translation": "Behave, he’s right here. You’re fine, Mr Lindner. The sleeve is fine like that.",
               "expression": "warm",
               "next": "pC_05_m_room_observation"
             }
@@ -6066,7 +6070,7 @@
               "when": {
                 "temptedRush": true
               },
-              "text": "Evening Katja — quick one for u: Herr Lindner, 46, evening dizziness, alert the whole ride, nothing dramatic.",
+              "text": "Evening Katja — quick one for u: Herr Lindner, 46, evening dizziness. I’ll start with the basics.",
               "expression": "talking",
               "clinicalEffect": {
                 "handoverClaim": {
@@ -6082,7 +6086,7 @@
               "when": {
                 "temptedRush": false
               },
-              "text": "Evening Katja — routine dizziness transport, responsive the whole ride, straightforward admission.",
+              "text": "Evening Katja — dizziness from Sachsenhausen. I can give you the short version first.",
               "expression": "talking",
               "clinicalEffect": {
                 "handoverClaim": {
@@ -6196,13 +6200,13 @@
           "choices": [
             {
               "id": "l_concise_confirm_steady",
-              "text": "Completely steady across {{obsCount}} C3 check(s), {{examSummary}}, no active medication needed.",
+              "text": "We recorded {{obsCount}} pressure check(s). {{examSummary}}. The treatment record lists {{lastTx}}.",
               "expression": "calm",
               "clinicalEffect": {
                 "handoverClaim": {
                   "question": "timeline_obs",
                   "quality": "accurate_detailed",
-                  "detail": "Confirmed steady observations and perfusion on concise handover."
+                  "detail": "Reported the recorded observations, exam findings and latest treatment entry."
                 }
               },
               "next": "pF_05_l_nurse_verdict"
@@ -6443,7 +6447,7 @@
                   "prior_episodes"
                 ]
               },
-              "text": "Full background logged: {{onsetSummary}}; {{priorSummary}}; {{medsSummary}}.",
+              "text": "Here’s what we asked: {{onsetSummary}}; {{priorSummary}}; {{medsSummary}}.",
               "expression": "calm",
               "clinicalEffect": {
                 "handoverClaim": {
@@ -6522,13 +6526,13 @@
                 "obsCountMin": 2,
                 "hasDelay": false
               },
-              "text": "Straight from the Corpuls C3 memory: initial NIBP {{firstBp}}, latest {{lastBp}} at HR {{lastHr}} ({{obsCount}} checks logged), zero unmonitored gaps.",
+              "text": "Straight from the Corpuls C3 memory: initial NIBP {{firstBp}}, latest {{lastBp}} at HR {{lastHr}} ({{obsCount}} checks logged).",
               "expression": "calm",
               "clinicalEffect": {
                 "handoverClaim": {
                   "question": "timeline_obs",
                   "quality": "accurate_detailed",
-                  "detail": "Provided timestamped multi-point NIBP trend without gaps."
+                  "detail": "Reported multiple recorded pressure readings."
                 }
               },
               "next": "pF_04_m_treatment_q"
@@ -6539,7 +6543,7 @@
                 "obsCountMin": 2,
                 "hasDelay": false
               },
-              "text": "Tracked across {{obsCount}} cuff cycles — {{firstBp}} baseline to {{lastBp}} arriving (HR {{lastHr}}), monitored continuously across the river.",
+              "text": "Tracked across {{obsCount}} cuff cycles — {{firstBp}} baseline to {{lastBp}} arriving (HR {{lastHr}}).",
               "expression": "calm",
               "clinicalEffect": {
                 "handoverClaim": {
@@ -6839,7 +6843,7 @@
                   "unverified_claims"
                 ]
               },
-              "text": "Fair call, Katja — leaving only the verified C3 log without assumptions. Protocol signed.",
+              "text": "Fair call, Katja. We’ll stick to the readings we can verify.",
               "expression": "serious",
               "next": "pF_06_m_sober_exit"
             },
@@ -6848,7 +6852,7 @@
               "when": {
                 "handoverClass": "uncertainty_requiring_clarification"
               },
-              "text": "Appreciate it, Katja. Protocol signed. — (Low to Michael) We let that monitoring interval slip too far.",
+              "text": "Thanks, Katja. Michael, can we go through the timing afterwards?",
               "expression": "concerned",
               "next": "pF_06_m_reflective_exit"
             },
@@ -6860,7 +6864,7 @@
                   "significant_omissions"
                 ]
               },
-              "text": "Understood, Katja — protocol signed. — (Low to Michael) Definitely left gaps in the baseline workup.",
+              "text": "Understood, Katja. We left gaps in the baseline workup.",
               "expression": "concerned",
               "next": "pF_06_m_reflective_exit"
             },
@@ -6873,7 +6877,7 @@
                 ],
                 "handoverLead": "michael"
               },
-              "text": "Danke Katja! — (Outside the curtain to Michael) Okay fine. Steel vault held up. Dont become unbearable.",
+              "text": "Thanks, Katja. And Michael, the steel vault held up. Dont become unbearable.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -6895,7 +6899,8 @@
                   "concise_sufficient"
                 ]
               },
-              "text": "Danke Katja. Alles Gute Ihnen, Herr Lindner! — Curtain drawn, protocol signed.",
+              "text": "Danke, Katja. Alles Gute, Herr Lindner.",
+              "translation": "Thanks, Katja. All the best, Mr Lindner.",
               "expression": "warm",
               "next": "pF_06_m_playful_exit"
             },
@@ -6907,7 +6912,7 @@
                   "concise_sufficient"
                 ]
               },
-              "text": "Vielen Dank, Katja. — (To Michael) See? Clean up pretty nicely when it counts, dont we.",
+              "text": "Thanks, Katja. See, Michael? We clean up pretty nicely when it counts.",
               "expression": "cheeky",
               "next": "pF_06_m_playful_exit"
             }
@@ -6987,7 +6992,7 @@
               "when": {
                 "hasPromise": "minecraft_rematch"
               },
-              "text": "Signed and sealed. And dont think uve escaped our post-shift rematch — stay out of my chests till then.",
+              "text": "And dont think uve escaped our post-shift rematch — stay out of my chests till then.",
               "expression": "smirk",
               "autoExchange": [
                 {
@@ -7040,7 +7045,7 @@
               "when": {
                 "hasJoke": "stosslueften_roast"
               },
-              "text": "Signed and sealed. Try not to fling every ambulance window open on the way back — some of us enjoy not freezing.",
+              "text": "Try not to fling every ambulance window open on the way back — some of us enjoy not freezing.",
               "expression": "cheeky",
               "autoExchange": [
                 {
@@ -7060,7 +7065,7 @@
             },
             {
               "id": "m_post_rematch_claim",
-              "text": "Protocol signed, bay clear. Walk back to the truck before Jonas leaves both of us here?",
+              "text": "Walk back to the truck before Jonas leaves both of us here?",
               "expression": "warm",
               "autoExchange": [
                 {

@@ -1,4 +1,5 @@
 // V0.5 Reusable Multi-Node Conversation Resolver, Structured Memory, Presentation Metadata & Handover Evaluator
+import { captionDurationMs } from '../public/dialogue_timing.mjs';
 
 function pick(seed, key, n) {
   let h = seed >>> 0;
@@ -357,6 +358,7 @@ export function startSceneConversation(state, convSpec, now) {
     quietElapsedSeconds: 0,
     advanceReadyAt: null,
     advanceHoldSeconds: null,
+    readingSeconds: 0,
     startedAt: now,
     elapsedSeconds: 0,
     idleSeconds: 0,
@@ -402,6 +404,10 @@ export function appendConvLine(state, line, meta = {}) {
     time: Math.floor(state.clockSeconds)
   };
   state.conv.history.push(item);
+  state.conv.readingSeconds = (state.conv.readingSeconds ?? 0) + captionDurationMs(item) / 1000;
+  if (typeof state.conv.advanceHoldSeconds === 'number') {
+    state.conv.advanceHoldSeconds = Math.max(state.conv.advanceHoldSeconds, state.conv.readingSeconds + 0.35);
+  }
   state.beat = state.conv.history.slice(-4);
 }
 
@@ -420,8 +426,8 @@ export function enterConversationNode(state, convSpec, targetId, now) {
   if (targetId === 'ADVANCE_SCENE') {
     conv.nodeId = null;
     conv.quiet = true;
-    conv.advanceReadyAt = now + 1100;
-    conv.advanceHoldSeconds = 1.1;
+    conv.advanceHoldSeconds = Math.max(1.4, (conv.readingSeconds ?? 0) + 0.35);
+    conv.advanceReadyAt = now + conv.advanceHoldSeconds * 1000;
     return;
   }
 

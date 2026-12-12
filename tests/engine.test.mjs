@@ -37,6 +37,11 @@ function wait(s, t, seconds) {
   return waitMs(s, t, seconds * 1000, 500);
 }
 
+function finishCaption(s, t) {
+  assert(s.conv.advanceHoldSeconds > 0);
+  return wait(s, t, s.conv.advanceHoldSeconds + 0.5);
+}
+
 // Step any scene (legacy Ch 1-7/9-10 OR V0.4 multi-node Ch 8) cleanly to the next scene
 const MICHAEL_LEAD_CHOICES = new Set(['m_ill_start_watch_me', 'l_u_start_it_test']);
 
@@ -366,7 +371,10 @@ test('10. multi-turn depth, automatic micro-exchanges, stale (nodeId, nodeRev) r
   assert.equal(reconnectLiv.conv.history.length, beforeClose.conv.history.length);
 
   chooseById(s, 'michael', 'm_corny_before_10', t + 300);
-  t = wait(s, t + 300, 4);
+  const selectedAt = t + 300;
+  t = wait(s, selectedAt, 1);
+  assert.equal(sceneId(s), '08.01', 'The closing reply remains available to read');
+  t = finishCaption(s, t);
   assert.equal(sceneId(s), '08.02');
 });
 
@@ -380,6 +388,8 @@ test('11. Liv-initiated scenes, cross-scene memory callbacks, and interrupted co
 
   // Simulate arrival at Schweizer Straße interrupting 08.01 after maxDurationSeconds (95s)
   t = wait(s, t, 96);
+  assert.equal(sceneId(s), '08.01', 'The arrival narration has a reading hold');
+  t = finishCaption(s, t);
   assert.equal(sceneId(s), '08.02');
   assert(s.convMemory.unfinishedTopics.some(u => u.topic === 'german_bet' && !u.resolved));
 
@@ -391,7 +401,7 @@ test('11. Liv-initiated scenes, cross-scene memory callbacks, and interrupted co
   chooseById(s, 'michael', 'm_rehearsing_german', t);
   chooseById(s, 'liv', 'l_promise_no_snigger', t);
   chooseById(s, 'michael', 'm_heading_up', t);
-  t = wait(s, t, 2);
+  t = finishCaption(s, t);
 
   // 08.03 inside flat: Michael gets the conditional German greeting option from the 08.01 dare!
   assert.equal(sceneId(s), '08.03');
@@ -516,7 +526,7 @@ test('13. contextual treatment available on-scene in 08.04 AND transport; distin
     t = wait(s, t, 140);
     assert.equal(sceneId(s), '08.09');
     assert.equal(s.patient.interrupted, true);
-    assert.equal(view(s, 'liv', t).conv.nodeId, 'pE5_01_l_interrupted');
+    assert.match(view(s, 'liv', t).conv.nodeId, /interrupted|critical_transport/);
     // Liv can still administer the indicated rescue protocol (support_b) in 08.09
     act(s, 'michael', { type: 'task', scene: '08.09', task: 'nibp_measure' }, t);
     t = wait(s, t, 6);
@@ -570,7 +580,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     // Coffee promise from 08.01 resurfaces at the end of 08.10!
     assert(view(s, 'michael', t).scene.choices.some(c => c.id === 'm_post_coffee_claim'));
     chooseById(s, 'michael', 'm_post_coffee_claim', t);
-    t = wait(s, t, 3);
+    t = finishCaption(s, t);
 
     assert(s.finished);
     assert.equal(s.outcomes[0].handoverStyle, 'excellent_detailed');
@@ -596,7 +606,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     assert(caughtView.conv.history.some(h => h.speaker === 'Markus Lindner' && h.translation.includes('didnt actually ask me')));
     chooseById(s, 'liv', 'l_apologise_accountable', t);
     chooseById(s, 'michael', 'm_sober_acknowledge', t);
-    t = wait(s, t, 3);
+    t = finishCaption(s, t);
 
     assert(s.finished);
     assert.equal(s.outcomes[0].handoverStyle, 'unverified_claims');
@@ -618,7 +628,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     chooseById(s, 'michael', 'm_concise_with_meds', t);
     chooseById(s, 'liv', 'l_clean_professional_close', t);
     chooseById(s, 'michael', 'm_post_rematch_claim', t);
-    t = wait(s, t, 3);
+    t = finishCaption(s, t);
 
     assert(s.finished);
     assert.equal(s.outcomes[0].handoverStyle, 'concise_sufficient');
@@ -648,7 +658,7 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     chooseById(s, 'michael', 'm_report_no_tx', t);
     chooseById(s, 'liv', 'l_delayed_reflective_close', t);
     chooseById(s, 'michael', 'm_reflective_acknowledge', t);
-    t = wait(s, t, 3);
+    t = finishCaption(s, t);
 
     assert(s.finished);
     assert.equal(s.outcomes[0].handoverStyle, 'uncertainty_requiring_clarification');

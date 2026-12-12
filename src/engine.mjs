@@ -427,6 +427,11 @@ function syncShiftContaminationFromInventory(s) {
     s.shiftState.cleanup.clothingChanged = !sc.clothing;
     s.shiftState.cleanup.equipmentCleaned = !ic.corpuls_c3 && !ic.kartsana_stretcher && !ic.vehicle_surfaces;
     s.shiftState.cleanup.vehicleRestored = Boolean(s.inventory.vehicleReadinessConfirmed);
+    if (s.inventory.cleanupLog?.some(entry => entry.sceneId === s.shiftState.currentScene && entry.stepId === 'restock_supplies')) {
+      s.shiftState.cleanup.consumablesReplaced = true;
+      s.shiftState.equipment.restocked = true;
+      s.tasks.restock = true;
+    }
   }
 }
 
@@ -451,6 +456,8 @@ function updateAppearanceForScene(s, id) {
   if (id === '06.12') {
     s.appearance = 'blood_stained_ppe';
     setTraumaContamination(s.inventory);
+    s.shiftState.cleanup.consumablesReplaced = false;
+    s.shiftState.equipment.restocked = false;
   }
   if (id === '07.01') {
     // Entering cleanup bay sets staging appearance ONLY; granular contamination persists until individual cleanup procedures complete!
@@ -653,7 +660,7 @@ function completeTask(s, r, task) {
       s.shiftState.equipment.consumables.salineBags = 6;
       s.shiftState.equipment.consumables.gloves = 100;
       if (s.inventory) {
-        performGranularCleanupStep(s.inventory, { stepId: 'restock_supplies', role: r, clockSeconds: s.clockSeconds });
+        performGranularCleanupStep(s.inventory, { stepId: 'restock_supplies', role: r, clockSeconds: s.clockSeconds, sceneId: x.id });
       }
       if (s.shiftState.cleanup) {
         s.shiftState.cleanup.consumablesReplaced = true;
@@ -881,6 +888,7 @@ function stepSlice(s, dt) {
   if (s.conv) {
     s.conv.elapsedSeconds = (s.conv.elapsedSeconds || 0) + dt;
     s.conv.idleSeconds = (s.conv.idleSeconds || 0) + dt;
+    s.conv.readingSeconds = Math.max(0, (s.conv.readingSeconds ?? 0) - dt);
     if (s.conv.quiet && s.conv.advanceHoldSeconds === null) {
       s.conv.quietElapsedSeconds = (s.conv.quietElapsedSeconds || 0) + dt;
     }
@@ -1003,7 +1011,7 @@ function beginLossClosure(s, x, route, now) {
   const location = {
     ...base.location,
     ...(inTransit ? { id: 'incident_safe_stop', name: 'Stationary ambulance · Safe stopping area' } : {}),
-    subtitle: 'Scripted incident closure', moving: false, driverRole: null
+    subtitle: 'Waiting for dispatch', moving: false, driverRole: null
   };
   if (atBay) {
     location.name = route.hospital + ' · Receiving bay';
@@ -1110,6 +1118,7 @@ export function tick(s, now = Date.now()) {
       s.conv.quiet &&
       s.conv.advanceHoldSeconds === null &&
       (s.conv.quietElapsedSeconds ?? 0) >= (convSpec.quietAdvanceSeconds ?? 10) &&
+      !(s.conv.readingSeconds > 0) &&
       !anyPending &&
       !cuffRunning &&
       !hasActiveProcedure &&
@@ -1126,11 +1135,12 @@ export function tick(s, now = Date.now()) {
         (convSpec.maxDurationSeconds && elapsedSec >= convSpec.maxDurationSeconds)
       : Boolean(convSpec.maxDurationSeconds && elapsedSec >= convSpec.maxDurationSeconds && idleSec >= 18);
 
-    if (shouldArriveInterrupt && !anyPending && !cuffRunning && !hasActiveProcedure && !physGate) {
+    if (shouldArriveInterrupt && !(s.conv.readingSeconds > 0) && !anyPending && !cuffRunning && !hasActiveProcedure && !physGate) {
       const beforeLen = s.conv.history.length;
       interruptActiveConversation(s, convSpec, 'environmental_progression', convSpec.interruptOnTimeout || null);
       syncConvHistoryToTranscript(s, beforeLen);
-      advanceScene(s, now);
+      if (s.conv.history.length > beforeLen) enterConversationNode(s, convSpec, 'ADVANCE_SCENE', now);
+      else advanceScene(s, now);
       return;
     }
     return;
@@ -1410,12 +1420,14 @@ export function act(s, role, input, now = Date.now()) {
     s.conv.prevSpeaker = role;
     s.conv.exchangeCount++;
     s.conv.idleSeconds = 0;
+    s.conv.readingSeconds = 0;
 
     appendConvLine(
       s,
       {
         speaker: roleLabel(role),
         text: opt.text,
+        translation: opt.translation,
         kind: 'speech',
         ...(opt.expression ? { expression: opt.expression } : {})
       },
@@ -1830,6 +1842,7 @@ export function act(s, role, input, now = Date.now()) {
       const res = performGranularCleanupStep(s.inventory, {
         stepId: input.stepId,
         role,
+        sceneId: x.id,
         clockSeconds: s.clockSeconds
       });
       syncShiftContaminationFromInventory(s);
@@ -1970,6 +1983,7 @@ function buildPatientView(s, x, convSpec, r) {
 
   return {
     name: p.name,
+    patientInstanceId: p.patientInstanceId,
     location,
     careStatus,
     patientAge: p.patientAge,
@@ -2011,7 +2025,7 @@ function buildPatientView(s, x, convSpec, r) {
       artefact: live.artefact
     },
     alarms,
-    cues: careStatus === 'incident_closure' ? 'Scripted incident closure in progress.'
+    cues: careStatus === 'incident_closure' ? 'Dispatch is coordinating the next steps.'
       : careStatus === 'receiving_staff' ? 'Receiving staff have accepted the patient.' : buildPatientCues(p),
     critical: p.stability <= 0 || p.stability < 36,
     interrupted: Boolean(p.interrupted),

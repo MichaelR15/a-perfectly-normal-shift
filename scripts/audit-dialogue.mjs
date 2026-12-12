@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { captionDurationMs } from '../public/dialogue_timing.mjs';
 import { act, cases, conversationRegistry, create, EXPLICIT_MUTUAL_SCENES, join, scenes, TRAUMA_BACKUP_MODES, view } from '../src/engine.mjs';
 import { checkCondition, enterConversationNode } from '../src/conversation.mjs';
 import { createPatientState } from '../src/clinical.mjs';
@@ -63,6 +64,7 @@ function capture(s, now, v, choice, method) {
     evidence.set(key, {
       method, text: choice.text, actor: v.role, variant: s.patient?.variant ?? null,
       nextNode: result.conv?.nodeId ?? null, nextScene: result.scene.id,
+      advanceHoldMs: result.conv?.advanceHoldMs ?? Math.round((base.conv?.advanceHoldSeconds ?? 0) * 1000),
       exchange: newLines.map(({ speaker, text, translation, delayMs }) => ({ speaker, text, translation, delayMs })),
       following: roles.flatMap(role => view(base, role, now).scene.choices.map(({ id, text }) => ({ role, id, text })))
     });
@@ -339,10 +341,13 @@ const result = {
   traversalFailures: traversalFailures.slice(0, 30), mutualResults, evidence: Object.fromEntries(evidence)
 };
 const directCuts = [...options].filter(([, { option }]) => option.next === 'ADVANCE_SCENE');
-const fallbackDelay = text => Math.min(2200, Math.round(700 + Math.max(0, text.length - 40) * 14));
 result.cutoffRisk = {
   directCutChoices: directCuts.length,
-  replyRevealExceedsHold: directCuts.filter(([key, { option }]) => fallbackDelay(evidence.get(key)?.text ?? option.text) > 1100).length,
+  replyRevealExceedsHold: directCuts.filter(([key]) => {
+    const played = evidence.get(key);
+    const readingMs = played?.exchange.reduce((total, line) => total + captionDurationMs(line), 0) ?? 0;
+    return readingMs > (played?.advanceHoldMs ?? 0);
+  }).length,
   directCutChoicesWithAutomaticReplies: directCuts.filter(([, { option }]) => option.autoExchange?.length).length
 };
 fs.mkdirSync('.local', { recursive: true });

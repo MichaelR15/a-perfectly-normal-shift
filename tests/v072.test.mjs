@@ -91,7 +91,7 @@ test('V0.7.2-1. Physical loading gate holds 08.04 -> 08.05 until cooperative pat
   assert.equal(closure.patient.location, 'apartment_chair');
   assert.equal(closure.physicalGate, null);
   t2 = finishDialogueOnly(s2, t2, '08.10');
-  waitSec(s2, t2, 3);
+  waitSec(s2, t2, Math.ceil(s2.conv.advanceHoldSeconds) + 1);
   assert.equal(s2.outcomes[0]?.route, 'loss_on_scene');
   assert.equal(s2.outcomes[0]?.handoverDetail, null);
 });

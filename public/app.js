@@ -1,6 +1,7 @@
 import { MediaDirector } from './media_director.js';
 import { CorpulsWaveformRenderer } from './monitor_canvas.js';
 import { renderV07aWorkspace, clearV07aWorkspace } from './procedures_ui.js';
+import { captionDurationMs } from './dialogue_timing.mjs';
 
 const app = document.querySelector('#app');
 const toast = document.querySelector('#toast');
@@ -33,13 +34,12 @@ let lineIndex = 0;
 let lineTimer = null;
 let menuOpen = false;
 let transcriptOpen = false;
-let clinicalOpen = true;
+let clinicalOpen = false;
+let surface = null;
+let procedureId = null;
 let clinicalTab = 'actions';
 let treatmentOpen = false;
 let corpulsExpanded = false;
-let activeAgent = '';
-let activeAmount = '';
-let activeRoute = '';
 let fit = false;
 let screen = '';
 let toastTimer = null;
@@ -52,7 +52,7 @@ let reconnectTimer = null;
 const signatures = new Map();
 
 // V0.5 staged dialogue reveal queue (tracked by history index so SSE re-renders never replay)
-const reveal = { convId: undefined, shown: 0, timer: null, initialised: false };
+const reveal = { convId: undefined, shown: 0, timer: null, shownAt: 0, initialised: false };
 let monitorTab = 'monitor';
 const audioWatch = {
   sceneId: null,
@@ -65,14 +65,22 @@ const audioWatch = {
   seenInterventions: new Set()
 };
 
-function prefersReducedMotion() {
-  return Boolean(director.prefs.reducedMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-}
-
-function beatDelay(line) {
-  if (line && typeof line.delayMs === 'number') return Math.max(0, Math.min(2200, line.delayMs));
-  const len = (line?.text || '').length;
-  return Math.min(2200, Math.round(700 + Math.max(0, len - 40) * 14));
+function showSurface(next, taskId = null) {
+  const previous = surface;
+  surface = next;
+  procedureId = taskId;
+  clinicalOpen = next === 'actions' || next === 'record';
+  clinicalTab = next === 'record' ? 'record' : 'actions';
+  corpulsExpanded = next === 'monitor';
+  treatmentOpen = next === 'observation-plan';
+  transcriptOpen = next === 'transcript';
+  menuOpen = next === 'menu';
+  render();
+  if (next && previous !== next) {
+    const containers = { actions: 'clinical-drawer', record: 'clinical-drawer', monitor: 'corpuls-root', 'observation-plan': 'treatment-root', transcript: 'transcript', menu: 'menu' };
+    const root = document.getElementById(containers[next]);
+    root?.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
+  }
 }
 
 function syncReveal(s) {
@@ -82,29 +90,54 @@ function syncReveal(s) {
     reveal.convId = id;
     // On first page load / reconnect show existing history instantly; new conversations stage from the start
     reveal.shown = reveal.initialised ? 0 : hist.length;
+    reveal.shownAt = performance.now();
     clearTimeout(reveal.timer);
     reveal.timer = null;
   }
   reveal.initialised = true;
   if (reveal.shown > hist.length) reveal.shown = hist.length;
-  if (prefersReducedMotion()) reveal.shown = hist.length;
+  if (!reveal.shown && hist.length) {
+    reveal.shown = 1;
+    reveal.shownAt = performance.now();
+  }
+  // Alarms take priority over queued conversation. The transcript retains prior beats.
+  if (hist.at(-1)?.kind === 'interrupt' && reveal.shown < hist.length) {
+    clearTimeout(reveal.timer);
+    reveal.timer = null;
+    reveal.shown = hist.length;
+    reveal.shownAt = performance.now();
+  }
   if (reveal.shown < hist.length && !reveal.timer) {
-    const next = hist[reveal.shown];
-    const delay = reveal.shown === 0 ? 220 : beatDelay(next);
+    const visible = hist[reveal.shown - 1];
+    const delay = Math.max(0, captionDurationMs(visible, director.prefs.subtitles) - (performance.now() - reveal.shownAt));
     reveal.timer = setTimeout(() => {
       reveal.timer = null;
       reveal.shown = Math.min(reveal.shown + 1, (state?.conv?.history || []).length);
+      reveal.shownAt = performance.now();
       director.playCue('message');
       render();
     }, delay);
   }
-  return reveal.shown >= hist.length;
+  if (reveal.shown < hist.length) return false;
+  const remaining = captionDurationMs(hist.at(-1), director.prefs.subtitles) - (performance.now() - reveal.shownAt);
+  if (hist.length && s.turn && remaining > 0) {
+    if (!reveal.timer) {
+      reveal.timer = setTimeout(() => {
+        reveal.timer = null;
+        render();
+      }, remaining);
+    }
+    return false;
+  }
+  return true;
 }
 
 function skipReveal() {
   clearTimeout(reveal.timer);
   reveal.timer = null;
   reveal.shown = (state?.conv?.history || []).length;
+  const last = state?.conv?.history?.at(-1);
+  reveal.shownAt = performance.now() - captionDurationMs(last, director.prefs.subtitles);
   render();
 }
 
@@ -372,7 +405,9 @@ function shell() {
   live.id = 'clinical-live';
   const drawer = el('div');
   drawer.id = 'clinical-drawer';
-  cl.append(live, drawer);
+  drawer.className = 'care-sheet';
+  cl.append(live);
+  app.append(drawer);
 }
 
 // Updates numerical vitals, cuff inflation progress, alarms, and timers IN-PLACE (0 DOM rebuilds, 0 focus loss!)
@@ -424,12 +459,12 @@ function syncTelemetryDomInPlace(s) {
 
     const nibpQuickBtn = document.getElementById('cl-quick-nibp');
     if (nibpQuickBtn) {
-      nibpQuickBtn.disabled = !s.joined || p.careStatus !== 'crew' || Boolean(cuff);
+      nibpQuickBtn.disabled = !s.joined || s.role === x?.location?.driverRole || p.careStatus !== 'crew' || Boolean(cuff);
       nibpQuickBtn.textContent = cuff
         ? `Inflating (${cuff.cuffPressure} mmHg)…`
         : p.bp
           ? '↻ Cycle NIBP cuff'
-          : '▶ Start NIBP cuff';
+          : eq.nibpCuffApplied ? 'Measure blood pressure' : 'Set up blood pressure cuff';
     }
 
     const cueEl = document.getElementById('cl-cue');
@@ -510,9 +545,8 @@ function updateClinicalLive(s, x) {
   const cl = document.getElementById('clinical');
   if (!cl) return;
   const hasPatient = Boolean(s.patient);
-  const hasTasks = x.tasks.length > 0;
   // Compact permanent monitor NEVER disappears during active patient care!
-  cl.hidden = !hasPatient && (!clinicalOpen || !hasTasks);
+  cl.hidden = !hasPatient || s.patient.careStatus !== 'crew';
   if (cl.hidden) return;
 
   region('clinical-live', JSON.stringify([hasPatient, clinicalOpen, corpulsExpanded]), () => {
@@ -533,8 +567,7 @@ function updateClinicalLive(s, x) {
         btn(
           corpulsExpanded ? 'Compact' : 'Expand ⤢',
           () => {
-            corpulsExpanded = !corpulsExpanded;
-            render();
+            showSurface(corpulsExpanded ? null : 'monitor');
           },
           false,
           'ghost'
@@ -545,21 +578,6 @@ function updateClinicalLive(s, x) {
       headBtns.append(expBtn);
     }
 
-    const toggleBtn = keyed(
-      btn(
-        clinicalOpen ? '−' : '+',
-        () => {
-          clinicalOpen = !clinicalOpen;
-          render();
-        },
-        false,
-        'ghost'
-      ),
-      'clinical-collapse'
-    );
-    toggleBtn.setAttribute('aria-label', clinicalOpen ? 'Collapse clinical actions drawer' : 'Open clinical actions drawer');
-    toggleBtn.setAttribute('aria-expanded', String(clinicalOpen));
-    headBtns.append(toggleBtn);
     head.append(left, headBtns);
 
     const nodes = [head];
@@ -595,7 +613,10 @@ function updateClinicalLive(s, x) {
 
       const nibpRow = el('div', undefined, 'compact-nibp-bar');
       const quickNibp = keyed(
-        btn('▶ Start NIBP cuff', () => perform('monitor_control', { control: 'trigger_nibp' }), false, 'ghost'),
+        btn('Measure blood pressure', () => {
+          if (state.patient?.equipment.nibpCuffApplied) return perform('monitor_control', { control: 'trigger_nibp' });
+          showSurface('procedures', 'spo2_nibp_setup');
+        }, false, 'ghost'),
         'quick-nibp'
       );
       quickNibp.id = 'cl-quick-nibp';
@@ -637,6 +658,7 @@ function renderCorpulsModal(s, x) {
   root.hidden = !open;
 
   const eq = p?.equipment || {};
+  const canOperate = s.joined && p?.careStatus === 'crew' && s.role !== x.location?.driverRole;
   region(
     'corpuls-root',
     JSON.stringify([
@@ -648,6 +670,7 @@ function renderCorpulsModal(s, x) {
       eq.nibpCuffApplied,
       eq.autoNibpSeconds,
       eq.alarmPaused,
+      p?.alarms?.[0]?.code,
       Boolean(eq.nibpCycle),
       p?.observations,
       monitorTab,
@@ -682,8 +705,7 @@ function renderCorpulsModal(s, x) {
         btn(
           'Close ✕',
           () => {
-            corpulsExpanded = false;
-            render();
+            showSurface('work');
           },
           false,
           'ghost'
@@ -739,60 +761,39 @@ function renderCorpulsModal(s, x) {
       softkeys.append(
         keyed(
           btn(
-            eq.nibpCycle ? 'Cuff inflating…' : '▶ Start NIBP',
-            () => perform('monitor_control', { control: 'trigger_nibp' }),
-            !s.joined || p.careStatus !== 'crew' || Boolean(eq.nibpCycle),
+            eq.nibpCycle ? 'Cuff inflating…' : eq.nibpCuffApplied ? 'Measure blood pressure' : 'Set up blood pressure cuff',
+            () => eq.nibpCuffApplied ? perform('monitor_control', { control: 'trigger_nibp' }) : showSurface('procedures', 'spo2_nibp_setup'),
+            !canOperate || Boolean(eq.nibpCycle),
             'primary'
           ),
           'cp-start-nibp'
         )
       );
-      for (const [sec, lbl] of [
-        [0, 'NIBP Manual'],
-        [60, 'Auto 60s'],
-        [120, 'Auto 120s']
-      ]) {
-        softkeys.append(
-          keyed(
-            btn(
-              lbl,
-              () => perform('monitor_control', { control: 'set_auto_nibp', intervalSeconds: sec }),
-              !s.joined || p.careStatus !== 'crew',
-              eq.autoNibpSeconds === sec ? 'active-softkey' : ''
-            ),
-            'cp-auto-' + sec
-          )
-        );
+      const options = el('details', undefined, 'work-details');
+      options.append(el('summary', 'Monitor settings'));
+      const interval = el('label', 'Blood pressure interval');
+      const intervalSelect = el('select', undefined, 'v07a-select');
+      for (const [seconds, label] of [[0, 'Manual'], [60, 'Every 60 seconds'], [120, 'Every 120 seconds']]) {
+        const option = el('option', label);
+        option.value = seconds;
+        intervalSelect.append(option);
       }
-      softkeys.append(
+      intervalSelect.value = eq.autoNibpSeconds ?? 0;
+      intervalSelect.disabled = !canOperate;
+      intervalSelect.onchange = () => perform('monitor_control', { control: 'set_auto_nibp', intervalSeconds: Number(intervalSelect.value) });
+      interval.append(intervalSelect);
+      options.append(interval);
+      if (p.alarms?.length || eq.alarmPaused) softkeys.append(
         keyed(
           btn(
             eq.alarmPaused ? '🔇 Audio Paused (60s)' : '🔔 Pause Audio 60s',
             () => perform('monitor_control', { control: 'ack_alarm' }),
-            !s.joined || p.careStatus !== 'crew',
+            !canOperate || eq.alarmPaused,
             eq.alarmPaused ? 'active-softkey' : ''
           ),
           'cp-ack-alarm'
         )
       );
-
-      // Contextual sensor hookup buttons if still disconnected on scene
-      if (!eq.spo2Connected && x.tasks.some(t => t.id === 'attach_spo2')) {
-        softkeys.append(
-          keyed(
-            btn('Attach SpO₂ Clip', () => perform('task', { task: 'attach_spo2' }), Boolean(s.pending)),
-            'cp-attach-spo2'
-          )
-        );
-      }
-      if (!eq.ecgConnected && x.tasks.some(t => t.id === 'attach_ecg')) {
-        softkeys.append(
-          keyed(
-            btn('Attach 4-Lead ECG', () => perform('task', { task: 'attach_ecg' }), Boolean(s.pending)),
-            'cp-attach-ecg'
-          )
-        );
-      }
 
       // NIBP & Observation Trend Table
       const trend = el('div', undefined, 'corpuls-trend');
@@ -888,7 +889,7 @@ function renderCorpulsModal(s, x) {
           row.querySelector('.trend-last').style.color = color;
           pane.append(row);
         }
-        modal.append(top, tabBar, pane);
+        modal.append(top, tabBar, pane, trend);
         return [modal];
       }
 
@@ -931,11 +932,18 @@ function renderCorpulsModal(s, x) {
         fill.style.width = `${eq.nibpCycle ? Math.round((eq.nibpCycle.progress || 0) * 100) : 0}%`;
         bar.append(fill);
         pane.append(bar);
+        const allowed = s.procedures?.available ?? [];
+        if (!eq.spo2Connected && allowed.includes('spo2_nibp_setup')) {
+          pane.append(btn('Fit finger sensor and cuff', () => showSurface('procedures', 'spo2_nibp_setup'), !canOperate));
+        }
+        if (!eq.ecgConnected && allowed.includes('ecg_placement')) {
+          pane.append(btn('Fit ECG leads', () => showSurface('procedures', 'ecg_placement'), !canOperate));
+        }
         modal.append(top, tabBar, pane);
         return [modal];
       }
 
-      modal.append(top, tabBar, screenGrid, softkeys, trend);
+      modal.append(top, tabBar, screenGrid, softkeys, options);
       return [modal];
     }
   );
@@ -954,10 +962,6 @@ function render() {
 
   shell();
   detectAudioEvents(s);
-  renderV07aWorkspace(s, payload => {
-    const { type, ...rest } = payload;
-    return perform(type, rest);
-  });
   const x = s.scene;
   const nextKey = s.id + '|' + x.id;
   if (nextKey !== sceneKey) {
@@ -965,23 +969,33 @@ function render() {
     lineIndex = 0;
     treatmentOpen = false;
     corpulsExpanded = false;
-    activeAgent = '';
-    activeAmount = '';
-    activeRoute = '';
     transcriptOpen = false;
+    surface = null;
+    procedureId = null;
+    menuOpen = false;
     clinicalTab = 'actions';
-    clinicalOpen = Boolean(s.patient) || x.tasks.length > 0;
+    clinicalOpen = false;
     signatures.clear();
     scheduleAutoLine(x);
   }
+  if (surface === 'procedures' && s.patient?.careStatus === 'receiving_staff') {
+    surface = null;
+    procedureId = null;
+  }
+  renderV07aWorkspace(s, payload => {
+    const { type, ...rest } = payload;
+    return perform(type, rest);
+  }, { surface, procedureId, navigate: showSurface });
+  document.body.classList.toggle('care-surface-open', Boolean(surface && !['menu', 'transcript', 'a11y'].includes(surface)));
+  document.body.classList.toggle('surface-open', Boolean(surface));
   lineIndex = Math.min(lineIndex, Math.max(0, x.dialogue.length - 1));
 
   document.body.classList.toggle('in-care', Boolean(s.patient));
   document.body.classList.toggle('critical', Boolean(s.patient?.critical));
 
-  const historyLines = x.multiNode ? s.conv?.history || x.dialogue || [] : x.dialogue || [];
-  const spokenLines = historyLines.filter(b => b.kind !== 'reaction');
-  const activeLine = spokenLines.at(-1) || historyLines.at(-1);
+  const revealDone = x.multiNode ? syncReveal(s) : true;
+  const historyLines = x.multiNode ? (s.conv?.history || []).slice(0, reveal.shown) : x.dialogue || [];
+  const activeLine = x.multiNode ? historyLines.at(-1) : historyLines[lineIndex];
 
   director.setScene({
     assetId: x.asset,
@@ -1000,11 +1014,6 @@ function render() {
     s.pending?.task || s.partnerPending?.task || null,
     Boolean(s.patient?.equipment?.nibpCycle)
   );
-
-  const missingSubtitle = document.getElementById('missing-subtitle');
-  if (missingSubtitle) missingSubtitle.textContent = x.location?.subtitle || '';
-  const missingDesc = document.getElementById('missing-desc');
-  if (missingDesc) missingDesc.textContent = x.description || 'Temporary location card · cooperative scene active';
 
   const progressBar = document.querySelector('#progress span');
   if (progressBar) {
@@ -1085,47 +1094,11 @@ function render() {
       soundBtn.setAttribute('aria-pressed', String(audioActive));
       right.append(soundBtn);
 
-      if (s.patient) {
-        const monBtn = keyed(
-          btn(
-            corpulsExpanded ? 'Close C3' : 'Corpuls C3',
-            () => {
-              corpulsExpanded = !corpulsExpanded;
-              render();
-            },
-            false,
-            'icon-btn'
-          ),
-          'hud-corpuls'
-        );
-        monBtn.setAttribute('aria-expanded', String(corpulsExpanded));
-        right.append(monBtn);
-      }
-
-      if (s.patient || x.tasks.length) {
-        const toolsBtn = keyed(
-          btn(
-            clinicalOpen ? 'Hide actions' : 'Actions & chart',
-            () => {
-              clinicalOpen = !clinicalOpen;
-              render();
-            },
-            false,
-            'icon-btn'
-          ),
-          'tools'
-        );
-        toolsBtn.setAttribute('aria-expanded', String(clinicalOpen));
-        right.append(toolsBtn);
-      }
-
       const menuBtn = keyed(
         btn(
           menuOpen ? 'Close menu' : '☰ Menu',
           () => {
-            menuOpen = !menuOpen;
-            if (menuOpen) transcriptOpen = false;
-            render();
+            showSurface(menuOpen ? null : 'menu');
           },
           false,
           'icon-btn'
@@ -1164,50 +1137,22 @@ function render() {
       ]),
       () => {
         if (!clinicalOpen) return [];
-        const nodes = [];
-        if (s.patient) {
-          const findingCount =
-            (s.patient.findings?.length || 0) +
-            (s.patient.observations?.length || 0) +
-            (s.patient.interventions?.length || 0);
-          const tabs = el('div', undefined, 'clinical-tabs');
-          tabs.append(
-            keyed(
-              btn(
-                `Actions (${x.tasks.length})`,
-                () => {
-                  clinicalTab = 'actions';
-                  render();
-                },
-                false,
-                'tab-btn' + (clinicalTab === 'actions' ? ' active' : '')
-              ),
-              'tab-actions'
-            ),
-            keyed(
-              btn(
-                `Chart (${findingCount})`,
-                () => {
-                  clinicalTab = 'record';
-                  render();
-                },
-                false,
-                'tab-btn' + (clinicalTab === 'record' ? ' active' : '')
-              ),
-              'tab-record'
-            )
-          );
-          nodes.push(tabs);
-        }
-
+        const nodes = [el('div', undefined, 'care-sheet-heading')];
+        nodes[0].append(
+          btn('‹ Tasks', () => showSurface('work'), false, 'ghost'),
+          el('h2', clinicalTab === 'record' ? 'Patient chart' : s.patient?.careStatus === 'receiving_staff' ? 'Clinical handover' : 'Crew actions'),
+          btn('Close', () => showSurface(null), false, 'ghost')
+        );
         if (!s.patient || clinicalTab === 'actions') {
           const tasks = el('div', undefined, 'task-list' + (x.tasks.length >= 4 ? ' compact-grid' : ''));
           for (const t of x.tasks) {
             const prefix = t.done ? '✓ ' : t.busy ? '… ' : '';
             const b = keyed(
               btn(
-                prefix + t.label,
-                () => perform('task', { task: t.id }),
+                prefix + (['nibp_measure', 'measure', 'reassess'].includes(t.id) && !s.patient?.equipment.nibpCuffApplied
+                  ? 'Set up blood pressure cuff' : t.label),
+                () => ['nibp_measure', 'measure', 'reassess'].includes(t.id) && !s.patient?.equipment.nibpCuffApplied
+                  ? showSurface('procedures', 'spo2_nibp_setup') : perform('task', { task: t.id }),
                 !s.joined || Boolean(s.pending) || t.done || t.busy,
                 t.done ? 'task-done' : ''
               ),
@@ -1223,14 +1168,9 @@ function render() {
           if (s.patient?.treatmentWorkflow || s.patient?.treatment) {
             const txBtn = keyed(
               btn(
-                treatmentOpen
-                  ? 'Close treatment workflow'
-                  : s.role === 'liv'
-                    ? 'Treatment workflow (Lead · SIM)'
-                    : 'Treatment workflow (Verify/Prep · SIM)',
+                'Hold and monitor',
                 () => {
-                  treatmentOpen = !treatmentOpen;
-                  render();
+                  showSurface('observation-plan');
                 },
                 false,
                 'treatment-toggle'
@@ -1281,227 +1221,36 @@ function render() {
   // Mode 2: Expanded Interactive Corpuls C3 Console
   renderCorpulsModal(s, x);
 
-  // V0.5 Multi-stage cooperative treatment workflow (SIMULATED · fictional test formulary)
-  const tr = document.querySelector('#treatment-root');
-  const wf = s.patient?.treatmentWorkflow || null;
-  tr.hidden = !treatmentOpen || !wf;
-  const pendingAny = s.pending || s.partnerPending || null;
-  region(
-    'treatment-root',
-    JSON.stringify([
-      x.id,
-      s.role,
-      wf,
-      Boolean(s.patient?.treatment),
-      treatmentOpen,
-      activeAgent,
-      activeAmount,
-      activeRoute,
-      s.pending,
-      s.partnerPending,
-      s.patient?.interventions,
-      s.joined
-    ]),
-    () => {
-      if (tr.hidden) return [];
-      const isLead = s.role === 'liv';
-      const options = wf.options || [];
-      const box = el('div', undefined, 'formulary tx-workflow');
-      box.setAttribute('role', 'region');
-      box.setAttribute('aria-label', 'Simulated treatment workflow');
-
-      const head = el('div', undefined, 'formulary-head');
-      head.append(
-        el('h3', 'Treatment workflow · SIMULATED'),
-        keyed(
-          btn(
-            'Close',
-            () => {
-              treatmentOpen = false;
-              render();
-            },
-            false,
-            'ghost'
-          ),
-          'formulary-close'
-        )
-      );
-      box.append(head, el('p', 'Fictional test agents & codes — not medical advice, pending clinical review.', 'panel-note'));
-
-      const selected = options.find(o => o.id === wf.selectedAgent) || null;
-      const lastTx = (s.patient.interventions || []).at(-1) || null;
-      const administeredForSelected = Boolean(lastTx && wf.lastAdminAt !== null);
-      const prepNeeded = selected ? selected.prepRequired : true;
-      const prepared = Boolean(selected && wf.preparedAgent === selected.id);
-      const busyTask = t => [s.pending, s.partnerPending].find(pp => pp?.task === t) || null;
-      const prepBusy = busyTask('treatment_prepare');
-      const adminBusy = busyTask('treatment_administer');
-
-      const steps = [
-        {
-          id: 'select',
-          label: 'Select',
-          done: Boolean(selected),
-          who: selected ? 'Liv' : null,
-          detail: selected ? `${selected.label}${wf.selectedAmount ? ' · ' + wf.selectedAmount : ''}${wf.selectedRoute ? ' · ' + wf.selectedRoute : ''}` : 'Lead chooses protocol option'
-        },
-        {
-          id: 'verify_contra',
-          label: 'Verify contraindications',
-          done: wf.contraVerified,
-          who: wf.contraVerifiedBy,
-          detail: wf.contraVerified ? 'Protocol checks confirmed' : wf.flagKnown ? `Known flag: ${wf.knownFlag}` : 'History/flag not yet established'
-        },
-        {
-          id: 'prepare',
-          label: 'Prepare',
-          done: prepared || (!prepNeeded && Boolean(selected)),
-          who: prepared ? wf.preparedBy : null,
-          busy: prepBusy,
-          detail: prepBusy ? prepBusy.label || 'Preparing…' : prepared ? 'Kit & line ready' : prepNeeded ? 'Kit & line preparation' : 'No preparation needed'
-        },
-        {
-          id: 'administer',
-          label: 'Administer',
-          done: administeredForSelected,
-          who: administeredForSelected ? lastTx.actor : null,
-          busy: adminBusy,
-          detail: adminBusy ? adminBusy.label || 'Administering…' : administeredForSelected ? `${lastTx.label} recorded (SIM)` : 'Lead authorises & gives'
-        },
-        {
-          id: 'note_response',
-          label: 'Note response',
-          done: wf.reassessedAfterAdmin,
-          who: null,
-          detail: wf.reassessedAfterAdmin
-            ? wf.adverseRecognised
-              ? 'Reassessed · adverse response recognised'
-              : 'Reassessed after administration'
-            : wf.activeRampRemaining > 0
-              ? `Effect developing… ${wf.activeRampRemaining}s`
-              : 'Recheck NIBP after administration'
-        }
-      ];
-      const currentIdx = steps.findIndex(st => !st.done);
-
-      const stepper = el('ol', undefined, 'tx-stepper');
-      steps.forEach((st, i) => {
-        const li = el('li', undefined, 'tx-step' + (st.done ? ' done' : i === currentIdx ? ' current' : '') + (st.busy ? ' busy' : ''));
-        li.dataset.stage = st.id;
-        const headRow = el('div', undefined, 'tx-step-head');
-        headRow.append(el('span', st.done ? '✓' : String(i + 1), 'tx-step-num'), el('strong', st.label));
-        if (st.who) headRow.append(el('span', st.who, 'tx-step-who'));
-        li.append(headRow, el('small', st.detail, 'tx-step-detail'));
-        if (st.busy) {
-          const bar = el('div', undefined, 'tx-progress');
-          const fill = el('span');
-          const dur = st.id === 'prepare' ? 2.8 : 2.0;
-          fill.style.width = `${Math.round(Math.max(0, Math.min(1, 1 - (st.busy.remaining || 0) / dur)) * 100)}%`;
-          bar.append(fill);
-          li.append(bar, el('small', `${st.busy.actor ? st.busy.actor + ' · ' : ''}${st.busy.remaining ?? 0}s`, 'tx-step-detail'));
-        }
-        stepper.append(li);
-      });
-      box.append(stepper);
-
-      const controls = el('div', undefined, 'tx-controls');
-      const stage = (stageId, extra = {}) => perform('treatment_stage', { stage: stageId, ...extra });
-      const locked = !s.joined || Boolean(s.pending);
-
-      const makeSelect = (label, focusKey, items, value, cb) => {
-        const wrap = el('label', label, 'form-field');
-        const sel = keyed(el('select'), focusKey);
-        const blank = el('option', 'Select…');
-        blank.value = '';
-        sel.append(blank);
-        for (const o of items) {
-          const opt = el('option', typeof o === 'string' ? o : o.label);
-          opt.value = typeof o === 'string' ? o : o.id;
-          sel.append(opt);
-        }
-        sel.value = value;
-        sel.onchange = () => cb(sel.value);
-        wrap.append(sel);
-        return wrap;
-      };
-
-      if (isLead) {
-        const agentId = activeAgent || wf.selectedAgent || '';
-        const spec = options.find(o => o.id === agentId);
-        const amount = activeAmount || (spec && wf.selectedAgent === spec.id ? wf.selectedAmount : '') || (spec?.amounts.length === 1 ? spec.amounts[0] : '');
-        const route = activeRoute || (spec && wf.selectedAgent === spec.id ? wf.selectedRoute : '') || (spec?.routeOptions.length === 1 ? spec.routeOptions[0] : '');
-        controls.append(
-          makeSelect('Option', 'formulary-agent', options, agentId, v => {
-            activeAgent = v;
-            activeAmount = '';
-            activeRoute = '';
-            render();
-          })
-        );
-        if (spec) {
-          controls.append(
-            el('p', spec.indicationsSummary || spec.reference || '', 'panel-note'),
-            makeSelect('Dose / code (fictional)', 'formulary-amount', spec.amounts, amount, v => {
-              activeAmount = v;
-              render();
-            }),
-            makeSelect('Route / mode', 'formulary-route', spec.routeOptions, route, v => {
-              activeRoute = v;
-              render();
-            })
-          );
-        }
-        const row = el('div', undefined, 'tx-actions');
-        row.append(
-          keyed(btn('1 · Select', () => stage('select', { agent: agentId, amount, route }), locked || !spec, ''), 'tx-select'),
-          keyed(btn('2 · Verify checks', () => stage('verify_contra'), locked || !selected || wf.contraVerified, ''), 'tx-verify'),
-          keyed(btn('3 · Prepare', () => stage('prepare', { agent: wf.selectedAgent }), locked || !selected || prepared || Boolean(prepBusy), ''), 'tx-prepare'),
-          keyed(
-            btn(
-              '4 · Administer (SIM)',
-              () => stage('administer', { agent: wf.selectedAgent, amount: wf.selectedAmount || amount, route: wf.selectedRoute || route }),
-              locked || !selected || !wf.canAdminister || Boolean(adminBusy) || (prepNeeded && !prepared && !wf.kitPrepared),
-              'primary'
-            ),
-            'tx-admin'
-          )
-        );
-        controls.append(row);
-      } else {
-        controls.append(el('p', 'Michael verifies checks and prepares kit; Liv selects and administers.', 'panel-note'));
-        const row = el('div', undefined, 'tx-actions');
-        row.append(
-          keyed(btn('Verify contraindications', () => stage('verify_contra'), locked || wf.contraVerified, ''), 'tx-verify'),
-          keyed(
-            btn(
-              selected ? `Prepare ${selected.label}` : 'Prepare (await selection)',
-              () => stage('prepare', { agent: wf.selectedAgent }),
-              locked || !selected || prepared || Boolean(prepBusy),
-              'primary'
-            ),
-            'tx-prepare'
-          )
-        );
-        controls.append(row);
-      }
-      if (!wf.canAdminister && wf.eligibilityNote) controls.append(el('p', wf.eligibilityNote, 'panel-note'));
-      if (pendingAny && !prepBusy && !adminBusy) {
-        controls.append(el('p', `${pendingAny.actor || 'You'}: ${pendingAny.label || 'busy'}…`, 'panel-note'));
-      }
-      box.append(controls);
-      return [box];
+  const plan = document.getElementById('treatment-root');
+  plan.hidden = !treatmentOpen || !s.patient?.treatmentWorkflow;
+  region('treatment-root', JSON.stringify([plan.hidden, s.role, s.joined, s.pending, s.patient?.treatmentWorkflow, s.patient?.interventions]), () => {
+    if (plan.hidden) return [];
+    const wf = s.patient.treatmentWorkflow;
+    const selected = wf.selectedAgent === 'monitor_hold';
+    const reviewed = s.patient.interventions?.some(item => item.agent === 'monitor_hold');
+    const locked = !s.joined || Boolean(s.pending);
+    const send = stage => perform('treatment_stage', { stage, agent: 'monitor_hold' });
+    const controls = [el('div', undefined, 'care-sheet-heading')];
+    controls[0].append(btn('‹ Tasks', () => showSurface('actions'), false, 'ghost'),
+      el('h2', 'Hold and monitor'), btn('Close', () => showSurface(null), false, 'ghost'));
+    if (reviewed) {
+      controls.push(el('p', 'The observation plan has been recorded.'));
+      if (!wf.reassessedAfterAdmin) controls.push(btn('Record response', () => send('note_response'), locked));
+    } else if (!selected) {
+      controls.push(el('p', s.role === 'liv' ? 'Choose the observation-only plan.' : 'Liv selects the plan.'));
+      if (s.role === 'liv') controls.push(btn('Select observation plan', () => send('select'), locked));
+    } else if (!wf.contraVerified) {
+      controls.push(el('p', 'Review the known history and simulated protocol checks.'));
+      controls.push(btn('Confirm checks', () => send('verify_contra'), locked));
+    } else {
+      controls.push(el('p', s.role === 'liv' ? 'Record the observation plan in the chart.' : 'Liv records the plan.'));
+      if (s.role === 'liv') controls.push(btn('Record observation plan', () => send('administer'), locked || !wf.canAdminister));
     }
-  );
+    return controls;
+  });
 
-  // Bottom Cinematic Dialogue Trail, Expression Portrait & Choice Cards
-  const bottomEl = document.getElementById('bottom');
-  const isWaitingTurn = Boolean(x.turnBased && s.turn && s.turn !== s.role && s.turn !== 'joint');
-  if (bottomEl) {
-    bottomEl.classList.toggle('partner-turn', isWaitingTurn || Boolean(s.conv?.quiet));
-  }
-
-  const revealDone = x.multiNode ? syncReveal(s) : true;
   const choiceStyle = s.conv?.choiceStyle || (x.phase === 'hospital_handover' ? 'handover' : 'banter');
+  const bottomEl = document.getElementById('bottom');
   if (bottomEl) bottomEl.dataset.choiceStyle = choiceStyle;
 
   region(
@@ -1544,12 +1293,7 @@ function render() {
             skipReveal();
           });
         }
-        const reactions = hist.filter(h => h.kind === 'reaction' || h.kind === 'interrupt');
-        const spoken = hist.filter(h => h.kind !== 'reaction' && h.kind !== 'interrupt');
-        const recentReaction = hist.at(-1)?.kind === 'reaction' || hist.at(-1)?.kind === 'interrupt' ? hist.at(-1) : null;
-
-        // Show up to 3 preceding spoken lines so rapid banter & automatic micro-exchanges flow naturally
-        const trail = spoken.slice(-4, -1);
+        const trail = hist.slice(-2, -1);
         if (trail.length) {
           const trailBox = el('div', undefined, 'exchange-trail');
           for (const item of trail) {
@@ -1570,7 +1314,7 @@ function render() {
           d.append(trailBox);
         }
 
-        const currentLine = spoken.at(-1) || reactions.at(-1);
+        const currentLine = hist.at(-1);
         if (currentLine) {
           const spLow = currentLine.speaker.toLowerCase();
           const expr = director.resolveExpression(currentLine.speaker, currentLine.text, {
@@ -1608,9 +1352,6 @@ function render() {
           d.append(speechRow);
         }
 
-        if (recentReaction && recentReaction !== currentLine) {
-          d.append(el('p', recentReaction.text, 'reaction-banner'));
-        }
       } else {
         // Legacy Ch 01-07 / 09-10 dialogue presentation
         const spokenBeats = (s.beat || []).filter(b => b.kind !== 'reaction');
@@ -1672,9 +1413,7 @@ function render() {
           btn(
             transcriptOpen ? 'Close log' : 'Transcript',
             () => {
-              transcriptOpen = !transcriptOpen;
-              if (transcriptOpen) menuOpen = false;
-              render();
+              showSurface(transcriptOpen ? null : 'transcript');
             },
             false,
             'ghost'
@@ -1688,9 +1427,7 @@ function render() {
             btn(
               clinicalOpen && clinicalTab === 'record' ? 'Hide chart' : 'Consult Corpuls chart',
               () => {
-                clinicalOpen = true;
-                clinicalTab = 'record';
-                render();
+                showSurface(clinicalTab === 'record' && clinicalOpen ? null : 'record');
               },
               false,
               'ghost'
@@ -1750,7 +1487,7 @@ function render() {
             el('span', undefined, 'turn-dot'),
             el(
               'span',
-              s.turn
+              !revealDone ? 'Listening…' : s.turn
                 ? `${s.turn === 'liv' ? 'Liv' : 'Michael'}…`
                 : s.physicalGate
                   ? s.physicalGate.direction === 'unload' ? 'Receiving transfer required' : 'Cooperative loading required'
@@ -1833,6 +1570,8 @@ function render() {
       const prefs = director.prefs;
       const nodes = [
         el('div', 'SHIFT & ACCESSIBILITY MENU', 'label'),
+        keyed(btn('Crew tasks and equipment', () => showSurface('work')), 'menu-work'),
+        keyed(btn('Accessibility options', () => showSurface('a11y')), 'menu-accessibility'),
         keyed(
           btn(s.ownPause ? 'Resume clinical clock' : 'Pause shift clock', () => perform('pause', { value: !s.ownPause })),
           'pause'
@@ -1949,9 +1688,7 @@ function render() {
       nodes.push(
         keyed(
           btn('Full shift transcript & clinical log', () => {
-            transcriptOpen = !transcriptOpen;
-            menuOpen = false;
-            render();
+            showSurface(transcriptOpen ? null : 'transcript');
           }),
           'open-log'
         ),
@@ -1967,6 +1704,7 @@ function render() {
 
   // Full Shift Transcript & Shared Log
   const trLog = document.querySelector('#transcript');
+  document.querySelector('.choices-panel')?.toggleAttribute('inert', Boolean(surface));
   trLog.hidden = !transcriptOpen;
   region('transcript', JSON.stringify([transcriptOpen, x.id, s.transcript, x.dialogue, s.journal]), () => {
     if (!transcriptOpen) return [];
@@ -1977,8 +1715,7 @@ function render() {
         btn(
           'Close',
           () => {
-            transcriptOpen = false;
-            render();
+            showSurface(null);
           },
           false,
           'ghost'
@@ -2076,7 +1813,6 @@ function renderReview(s) {
 
   // 1. Optional Clinical & Teamwork Debrief
   const clinicalDetails = el('details');
-  clinicalDetails.open = true;
   clinicalDetails.append(el('summary', 'Optional clinical & teamwork debrief'));
   const severityLabels = {
     stable_baseline: 'Benign / haemodynamically stable baseline',
@@ -2115,7 +1851,7 @@ function renderReview(s) {
     }
 
     if (o.enquiriesAsked?.length) {
-      card.append(el('p', `Clinical enquiries & exams completed: ${o.enquiriesAsked.join(', ')}`));
+      card.append(el('p', `Clinical enquiries and exams: ${o.enquiriesAsked.map(key => key.replaceAll('_', ' ')).join(', ')}`));
     }
 
     for (const t of o.treatmentLog || []) {
@@ -2129,9 +1865,8 @@ function renderReview(s) {
 
     if (o.avoidableFactors?.length) {
       card.append(el('p', `Potentially avoidable process factors: ${o.avoidableFactors.join(' ')}`));
-    } else {
-      card.append(el('p', 'Process review: Attentive monitoring, complete history and accurate receiving handover.'));
     }
+    if (o.omissions?.length) card.append(el('p', `Gaps recorded: ${o.omissions.map(key => key.replaceAll('_', ' ')).join(', ')}.`));
     clinicalDetails.append(card);
   }
   clinicalDetails.append(el('p', 'Fictional test model and placeholder agents · not medical advice.', 'muted'));
@@ -2289,33 +2024,17 @@ document.addEventListener('keydown', e => {
   const inFormField = ['INPUT', 'SELECT', 'TEXTAREA'].includes(tag);
 
   if (e.key === 'Escape') {
-    if (corpulsExpanded) {
-      corpulsExpanded = false;
-      render();
-      document.querySelector('[data-focus="expand-corpuls"]')?.focus();
-      return;
-    }
-    if (treatmentOpen) {
-      treatmentOpen = false;
-      render();
-      document.querySelector('[data-focus="toggle-formulary"]')?.focus();
-      return;
-    }
-    if (transcriptOpen) {
-      transcriptOpen = false;
-      render();
-      document.querySelector('[data-focus="transcript"]')?.focus();
-      return;
-    }
-    if (!state.finished) {
-      menuOpen = !menuOpen;
-      render();
-      document.querySelector('[data-focus="menu"]')?.focus();
+    if (state.finished) return;
+    e.preventDefault();
+    if (surface) showSurface(null);
+    else showSurface('menu');
+    if (!surface && !document.querySelector('.work-launch:focus')) {
+      (document.querySelector('.work-launch') || document.querySelector('[data-focus="menu"]'))?.focus();
     }
     return;
   }
 
-  if (inFormField || state.finished || !state.joined || busy) return;
+  if (surface || inFormField || state.finished || !state.joined || busy) return;
 
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     const cards = [...document.querySelectorAll('.choices button:not(:disabled)')];
@@ -2328,12 +2047,9 @@ document.addEventListener('keydown', e => {
     }
   }
 
-  if (menuOpen || transcriptOpen) return;
-
   if ((e.key === 'c' || e.key === 'C') && tag !== 'BUTTON' && state.patient) {
     e.preventDefault();
-    corpulsExpanded = !corpulsExpanded;
-    render();
+    showSurface('monitor');
     return;
   }
 
@@ -2349,14 +2065,13 @@ document.addEventListener('keydown', e => {
 
   if ((e.key === 't' || e.key === 'T') && tag !== 'BUTTON') {
     e.preventDefault();
-    transcriptOpen = !transcriptOpen;
-    render();
+    showSurface('transcript');
     return;
   }
 
   if (/^[1-9]$/.test(e.key) && tag !== 'BUTTON') {
     const o = state.scene?.choices?.[Number(e.key) - 1];
-    if (o && !state.ready && !(state.scene?.multiNode && reveal.shown < (state.conv?.history || []).length)) {
+    if (o && !state.ready && !(state.scene?.multiNode && !syncReveal(state))) {
       e.preventDefault();
       if (state.scene.turnBased) {
         if (state.turn === state.role || state.turn === 'joint') {

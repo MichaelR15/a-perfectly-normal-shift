@@ -1011,7 +1011,7 @@
           "choices": [
             {
               "id": "m506_keep_pen_trophy",
-              "text": "Trophy secured. Best break this week.",
+              "text": "That pen has had enough excitement for one afternoon.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
@@ -1157,6 +1157,7 @@
               "speaker": "MDT",
               "kind": "env",
               "text": "PRIORITÄT 1 · STICHVERLETZUNG MEHRFACH · BAHNHOFSVIERTEL INNENHOF · POLIZEI VOR ORT · NEF VERZÖGERT / UNKLAR.",
+              "translation": "Priority one. Multiple stab wounds in a Bahnhofsviertel courtyard. Police are on scene. Physician response is delayed or unconfirmed.",
               "delayMs": 900
             }
           ],
