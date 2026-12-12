@@ -934,7 +934,7 @@
             {
               "speaker": "Narrator",
               "kind": "env",
-              "text": "Herr Weber sits wrapped in a blanket at the rear ramp, ready for transfer onto the Stryker stretcher.",
+              "text": "Herr Weber is secured on the Kartsana stretcher inside the parked ambulance.",
               "delayMs": 900
             },
             {
@@ -952,14 +952,14 @@
                 "notJoke": "rv_crasher_tease"
               },
               "expression": "calm",
-              "text": "Watch the locking bar as we line up the rails.",
+              "text": "Let’s double-check the latch before we set off.",
               "delayMs": 820
             }
           ],
           "choices": [
             {
               "id": "l308_coordinate_lift",
-              "text": "Coordinate the move cleanly — rails up, belts checked before we close the doors.",
+              "text": "One last look at the rails and belts before we close the doors.",
               "expression": "calm",
               "next": "p308_02_m_reply"
             },
@@ -1123,7 +1123,7 @@
                 "hasObsRecorded": true,
                 "hasTaskDone": "history"
               },
-              "text": "Herr Weber, 74, fall at home after prodromal symptoms. Alert, oriented, latest BP {{lastBp}}, HR {{lastHr}}, focused history and meds documented.",
+              "text": "Herr Weber, 74, fall at home. Latest recorded BP {{lastBp}}, HR {{lastHr}}. We took a focused symptom history.",
               "expression": "serious",
               "next": "p310_02_m_add_clean",
               "clinicalEffect": {
@@ -1138,7 +1138,7 @@
               "when": {
                 "hasObsRecorded": false
               },
-              "text": "Herr Weber, 74, fall at home, currently alert and talking — honest note, we still need a formal NIBP recorded here in triage.",
+              "text": "Herr Weber, 74, fall at home. We have no recorded cuff pressure to give you.",
               "expression": "concerned",
               "next": "p310_02_m_add_gaps",
               "clinicalEffect": {
@@ -1154,7 +1154,7 @@
                 "hasObsRecorded": true,
                 "missingTask": "history"
               },
-              "text": "Herr Weber, 74, fall at home, BP {{lastBp}}, HR {{lastHr}} — we havent completed his full medication history yet so please verify with his wife.",
+              "text": "Herr Weber, 74, fall at home. Recorded BP {{lastBp}}, HR {{lastHr}}. We still have gaps in the history.",
               "expression": "serious",
               "next": "p310_02_m_add_gaps",
               "clinicalEffect": {
@@ -1173,38 +1173,32 @@
           "choices": [
             {
               "id": "m310_pass_protocol",
-              "text": "Protocol and Frau Weber’s contact ready on the clipboard. Gute Besserung, Herr Weber!",
+              "text": "Those are the readings we have. We can go through them with you if you need us.",
               "expression": "warm",
               "autoExchange": [
                 {
                   "speaker": "ZNA Nurse",
                   "kind": "patient",
-                  "text": "Sauber und vollständig — danke euch beiden!",
-                  "translation": "Clean and complete — thank you both!",
+                  "text": "Danke für die Werte. Wir übernehmen.",
+                  "translation": "Thanks for the readings. We'll take over.",
                   "delayMs": 920
                 }
               ],
               "next": "ADVANCE_SCENE",
-              "clinicalEffect": {
-                "handoverClaim": {
-                  "quality": "accurate_detailed",
-                  "claim": "weber_protocol_confirmed"
-                }
-              },
               "when": {
                 "hasObsRecorded": true
               }
             },
             {
               "id": "m310_say_bye_weber",
-              "text": "All documented. Drink plenty of water for us, Herr Weber!",
+              "text": "Gute Besserung, Herr Weber. I hope you’re feeling better soon.",
               "expression": "warm",
               "autoExchange": [
                 {
                   "speaker": "Herr Weber",
                   "kind": "patient",
-                  "text": "Versprochen! Danke an das nette Team.",
-                  "translation": "Promise! Thanks to the kind team.",
+                  "text": "Danke an das nette Team.",
+                  "translation": "Thanks to the kind team.",
                   "delayMs": 920
                 }
               ],
@@ -1219,7 +1213,7 @@
           "choices": [
             {
               "id": "m310_ack_gap_honestly",
-              "text": "Appreciate you flagging the gap transparently — Frau Weber’s phone number is on the sheet so triage can confirm.",
+              "text": "We can stay for questions and be clear about what we were able to check.",
               "expression": "calm",
               "autoExchange": [
                 {

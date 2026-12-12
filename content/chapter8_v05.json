@@ -6170,7 +6170,7 @@
             },
             {
               "id": "m_lead_open_rushed",
-              "text": "Evening Katja — quick dizziness call from 2. OG, responsive all the way over, ready for ur bay.",
+              "text": "Evening Katja — dizziness call from the second floor in Sachsenhausen. Where would u like me to start?",
               "expression": "talking",
               "clinicalEffect": {
                 "handoverClaim": {
@@ -6686,7 +6686,7 @@
                 "treated": true,
                 "adverseOccurred": false
               },
-              "text": "Yes — documented with timestamps on the protocol sheet: {{lastTx}}, plus supine positioning and continuous C3 monitoring.",
+              "text": "Yes. Our recorded protocol intervention was {{lastTx}}.",
               "expression": "calm",
               "clinicalEffect": {
                 "handoverClaim": {
@@ -6703,7 +6703,7 @@
                 "treated": true,
                 "adverseOccurred": true
               },
-              "text": "Logged {{lastTx}} — flagging transparently that he showed an adverse physiological dip afterwards, full C3 strip attached.",
+              "text": "Logged {{lastTx}}. We recorded an adverse change afterwards and can show you the entry.",
               "expression": "serious",
               "clinicalEffect": {
                 "handoverClaim": {
@@ -6719,7 +6719,7 @@
               "when": {
                 "treated": false
               },
-              "text": "No active formulary agent administered — flat positioning and C3 monitoring only; protocol record ready for signature.",
+              "text": "We didn’t give an active protocol agent. We can go through the rest of our observations with you.",
               "expression": "calm",
               "clinicalEffect": {
                 "handoverClaim": {
@@ -6750,7 +6750,7 @@
           "choices": [
             {
               "id": "l_apologise_accountable",
-              "text": "Youre right, Katja — Im sorry. Here is the raw Corpuls printout; well document the discrepancy properly.",
+              "text": "Youre right, Katja — Im sorry. Lets check the saved readings and flag where our account didn’t match.",
               "expression": "concerned",
               "next": "pF_06_m_sober_exit"
             },
@@ -6827,7 +6827,7 @@
               "when": {
                 "handoverClass": "professional_concern"
               },
-              "text": "Staying right beside Bay 2 if ur doctor needs anything else from our C3 strip, Katja.",
+              "text": "I’ll stay beside Bay 2 if ur doctor has questions about our observations, Katja.",
               "expression": "serious",
               "next": "pF_06_m_sober_exit"
             },

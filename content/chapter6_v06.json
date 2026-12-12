@@ -1372,11 +1372,11 @@
       "phaseLabel": "Chapter 06 · Decisive Branch",
       "location": {
         "id": "uniklinik_ramp_entry",
-        "name": "Uniklinik Frankfurt · Schockraum Approach",
+        "name": "Uniklinik Frankfurt · Ambulance approach",
         "subtitle": "Final seconds into the trauma bay",
         "indoor": true,
-        "inVehicle": false,
-        "moving": false,
+        "inVehicle": true,
+        "moving": true,
         "driverRole": null
       },
       "asset": null,
@@ -1401,7 +1401,7 @@
               "when": {
                 "hasVariant": "trauma_d"
               },
-              "text": "Even at full speed, his responsiveness fades sharply as the trauma doors burst open.",
+              "text": "On the final approach, his responsiveness fades as the ambulance slows.",
               "delayMs": 1020
             },
             {
@@ -1414,14 +1414,14 @@
                   "trauma_c"
                 ]
               },
-              "text": "The Schockraum surgical team swarms the stretcher the instant the wheels cross the threshold.",
+              "text": "The receiving team waits by the bay as the ambulance approaches.",
               "delayMs": 950
             }
           ],
           "choices": [
             {
               "id": "l615_all_hands_push",
-              "text": "Straight into Bay 1 — stay on airway and cable transfer, zero gaps!",
+              "text": "We’ll stop in the bay first. Check the leads before we move the stretcher.",
               "expression": "serious",
               "next": "p615_02_m_commit"
             },
@@ -1440,7 +1440,7 @@
           "choices": [
             {
               "id": "m615_transfer_clean",
-              "text": "Leads clear, rolling straight onto the trauma table!",
+              "text": "Ready to check the route out once the rig’s stopped.",
               "expression": "serious",
               "next": "ADVANCE_SCENE"
             },
@@ -1498,7 +1498,7 @@
                 "physicianArrived": true,
                 "hasObsRecorded": true
               },
-              "text": "Multiple penetrating injuries — latest recorded BP {{lastBp}}, HR {{lastHr}}, NEF arrived on scene, all completed interventions logged on protocol.",
+              "text": "Multiple penetrating injuries. Latest recorded BP {{lastBp}}, HR {{lastHr}}. We can take you through the actions we have a record of.",
               "expression": "serious",
               "next": "p616_02_m_clean",
               "clinicalEffect": {
@@ -1514,7 +1514,7 @@
                 "physicianArrived": false,
                 "hasObsRecorded": true
               },
-              "text": "Multiple penetrating injuries, crew-only scoop-and-run (no NEF on scene), Jonas drove. Latest recorded BP {{lastBp}}, HR {{lastHr}} — documented interventions on chart.",
+              "text": "Multiple penetrating injuries. Latest recorded BP {{lastBp}}, HR {{lastHr}}. The ambulance crew brought him in.",
               "expression": "serious",
               "next": "p616_02_m_clean",
               "clinicalEffect": {
@@ -1529,7 +1529,7 @@
               "when": {
                 "hasObsRecorded": false
               },
-              "text": "Multiple penetrating injuries — we prioritised immediate scene care and rapid scoop-and-run; no cuff BP was logged in transit, triage cuff needed immediately.",
+              "text": "Multiple penetrating injuries. I have no recorded cuff pressure to report.",
               "expression": "concerned",
               "next": "p616_02_m_gaps",
               "clinicalEffect": {
@@ -1548,7 +1548,7 @@
           "choices": [
             {
               "id": "m616_hand_strip",
-              "text": "C3 observations and documented intervention timings are on the desk. Stepping back so your team has room.",
+              "text": "I can read back the recorded observations if you need them. I’ll give your team room.",
               "expression": "serious",
               "autoExchange": [
                 {
@@ -1560,19 +1560,13 @@
                 }
               ],
               "next": "ADVANCE_SCENE",
-              "clinicalEffect": {
-                "handoverClaim": {
-                  "quality": "accurate_detailed",
-                  "claim": "trauma_protocol_handed_over"
-                }
-              },
               "when": {
                 "hasObsRecorded": true
               }
             },
             {
               "id": "m616_step_out_quietly",
-              "text": "Protocol left with nursing lead. Stepping back out of your way.",
+              "text": "I’ll step back out of your way and stay nearby for questions.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             }
@@ -1585,7 +1579,7 @@
           "choices": [
             {
               "id": "m616_flag_unrecorded_bp",
-              "text": "C3 strip is on the desk — triage cuff going on now since we prioritised pressure control.",
+              "text": "Please mark the pressure as unavailable from us. I’ll stay close if you have questions.",
               "expression": "calm",
               "autoExchange": [
                 {

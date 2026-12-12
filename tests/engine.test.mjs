@@ -125,6 +125,7 @@ function to(s, t, targetId) {
     t = stepScene(s, t);
   }
   assert.equal(sceneId(s), targetId);
+  if (targetId === '08.10') completeMovementIfGated(s, t);
   return t;
 }
 

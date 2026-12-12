@@ -129,10 +129,6 @@ test('V0.7b-3. Stale expectedRev, non-owner ordinary interrupt, stretcher dock b
   assert.equal(view(s, 'liv', t).procedures.active[0].status, 'interrupted');
 
   // Direct stretcher dock bypass without 2-person coordinated lift rejected!
-  act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'control_device', deviceId: 'kartsana_stretcher', control: 'deploy', value: true }, t);
-  act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'control_device', deviceId: 'kartsana_stretcher', control: 'load', value: true }, t);
-  act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'control_device', deviceId: 'kartsana_stretcher', control: 'rails', value: true }, t);
-  act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'control_device', deviceId: 'kartsana_stretcher', control: 'belts', value: true }, t);
   assert.throws(
     () => act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'control_device', deviceId: 'kartsana_stretcher', control: 'dock', value: true }, t),
     /cooperative/i

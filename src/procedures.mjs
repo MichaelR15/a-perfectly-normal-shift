@@ -10,6 +10,7 @@ import {
   performGranularCleanupStep
 } from './inventory.mjs';
 import { formulary, recordFinding, evaluateAndApplyTreatment } from './clinical.mjs';
+import { patientLocation, setPatientLocation } from './incident_routes.mjs';
 
 export const PROCEDURE_CATALOG = {
   ecg_placement: {
@@ -89,7 +90,7 @@ export const PROCEDURE_CATALOG = {
     exclusive: true,
     requiresPatient: false,
     requiresCooperativeVerify: true,
-    description: 'Deploy movement equipment, coordinate cooperative lift with partner, secure rails & belts, and dock in ambulance.'
+    description: 'Cooperatively load and dock the stretcher or unload and transfer at the receiving bay.'
   },
   decon_cleanup: {
     id: 'decon_cleanup',
@@ -136,10 +137,12 @@ export function getPatientIdentity(patient) {
 }
 
 export function getAvailableProcedures(state, role, envContext = {}) {
+  if (state.incidentStage?.outcome.startsWith('loss_') || patientLocation(state.patient) === 'receiving_staff') return [];
   const hasPatient = Boolean(state.patient);
   const kind = state.patient?.kind || null;
   const atStation = Boolean(envContext?.atStation);
   const inVehicle = Boolean(envContext?.inVehicle);
+  const location = patientLocation(state.patient);
   const awayRetrieving = state.pending?.[role]?.task === 'retrieve_bag';
   const contamCount = Object.values(state.inventory?.contamination || {}).filter(Boolean).length;
   const list = [];
@@ -148,7 +151,7 @@ export function getAvailableProcedures(state, role, envContext = {}) {
     if (spec.requiresKind && kind !== spec.requiresKind) continue;
     if (spec.id === 'equipment_inspection' && !atStation) continue;
     if (spec.id === 'decon_cleanup' && !atStation && contamCount === 0) continue;
-    if (spec.id === 'patient_movement' && ((!hasPatient || inVehicle) && !atStation)) continue;
+    if (spec.id === 'patient_movement' && !envContext.receivingBay && ((inVehicle || location === 'in_ambulance') || (!hasPatient && !atStation))) continue;
     if (spec.id === 'oxygen_ventilator_setup' && (!hasPatient || awayRetrieving) && !atStation) continue;
     list.push(spec.id);
   }
@@ -211,7 +214,7 @@ export function startProcedure(state, { type, role, sceneId, envContext = {} }) 
   const inst = {
     instanceId,
     type,
-    label: spec.label,
+    label: type === 'patient_movement' && envContext.receivingBay ? 'Receiving Bay Stretcher Transfer' : spec.label,
     sceneId,
     incidentId: state.patient?.incidentId || state.mdt?.incidentId || null,
     patientId: getPatientIdentity(state.patient),
@@ -232,6 +235,16 @@ export function startProcedure(state, { type, role, sceneId, envContext = {} }) 
     clinicalEffects: [],
     errors: []
   };
+  if (type === 'patient_movement' && envContext.receivingBay) {
+    const location = patientLocation(state.patient);
+    const moved = location === 'receiving_area';
+    const unloaded = moved || location === 'receiving_bay_stretcher';
+    inst.steps = { direction: 'unload', prepared: unloaded, partnerLifted: unloaded, unloaded, moved };
+    inst.equipmentUsed.push('kartsana_stretcher');
+  } else if (type === 'patient_movement' && patientLocation(state.patient) === 'scene_stretcher') {
+    const stretcher = state.inventory.devices.kartsana_stretcher;
+    inst.steps = { deployed: true, partnerLifted: true, railsUp: stretcher.railsUp, beltsLatched: stretcher.beltsLatched, docked: false };
+  }
 
   ps.active[instanceId] = inst;
   return inst;
@@ -367,12 +380,21 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       return { inst, completed: false, feedback: `${who} independently verified ${inst.steps.agent} (${inst.steps.amount} · ${inst.steps.route}, rev ${inst.steps.prepRev}).` };
     }
     if (inst.type === 'patient_movement') {
+      if (inst.steps.direction === 'unload') {
+        if (!envContext.receivingBay || !inst.steps.prepared || inst.steps.unloaded) throw Error('Prepare the docked stretcher before confirming the unload');
+        inst.steps.partnerLifted = true;
+        inst.verifiedBy = role;
+        inst.verifiedAt = Math.floor(state.clockSeconds);
+        inst.rev++;
+        return { inst, completed: false, feedback: `${who} confirmed their side of the cooperative unload.` };
+      }
       if (!inst.steps.deployed) throw Error('Deploy stretcher before coordinated lift');
       inst.steps.partnerLifted = true;
       inst.verifiedBy = role;
       inst.verifiedAt = Math.floor(state.clockSeconds);
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'load', value: true, actor: inst.owner, envContext });
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'load', value: true, actor: role, envContext });
+      if (p) setPatientLocation(p, 'scene_stretcher');
       inst.rev++;
       return { inst, completed: false, feedback: `${who} confirmed cooperative stretcher transfer.` };
     }
@@ -667,6 +689,9 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       } else {
         throw Error('Invalid site stage');
       }
+      inv.contamination[role === 'liv' ? 'liv_ppe' : 'michael_ppe'] = true;
+      if (stage === 'dress') inv.contamination.used_supplies = true;
+      inv.vehicleReadinessConfirmed = false;
       inst.rev++;
       const allDressed = Object.values(inst.steps.sites).every(s => s.status === 'dressed');
       if (allDressed) {
@@ -704,7 +729,42 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
 
   // --- 7. Interactive Kartsana Stretcher Movement ---
   if (inst.type === 'patient_movement') {
+    if (inst.steps.direction === 'unload') {
+      if (!envContext.receivingBay || role !== inst.owner) throw Error('The transfer lead must perform this action in the receiving bay');
+      const st = inst.steps;
+      const stretcher = inv.devices.kartsana_stretcher;
+      let feedback;
+      if (action === 'prepare_unload' && !st.prepared && patientLocation(p) === 'in_ambulance' && stretcher.state === 'docked') {
+        st.prepared = true;
+        feedback = 'Receiving path checked and stretcher prepared for a coordinated unload.';
+      } else if (action === 'unload' && st.partnerLifted && !st.unloaded) {
+        st.unloaded = true;
+        stretcher.state = 'unloaded';
+        stretcher.location = 'receiving_bay';
+        setPatientLocation(p, 'receiving_bay_stretcher');
+        feedback = 'Both crew members moved the stretcher onto the receiving bay floor.';
+      } else if (action === 'move_to_receiving' && st.unloaded && !st.moved) {
+        st.moved = true;
+        stretcher.location = 'receiving_area';
+        setPatientLocation(p, 'receiving_area');
+        feedback = 'Stretcher and patient reached the receiving area.';
+      } else if (action === 'transfer_to_staff' && st.moved && patientLocation(p) === 'receiving_area') {
+        if (Object.values(state.pending).some(Boolean)) throw Error('Finish pending crew actions before transfer');
+        setPatientLocation(p, 'receiving_staff');
+        stretcher.state = 'empty_after_transfer';
+        stretcher.railsUp = false;
+        stretcher.beltsLatched = false;
+        stretcher.coordinatedBy = [];
+        recordLedger(state, 'documented', { id: 'receiving_transfer', source: 'patient_movement', detail: 'Patient physically transferred to receiving staff', actor: who, scene: inst.sceneId });
+        return finalizeProcedure(state, inst, 'Receiving staff accepted the patient. Clinical handover can begin.');
+      } else {
+        throw Error('Complete the preceding receiving transfer step first');
+      }
+      inst.rev++;
+      return { inst, completed: false, feedback };
+    }
     if (action === 'deploy') {
+      if (p && patientLocation(p) === 'scene_stretcher') throw Error('Patient is already on the stretcher. Resume securement and docking.');
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'deploy', value: true, actor: role, envContext });
       inst.steps.deployed = true;
       inst.rev++;
@@ -726,8 +786,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       inst.steps.docked = true;
       inst.equipmentUsed.push('kartsana_stretcher');
       if (p) {
-        p.patientLocation = 'in_ambulance';
-        if (p.physiology) p.physiology.patientLocation = 'in_ambulance';
+        setPatientLocation(p, 'in_ambulance');
         if (!p.completed.includes('movement_plan')) p.completed.push('movement_plan');
         recordLedger(state, 'documented', { id: 'patient_movement', source: 'patient_movement', detail: 'Cooperative stretcher transfer, securement & ambulance docking complete', actor: who, scene: inst.sceneId });
       }

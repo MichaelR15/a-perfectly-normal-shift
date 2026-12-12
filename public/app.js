@@ -424,7 +424,7 @@ function syncTelemetryDomInPlace(s) {
 
     const nibpQuickBtn = document.getElementById('cl-quick-nibp');
     if (nibpQuickBtn) {
-      nibpQuickBtn.disabled = !s.joined || Boolean(cuff);
+      nibpQuickBtn.disabled = !s.joined || p.careStatus !== 'crew' || Boolean(cuff);
       nibpQuickBtn.textContent = cuff
         ? `Inflating (${cuff.cuffPressure} mmHg)…`
         : p.bp
@@ -642,6 +642,7 @@ function renderCorpulsModal(s, x) {
     JSON.stringify([
       open,
       x.id,
+      p?.careStatus,
       eq.ecgConnected,
       eq.spo2Connected,
       eq.nibpCuffApplied,
@@ -740,7 +741,7 @@ function renderCorpulsModal(s, x) {
           btn(
             eq.nibpCycle ? 'Cuff inflating…' : '▶ Start NIBP',
             () => perform('monitor_control', { control: 'trigger_nibp' }),
-            !s.joined || Boolean(eq.nibpCycle),
+            !s.joined || p.careStatus !== 'crew' || Boolean(eq.nibpCycle),
             'primary'
           ),
           'cp-start-nibp'
@@ -756,7 +757,7 @@ function renderCorpulsModal(s, x) {
             btn(
               lbl,
               () => perform('monitor_control', { control: 'set_auto_nibp', intervalSeconds: sec }),
-              !s.joined,
+              !s.joined || p.careStatus !== 'crew',
               eq.autoNibpSeconds === sec ? 'active-softkey' : ''
             ),
             'cp-auto-' + sec
@@ -768,7 +769,7 @@ function renderCorpulsModal(s, x) {
           btn(
             eq.alarmPaused ? '🔇 Audio Paused (60s)' : '🔔 Pause Audio 60s',
             () => perform('monitor_control', { control: 'ack_alarm' }),
-            !s.joined,
+            !s.joined || p.careStatus !== 'crew',
             eq.alarmPaused ? 'active-softkey' : ''
           ),
           'cp-ack-alarm'
@@ -1215,7 +1216,7 @@ function render() {
             tasks.append(b);
           }
           if (!x.tasks.length) {
-            tasks.append(el('p', 'Continuous monitoring active.', 'empty-tasks'));
+            tasks.append(el('p', s.patient?.careStatus === 'crew' ? 'Continuous monitoring active.' : 'Crew records available.', 'empty-tasks'));
           }
           nodes.push(tasks);
 
@@ -1523,6 +1524,7 @@ function render() {
       s.conv?.nodeId,
       s.conv?.nodeRev,
       s.conv?.quiet,
+      s.physicalGate?.direction,
       s.conv?.history,
       reveal.shown,
       revealDone,
@@ -1750,6 +1752,8 @@ function render() {
               'span',
               s.turn
                 ? `${s.turn === 'liv' ? 'Liv' : 'Michael'}…`
+                : s.physicalGate
+                  ? s.physicalGate.direction === 'unload' ? 'Receiving transfer required' : 'Cooperative loading required'
                 : s.conv?.quiet
                   ? 'Scene continuing…'
                   : 'Transitioning…'
@@ -2062,7 +2066,7 @@ function renderReview(s) {
   const seriousOutcome = Boolean(s.personalHighlights?.seriousClinicalTone);
   const p = el('section', undefined, 'review');
   p.append(
-    el('div', s.mode === 'pilot' ? 'PILOT COMPLETE · CHAPTER 08 (V0.5)' : 'END OF SHIFT · EPISODE 02', 'eyebrow'),
+    el('div', s.mode === 'pilot' ? 'PILOT COMPLETE · CHAPTER 08' : 'END OF SHIFT · EPISODE 02', 'eyebrow'),
     el('h1', seriousOutcome ? 'Shift call under review.' : 'Well… relatively normal.'),
     el(
       'p',
@@ -2083,10 +2087,18 @@ function renderReview(s) {
 
   for (const o of s.outcomes) {
     const card = el('div', undefined, 'debrief-card');
+    const routeLabels = {
+      loss_on_scene: 'On-scene incident closure',
+      loss_in_transit: 'Incident closure after stopping in transit',
+      loss_at_bay: 'Receiving-bay incident closure',
+      critical_transport: 'Critical transport and receiving transfer'
+    };
+    const route = routeLabels[o.route];
+    const handover = 'Handover classification: ' + (o.handoverStyle || 'standard').replaceAll('_', ' ');
     card.append(
       el(
         'p',
-        `Patient (${o.patientName || o.kind}): ${o.outcome} · Handover classification: ${(o.handoverStyle || 'standard').replaceAll('_', ' ')}`
+        `Patient (${o.patientName || o.kind}): ${o.outcome} · ${o.route?.startsWith('loss_') ? route : handover}`
       ),
       el(
         'p',

@@ -47,7 +47,7 @@ function finishDialogueOnly(s, t, sceneId) {
   let guard = 80;
   while (scenes[s.index]?.id === sceneId && guard-- > 0) {
     const mv = view(s, 'michael', t);
-    if (!mv.turn || mv.conv?.quiet) break;
+    if (mv.scene.id !== sceneId || !mv.turn || mv.conv?.quiet) break;
     const av = view(s, mv.turn, t);
     act(s, mv.turn, { type: 'reply', scene: sceneId, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
     t += 200;
@@ -83,9 +83,17 @@ test('V0.7.2-1. Physical loading gate holds 08.04 -> 08.05 until cooperative pat
   s2.patient.physiology.preload = 0;
   s2.patient.physiology.tone = 0;
   s2.patient.physiology.oxygenation = 0;
-  t2 = finishDialogueOnly(s2, t2, '08.04');
-  t2 = waitSec(s2, t2, 15);
-  assert.notEqual(scenes[s2.index].id, '08.04', 'Critical loss (stability <= 0) must allow progression without dead-ending');
+  t2 = waitSec(s2, t2, 1);
+  const closure = view(s2, 'liv', t2);
+  assert.equal(closure.scene.id, '08.10');
+  assert.equal(closure.scene.phase, 'loss_on_scene');
+  assert.equal(closure.scene.location.id, 'lindner_flat_prep');
+  assert.equal(closure.patient.location, 'apartment_chair');
+  assert.equal(closure.physicalGate, null);
+  t2 = finishDialogueOnly(s2, t2, '08.10');
+  waitSec(s2, t2, 3);
+  assert.equal(s2.outcomes[0]?.route, 'loss_on_scene');
+  assert.equal(s2.outcomes[0]?.handoverDetail, null);
 });
 
 test('V0.7.2-2. Unfinished interactive procedure holds scene transition until completed/paused/cancelled, and finishCase immediately archives unfinished procedures', () => {
@@ -111,6 +119,7 @@ test('V0.7.2-2. Unfinished interactive procedure holds scene transition until co
 
   // Complete shift handover (08.10 ends pilot and calls finishCase) -> immediately archives unfinished patient procedures
   t = advanceToScene(s, t, '08.10');
+  assert(completeMovementIfGated(s, t));
   let guard = 60;
   while (!s.finished && guard-- > 0) {
     const mv = view(s, 'michael', t);
@@ -125,7 +134,7 @@ test('V0.7.2-2. Unfinished interactive procedure holds scene transition until co
   assert.equal(s.finished, true, 'Pilot should finish after 08.10');
   assert.equal(Object.keys(s.procedures.active).length, 0, 'finishCase must archive all active patient procedures immediately');
   const archived = s.procedures.history.find(p => p.instanceId === activeProc.instanceId);
-  assert(archived && archived.status === 'abandoned' && archived.interruptedReason === 'case_closed');
+  assert(archived && archived.status === 'abandoned' && archived.interruptedReason === 'receiving_transfer');
 });
 
 test('V0.7.2-3. review_mdt_notes uses dynamic incident-specific MDT data in Incident 1 (Herr Weber) and Incident 2 (Trauma), never hard-coded Markus Lindner', () => {
@@ -241,6 +250,7 @@ test('V0.7.2-6. Generic goodbyes in 03.10 and 06.16 do not inflate accurate_deta
   const s = create(7207, t, 'practice_incident', { incident: 'fall' });
   join(s, s.invite, t);
   t = advanceToScene(s, t, '03.10');
+  assert(completeMovementIfGated(s, t));
   // Mark obs + history present so p310_01_l_open unlocks l310_evidence_complete -> p310_02_m_add_clean
   s.patient.completed.push('obs', 'history');
   s.patient.observationLog.push({ at: 10, hr: 82, bp: [132, 80], spo2: 97 });

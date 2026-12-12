@@ -68,6 +68,7 @@ function walkTo(s, t, target, prefer = []) {
     t += 150;
   }
   assert.equal(sceneId(s), target);
+  if (target === '08.10') completeMovementIfGated(s, t);
   return t;
 }
 

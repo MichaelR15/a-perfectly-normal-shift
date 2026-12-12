@@ -61,6 +61,7 @@ import {
   stepMdtTimers,
   handleMdtRadioAction
 } from './mdt.mjs';
+import { INCIDENT_ROUTES, fictionalLoss, patientLocation, receivingBay, lossClosure, unstableTransport, lossAftermath } from './incident_routes.mjs';
 
 export const RETIRED_PHYSICAL_TASKS = {
   attach_ecg: 'ecg_placement',
@@ -192,7 +193,25 @@ const randToken = () => randomBytes(24).toString('hex');
 const hasTurns = x => Boolean(x?.turnFirst);
 const opposite = r => (r === 'michael' ? 'liv' : 'michael');
 const roleLabel = r => (r === 'liv' ? 'Liv' : 'Michael');
-const getConvSpec = x => (x ? conversationRegistry[x.id] || null : null);
+const lossAftermathScenes = {
+  '04.01': ['fall', 'loss_reflection'], '04.02': ['fall', 'loss_cleanup'], '04.03': ['fall', 'loss_reflection'],
+  '06.17': ['trauma', 'loss_reflection'], '07.01': ['trauma', 'loss_cleanup'], '07.02': ['trauma', 'loss_reflection'],
+  '09.01': ['evening', 'loss_cleanup'], '09.02': ['evening', 'loss_reflection']
+};
+
+function getConvSpec(x, s) {
+  const base = conversationRegistry[x?.id];
+  if (!base || !s) return base ?? null;
+  const route = INCIDENT_ROUTES[s.patient?.kind];
+  if (s.incidentStage?.scene === x.id) {
+    if (s.incidentStage.outcome.startsWith('loss_')) return lossClosure(base, s.incidentStage);
+    if (s.incidentStage.outcome === 'receiving_bay') return receivingBay(base, route, patientLocation(s.patient));
+    if (s.incidentStage.outcome === 'critical_transport') return unstableTransport(base);
+  }
+  const aftermath = lossAftermathScenes[x.id];
+  if (aftermath && s.shiftState?.patientOutcomes?.[aftermath[0]] === 'loss') return lossAftermath(base, aftermath[1]);
+  return base;
+}
 const isUnmigratedPreview = x => Boolean(x && !getConvSpec(x) && !hasTurns(x) && !EXPLICIT_MUTUAL_SCENES.has(x.id));
 
 function pick(seed, key, n) {
@@ -255,7 +274,7 @@ export function buildEnvContext(x, convSpec) {
   if (!x) return { inVehicle: false, atStation: true, sceneId: null };
   const inVehicle = Boolean(convSpec?.location?.inVehicle || VEHICLE_SCENES.has(x.id));
   const atStation = ['01', '02', '09', '10'].includes(x.chapter) || ['04.01', '04.02', '07.01'].includes(x.id);
-  return { inVehicle, atStation, sceneId: x.id };
+  return { inVehicle, atStation, sceneId: x.id, receivingBay: convSpec?.phase === 'receiving_bay' };
 }
 
 export function create(
@@ -452,6 +471,7 @@ function updateAppearanceForScene(s, id) {
 
 function enter(s, now) {
   const x = scenes[s.index];
+  if (s.incidentStage?.scene !== x?.id) s.incidentStage = null;
   s.choices = {};
   s.committedChoices = {};
   s.ready = {};
@@ -496,8 +516,23 @@ function enter(s, now) {
     sr.jonasDriving = true;
   }
 
-  const convSpec = getConvSpec(x);
-  syncMdtForScene(s.mdt, x, convSpec, s.shiftState, s.clockSeconds);
+  const route = INCIDENT_ROUTES[s.patient?.kind];
+  if (!s.incidentStage && x.id === route?.handover && patientLocation(s.patient) !== 'receiving_staff') {
+    s.incidentStage = { scene: x.id, outcome: 'receiving_bay' };
+  }
+  if (!s.incidentStage && route?.transport.includes(x.id) && s.patient.stability < 32) {
+    s.incidentStage = { scene: x.id, outcome: 'critical_transport' };
+    s.patient.criticalTransport = true;
+  }
+  const convSpec = getConvSpec(x, s);
+  if (s.incidentStage?.outcome.startsWith('loss_')) {
+    s.mdt.vehicleStatus = 6;
+    s.mdt.resources.jonas.drivingActive = false;
+    s.mdt.timeline.push({ time: Math.floor(s.clockSeconds), label: 'Dispatch coordinating scripted incident closure' });
+  } else {
+    syncMdtForScene(s.mdt, x, convSpec, s.shiftState, s.clockSeconds);
+    if (s.incidentStage?.outcome === 'receiving_bay') s.mdt.resources.jonas.drivingActive = false;
+  }
 
   if (x.id.endsWith('.01')) {
     s.checkpoints[x.chapter] = JSON.parse(
@@ -563,7 +598,7 @@ function completeTask(s, r, task) {
   const who = roleLabel(r);
   const pending = s.pending[r];
   const x = scenes[s.index];
-  const convSpec = getConvSpec(x);
+  const convSpec = getConvSpec(x, s);
   delete s.pending[r];
   s.actionRev++;
 
@@ -830,9 +865,10 @@ function completeTask(s, r, task) {
 function stepSlice(s, dt) {
   s.clockSeconds += dt;
   if (s.mdt) stepMdtTimers(s.mdt, dt, s.shiftState, s.clockSeconds);
-  if (s.inventory) stepDeviceSimulation(s.inventory, s.patient, dt);
+  const activePatient = s.patient && patientLocation(s.patient) !== 'receiving_staff' && !fictionalLoss(s.patient);
+  if (s.inventory) stepDeviceSimulation(s.inventory, activePatient ? s.patient : null, dt);
   const x = scenes[s.index];
-  const convSpec = getConvSpec(x);
+  const convSpec = getConvSpec(x, s);
 
   // Measure active unpaused duration per incident phase (V0.5 Section 7 & 17D)
   if (x) {
@@ -853,7 +889,7 @@ function stepSlice(s, dt) {
     }
   }
 
-  if (s.patient) {
+  if (activePatient) {
     const p = s.patient;
     stepClinicalPhysiology(p, dt, (obs, actor, source) => {
       if (!p.completed.includes('measure')) p.completed.push('measure');
@@ -931,6 +967,7 @@ function stepSlice(s, dt) {
   }
 
   for (const r of roles) {
+    if (fictionalLoss(s.patient)) break;
     if (s.pending[r]) {
       s.pending[r].remaining -= dt;
       if (s.pending[r].remaining <= 0) completeTask(s, r, s.pending[r].task);
@@ -938,22 +975,46 @@ function stepSlice(s, dt) {
   }
 }
 
-const TRANSPORT_ENTRY_SCENES = new Set(['03.08', '06.12', '08.05']);
-
 export function getPhysicalGate(s) {
-  const nextScene = scenes[s.index + 1];
-  if (!nextScene || !TRANSPORT_ENTRY_SCENES.has(nextScene.id)) return null;
+  const sceneId = scenes[s.index]?.id;
   const p = s.patient;
-  if (!p) return null;
-  // Alternative non-transport route if patient is in critical loss (stability <= 0): never dead-end!
-  if (p.stability <= 0) return null;
-  const loaded = p.patientLocation === 'in_ambulance' || p.physiology?.patientLocation === 'in_ambulance';
-  if (loaded) return null;
+  const route = INCIDENT_ROUTES[p?.kind];
+  if (!route || fictionalLoss(p)) return null;
+  if (sceneId === route.handover && patientLocation(p) !== 'receiving_staff') return {
+    required: 'patient_movement',
+    direction: 'unload',
+    targetScene: route.handover,
+    message: 'Prepare the stretcher, confirm the unload with your partner, then move into receiving and transfer care.'
+  };
+  if (sceneId !== route.loading || patientLocation(p) === 'in_ambulance') return null;
   return {
     required: 'patient_movement',
-    targetScene: nextScene.id,
-    message: 'Complete cooperative Kartsana stretcher loading & securement (patient_movement) before departing in the ambulance.'
+    direction: 'load',
+    targetScene: route.departure,
+    message: 'Complete cooperative Kartsana stretcher loading and securement before departure.'
   };
+}
+
+function beginLossClosure(s, x, route, now) {
+  const base = conversationRegistry[x.id];
+  const atBay = x.id === route.handover;
+  const inTransit = route.transport.includes(x.id) && !atBay;
+  const outcome = atBay ? 'loss_at_bay' : inTransit ? 'loss_in_transit' : 'loss_on_scene';
+  const location = {
+    ...base.location,
+    ...(inTransit ? { id: 'incident_safe_stop', name: 'Stationary ambulance · Safe stopping area' } : {}),
+    subtitle: 'Scripted incident closure', moving: false, driverRole: null
+  };
+  if (atBay) {
+    location.name = route.hospital + ' · Receiving bay';
+    location.id = conversationRegistry[route.handover].location.id + '_receiving_bay';
+  }
+  s.incidentStage = { scene: route.handover, outcome, location };
+  s.patient.equipment.nibpCycle = null;
+  archiveObsoleteProcedures(s, 'incident_route_closed', true);
+  s.index = scenes.findIndex(scene => scene.id === route.handover);
+  enter(s, now);
+  s.rev++;
 }
 
 export function tick(s, now = Date.now()) {
@@ -978,7 +1039,19 @@ export function tick(s, now = Date.now()) {
 
   const x = scenes[s.index];
   if (!x) return;
-  const convSpec = getConvSpec(x);
+  const route = INCIDENT_ROUTES[s.patient?.kind];
+  if (route && fictionalLoss(s.patient) && !s.incidentStage?.outcome.startsWith('loss_')) {
+    beginLossClosure(s, x, route, now);
+    return;
+  }
+  if (route && x.id === route.handover && !s.incidentStage && patientLocation(s.patient) !== 'receiving_staff') {
+    // Older saves may be parked at the handover anchor without this phase.
+    if (patientLocation(s.patient) !== 'in_ambulance') s.index = scenes.findIndex(scene => scene.id === route.loading);
+    enter(s, now);
+    s.rev++;
+    return;
+  }
+  const convSpec = getConvSpec(x, s);
   const anyPending = roles.some(r => s.pending[r]);
   const cuffRunning = Boolean(s.patient?.equipment?.nibpCycle);
   const hasActiveProcedure = Object.values(s.procedures?.active || {}).some(pr => pr.status === 'in_progress');
@@ -993,6 +1066,7 @@ export function tick(s, now = Date.now()) {
     !anyPending
   ) {
     s.patient.interrupted = true;
+    s.patient.criticalTransport = true;
     s.patient.clinicalEvents.push({ type: 'urgent_interrupt', at: Math.floor(s.patient.age) });
     if (convSpec && s.conv) {
       const beforeLen = s.conv.history.length;
@@ -1007,6 +1081,15 @@ export function tick(s, now = Date.now()) {
     log(s, 'Patient requires urgent attention; conversation interrupted.');
     s.index = scenes.findIndex(q => q.id === '08.09');
     enter(s, now);
+    return;
+  }
+
+  if (route?.transport.includes(x.id) && s.patient.stability < 32 && !s.incidentStage) {
+    s.patient.criticalTransport = true;
+    s.incidentStage = { scene: x.id, outcome: 'critical_transport' };
+    startSceneConversation(s, getConvSpec(x, s), now);
+    syncConvHistoryToTranscript(s, 0);
+    s.actionRev++;
     return;
   }
 
@@ -1065,6 +1148,7 @@ function finishCase(s) {
   const p = s.patient;
   if (!p) return;
   archiveObsoleteProcedures(s, 'case_closed', true);
+  const lossRoute = s.incidentStage?.outcome.startsWith('loss_') ? s.incidentStage.outcome : null;
   const outcome =
     p.stability <= 0 || (p.base.unsurvivable && p.stability < 25)
       ? 'critical loss (fictional)'
@@ -1097,7 +1181,8 @@ function finishCase(s) {
   if (!hasMeds && p.kind === 'evening') omissions.push('meds_allergies');
   if (!hasAssessment) omissions.push('assessment');
   if (!hasBp) omissions.push('measure');
-  if (!p.completed.includes('handover') && (s.convMemory.handoverClaims?.length ?? 0) === 0) {
+  const claims = s.convMemory.handoverClaims?.filter(c => c.patientInstanceId === p.patientInstanceId) ?? [];
+  if (!lossRoute && !p.completed.includes('handover') && !claims.length) {
     omissions.push('handover');
   }
 
@@ -1110,7 +1195,7 @@ function finishCase(s) {
     missedPriorities.push('escalation_not_pre_alerted');
   }
 
-  const handoverSummary = evaluateHandoverSummary(s);
+  const handoverSummary = lossRoute ? null : evaluateHandoverSummary(s);
   const intervals = [];
   for (let i = 1; i < p.observationLog.length; i++) {
     intervals.push(p.observationLog[i].at - p.observationLog[i - 1].at);
@@ -1125,7 +1210,7 @@ function finishCase(s) {
         : 'variable';
 
   const avoidableFactors = [];
-  if (!hasBp) avoidableFactors.push('No NIBP cuff pressure measured prior to handover.');
+  if (!hasBp) avoidableFactors.push('No NIBP cuff pressure recorded before incident closure.');
   if (p.delay) avoidableFactors.push('Extended unmonitored transport interval during physiological drift.');
   if (p.missedCue) avoidableFactors.push('Spoken or physical patient change went unverified by reassessment.');
   if (p.adverseEvents.length > 0) {
@@ -1149,6 +1234,8 @@ function finishCase(s) {
     patientName: p.name,
     course: p.base.course ?? 'variable',
     outcome,
+    route: lossRoute ?? (p.criticalTransport ? 'critical_transport' : 'ordinary_transport'),
+    finalLocation: patientLocation(p),
     delay: p.delay,
     complaint: p.complaint,
     omissions,
@@ -1163,7 +1250,7 @@ function finishCase(s) {
     adverseEvents: p.adverseEvents ?? [],
     personality: p.personality,
     clinicalEvents: p.clinicalEvents ?? [],
-    handoverStyle: handoverSummary?.classification ?? p.handoverStyle ?? 'standard',
+    handoverStyle: lossRoute ? 'incident_closure' : handoverSummary?.classification ?? p.handoverStyle ?? 'standard',
     handoverDetail: handoverSummary,
     underlyingSeverity,
     avoidableFactors,
@@ -1291,9 +1378,12 @@ export function act(s, role, input, now = Date.now()) {
     throw Error('Shift paused or partner reconnecting');
   }
 
-  const convSpec = getConvSpec(x);
+  const convSpec = getConvSpec(x, s);
 
   // V0.5 Multi-Node Conversation Reply
+  if (s.incidentStage?.outcome.startsWith('loss_') && !['reply', 'mdt_radio'].includes(input.type)) {
+    throw Error('Patient care has reached scripted incident closure');
+  }
   if (input.type === 'reply' && convSpec && s.conv) {
     if (s.conv.quiet || !s.conv.nodeId) {
       throw Error('Conversation is currently quiet');
@@ -1428,6 +1518,7 @@ export function act(s, role, input, now = Date.now()) {
   // Interactive Corpuls Monitor Control (usable at any time during active patient care)
   if (input.type === 'monitor_control') {
     if (!s.patient) throw Error('No active patient monitor');
+    if (patientLocation(s.patient) === 'receiving_staff') throw Error('Receiving staff have accepted the patient');
     if (convSpec?.location?.driverRole === role) throw Error('Driver cannot operate clinical monitor while driving');
     if (s.conv) s.conv.idleSeconds = 0;
     const p = s.patient;
@@ -1638,6 +1729,15 @@ export function act(s, role, input, now = Date.now()) {
         expectedRev: input.expectedRev,
         envContext
       });
+      if (res.completed && res.inst.type === 'patient_movement' && patientLocation(s.patient) === 'receiving_staff') {
+        s.patient.equipment.nibpCycle = null;
+        archiveObsoleteProcedures(s, 'receiving_transfer', true);
+        s.incidentStage = null;
+        const handover = getConvSpec(x, s);
+        s.shiftState.incidentPhase = handover.phase;
+        startSceneConversation(s, handover, now);
+        syncConvHistoryToTranscript(s, 0);
+      }
       syncShiftContaminationFromInventory(s);
       feedbackText = res.feedback;
     } else if (op === 'interrupt') {
@@ -1715,6 +1815,9 @@ export function act(s, role, input, now = Date.now()) {
       const r = transferBagItem(s.inventory, { ...input, actor: role, envContext });
       feedbackText = `${roleLabel(role)} moved ${r.qty}x ${r.item} from ${r.fromBag} to ${r.toBag}.`;
     } else if (op === 'control_device') {
+      if (input.deviceId === 'kartsana_stretcher' && s.patient) {
+        throw Error('Use the cooperative stretcher procedure during patient care');
+      }
       const dev = controlMedicalDevice(s.inventory, {
         deviceId: input.deviceId,
         control: input.control,
@@ -1840,8 +1943,10 @@ function buildPatientCues(p) {
 function buildPatientView(s, x, convSpec, r) {
   const p = s.patient;
   if (!p) return null;
+  const location = patientLocation(p);
+  const careStatus = s.incidentStage?.outcome.startsWith('loss_') ? 'incident_closure' : location === 'receiving_staff' ? 'receiving_staff' : 'crew';
   const live = computeLivePhysiology(p);
-  const alarms = computeAlarms(p, live);
+  const alarms = careStatus === 'crew' ? computeAlarms(p, live) : [];
   const eq = p.equipment;
   const wf = p.treatmentWorkflow || {};
   const treatmentAllowed = Boolean(convSpec?.allowTreatment || x?.allowTreatment || x?.id === '08.09');
@@ -1865,6 +1970,8 @@ function buildPatientView(s, x, convSpec, r) {
 
   return {
     name: p.name,
+    location,
+    careStatus,
     patientAge: p.patientAge,
     personality: p.personality,
     hr: eq.ecgConnected ? live.hr : null,
@@ -1904,7 +2011,8 @@ function buildPatientView(s, x, convSpec, r) {
       artefact: live.artefact
     },
     alarms,
-    cues: buildPatientCues(p),
+    cues: careStatus === 'incident_closure' ? 'Scripted incident closure in progress.'
+      : careStatus === 'receiving_staff' ? 'Receiving staff have accepted the patient.' : buildPatientCues(p),
     critical: p.stability <= 0 || p.stability < 36,
     interrupted: Boolean(p.interrupted),
     escalated: Boolean(p.escalated),
@@ -1985,7 +2093,7 @@ function buildPersonalHighlights(s) {
 
 export function telemetryView(s, r, now = Date.now()) {
   const x = scenes[s.index];
-  const convSpec = getConvSpec(x);
+  const convSpec = getConvSpec(x, s);
   const partnerRole = opposite(r);
   return {
     id: s.id,
@@ -2018,7 +2126,7 @@ export function view(s, r, now = Date.now()) {
   tick(s, now);
   s.presence[r] = now;
   const x = scenes[s.index];
-  const convSpec = getConvSpec(x);
+  const convSpec = getConvSpec(x, s);
   const p = s.patient;
   const partnerRole = opposite(r);
 
@@ -2085,7 +2193,7 @@ export function view(s, r, now = Date.now()) {
   const resolvedAsset = x
     ? convSpec?.stableAsset && p && p.stability >= p.initial - 6
       ? convSpec.stableAsset
-      : x.asset
+      : s.incidentStage?.scene === x.id || convSpec?.phase?.startsWith('loss_') ? null : x.asset
     : null;
 
   return {
@@ -2108,8 +2216,8 @@ export function view(s, r, now = Date.now()) {
     scene: x
       ? {
           id: x.id,
-          title: x.title,
-          description: x.description || '',
+          title: convSpec?.title || x.title,
+          description: convSpec?.phase === 'receiving_bay' || convSpec?.phase?.startsWith('loss_') ? '' : x.description || '',
           phase: convSpec?.phase || x.phase || null,
           phaseLabel: convSpec?.phaseLabel || null,
           location: convSpec?.location || null,

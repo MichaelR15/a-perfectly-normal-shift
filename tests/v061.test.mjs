@@ -89,6 +89,7 @@ test('V0.6.1-1. Herr Weber variants (fall_a/fall_b/fall_c) produce distinct pati
 
     // Advance without running NIBP/history to 03.10 -> handover MUST offer honest missing-obs branch, NOT evidence-complete branch!
     while (scenes[s.index].id !== '03.10') t = advanceOneScene(s, t);
+    completeMovementIfGated(s, t);
     const lvHandover = view(s, 'liv', t);
     assert(lvHandover.scene.choices.some(c => c.id === 'l310_honest_missing_obs'));
     assert(!lvHandover.scene.choices.some(c => c.id === 'l310_evidence_complete'));

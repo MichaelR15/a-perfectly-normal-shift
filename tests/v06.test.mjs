@@ -216,7 +216,7 @@ test('V0.6-3. Post-trauma recovery (07.02) adapts opening dialogue to actual tra
   assert.equal(lossView.scene.id, '07.02');
   assert.equal(lossView.shiftState.emotionalContext.traumaOutcome, 'loss');
   assert(
-    lossView.conv.history.some(h => h.text.includes('some injuries are just too much')),
+    lossView.conv.history.some(h => h.text.includes('after the incident closure')),
     'Trauma loss outcome must trigger the quiet loss opening in 07.02'
   );
 

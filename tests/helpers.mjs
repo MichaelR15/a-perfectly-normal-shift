@@ -21,6 +21,18 @@ export function completeMovementIfGated(s, t) {
     act(s, owner, { type: 'procedure', scene: sceneId, op: 'resume', instanceId: inst.instanceId }, t);
     inst = view(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
   }
+  if (inst.steps.direction === 'unload') {
+    const step = (action, role = owner) => {
+      act(s, role, { type: 'procedure', scene: sceneId, op: action === 'verify' ? 'verify' : 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action }, t);
+      inst = view(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
+    };
+    if (!inst.steps.prepared) step('prepare_unload');
+    if (!inst.steps.partnerLifted) step('verify', partner);
+    if (!inst.steps.unloaded) step('unload');
+    if (!inst.steps.moved) step('move_to_receiving');
+    step('transfer_to_staff');
+    return true;
+  }
   if (!inst.steps?.deployed) {
     act(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'deploy' }, t);
     inst = view(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);

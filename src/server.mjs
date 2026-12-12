@@ -8,7 +8,7 @@ import { create, join, act, tick, view, telemetryView, replay } from './engine.m
 const root = fileURLToPath(new URL('..', import.meta.url));
 const local = path.join(root, '.local');
 fs.mkdirSync(local, { recursive: true });
-const save = path.join(local, 'sessions-v04.json');
+const save = process.env.SHIFT_SAVE_FILE || path.join(local, 'sessions-v04.json');
 
 let sessions = {};
 try {

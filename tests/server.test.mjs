@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { mkdtemp, rm, rmdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const PORT = 4197;
@@ -74,9 +77,10 @@ async function openSseReader(sessionId, token) {
 }
 
 test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync & 500ms telemetry, privacy, stale node rejection, and follow-replay', async () => {
+  const scratch = await mkdtemp(join(tmpdir(), 'shift-test-'));
   const proc = spawn(process.execPath, ['src/server.mjs'], {
     cwd: root,
-    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1' },
+    env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', SHIFT_SAVE_FILE: join(scratch, 'sessions.json') },
     stdio: ['ignore', 'pipe', 'pipe']
   });
 
@@ -209,14 +213,18 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
             await req(`/api/action?id=${id}`, { method: 'POST', token: mToken, body: { type: 'procedure', scene: sc, op: 'start', procedureType: 'patient_movement' } });
             inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.type === 'patient_movement');
           }
-          if (inst) {
-            await req(`/api/action?id=${id}`, { method: 'POST', token: mToken, body: { type: 'procedure', scene: sc, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'deploy' } });
+          assert(inst, 'Expected an active stretcher procedure');
+          const movementSteps = mState.physicalGate.direction === 'unload'
+            ? ['prepare_unload', 'verify', 'unload', 'move_to_receiving', 'transfer_to_staff']
+            : ['deploy', 'verify', 'rails_belts', 'dock'];
+          for (const action of movementSteps) {
+            const verify = action === 'verify';
+            const result = await req(`/api/action?id=${id}`, {
+              method: 'POST', token: verify ? lToken : mToken,
+              body: { type: 'procedure', scene: sc, op: verify ? 'verify' : 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action }
+            });
+            assert.equal(result.status, 200, `Stretcher step failed: ${action}`);
             inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.instanceId === inst.instanceId);
-            await req(`/api/action?id=${id}`, { method: 'POST', token: lToken, body: { type: 'procedure', scene: sc, op: 'verify', instanceId: inst.instanceId, expectedRev: inst.rev } });
-            inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.instanceId === inst.instanceId);
-            await req(`/api/action?id=${id}`, { method: 'POST', token: mToken, body: { type: 'procedure', scene: sc, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'rails_belts' } });
-            inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.instanceId === inst.instanceId);
-            await req(`/api/action?id=${id}`, { method: 'POST', token: mToken, body: { type: 'procedure', scene: sc, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'dock' } });
           }
           await sleep(150);
           continue;
@@ -286,8 +294,14 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
     assert.equal(newLivState.joined, true);
     assert.equal(newLivState.scene.id, '08.01');
   } finally {
-    try {
-      proc.kill();
-    } catch {}
+    if (proc.exitCode === null && proc.signalCode === null) {
+      await new Promise(resolve => {
+        proc.once('exit', resolve);
+        proc.kill();
+      });
+    }
+    await rm(join(scratch, 'sessions.json'), { force: true });
+    await rm(join(scratch, 'sessions.json.tmp'), { force: true });
+    await rmdir(scratch);
   }
 });

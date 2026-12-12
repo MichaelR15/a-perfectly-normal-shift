@@ -76,7 +76,7 @@ export function renderV07aWorkspace(s, sendAct) {
       p.owner !== s.role &&
       p.status === 'in_progress' &&
       ((p.type === 'med_preparation' && p.steps?.labelled && !p.steps?.verified) ||
-        (p.type === 'patient_movement' && p.steps?.deployed && !p.steps?.partnerLifted))
+        (p.type === 'patient_movement' && (p.steps?.deployed || p.steps?.prepared) && !p.steps?.partnerLifted))
   );
 
   const hasGate = Boolean(s.physicalGate);
@@ -101,7 +101,7 @@ export function renderV07aWorkspace(s, sendAct) {
   root.innerHTML = `
     <div class="v07a-dock" role="toolbar" aria-label="Clinical equipment controls">
       <button type="button" class="v07a-tab ${activePanel === 'procedures' ? 'on' : ''} ${partnerNeedsVerify || hasGate ? 'alert' : ''}" data-v07-tab="procedures">
-        Procedures${activeCount ? ` (${activeCount})` : ''}${partnerNeedsVerify ? ' · VERIFY' : hasGate ? ' · LOAD' : ''}
+        Procedures${activeCount ? ` (${activeCount})` : ''}${partnerNeedsVerify ? ' · VERIFY' : s.physicalGate?.direction === 'unload' ? ' · TRANSFER' : hasGate ? ' · LOAD' : ''}
       </button>
       <button type="button" class="v07a-tab ${activePanel === 'bags' ? 'on' : ''}" data-v07-tab="bags">PAX Bags</button>
       <button type="button" class="v07a-tab ${activePanel === 'equipment' ? 'on' : ''}" data-v07-tab="equipment">Devices</button>
@@ -165,7 +165,7 @@ function renderPanelBody(tab, s, isDriver) {
       { id: 'med_preparation', label: 'Fictional Med Prep' },
       { id: 'bleeding_control', label: 'Multi-Site Trauma Control' },
       { id: 'oxygen_ventilator_setup', label: 'Oxygen Setup' },
-      { id: 'patient_movement', label: 'Kartsana Stretcher Move' },
+      { id: 'patient_movement', label: env.receivingBay ? 'Receiving Bay Stretcher Transfer' : 'Kartsana Stretcher Move' },
       { id: 'decon_cleanup', label: 'Granular Decon' }
     ]
       .filter(b => (!avail ? true : avail.includes(b.id)))
@@ -575,7 +575,15 @@ function renderActiveProcedureCard(inst, s, isDriver) {
     body = `<div>${siteRows}</div>`;
   } else if (inst.type === 'patient_movement') {
     const st = inst.steps || {};
-    body = `
+    body = st.direction === 'unload' ? `
+      <div class="v07a-btn-row">
+        <button type="button" class="v07a-btn" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="prepare_unload" ${!canAct || st.prepared ? 'disabled' : ''}>1. Prepare to Unload ${st.prepared ? '✓' : ''}</button>
+        ${!isOwner ? `<button type="button" class="v07a-btn primary" data-proc-verify="${esc(id)}" data-rev="${rev}" ${dis || paused || !st.prepared || st.partnerLifted ? 'disabled' : ''}>2. Partner Confirm Unload ${st.partnerLifted ? '✓' : ''}</button>` : `<span class="v07a-chip">Partner: ${st.partnerLifted ? '✓' : 'Pending'}</span>`}
+        <button type="button" class="v07a-btn" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="unload" ${!canAct || !st.partnerLifted || st.unloaded ? 'disabled' : ''}>3. Unload to Bay ${st.unloaded ? '✓' : ''}</button>
+        <button type="button" class="v07a-btn" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="move_to_receiving" ${!canAct || !st.unloaded || st.moved ? 'disabled' : ''}>4. Move Into Receiving ${st.moved ? '✓' : ''}</button>
+        <button type="button" class="v07a-btn primary" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="transfer_to_staff" ${!canAct || !st.moved ? 'disabled' : ''}>5. Transfer to Receiving Staff</button>
+      </div>
+    ` : `
       <div class="v07a-btn-row">
         <button type="button" class="v07a-btn" data-proc-step="${esc(id)}" data-rev="${rev}" data-action="deploy" ${dis || paused || st.deployed ? 'disabled' : ''}>1. Deploy Stretcher ${st.deployed ? '✓' : ''}</button>
         ${!isOwner ? `<button type="button" class="v07a-btn primary" data-proc-verify="${esc(id)}" data-rev="${rev}" ${dis || paused || !st.deployed || st.partnerLifted ? 'disabled' : ''}>2. Partner Confirm Lift ${st.partnerLifted ? '✓' : ''}</button>` : `<span class="v07a-chip">Partner Lift: ${st.partnerLifted ? '✓' : 'Pending'}</span>`}
