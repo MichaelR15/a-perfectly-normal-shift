@@ -349,9 +349,14 @@ test('V0.7.1-7. Complete ordinary-gameplay incident matrix: all 3 fall variants 
     }
     assert.equal(s.finished, true);
     assert.equal(s.outcomes[0].kind, 'trauma');
-    assert.equal(s.outcomes[0].handoverDetail.patientVariant, variant);
-    assert.equal(s.outcomes[0].handoverDetail.hasExam, true);
-    if (backupMode === 'unavailable_before_transport' || backupMode === 'hospital_only') {
+    if (s.outcomes[0].route?.startsWith('loss_')) {
+      assert.equal(s.outcomes[0].handoverDetail, null, 'Incident closure has its own recorded route');
+      assert.equal(s.shiftState.selectedVariants.trauma, variant);
+    } else {
+      assert.equal(s.outcomes[0].handoverDetail.patientVariant, variant);
+      assert.equal(s.outcomes[0].handoverDetail.hasExam, true);
+    }
+    if (!s.outcomes[0].route?.startsWith('loss_') && (backupMode === 'unavailable_before_transport' || backupMode === 'hospital_only')) {
       assert.equal(s.shiftState.supportingResources.jonasDriving, true);
     }
   }

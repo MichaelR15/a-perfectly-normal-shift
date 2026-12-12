@@ -50,7 +50,7 @@
           "choices": [
             {
               "id": "l601_plan_cabc",
-              "text": "cABCDE from second one. Massive haemorrhage first — u prep trauma dressings and C3, I run rapid scan and airway.",
+              "text": "cABCDE from second one. Massive haemorrhage first — you prep trauma dressings and C3, I run rapid scan and airway.",
               "expression": "serious",
               "next": "p601_02_m_confirm"
             },
@@ -81,7 +81,7 @@
             },
             {
               "id": "m601_steady_with_you",
-              "text": "Right beside u. Call every step loud so we dont duplicate anything.",
+              "text": "Right beside you. Call every step loud so we dont duplicate anything.",
               "expression": "calm",
               "next": "p601_03_l_backup_update"
             }
@@ -94,7 +94,7 @@
           "choices": [
             {
               "id": "m601_heart_fast_focused",
-              "text": "Heart’s hammering, hands are steady. Glad ur leading this one.",
+              "text": "Heart’s hammering, hands are steady. Glad your leading this one.",
               "expression": "serious",
               "next": "p601_03_l_backup_update"
             },
@@ -180,7 +180,7 @@
             },
             {
               "id": "m601_got_your_back",
-              "text": "Right behind u. Let’s go.",
+              "text": "Right behind you. Let’s go.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             }
@@ -289,7 +289,7 @@
             },
             {
               "id": "l602_no_tunnel_vision",
-              "text": "Dont lock onto the first wound u see — sweep everything.",
+              "text": "Dont lock onto the first wound you see — sweep everything.",
               "expression": "concerned",
               "next": "ADVANCE_SCENE"
             }
@@ -330,7 +330,7 @@
               "speaker": "Patient",
               "kind": "patient",
               "text": "Mir ist... so kalt... bitte helfen Sie mir...",
-              "translation": "Im... so cold... please help me...",
+              "translation": "I’m... so cold... please help me...",
               "delayMs": 980
             }
           ],
@@ -375,7 +375,7 @@
           "choices": [
             {
               "id": "m603_pressure_intent",
-              "text": "Relieving the officer now — holding firm pressure, tell me what u find on the sweep.",
+              "text": "Relieving the officer now — holding firm pressure, tell me what you find on the sweep.",
               "expression": "serious",
               "next": "ADVANCE_SCENE"
             },
@@ -532,7 +532,7 @@
           "choices": [
             {
               "id": "m605_sensors_and_blanket",
-              "text": "I’ll set up C3 leads and get a foil blanket under him while u prep oxygen and access.",
+              "text": "I’ll set up C3 leads and get a foil blanket under him while you prep oxygen and access.",
               "expression": "serious",
               "next": "p605_02_l_sync"
             },
@@ -888,7 +888,7 @@
               "when": {
                 "physicianArrived": false
               },
-              "text": "No doctor on scene yet — Jonas is pulling up to drive so u and I stay in the back together. Scoop and run to Uniklinik.",
+              "text": "No doctor on scene yet — Jonas is pulling up to drive so you and I stay in the back together. Scoop and run to Uniklinik.",
               "expression": "serious",
               "next": "p609_02_m_crew_only"
             }
@@ -1446,7 +1446,7 @@
             },
             {
               "id": "m615_voice_steady",
-              "text": "Right behind u with the C3 readout!",
+              "text": "Right behind you with the C3 readout!",
               "expression": "serious",
               "next": "ADVANCE_SCENE"
             }

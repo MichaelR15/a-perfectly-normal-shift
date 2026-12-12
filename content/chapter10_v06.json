@@ -64,7 +64,7 @@
             },
             {
               "id": "l1001_bold_epilogue_tease",
-              "text": "Admit it — u only stayed because u werent ready to stop arguing with me.",
+              "text": "Admit it — you only stayed because you werent ready to stop arguing with me.",
               "expression": "cheeky",
               "next": "p1001_02_m_bold"
             }
@@ -77,13 +77,13 @@
           "choices": [
             {
               "id": "m1001_solid_eleven",
-              "text": "Eleven out of ten — even with ur espresso propaganda.",
+              "text": "Eleven out of ten — even with your espresso propaganda.",
               "expression": "laugh",
               "next": "p1001_03_l_followup"
             },
             {
               "id": "m1001_next_shift_deal",
-              "text": "Nine point five. Leaving half a point so u still have to impress me next shift.",
+              "text": "Nine point five. Leaving half a point so you still have to impress me next shift.",
               "expression": "cheeky",
               "next": "p1001_03_l_followup"
             }
@@ -96,7 +96,7 @@
           "choices": [
             {
               "id": "m1001_you_stayed_too",
-              "text": "Dont see u sprinting for the car park either.",
+              "text": "Dont see you sprinting for the car park either.",
               "expression": "smirk",
               "autoExchange": [
                 {
@@ -126,7 +126,7 @@
               "when": {
                 "hasSubject": "minecraft_callback"
               },
-              "text": "Off-shift this week, ur still fixing my Minecraft server and my sheep.",
+              "text": "Off-shift this week, you’re still fixing my Minecraft server and my sheep.",
               "expression": "laugh",
               "next": "p1001_04_m_mid"
             },
@@ -135,13 +135,13 @@
               "when": {
                 "hasJoke": "competent_slip"
               },
-              "text": "And u are NEVER bringing up that Corpuls slip again. Ever.",
+              "text": "And you are NEVER bringing up that Corpuls slip again. Ever.",
               "expression": "flustered",
               "next": "p1001_04_m_mid"
             },
             {
               "id": "l1001_same_rig_next_week",
-              "text": "Same rig next week? Ill even give u one cab song.",
+              "text": "Same rig next week? I’ll even give you one cab song.",
               "expression": "warm",
               "next": "p1001_04_m_mid"
             }
@@ -179,7 +179,7 @@
             },
             {
               "id": "l1001_best_shift_partner",
-              "text": "Honestly, decent shift partner. Dont let it go to ur head.",
+              "text": "Honestly, decent shift partner. Dont let it go to your head.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             }
@@ -224,13 +224,13 @@
           "choices": [
             {
               "id": "l1003_goodnight_britain",
-              "text": "Get home safe, Britain. See u on the next perfectly normal shift.",
+              "text": "Get home safe, Britain. See you on the next perfectly normal shift.",
               "expression": "warm",
               "next": "p1003_02_m_final"
             },
             {
               "id": "l1003_dont_forget_keys",
-              "text": "Dont forget ur keys, dont text me at 2am about Minecraft, get some sleep.",
+              "text": "Dont forget your keys, dont text me at 2am about Minecraft, get some sleep.",
               "expression": "cheeky",
               "next": "p1003_02_m_final"
             }

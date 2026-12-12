@@ -45,9 +45,11 @@ import {
 } from './inventory.mjs';
 import {
   PROCEDURE_CATALOG,
+  recordLedger,
   createProcedureState,
   getAvailableProcedures,
   startProcedure,
+  engageProcedure,
   stepProcedure,
   interruptProcedure,
   resumeProcedure,
@@ -486,6 +488,7 @@ function enter(s, now) {
   s.pending = {};
   s.beat = [];
   s.conv = null;
+  s.captionAcks = {};
   s.advanceAt = null;
   s.lastTick = now;
   s.actionRev = (s.actionRev ?? 0) + 1;
@@ -1064,6 +1067,8 @@ export function tick(s, now = Date.now()) {
   const cuffRunning = Boolean(s.patient?.equipment?.nibpCycle);
   const hasActiveProcedure = Object.values(s.procedures?.active || {}).some(pr => pr.status === 'in_progress');
   const physGate = getPhysicalGate(s);
+  const captionsRead = roles.every(role => s.accessibility?.[role]?.readingSpeed !== 'manual' ||
+    (s.captionAcks?.[role]?.conversation === s.conv?.id && s.captionAcks[role].seq >= s.conv.history.length));
 
   // Unmistakable critical clinical deterioration interrupts ongoing transport banter immediately
   if (
@@ -1106,6 +1111,7 @@ export function tick(s, now = Date.now()) {
     if (
       typeof s.conv.advanceHoldSeconds === 'number' &&
       s.conv.advanceHoldSeconds <= 0 &&
+      captionsRead &&
       !anyPending &&
       !cuffRunning &&
       !hasActiveProcedure &&
@@ -1119,6 +1125,7 @@ export function tick(s, now = Date.now()) {
       s.conv.advanceHoldSeconds === null &&
       (s.conv.quietElapsedSeconds ?? 0) >= (convSpec.quietAdvanceSeconds ?? 10) &&
       !(s.conv.readingSeconds > 0) &&
+      captionsRead &&
       !anyPending &&
       !cuffRunning &&
       !hasActiveProcedure &&
@@ -1135,7 +1142,7 @@ export function tick(s, now = Date.now()) {
         (convSpec.maxDurationSeconds && elapsedSec >= convSpec.maxDurationSeconds)
       : Boolean(convSpec.maxDurationSeconds && elapsedSec >= convSpec.maxDurationSeconds && idleSec >= 18);
 
-    if (shouldArriveInterrupt && !(s.conv.readingSeconds > 0) && !anyPending && !cuffRunning && !hasActiveProcedure && !physGate) {
+    if (shouldArriveInterrupt && s.conv.advanceHoldSeconds === null && captionsRead && !(s.conv.readingSeconds > 0) && !anyPending && !cuffRunning && !hasActiveProcedure && !physGate) {
       const beforeLen = s.conv.history.length;
       interruptActiveConversation(s, convSpec, 'environmental_progression', convSpec.interruptOnTimeout || null);
       syncConvHistoryToTranscript(s, beforeLen);
@@ -1379,6 +1386,29 @@ export function act(s, role, input, now = Date.now()) {
     s.rev++;
     return;
   }
+  if (input.type === 'accessibility') {
+    const patch = input.prefs || {};
+    const prefs = {};
+    for (const key of ['hintsEnabled', 'reducedMotion']) {
+      if (typeof patch[key] === 'boolean') prefs[key] = patch[key];
+    }
+    if (['relaxed', 'normal', 'fast', 'manual'].includes(patch.readingSpeed)) prefs.readingSpeed = patch.readingSpeed;
+    if (['low', 'standard'].includes(patch.injuryIntensity)) prefs.injuryIntensity = patch.injuryIntensity;
+    s.accessibility ??= { michael: {}, liv: {} };
+    s.accessibility[role] = { ...s.accessibility[role], ...prefs };
+    s.actionRev++;
+    s.rev++;
+    return;
+  }
+  if (input.type === 'caption_ack') {
+    if (input.conversation !== s.conv?.id) throw Error('Conversation changed');
+    const seq = Number(input.seq);
+    if (!Number.isInteger(seq) || seq < 0 || seq > s.conv.history.length) throw Error('Invalid caption position');
+    s.captionAcks ??= {};
+    s.captionAcks[role] = { conversation: s.conv.id, seq };
+    s.rev++;
+    return;
+  }
   if (s.finished) throw Error('Shift completed');
 
   const x = scenes[s.index];
@@ -1425,10 +1455,11 @@ export function act(s, role, input, now = Date.now()) {
     appendConvLine(
       s,
       {
-        speaker: roleLabel(role),
+        speaker: opt.kind === 'action' ? 'Scene' : roleLabel(role),
         text: opt.text,
         translation: opt.translation,
-        kind: 'speech',
+        direction: opt.direction,
+        kind: opt.kind || 'speech',
         ...(opt.expression ? { expression: opt.expression } : {})
       },
       { choiceId: opt.id, nodeId: s.conv.nodeId }
@@ -1730,8 +1761,11 @@ export function act(s, role, input, now = Date.now()) {
     const op = input.op;
     let feedbackText = '';
     if (op === 'start') {
-      const inst = startProcedure(s, { type: input.procedureType, role, sceneId: x.id, envContext });
+      const inst = startProcedure(s, { type: input.procedureType, role, sceneId: x.id, envContext, interactive: Boolean(input.interactive) });
       feedbackText = `${roleLabel(role)} started ${inst.label}.`;
+    } else if (op === 'engage') {
+      engageProcedure(s, { instanceId: input.instanceId, role, action: input.action, payload: input.payload || {}, expectedRev: input.expectedRev });
+      feedbackText = `${roleLabel(role)} is working on the current step.`;
     } else if (op === 'step' || op === 'verify') {
       const res = stepProcedure(s, {
         instanceId: input.instanceId,
@@ -1741,6 +1775,8 @@ export function act(s, role, input, now = Date.now()) {
         expectedRev: input.expectedRev,
         envContext
       });
+      res.inst.engagement = null;
+      if (res.inst.engagements) delete res.inst.engagements[role];
       if (res.completed && res.inst.type === 'patient_movement' && patientLocation(s.patient) === 'receiving_staff') {
         s.patient.equipment.nibpCycle = null;
         archiveObsoleteProcedures(s, 'receiving_transfer', true);
@@ -1838,6 +1874,11 @@ export function act(s, role, input, now = Date.now()) {
         envContext
       });
       feedbackText = `${roleLabel(role)} adjusted ${dev.label} (${input.control}).`;
+      if (s.patient) {
+        const detail = `${dev.label} · ${String(input.control).replaceAll('_', ' ')} set to ${String(input.value)}`;
+        recordFinding(s.patient, `device_${input.deviceId}_${input.control}`, dev.label, detail, roleLabel(role));
+        recordLedger(s, 'documented', { id: `device_${input.deviceId}_${input.control}`, source: 'device_control', detail, actor: roleLabel(role), scene: x.id });
+      }
     } else if (op === 'cleanup_step') {
       const res = performGranularCleanupStep(s.inventory, {
         stepId: input.stepId,
@@ -1896,18 +1937,6 @@ export function act(s, role, input, now = Date.now()) {
       setFeedback(s, roleLabel(role), 'mdt_radio', res.text);
       log(s, res.text);
     }
-    s.actionRev++;
-    s.rev++;
-    return;
-  }
-
-  // V0.7a Non-punitive Accessibility & Guidance Preferences
-  if (input.type === 'accessibility') {
-    if (!s.accessibility) s.accessibility = { michael: {}, liv: {} };
-    s.accessibility[role] = {
-      ...(s.accessibility[role] || {}),
-      ...(input.prefs || {})
-    };
     s.actionRev++;
     s.rev++;
     return;

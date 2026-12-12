@@ -46,7 +46,7 @@
           "choices": [
             {
               "id": "l501_tea_roast",
-              "text": "Still cant believe u ordered hot tea in 22-degree sunshine.",
+              "text": "Still cant believe you ordered hot tea in 22-degree sunshine.",
               "expression": "cheeky",
               "memory": {
                 "addSubject": "break_tea_banter"
@@ -83,13 +83,13 @@
           "choices": [
             {
               "id": "m501_hydration_science",
-              "text": "Hot drinks cool u down faster. Basic thermoregulation, doctor.",
+              "text": "Hot drinks cool you down faster. Basic thermoregulation, doctor.",
               "expression": "smirk",
               "next": "p501_03_l_tea_followup"
             },
             {
               "id": "m501_sip_test",
-              "text": "Try one sip. Unless ur scared of flavour that isnt burnt espresso.",
+              "text": "Try one sip. Unless your scared of flavour that isnt burnt espresso.",
               "expression": "cheeky",
               "next": "p501_03_l_tea_followup"
             }
@@ -181,7 +181,7 @@
             },
             {
               "id": "l501_your_turn_red_flag",
-              "text": "Wait — whats ur biggest petty dealbreaker? Not a serious one, a stupid one.",
+              "text": "Wait — whats your biggest petty dealbreaker? Not a serious one, a stupid one.",
               "expression": "cheeky",
               "next": "p501_04_m_petty"
             }
@@ -200,7 +200,7 @@
             },
             {
               "id": "l501_switch_to_petty",
-              "text": "Wait — speaking of bad habits, whats ur pettiest dealbreaker?",
+              "text": "Wait — speaking of bad habits, whats your pettiest dealbreaker?",
               "expression": "cheeky",
               "next": "p501_04_m_petty"
             }
@@ -238,7 +238,7 @@
             },
             {
               "id": "m501_bring_up_gaming",
-              "text": "Random — did u ever replace those sheep I lost on ur Minecraft server?",
+              "text": "Random — did you ever replace those sheep I lost on your Minecraft server?",
               "expression": "cheeky",
               "memory": {
                 "addSubject": "minecraft_callback"
@@ -254,7 +254,7 @@
           "choices": [
             {
               "id": "l501_actually_nice_break",
-              "text": "Shifts go way faster when ur talking instead of staring at the MDT.",
+              "text": "Shifts go way faster when your talking instead of staring at the MDT.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
@@ -323,7 +323,7 @@
             },
             {
               "id": "m502_own_it_smoothly",
-              "text": "In my defence, I was distracted listening to u complain in voice chat.",
+              "text": "In my defence, I was distracted listening to you complain in voice chat.",
               "expression": "smirk",
               "next": "p502_02_l_smooth"
             }
@@ -342,7 +342,7 @@
             },
             {
               "id": "l502_revision_deal",
-              "text": "Forgive the sheep if u let me quiz u on pharmacology next week?",
+              "text": "Forgive the sheep if you let me quiz you on pharmacology next week?",
               "expression": "cheeky",
               "memory": {
                 "addPromise": "pharmacology_revision_later"
@@ -383,7 +383,7 @@
             },
             {
               "id": "l502_u_liked_complaining",
-              "text": "Admit it — u stayed on till midnight just to wind me up.",
+              "text": "Admit it — you stayed on till midnight just to wind me up.",
               "expression": "smirk",
               "next": "p502_03_m_turn"
             }
@@ -396,7 +396,7 @@
           "choices": [
             {
               "id": "m502_guilty_as_charged",
-              "text": "One hundred percent guilty. Winding u up is basically cardio.",
+              "text": "One hundred percent guilty. Winding you up is basically cardio.",
               "expression": "laugh",
               "next": "ADVANCE_SCENE"
             },
@@ -456,7 +456,7 @@
             },
             {
               "id": "l503_ask_his_type_joke",
-              "text": "And whats the line between playful banter and actual flirting in ur head? Half of Britain seems confused.",
+              "text": "And whats the line between playful banter and actual flirting in your head? Half of Britain seems confused.",
               "expression": "cheeky",
               "memory": {
                 "addSubject": "flirting_vs_dating"
@@ -465,7 +465,7 @@
             },
             {
               "id": "l503_cultural_flirt_diff",
-              "text": "Is it a British politeness thing? Because Germans just stare straight at u and say it.",
+              "text": "Is it a British politeness thing? Because Germans just stare straight at you and say it.",
               "expression": "laugh",
               "memory": {
                 "addSubject": "uk_vs_de_humour"
@@ -498,7 +498,7 @@
             },
             {
               "id": "m503_turn_tables_confident",
-              "text": "You only think u win because Im polite. Drop the filter and u wouldnt last five minutes.",
+              "text": "You only think you win because I’m polite. Drop the filter and you wouldnt last five minutes.",
               "expression": "cheeky",
               "memory": {
                 "addChallenge": "no_filter_dare"
@@ -514,7 +514,7 @@
           "choices": [
             {
               "id": "m503_flirting_is_sport",
-              "text": "Cheeky jokes are a sport — zero strings, pure entertainment. Dating is when u have to share fries.",
+              "text": "Cheeky jokes are a sport — zero strings, pure entertainment. Dating is when you have to share fries.",
               "expression": "smirk",
               "memory": {
                 "addJoke": "fries_dating_rule"
@@ -542,7 +542,7 @@
             },
             {
               "id": "m503_british_subtext",
-              "text": "British humour is 90% deadpan delivery. If u smile u lose.",
+              "text": "British humour is 90% deadpan delivery. If you smile you lose.",
               "expression": "smirk",
               "next": "p503_03_l_caught_out"
             }
@@ -555,7 +555,7 @@
           "choices": [
             {
               "id": "l503_try_not_blinking",
-              "text": "Oh please, u look away in three seconds flat whenever I stare back.",
+              "text": "Oh please, you look away in three seconds flat whenever I stare back.",
               "expression": "cheeky",
               "next": "p503_04_m_reversal"
             },
@@ -580,7 +580,7 @@
             },
             {
               "id": "l503_bold_challenge",
-              "text": "Alright then — drop the polite British act. Hit me with ur best line.",
+              "text": "Alright then — drop the polite British act. Hit me with your best line.",
               "expression": "smirk",
               "next": "p503_04_m_reversal"
             }
@@ -593,13 +593,13 @@
           "choices": [
             {
               "id": "l503_zero_fries_sharing",
-              "text": "Never sharing fries with anyone. And yeah — way better when u can joke like adults.",
+              "text": "Never sharing fries with anyone. And yeah — way better when you can joke like adults.",
               "expression": "laugh",
               "next": "p503_04_m_reversal"
             },
             {
               "id": "l503_tease_confidence",
-              "text": "Look at u sounding composed. Give it ten minutes before u say something wild.",
+              "text": "Look at you sounding composed. Give it ten minutes before you say something wild.",
               "expression": "cheeky",
               "next": "p503_04_m_reversal"
             }
@@ -634,7 +634,7 @@
             },
             {
               "id": "m503_laugh_and_pivot",
-              "text": "Ten minutes? Generous. Also its boiling in this jacket — how are u still zipped up?",
+              "text": "Ten minutes? Generous. Also its boiling in this jacket — how are you still zipped up?",
               "expression": "laugh",
               "next": "ADVANCE_SCENE"
             }
@@ -653,7 +653,7 @@
             },
             {
               "id": "l503_dont_push_luck",
-              "text": "Dont push ur luck while Im still holding hot coffee.",
+              "text": "Dont push your luck while I’m still holding hot coffee.",
               "expression": "laugh",
               "next": "ADVANCE_SCENE"
             }
@@ -766,13 +766,13 @@
           "choices": [
             {
               "id": "l504_jealous_of_volume",
-              "text": "Dont be jealous just because ur hair takes two seconds and a prayer.",
+              "text": "Dont be jealous just because your hair takes two seconds and a prayer.",
               "expression": "laugh",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "l504_flick_hair_joke",
-              "text": "Keep roasting me and it lands in ur tea.",
+              "text": "Keep roasting me and it lands in your tea.",
               "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }
@@ -810,7 +810,7 @@
             {
               "speaker": "Liv",
               "expression": "smirk",
-              "text": "Say something actually unexpected before I predict ur exact next joke.",
+              "text": "Say something actually unexpected before I predict your exact next joke.",
               "delayMs": 880
             }
           ],
@@ -836,7 +836,7 @@
           "choices": [
             {
               "id": "m505_surprisingly_genuine",
-              "text": "I was actually nervous before today’s shift, and ten minutes with u killed it completely.",
+              "text": "I was actually nervous before today’s shift, and ten minutes with you killed it completely.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -849,7 +849,7 @@
             },
             {
               "id": "m505_bold_cheeky_curveball",
-              "text": "Youre way less intimidating than u act — especially when u try not to laugh at ur own jokes.",
+              "text": "Youre way less intimidating than you act — especially when you try not to laugh at your own jokes.",
               "expression": "cheeky",
               "next": "p505_03_l_off_guard"
             }
@@ -868,7 +868,7 @@
             },
             {
               "id": "l505_return_honesty",
-              "text": "Fine, my turn: I look forward to shifts with u. Beats sitting in silence for eight hours.",
+              "text": "Fine, my turn: I look forward to shifts with you. Beats sitting in silence for eight hours.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -926,7 +926,7 @@
           "choices": [
             {
               "id": "m506_blame_her_laughing",
-              "text": "Completely ur fault — u dived like it was a World Cup final.",
+              "text": "Completely your fault — you dived like it was a World Cup final.",
               "expression": "laugh",
               "memory": {
                 "touch": {
@@ -973,13 +973,13 @@
           "choices": [
             {
               "id": "l506_my_pen_my_reflexes",
-              "text": "It was MY pen! Why were u diving at supersonic speed?!",
+              "text": "It was MY pen! Why were you diving at supersonic speed?!",
               "expression": "laugh",
               "next": "p506_03_m_close"
             },
             {
               "id": "l506_not_even_flustered",
-              "text": "Im literally fine. Keep the pen, u earned it.",
+              "text": "I’m literally fine. Keep the pen, you earned it.",
               "expression": "smirk",
               "next": "p506_03_m_close"
             }
@@ -998,7 +998,7 @@
             },
             {
               "id": "l506_didnt_see_u_moving",
-              "text": "Funny, u didnt sprint backwards either.",
+              "text": "Funny, you didnt sprint backwards either.",
               "expression": "cheeky",
               "next": "p506_03_m_close"
             }
@@ -1061,20 +1061,20 @@
             {
               "speaker": "Liv",
               "expression": "warm",
-              "text": "Jokes aside — glad ur on this rig with me today.",
+              "text": "Jokes aside — glad your on this rig with me today.",
               "delayMs": 880
             }
           ],
           "choices": [
             {
               "id": "l507_easy_to_work_with",
-              "text": "Most people freeze up or try too hard. With u it just works.",
+              "text": "Most people freeze up or try too hard. With you it just works.",
               "expression": "warm",
               "next": "p507_02_m_reply"
             },
             {
               "id": "l507_keep_it_light_warm",
-              "text": "Even if ur hot-drink choices are criminal.",
+              "text": "Even if your hot-drink choices are criminal.",
               "expression": "smirk",
               "next": "p507_02_m_reply"
             }
@@ -1099,7 +1099,7 @@
             },
             {
               "id": "m507_cheeky_warm",
-              "text": "Wholesome for thirty seconds straight. Dont worry, Ill ruin it shortly.",
+              "text": "Wholesome for thirty seconds straight. Dont worry, I’ll ruin it shortly.",
               "expression": "smirk",
               "memory": {
                 "addUnfinishedTopic": {
@@ -1197,7 +1197,7 @@
           "choices": [
             {
               "id": "m509_locked_in",
-              "text": "Belted in, cups stowed, trauma dressings mentally mapped. Right with u.",
+              "text": "Belted in, cups stowed, trauma dressings mentally mapped. Right with you.",
               "expression": "serious",
               "next": "ADVANCE_SCENE"
             },

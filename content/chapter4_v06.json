@@ -58,7 +58,7 @@
           "choices": [
             {
               "id": "l401_weber_loved_you",
-              "text": "Plus Herr Weber basically adopted u. Half expected a Sunday cake invite.",
+              "text": "Plus Herr Weber basically adopted you. Half expected a Sunday cake invite.",
               "expression": "laugh",
               "next": "p401_02_m_reply"
             },
@@ -105,7 +105,7 @@
             },
             {
               "id": "l401_beat_me_to_it",
-              "text": "Bet I wipe the C3 faster than u fit the stretcher sheet.",
+              "text": "Bet I wipe the C3 faster than you fit the stretcher sheet.",
               "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }
@@ -158,7 +158,7 @@
             },
             {
               "id": "m402_wipe_pass_bump",
-              "text": "Catch the wipes — oops, right into ur shoulder. My bad.",
+              "text": "Catch the wipes — oops, right into your shoulder. My bad.",
               "expression": "laugh",
               "memory": {
                 "touch": {
@@ -255,7 +255,7 @@
               "when": {
                 "hasOmissions": false
               },
-              "text": "Seriously — u stayed calm and kept him talking without hovering.",
+              "text": "Seriously — you stayed calm and kept him talking without hovering.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -290,13 +290,13 @@
           "choices": [
             {
               "id": "m403_appreciate_it",
-              "text": "Fair. Appreciate u saying it straight instead of sugar-coating.",
+              "text": "Fair. Appreciate you saying it straight instead of sugar-coating.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },
             {
               "id": "m403_tease_soft_side",
-              "text": "Constructive feedback without roasting me once? Who are u?",
+              "text": "Constructive feedback without roasting me once? Who are you?",
               "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }
@@ -334,14 +334,14 @@
             {
               "speaker": "Michael",
               "expression": "calm",
-              "text": "Next routine call, want me running sensors and baseline obs while u lead history, or swap?",
+              "text": "Next routine call, want me running sensors and baseline obs while you lead history, or swap?",
               "delayMs": 920
             }
           ],
           "choices": [
             {
               "id": "m404_offer_to_lead_more",
-              "text": "If u want me taking first contact on a stable call later, Im game.",
+              "text": "If you want me taking first contact on a stable call later, I’m game.",
               "expression": "smirk",
               "memory": {
                 "shiftFlag": {
@@ -353,7 +353,7 @@
             },
             {
               "id": "m404_keep_tight_split",
-              "text": "Sensors, NIBP, and kit prep are mine — u keep clinical lead and yell if I miss anything.",
+              "text": "Sensors, NIBP, and kit prep are mine — you keep clinical lead and yell if I miss anything.",
               "expression": "calm",
               "next": "p404_02_l_deal"
             }
@@ -379,7 +379,7 @@
             },
             {
               "id": "l404_hold_u_to_that",
-              "text": "Careful — I might actually make u deliver a handover tonight.",
+              "text": "Careful — I might actually make you deliver a handover tonight.",
               "expression": "cheeky",
               "next": "ADVANCE_SCENE"
             }
@@ -467,7 +467,7 @@
               "when": {
                 "hasPromise": "predicted_fall_call"
               },
-              "text": "Fine, u called the fall at home. Parking by the kiosk — Im buying. Once.",
+              "text": "Fine, you called the fall at home. Parking by the kiosk — I’m buying. Once.",
               "expression": "cheeky",
               "next": "p405_02_m_yes"
             }
@@ -486,7 +486,7 @@
             },
             {
               "id": "m405_tea_and_banter",
-              "text": "Tea for me, triple espresso for u, zero blood-pressure talk for fifteen minutes.",
+              "text": "Tea for me, triple espresso for you, zero blood-pressure talk for fifteen minutes.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             }

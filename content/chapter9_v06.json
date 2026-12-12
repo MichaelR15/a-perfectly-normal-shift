@@ -173,7 +173,7 @@
             },
             {
               "id": "m902_survived_you",
-              "text": "Survived Frankfurt traffic, Hessian patients, AND eight hours of ur roasting.",
+              "text": "Survived Frankfurt traffic, Hessian patients, AND eight hours of your roasting.",
               "expression": "laugh",
               "next": "p902_03_l_reply"
             },
@@ -182,7 +182,7 @@
               "when": {
                 "hasDeclined": "supply_high_five"
               },
-              "text": "And for the record, u STILL owe me that high-five u dodged during supply check.",
+              "text": "And for the record, you STILL owe me that high-five you dodged during supply check.",
               "expression": "cheeky",
               "next": "p902_03_l_reply"
             }
@@ -195,7 +195,7 @@
           "choices": [
             {
               "id": "l902_medal_denied",
-              "text": "No medal, but u earned permanent passenger-seat rights on my rig.",
+              "text": "No medal, but you earned permanent passenger-seat rights on my rig.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             },
@@ -265,7 +265,7 @@
           "choices": [
             {
               "id": "l903_crew_room_kettle",
-              "text": "Crew-room kettle’s still warm if u want five more minutes — or head home and crash. Zero pressure.",
+              "text": "Crew-room kettle’s still warm if you want five more minutes — or head home and crash. Zero pressure.",
               "expression": "warm",
               "next": "ADVANCE_SCENE"
             },

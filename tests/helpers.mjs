@@ -46,6 +46,11 @@ export function completeMovementIfGated(s, t) {
     inst = view(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
   }
   if (!inst.steps?.docked) {
+    for (const stage of inst.steps.routeRequired ?? []) {
+      if (inst.steps.routeCompleted.includes(stage)) continue;
+      act(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'move_route', payload: { stage } }, t);
+      inst = view(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
+    }
     act(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'dock' }, t);
   }
   return true;

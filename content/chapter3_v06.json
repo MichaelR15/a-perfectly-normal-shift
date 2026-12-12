@@ -113,7 +113,7 @@
           "choices": [
             {
               "id": "l301_frankfurt_pedestrians",
-              "text": "Noise-cancelling headphones and main-character syndrome. Watch the cyclist on ur side as I turn.",
+              "text": "Noise-cancelling headphones and main-character syndrome. Watch the cyclist on your side as I turn.",
               "expression": "laugh",
               "next": "p301_03_m_random_detour"
             },
@@ -160,7 +160,7 @@
             },
             {
               "id": "m301_german_crosswalk_stare",
-              "text": "Whereas here if u cross on a red man at 2am an old lady materialises to lecture u.",
+              "text": "Whereas here if you cross on a red man at 2am an old lady materialises to lecture you.",
               "expression": "smirk",
               "next": "p301_04_l_game_on"
             }
@@ -173,7 +173,7 @@
           "choices": [
             {
               "id": "m301_plan_obs_and_meds",
-              "text": "Got it — no assumptions till we assess him and get actual obs. Ill ask about onset and meds once were inside.",
+              "text": "Got it — no assumptions till we assess him and get actual obs. I’ll ask about onset and meds once were inside.",
               "expression": "calm",
               "next": "p301_04_l_huddle"
             },
@@ -198,7 +198,7 @@
             },
             {
               "id": "l301_watch_me_park",
-              "text": "Watch this parallel park — and dont forget ur gloves.",
+              "text": "Watch this parallel park — and dont forget your gloves.",
               "expression": "cheeky",
               "next": "p301_05_m_ready"
             }
@@ -324,7 +324,7 @@
               "when": {
                 "missingTask": "scene_check"
               },
-              "text": "Ill eyeball the stairs as we climb and grab the pack — right behind u.",
+              "text": "I’ll eyeball the stairs as we climb and grab the pack — right behind you.",
               "expression": "serious",
               "next": "p302_03_l_up"
             }
@@ -465,7 +465,7 @@
           "choices": [
             {
               "id": "m303_intent_monitor",
-              "text": "Ill get the cuff and sensor ready so we have real baseline numbers instead of guessing.",
+              "text": "I’ll get the cuff and sensor ready so we have real baseline numbers instead of guessing.",
               "expression": "serious",
               "next": "p303_04_l_next"
             },
@@ -888,7 +888,7 @@
           "choices": [
             {
               "id": "m307_fetch_chair",
-              "text": "Copy. Ill fetch the carry chair and take the foot end on the landing turn.",
+              "text": "Copy. I’ll fetch the carry chair and take the foot end on the landing turn.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             },
@@ -965,7 +965,7 @@
             },
             {
               "id": "l308_tease_strength",
-              "text": "Told u those stairs were light work.",
+              "text": "Told you those stairs were light work.",
               "expression": "cheeky",
               "next": "p308_02_m_reply"
             }
@@ -1049,7 +1049,7 @@
                 {
                   "speaker": "Herr Weber",
                   "kind": "patient",
-                  "text": "Im Liegen geht es schon etwas ruhiger, danke.",
+                  "text": "I’m Liegen geht es schon etwas ruhiger, danke.",
                   "translation": "Lying down feels a bit steadier already, thank you.",
                   "delayMs": 920
                 }

@@ -1,0 +1,176 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { create, join, act, view, scenes } from '../src/engine.mjs';
+import { createPatientState } from '../src/clinical.mjs';
+import { controlMedicalDevice, createInventoryState } from '../src/inventory.mjs';
+import { captionDurationMs } from '../public/dialogue_timing.mjs';
+import { procedureInteraction, validateInteraction } from '../public/interaction_rules.mjs';
+
+function atPatient() {
+  const now = 100000;
+  const s = create(1225, now, 'practice_incident', { incident: 'evening', caseVariants: { evening: 'evening_a' } });
+  join(s, s.invite, now);
+  // Isolate the rule under test using the same checkpoint state as normal patient contact.
+  s.index = scenes.findIndex(scene => scene.id === '08.03');
+  s.patient = createPatientState(1225, 'evening', 'evening_a');
+  s.conv = null;
+  s.incidentStage = null;
+  s.pending = {};
+  return { s, now, scene: '08.03' };
+}
+
+test('Cinematic care shares the protocol ceiling across treatment entry points', () => {
+  const { s, now, scene } = atPatient();
+  s.patient.treatmentLog = Array.from({ length: 3 }, () => ({ agent: 'monitor_hold' }));
+  act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'med_preparation' }, now);
+  const instance = () => view(s, 'michael', now).procedures.active.find(p => p.type === 'med_preparation');
+  const step = (action, payload = {}, role = 'michael') => act(s, role, {
+    type: 'procedure', scene, op: 'step', instanceId: instance().instanceId, expectedRev: instance().rev, action, payload
+  }, now);
+  step('select_agent', { agent: 'monitor_hold', amount: 'M0', route: 'Observation only' });
+  step('draw_syringe');
+  step('label_item');
+  act(s, 'liv', { type: 'procedure', scene, op: 'verify', instanceId: instance().instanceId, expectedRev: instance().rev }, now);
+  assert.throws(() => step('administer', {}, 'liv'), /ceiling/);
+  assert.equal(s.patient.treatmentLog.length, 3);
+  assert.equal(instance().steps.administered, false);
+});
+
+test('The stair chair waits for two distinct crew confirmations', () => {
+  const inv = createInventoryState();
+  const control = (control, actor) => controlMedicalDevice(inv, { deviceId: 'stair_chair', control, actor, value: true });
+  control('deploy', 'michael');
+  control('coordinate', 'michael');
+  control('coordinate', 'michael');
+  assert.equal(inv.devices.stair_chair.state, 'deployed');
+  control('coordinate', 'liv');
+  assert.equal(inv.devices.stair_chair.state, 'in_use');
+});
+
+test('Reading preferences can change while paused without changing patient state', () => {
+  const { s, now, scene } = atPatient();
+  act(s, 'michael', { type: 'pause', value: true }, now);
+  const before = structuredClone(s.patient);
+  act(s, 'michael', { type: 'accessibility', scene, prefs: { readingSpeed: 'manual', reducedMotion: true, stability: 999 } }, now);
+  assert.equal(s.accessibility.michael.readingSpeed, 'manual');
+  assert.equal(s.accessibility.michael.reducedMotion, true);
+  assert.equal(s.accessibility.michael.stability, undefined);
+  assert.deepEqual(s.patient, before);
+});
+
+test('All automatic reading speeds retain a minimum dwell and slow mode lasts longer', () => {
+  const line = { text: 'A long translated radio transmission needs time for the player to read and understand it.', translation: 'The English caption contains the same operational information.' };
+  assert(captionDurationMs(line, true, 'relaxed') > captionDurationMs(line, true, 'normal'));
+  assert(captionDurationMs(line, true, 'normal') > captionDurationMs(line, true, 'fast'));
+  assert.equal(captionDurationMs({ text: 'Yes.' }, false, 'fast'), 1400);
+});
+
+test('Caption acknowledgement rejects a future position or a different conversation', () => {
+  const now = 100000;
+  const s = create(1226, now, 'pilot');
+  join(s, s.invite, now);
+  assert.throws(() => act(s, 'liv', { type: 'caption_ack', conversation: 'wrong', seq: 1 }, now), /changed/);
+  assert.throws(() => act(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: 900 }, now), /position/);
+  act(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: s.conv.history.length }, now);
+  assert.equal(s.captionAcks.liv.seq, s.conv.history.length);
+});
+
+test('Manual reading holds an ordinary scene cut until the reader acknowledges the final beat', () => {
+  let now = 100000;
+  const s = create(1227, now, 'full');
+  join(s, s.invite, now);
+  act(s, 'liv', { type: 'accessibility', prefs: { readingSpeed: 'manual' } }, now);
+  const initialScene = view(s, 'michael', now).scene.id;
+  for (let guard = 0; guard < 40 && s.conv.advanceHoldSeconds === null; guard++) {
+    const current = view(s, 'michael', now);
+    const active = view(s, current.turn, now);
+    act(s, current.turn, { type: 'reply', scene: initialScene, nodeId: active.conv.nodeId,
+      nodeRev: active.conv.nodeRev, choice: active.scene.choices[0].id }, now);
+  }
+  assert(s.conv.advanceHoldSeconds > 0);
+  const wait = seconds => {
+    for (let step = 0; step < seconds * 2; step++) {
+      now += 500;
+      view(s, 'michael', now);
+      view(s, 'liv', now);
+    }
+  };
+  wait(60);
+  assert.equal(view(s, 'michael', now).scene.id, initialScene);
+  act(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: s.conv.history.length }, now);
+  wait(1);
+  assert.notEqual(view(s, 'michael', now).scene.id, initialScene);
+});
+
+test('Loading records intermediate locations and rejects premature docking', () => {
+  const { s, now, scene } = atPatient();
+  act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'patient_movement' }, now);
+  const instance = () => view(s, 'michael', now).procedures.active.find(p => p.type === 'patient_movement');
+  const step = (action, payload = {}) => act(s, 'michael', {
+    type: 'procedure', scene, op: 'step', instanceId: instance().instanceId, expectedRev: instance().rev, action, payload
+  }, now);
+  step('deploy');
+  act(s, 'liv', { type: 'procedure', scene, op: 'verify', instanceId: instance().instanceId, expectedRev: instance().rev }, now);
+  step('rails_belts');
+  assert.throws(() => step('dock'), /route/);
+  for (const stage of ['landing', 'stairs', 'ambulance_rear']) {
+    step('move_route', { stage });
+    assert.equal(s.patient.patientLocation, stage);
+  }
+  step('dock');
+  assert.equal(s.patient.patientLocation, 'in_ambulance');
+});
+
+test('Physical task proofs reject missing, rushed, wrong-target and wrong-order attempts', () => {
+  const samples = [
+    ['ecg_placement', 'place_region', { region: 'ra' }, [0.8, 0.5], [0, 0]],
+    ['spo2_nibp_setup', 'place_region', { region: 'finger_sensor' }, [1], [0.2]],
+    ['spo2_nibp_setup', 'place_region', { region: 'upper_arm_cuff' }, [1, 2, 3, 4], [4, 3, 2, 1]],
+    ['med_preparation', 'draw_syringe', {}, [0.8], [0.1]],
+    ['equipment_inspection', 'inspect_item', { item: 'corpuls_power' }, [1, 2, 3, 4], [1, 3]],
+    ['equipment_inspection', 'inspect_item', { item: 'pax_seals' }, [8], [2]]
+  ];
+  const modes = new Set();
+  for (const [type, action, payload, good, bad] of samples) {
+    const challenge = { ...procedureInteraction(type, action, payload), token: 'attempt' };
+    modes.add(challenge.mode);
+    assert.throws(() => validateInteraction(challenge, null, 10));
+    assert.throws(() => validateInteraction(challenge, { token: 'old', values: good }, 10));
+    assert.throws(() => validateInteraction(challenge, { token: 'attempt', values: good }, 0));
+    assert.throws(() => validateInteraction(challenge, { token: 'attempt', values: bad }, 10));
+    validateInteraction(challenge, { token: 'attempt', values: good }, 10);
+  }
+  assert.equal(modes.size, 6);
+});
+
+test('Interactive sensor setup commits only after the matching timed interaction', () => {
+  const { s, now, scene } = atPatient();
+  act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'spo2_nibp_setup', interactive: true }, now);
+  const instance = () => Object.values(s.procedures.active)[0];
+  const send = (op, payload = {}, time = now) => act(s, 'michael', {
+    type: 'procedure', scene, op, action: 'place_region', instanceId: instance().instanceId,
+    expectedRev: instance().rev, payload
+  }, time);
+  assert.throws(() => send('step', { region: 'finger_sensor' }), /Begin/);
+  send('engage', { region: 'finger_sensor' });
+  const token = instance().engagements.michael.token;
+  assert.throws(() => send('step', { region: 'finger_sensor', proof: { token, values: [1] } }), /Finish/);
+  const time = now + 2500;
+  view(s, 'liv', time);
+  send('step', { region: 'finger_sensor', proof: { token, values: [1] } }, time);
+  assert.equal(instance().steps.placed.finger_sensor, true);
+  assert.equal(instance().engagements.michael, undefined);
+  assert.throws(() => send('step', { region: 'finger_sensor', proof: { token, values: [1] } }, time), /Begin/);
+});
+
+test('Crew interaction attempts do not overwrite each other on cooperative movement', () => {
+  const { s, now, scene } = atPatient();
+  act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'patient_movement', interactive: true }, now);
+  const inst = Object.values(s.procedures.active)[0];
+  const engage = (role, action) => act(s, role, { type: 'procedure', scene, op: 'engage', instanceId: inst.instanceId, expectedRev: inst.rev, action }, now);
+  engage('michael', 'deploy');
+  const first = inst.engagements.michael.token;
+  engage('liv', 'verify');
+  assert.equal(inst.engagements.michael.token, first);
+  assert.notEqual(inst.engagements.liv.token, first);
+});

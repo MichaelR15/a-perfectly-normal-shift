@@ -9,8 +9,10 @@ import {
   controlMedicalDevice,
   performGranularCleanupStep
 } from './inventory.mjs';
-import { formulary, recordFinding, evaluateAndApplyTreatment } from './clinical.mjs';
+import { formulary, recordFinding, evaluateAndApplyTreatment, canAdministerMoreTreatments } from './clinical.mjs';
 import { patientLocation, setPatientLocation } from './incident_routes.mjs';
+import { randomUUID } from 'node:crypto';
+import { procedureInteraction, validateInteraction } from '../public/interaction_rules.mjs';
 
 export const PROCEDURE_CATALOG = {
   ecg_placement: {
@@ -158,7 +160,7 @@ export function getAvailableProcedures(state, role, envContext = {}) {
   return list;
 }
 
-function recordLedger(state, bucket, entry) {
+export function recordLedger(state, bucket, entry) {
   if (!state.findingsLedger) state.findingsLedger = { observed: [], documented: [], communicated: [] };
   const list = state.findingsLedger[bucket];
   if (!list) return;
@@ -184,7 +186,7 @@ export function archiveObsoleteProcedures(state, reason = 'incident_changed', fo
   }
 }
 
-export function startProcedure(state, { type, role, sceneId, envContext = {} }) {
+export function startProcedure(state, { type, role, sceneId, envContext = {}, interactive = false }) {
   const spec = PROCEDURE_CATALOG[type];
   if (!spec) throw Error(`Unknown procedure type: ${type}`);
   if (spec.requiresPatient && state.pending?.[role]?.task === 'retrieve_bag') {
@@ -225,6 +227,8 @@ export function startProcedure(state, { type, role, sceneId, envContext = {} }) 
     startedAt: Math.floor(state.clockSeconds),
     completedAt: null,
     rev: 1,
+    interactive,
+    engagement: null,
     steps: initStepsForType(type, state.patient),
     verifiedBy: null,
     verifiedAt: null,
@@ -241,9 +245,14 @@ export function startProcedure(state, { type, role, sceneId, envContext = {} }) 
     const unloaded = moved || location === 'receiving_bay_stretcher';
     inst.steps = { direction: 'unload', prepared: unloaded, partnerLifted: unloaded, unloaded, moved };
     inst.equipmentUsed.push('kartsana_stretcher');
-  } else if (type === 'patient_movement' && patientLocation(state.patient) === 'scene_stretcher') {
+  } else if (type === 'patient_movement' && ['scene_stretcher', 'landing', 'stairs', 'courtyard_exit', 'ambulance_rear'].includes(patientLocation(state.patient))) {
     const stretcher = state.inventory.devices.kartsana_stretcher;
     inst.steps = { deployed: true, partnerLifted: true, railsUp: stretcher.railsUp, beltsLatched: stretcher.beltsLatched, docked: false };
+  }
+  if (type === 'patient_movement' && state.patient && !envContext.receivingBay) {
+    inst.steps.routeRequired = state.patient.kind === 'trauma' ? ['courtyard_exit', 'ambulance_rear'] : ['landing', 'stairs', 'ambulance_rear'];
+    const reached = inst.steps.routeRequired.indexOf(patientLocation(state.patient));
+    inst.steps.routeCompleted = inst.steps.routeRequired.slice(0, reached + 1);
   }
 
   ps.active[instanceId] = inst;
@@ -328,6 +337,21 @@ function getRegionFindingForPatient(patient, region) {
   return 'Region inspected.';
 }
 
+export function engageProcedure(state, { instanceId, role, action, payload = {}, expectedRev }) {
+  const inst = state.procedures.active[instanceId];
+  if (!inst || inst.status !== 'in_progress') throw Error('Resume the active procedure first');
+  if (inst.rev !== Number(expectedRev)) throw Error('Procedure changed. Open the current step again.');
+  if (action === 'verify' && role === inst.owner) throw Error('Your partner supplies independent confirmation');
+  if (action === 'administer' && role !== 'liv') throw Error('Liv authorises the verified preparation');
+  if (!['patient_movement', 'decon_cleanup'].includes(inst.type) && !['verify', 'administer'].includes(action) && inst.owner !== role) throw Error('Your partner owns this task');
+  const challenge = procedureInteraction(inst.type, action, payload);
+  if (!challenge || !inst.interactive) throw Error('This step uses its normal control');
+  inst.engagements ??= {};
+  inst.engagements[role] = { ...challenge, actor: role, action, payload, token: randomUUID(), startedAt: state.clockSeconds };
+  inst.rev++;
+  return inst;
+}
+
 export function stepProcedure(state, { instanceId, role, action, payload = {}, expectedRev = undefined, envContext = {} }) {
   const inst = state.procedures.active[instanceId];
   if (!inst) throw Error('Procedure instance not found');
@@ -350,6 +374,14 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
   const inv = state.inventory;
   const p = state.patient;
   const who = roleLabel(role);
+  if (inst.interactive && procedureInteraction(inst.type, action, payload)) {
+    const challenge = inst.engagements?.[role] ?? inst.engagement;
+    if (!challenge || challenge.actor !== role || challenge.action !== action) throw Error('Begin the current interaction first');
+    for (const [key, value] of Object.entries(challenge.payload)) {
+      if (JSON.stringify(value) !== JSON.stringify(payload[key])) throw Error('The task selection changed. Begin the interaction again.');
+    }
+    validateInteraction(challenge, payload.proof, state.clockSeconds - challenge.startedAt);
+  }
 
   // Cooperative verification (must be the OTHER player!)
   if (action === 'verify') {
@@ -622,6 +654,8 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
     }
     if (action === 'administer') {
       if (role !== 'liv') throw Error('Clinical lead (Liv) authorisation required to administer');
+      const eligibility = canAdministerMoreTreatments(p);
+      if (!eligibility.allowed) throw Error(eligibility.reason);
       if (!inst.steps.verified || !inst.verifiedSnapshot) {
         throw Error('Independent partner verification required before administration');
       }
@@ -779,9 +813,19 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       inst.rev++;
       return { inst, completed: false, feedback: `${who} raised side rails and latched securement belts.` };
     }
+    if (action === 'move_route') {
+      if (!inst.steps.partnerLifted || !inst.steps.railsUp || !inst.steps.beltsLatched) throw Error('Complete the cooperative lift and securement first');
+      const stage = inst.steps.routeRequired?.[inst.steps.routeCompleted.length];
+      if (!stage || payload.stage !== stage) throw Error('Follow the current movement route');
+      inst.steps.routeCompleted.push(stage);
+      setPatientLocation(p, stage);
+      inst.rev++;
+      return { inst, completed: false, feedback: `${who} and their partner moved the patient to ${stage.replaceAll('_', ' ')}.` };
+    }
     if (action === 'dock') {
       if (!inst.steps.partnerLifted) throw Error('Coordinate lift with partner before docking');
       if (!inst.steps.railsUp || !inst.steps.beltsLatched) throw Error('Raise rails and latch belts before docking');
+      if (inst.steps.routeRequired?.some(stage => !inst.steps.routeCompleted.includes(stage))) throw Error('Complete the route to the ambulance before docking');
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'dock', value: true, actor: role, envContext });
       inst.steps.docked = true;
       inst.equipmentUsed.push('kartsana_stretcher');

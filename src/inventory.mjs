@@ -345,8 +345,9 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
       dev.location = 'patient_side';
       dev.coordinatedBy = [];
     } else if (control === 'coordinate') {
+      if (!['deployed', 'in_use'].includes(dev.state)) throw Error('Deploy the chair before confirming the carry');
       if (!dev.coordinatedBy.includes(actor)) dev.coordinatedBy.push(actor);
-      dev.state = 'in_use';
+      dev.state = dev.coordinatedBy.length === 2 ? 'in_use' : 'deployed';
     } else if (control === 'stow') {
       dev.state = 'stowed_clean';
       dev.location = 'ambulance_dock';

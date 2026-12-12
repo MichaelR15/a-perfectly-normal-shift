@@ -216,12 +216,12 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
           assert(inst, 'Expected an active stretcher procedure');
           const movementSteps = mState.physicalGate.direction === 'unload'
             ? ['prepare_unload', 'verify', 'unload', 'move_to_receiving', 'transfer_to_staff']
-            : ['deploy', 'verify', 'rails_belts', 'dock'];
+            : ['deploy', 'verify', 'rails_belts', ...(inst.steps.routeRequired ?? []).map(stage => 'route:' + stage), 'dock'];
           for (const action of movementSteps) {
             const verify = action === 'verify';
             const result = await req(`/api/action?id=${id}`, {
               method: 'POST', token: verify ? lToken : mToken,
-              body: { type: 'procedure', scene: sc, op: verify ? 'verify' : 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action }
+              body: { type: 'procedure', scene: sc, op: verify ? 'verify' : 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: action.startsWith('route:') ? 'move_route' : action, payload: action.startsWith('route:') ? { stage: action.slice(6) } : {} }
             });
             assert.equal(result.status, 200, `Stretcher step failed: ${action}`);
             inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.instanceId === inst.instanceId);

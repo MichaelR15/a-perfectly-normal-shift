@@ -397,6 +397,7 @@ export function appendConvLine(state, line, meta = {}) {
     text,
     ...(translation ? { translation } : {}),
     kind: line.kind || 'speech',
+    ...(line.direction && line.kind !== 'action' ? { direction: line.direction } : {}),
     ...(expression ? { expression } : {}),
     ...(typeof delayMs === 'number' ? { delayMs } : {}),
     ...(meta.choiceId ? { choiceId: meta.choiceId } : {}),
@@ -404,7 +405,8 @@ export function appendConvLine(state, line, meta = {}) {
     time: Math.floor(state.clockSeconds)
   };
   state.conv.history.push(item);
-  state.conv.readingSeconds = (state.conv.readingSeconds ?? 0) + captionDurationMs(item) / 1000;
+  // Budget for the slowest supported pace on both crew screens.
+  state.conv.readingSeconds = (state.conv.readingSeconds ?? 0) + captionDurationMs(item, true, 'relaxed') / 1000;
   if (typeof state.conv.advanceHoldSeconds === 'number') {
     state.conv.advanceHoldSeconds = Math.max(state.conv.advanceHoldSeconds, state.conv.readingSeconds + 0.35);
   }

@@ -104,7 +104,7 @@
                 {
                   "speaker": "Michael",
                   "expression": "cheeky",
-                  "text": "WAIT. Did u just—",
+                  "text": "WAIT. Did you just—",
                   "delayMs": 720
                 }
               ],
@@ -133,7 +133,7 @@
           "choices": [
             {
               "id": "l201_panini_scandal",
-              "text": "Toast bread on a twenty-thousand-euro monitor and Im filing the incident report myself.",
+              "text": "Toast bread on a twenty-thousand-euro monitor and I’m filing the incident report myself.",
               "expression": "laugh",
               "next": "p201_04_m_normal"
             },
@@ -158,7 +158,7 @@
             },
             {
               "id": "m201_let_her_off_hook",
-              "text": "Ill pretend I only heard \"competent\" if u help me with the cables.",
+              "text": "I’ll pretend I only heard \"competent\" if you help me with the cables.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             }
@@ -248,7 +248,7 @@
                 {
                   "speaker": "Liv",
                   "expression": "surprised",
-                  "text": "JESUS, why are u literally an ice cube?!",
+                  "text": "JESUS, why are you literally an ice cube?!",
                   "delayMs": 800
                 }
               ],
@@ -263,7 +263,7 @@
             },
             {
               "id": "m202_test_clip_on_her",
-              "text": "Hold still, Im clipping SpO₂ on u to check if u actually have a pulse.",
+              "text": "Hold still, I’m clipping SpO₂ on you to check if you actually have a pulse.",
               "expression": "smirk",
               "next": "p202_02_l_pulse_test"
             },
@@ -288,7 +288,7 @@
             },
             {
               "id": "l202_warm_them_up_tease",
-              "text": "How are ur hands that cold indoors? Do u even have circulation?",
+              "text": "How are your hands that cold indoors? Do you even have circulation?",
               "expression": "cheeky",
               "next": "p202_03_m_reply"
             }
@@ -307,7 +307,7 @@
             },
             {
               "id": "l202_test_yours_next",
-              "text": "Wait till I clip it on u after one cheeky remark and watch it hit 110.",
+              "text": "Wait till I clip it on you after one cheeky remark and watch it hit 110.",
               "expression": "cheeky",
               "memory": {
                 "addChallenge": "heart_rate_spike_dare"
@@ -371,7 +371,7 @@
               "when": {
                 "missingTask": "connection_check"
               },
-              "text": "Ill finish checking the hose click on the panel, then PAX bags.",
+              "text": "I’ll finish checking the hose click on the panel, then PAX bags.",
               "expression": "calm",
               "next": "ADVANCE_SCENE"
             },
@@ -431,13 +431,13 @@
           "choices": [
             {
               "id": "l203_organised_chaos",
-              "text": "Before u judge my pouch layout, I know where everything is by feel.",
+              "text": "Before you judge my pouch layout, I know where everything is by feel.",
               "expression": "cheeky",
               "next": "p203_02_m_stock"
             },
             {
               "id": "l203_teamwork_split",
-              "text": "You check dressings and saline, Ill inspect airway seals and tourniquets.",
+              "text": "You check dressings and saline, I’ll inspect airway seals and tourniquets.",
               "expression": "calm",
               "next": "p203_02_m_stock"
             }
@@ -456,7 +456,7 @@
             },
             {
               "id": "m203_dont_drop_saline",
-              "text": "Passing two saline bags from the locker — try not to spike em with ur nails.",
+              "text": "Passing two saline bags from the locker — try not to spike em with your nails.",
               "expression": "cheeky",
               "next": "p203_03_l_react"
             },
@@ -621,7 +621,7 @@
             },
             {
               "id": "m204_flip_quiz_on_liv",
-              "text": "IgM first, IgG memory — ur turn: whats \"A&E\" vs \"GP\" without guessing?",
+              "text": "IgM first, IgG memory — your turn: whats \"A&E\" vs \"GP\" without guessing?",
               "expression": "cheeky",
               "next": "p204_03_l_british_quiz"
             }
@@ -681,7 +681,7 @@
             },
             {
               "id": "l204_tease_uk_accent",
-              "text": "Say \"paracetamol\" in that accent again and I might give u bonus points.",
+              "text": "Say \"paracetamol\" in that accent again and I might give you bonus points.",
               "expression": "cheeky",
               "memory": {
                 "addJoke": "paracetamol_accent"
@@ -697,13 +697,13 @@
           "choices": [
             {
               "id": "l204_hate_u_remembered",
-              "text": "Genuinely thought Id catch u out. Annoying.",
+              "text": "Genuinely thought I’d catch you out. Annoying.",
               "expression": "smirk",
               "next": "p204_04_m_wrap"
             },
             {
               "id": "l204_real_patient_next",
-              "text": "Keep that energy when a 74-year-old speaks fast Hessian at u.",
+              "text": "Keep that energy when a 74-year-old speaks fast Hessian at you.",
               "expression": "cheeky",
               "next": "p204_04_m_wrap"
             }
@@ -716,7 +716,7 @@
           "choices": [
             {
               "id": "m204_hessian_terror",
-              "text": "Full Hessian? Im nodding politely and pointing straight at u.",
+              "text": "Full Hessian? I’m nodding politely and pointing straight at you.",
               "expression": "laugh",
               "next": "ADVANCE_SCENE"
             },
@@ -769,13 +769,13 @@
           "choices": [
             {
               "id": "m205_glove_snap_joke",
-              "text": "If u snap a nitrile glove at me like a movie villain Im running.",
+              "text": "If you snap a nitrile glove at me like a movie villain I’m running.",
               "expression": "laugh",
               "next": "p205_02_l_snap"
             },
             {
               "id": "m205_uniform_compliment",
-              "text": "Checking brackets now. Also — the red-and-navy jacket actually suits u.",
+              "text": "Checking brackets now. Also — the red-and-navy jacket actually suits you.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -801,7 +801,7 @@
             },
             {
               "id": "l205_glasses_on_collar",
-              "text": "Clip ur glasses to ur collar properly first.",
+              "text": "Clip your glasses to your collar properly first.",
               "expression": "smirk",
               "next": "p205_03_m_close"
             }
@@ -814,7 +814,7 @@
           "choices": [
             {
               "id": "l205_high_vis_flirt",
-              "text": "Reflective stripes doing it for u? Low standards, very convenient.",
+              "text": "Reflective stripes doing it for you? Low standards, very convenient.",
               "expression": "cheeky",
               "autoExchange": [
                 {
@@ -926,7 +926,7 @@
             },
             {
               "id": "l206_ask_unpopular_opinion",
-              "text": "Give me ur most unhinged food or dating opinion.",
+              "text": "Give me your most unhinged food or dating opinion.",
               "expression": "cheeky",
               "memory": {
                 "addSubject": "unhinged_opinions"
@@ -935,7 +935,7 @@
             },
             {
               "id": "l206_ask_first_impression",
-              "text": "Actual first impression of me before u knew Id be this annoying?",
+              "text": "Actual first impression of me before you knew I’d be this annoying?",
               "expression": "warm",
               "memory": {
                 "addSubject": "first_impressions"
@@ -960,7 +960,7 @@
             },
             {
               "id": "m206_flip_question_back",
-              "text": "Nope, u go first. Whats the worst date Liv has ever walked out of?",
+              "text": "Nope, you go first. Whats the worst date Liv has ever walked out of?",
               "expression": "cheeky",
               "next": "p206_03_l_her_story"
             }
@@ -973,13 +973,13 @@
           "choices": [
             {
               "id": "m206_tea_over_coffee",
-              "text": "Making coffee ur entire personality is just admitting u have no hobbies.",
+              "text": "Making coffee your entire personality is just admitting you have no hobbies.",
               "expression": "smirk",
               "autoExchange": [
                 {
                   "speaker": "Liv",
                   "expression": "glare",
-                  "text": "Im literally holding an espresso cup.",
+                  "text": "I’m literally holding an espresso cup.",
                   "delayMs": 800
                 }
               ],
@@ -1003,7 +1003,7 @@
           "choices": [
             {
               "id": "m206_thought_scary_smart",
-              "text": "Thought u were terrifyingly sharp and hated everyone. Took ten minutes to realise u just roast people u like.",
+              "text": "Thought you were terrifyingly sharp and hated everyone. Took ten minutes to realise you just roast people you like.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -1035,7 +1035,7 @@
             },
             {
               "id": "l206_keep_u_from_candles",
-              "text": "Note to self: keep u away from candles AND oxygen cylinders.",
+              "text": "Note to self: keep you away from candles AND oxygen cylinders.",
               "expression": "cheeky",
               "next": "p206_04_m_deepen"
             }
@@ -1076,13 +1076,13 @@
           "choices": [
             {
               "id": "l206_calling_me_out",
-              "text": "Say stuff like that with a straight face and people might think u know what ur doing.",
+              "text": "Say stuff like that with a straight face and people might think you know what your doing.",
               "expression": "cheeky",
               "next": "p206_04_m_deepen"
             },
             {
               "id": "l206_roast_equals_like",
-              "text": "Who said I like u? Maybe ur just a convenient target.",
+              "text": "Who said I like you? Maybe you’re just a convenient target.",
               "expression": "smirk",
               "next": "p206_04_m_deepen"
             }
@@ -1095,7 +1095,7 @@
           "choices": [
             {
               "id": "m206_hold_you_to_it",
-              "text": "Holding u to that later. Right after we—",
+              "text": "Holding you to that later. Right after we—",
               "expression": "cheeky",
               "memory": {
                 "addUnfinishedTopic": {
@@ -1176,7 +1176,7 @@
               "when": {
                 "hasPromise": "predicted_fall_call"
               },
-              "text": "Fall at home, 74, Bockenheim. Unbelievable — u called it. Status 3, lets go.",
+              "text": "Fall at home, 74, Bockenheim. Unbelievable — you called it. Status 3, lets go.",
               "expression": "surprised",
               "next": "p207_02_m_roll"
             },
@@ -1204,7 +1204,7 @@
               "when": {
                 "hasPromise": "predicted_fall_call"
               },
-              "text": "Belted in — and u owe me break coffee. Reading the address now.",
+              "text": "Belted in — and you owe me break coffee. Reading the address now.",
               "expression": "cheeky",
               "next": "p207_03_l_go"
             }

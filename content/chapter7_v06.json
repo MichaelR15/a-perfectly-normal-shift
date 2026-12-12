@@ -135,7 +135,7 @@
                 "traumaOutcome": "loss"
               },
               "expression": "concerned",
-              "text": "Lets take a minute. Even when u move fast, some injuries are just too much. That outcome doesn’t mean u failed.",
+              "text": "Lets take a minute. Even when you move fast, some injuries are just too much. That outcome doesn’t mean you failed.",
               "delayMs": 1120
             },
             {
@@ -188,13 +188,13 @@
           "choices": [
             {
               "id": "l702_ask_how_he_is",
-              "text": "Want to talk through it, sit quietly, or let me distract u with something stupid?",
+              "text": "Want to talk through it, sit quietly, or let me distract you with something stupid?",
               "expression": "warm",
               "next": "p702_02_m_choose_pace"
             },
             {
               "id": "l702_honest_about_herself",
-              "text": "Calls like that still sit heavy for twenty minutes even after years on the road. Normal if it hits u.",
+              "text": "Calls like that still sit heavy for twenty minutes even after years on the road. Normal if it hits you.",
               "expression": "serious",
               "next": "p702_02_m_choose_pace"
             }
@@ -295,14 +295,14 @@
             {
               "speaker": "Michael",
               "expression": "warm",
-              "text": "Hey — u didn’t even blink back there when things went sideways.",
+              "text": "Hey — you didn’t even blink back there when things went sideways.",
               "delayMs": 920
             }
           ],
           "choices": [
             {
               "id": "m703_genuine_respect",
-              "text": "I joke about ur ego all day, but watching u run a real trauma call? Zero doubt why ur lead.",
+              "text": "I joke about your ego all day, but watching you run a real trauma call? Zero doubt why your lead.",
               "expression": "warm",
               "memory": {
                 "compliment": {
@@ -334,7 +334,7 @@
             },
             {
               "id": "l703_soft_smirk",
-              "text": "Keep saying nice things and Ill actually have to be polite to u tonight.",
+              "text": "Keep saying nice things and I’ll actually have to be polite to you tonight.",
               "expression": "smirk",
               "next": "ADVANCE_SCENE"
             }
@@ -397,7 +397,7 @@
             },
             {
               "id": "l705_banter_back",
-              "text": "Emotional quota for the year is maxed out. Back to roasting u now.",
+              "text": "Emotional quota for the year is maxed out. Back to roasting you now.",
               "expression": "cheeky",
               "memory": {
                 "shiftFlag": {
