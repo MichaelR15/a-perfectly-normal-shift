@@ -25,8 +25,10 @@
       "correction": "Persist bounded request receipts and fingerprint; retry the same request identity.",
       "regression": "Lost response, double click, duplicate body, changed body, simultaneous actors and restart.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 3; full suite132/132; real HTTP duplicate/restart tests; ordinary browser reload sample"
+      ]
     },
     {
       "id": "V073-003",
@@ -101,8 +103,10 @@
       "correction": "Strict plain-object fields and finite bounded values; own-property IDs.",
       "regression": "Null/array body, byte limit, NaN/negative quantity, string boolean, constructor and prototype keys.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "partially-implemented",
+      "validation": [
+        "API boundary validated in checkpoint3; direct engine/inventory own-key and quantity guards remain open"
+      ]
     },
     {
       "id": "V073-009",
@@ -573,6 +577,20 @@
       "classification": "resolved-history",
       "disposition": "resolved-history",
       "validation": []
+    },
+    {
+      "id": "V073-047",
+      "priority": "P1",
+      "evidence": "Ordinary browser launch on port4203 during checkpoint3",
+      "function": "RequestTransport constructor / startup initialization",
+      "problem": "Native browser fetch lost its required global receiver; initial launch controls could be clickable before handlers were ready.",
+      "correction": "Bind fetch to its global receiver; add UUID compatibility and disabled/readiness/error recovery controls.",
+      "regression": "Native receiver test; fresh ordinary opening launch, reload and both-role sync.",
+      "classification": "reproduced-during-implementation",
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint3; full suite132/132; ordinary browser launch/reload"
+      ]
     }
   ]
 }

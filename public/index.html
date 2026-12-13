@@ -29,7 +29,7 @@
       <h1>A Perfectly<br>Normal Shift<span>.</span></h1>
       <p>Two paramedics. One damp Frankfurt shift. A cooperative medical drama.</p>
       <div class="welcome-actions">
-        <button id="create" class="primary">
+        <button id="create" class="primary" data-launch disabled>
           <span>Begin your shift</span>
           <span aria-hidden="true">→</span>
         </button>
@@ -37,11 +37,11 @@
       </div>
       <details class="welcome-modes">
         <summary>Practice and case selection</summary>
-<div class="welcome-actions">        <button id="pilot" class="secondary-start">
+<div class="welcome-actions">        <button id="pilot" class="secondary-start" data-launch disabled>
           <span>Play the evening call</span>
           <span aria-hidden="true">→</span>
         </button>
-        <button id="opening" class="secondary-start">
+        <button id="opening" class="secondary-start" data-launch disabled>
           <span>Play the opening</span>
           <span aria-hidden="true">→</span>
         </button></div>
@@ -54,29 +54,43 @@
               <label>Physician response (NEF): <select id="sel-backup"><option value="arrives_before_transport">Arrives before transport</option><option value="arrives_late_on_scene">Arrives late on scene</option><option value="unavailable_before_transport">Unavailable (Jonas drives)</option><option value="hospital_only">Hospital only (Jonas drives)</option></select></label>
               <label>Evening: <select id="sel-evening"><option value="evening_a">Stable transport</option><option value="evening_b">Recurring symptoms</option><option value="evening_c">Unexpected deterioration</option></select></label>
             </div>
-            <button id="create-custom" class="secondary-start">Begin this shift →</button>
+            <button id="create-custom" class="secondary-start" data-launch disabled>Begin this shift →</button>
           </details>
           <details class="welcome-mode-card" name="practice-mode">
             <summary>Practice a chapter</summary>
             <div class="welcome-select-row">
               <label>Chapter: <select id="sel-chapter"><option value="01">Ch 01 · Arrival</option><option value="02">Ch 02 · Station Prep</option><option value="03">Ch 03 · Incident 1 (Fall)</option><option value="04">Ch 04 · Cleanup</option><option value="05">Ch 05 · Break</option><option value="06">Ch 06 · Major Trauma</option><option value="07">Ch 07 · Recovery</option><option value="08">Ch 08 · Evening Call</option><option value="09">Ch 09 · End of Shift</option><option value="10">Ch 10 · Epilogue</option></select></label>
             </div>
-            <button id="practice-chapter" class="secondary-start">Play this chapter →</button>
+            <button id="practice-chapter" class="secondary-start" data-launch disabled>Play this chapter →</button>
           </details>
           <details class="welcome-mode-card" name="practice-mode">
             <summary>Practice an incident</summary>
             <div class="welcome-select-row">
               <label>Incident: <select id="sel-incident"><option value="fall">Incident 1 · Herr Weber (Fall)</option><option value="trauma">Incident 2 · Major Trauma</option><option value="evening">Incident 3 · Herr Lindner (Evening)</option></select></label>
             </div>
-            <button id="practice-incident" class="secondary-start">Play this incident →</button>
+            <button id="practice-incident" class="secondary-start" data-launch disabled>Play this incident →</button>
           </details>
         </div>
       </details>
+      <p id="launch-status" role="status">Preparing your shift…</p>
       <small>Fictional scenarios and medical systems · Work in progress</small>
     </section>
   </main>
 
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/app.js?v=072-care"></script>
+  <script type="module">
+    import('/app.js?v=073-quality').catch(error => {
+      const status = document.querySelector('#launch-status');
+      if (status) {
+        status.hidden = false;
+        const reload = document.createElement('button');
+        reload.textContent = 'Reload game';
+        reload.className = 'secondary-start';
+        reload.addEventListener('click', () => location.reload());
+        status.replaceChildren(document.createTextNode('The game could not start. '), reload);
+      }
+      console.error('Game startup failed:', error);
+    });
+  </script>
 </body>
 </html>

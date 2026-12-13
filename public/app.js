@@ -6,6 +6,7 @@ import { SceneStage } from './scene_stage.js';
 import { resolveSceneAsset } from './scene_media.mjs';
 import { buildSettingsMenu } from './settings_ui.js';
 import { acceptFullState, acceptTelemetry } from './state_sync.mjs';
+import { RequestTransport } from './request_transport.mjs';
 
 const app = document.querySelector('#app');
 const toast = document.querySelector('#toast');
@@ -25,6 +26,9 @@ const sceneStage = new SceneStage(document.getElementById('world'));
 
 const AUTH_KEY = 'shift_auth_v04';
 let auth = null;
+let requestStorage;
+try { requestStorage = sessionStorage; } catch {}
+const transport = new RequestTransport({ storage: requestStorage });
 try {
   auth = JSON.parse(sessionStorage.getItem(AUTH_KEY) || sessionStorage.getItem('shift_auth_v03') || 'null');
 } catch {}
@@ -32,6 +36,7 @@ try {
 let state = null;
 let assets = {};
 let busy = false;
+let launchReady = false;
 let polling = false;
 let epoch = 0;
 let sceneKey = '';
@@ -310,18 +315,34 @@ function notify(text) {
 }
 
 async function api(route, data, override) {
-  const a = override || auth;
-  const r = await fetch('/api/' + route + (a?.id ? (route.includes('?') ? '&id=' : '?id=') + encodeURIComponent(a.id) : ''), {
-    method: data === undefined ? 'GET' : 'POST',
-    headers: {
-      ...(a?.token ? { Authorization: 'Bearer ' + a.token } : {}),
-      ...(data === undefined ? {} : { 'Content-Type': 'application/json' })
-    },
-    body: data === undefined ? undefined : JSON.stringify(data)
-  });
-  const j = await r.json();
-  if (!r.ok) throw Error(j.error || 'Request failed');
-  return j;
+  return transport.send(route, data, override || auth, { role: state?.role || null });
+}
+
+async function recoverPendingRequest() {
+  const pending = transport.pending();
+  if (!pending) return false;
+  const changesAuth = ['create','join','replay','follow-replay'].includes(pending.route);
+  if (pending.sessionId === auth?.id && !['create','join'].includes(pending.route) && !state) await refreshState();
+  if (!['create','join'].includes(pending.route) && (pending.sessionId !== auth?.id || pending.role !== state?.role)) {
+    transport.clearPending();
+    return false;
+  }
+  const requestAuth = ['create','join'].includes(pending.route) ? { id: pending.sessionId } : auth;
+  const response = await transport.send(pending.route, pending.data, requestAuth, { requestId: pending.requestId, role: pending.role });
+  if (changesAuth) { save(response); await refreshState(); }
+  else state = acceptFullState(state, response, auth?.id);
+  return true;
+}
+
+async function confirmPendingBeforeAction() {
+  if (!transport.pending()) return false;
+  busy = true; render();
+  try {
+    const recovered = await recoverPendingRequest();
+    if (recovered) notify('Last action confirmed. Review the current step before choosing again.');
+  } catch (error) { notify(error.message); }
+  finally { busy = false; render(); }
+  return true;
 }
 
 async function loadShiftHistory(s) {
@@ -361,7 +382,9 @@ function save(a) {
   }
   auth = a;
   epoch++;
-  sessionStorage.setItem(AUTH_KEY, JSON.stringify(a));
+  try { sessionStorage.setItem(AUTH_KEY, JSON.stringify(a)); }
+  catch { notify('Browser storage is unavailable. Keep this tab open to retain access to this shift.'); }
+  transport.clearPending();
   connectStream();
 }
 
@@ -390,6 +413,7 @@ async function connectStream() {
       signal: controller.signal
     });
     if (!res.ok || !res.body) throw Error('SSE stream unavailable');
+    if (auth !== myAuth) return;
 
     streamConnected = true;
     const reader = res.body.getReader();
@@ -400,6 +424,7 @@ async function connectStream() {
       const { value, done } = await reader.read();
       if (done) break;
       buf += decoder.decode(value, { stream: true });
+      if (buf.length > 2 * 1024 * 1024) throw Error('Stream frame exceeded its size limit');
       let sep;
       while ((sep = buf.indexOf('\n\n')) !== -1) {
         const frame = buf.slice(0, sep);
@@ -479,6 +504,7 @@ function region(id, signature, build) {
 
 async function perform(type, extra = {}) {
   if (busy || !state) return;
+  if (await confirmPendingBeforeAction() || busy) return;
   busy = true;
   actionError = '';
   epoch++;
@@ -1190,7 +1216,20 @@ function renderCorpulsModal(s, x) {
   );
 }
 
+function syncLaunchControls() {
+  for (const button of document.querySelectorAll('[data-launch]')) {
+    button.disabled = !launchReady || busy;
+    button.setAttribute('aria-busy', String(!launchReady || busy));
+  }
+  const status = document.querySelector('#launch-status');
+  if (status) {
+    status.hidden = launchReady && !busy;
+    status.textContent = !launchReady ? 'Preparing your shift…' : busy ? 'Opening your shift…' : '';
+  }
+}
+
 function render() {
+  syncLaunchControls();
   if (!state) return;
   const s = state;
   if (s.lastAction?.seq !== observedActionSeq) {
@@ -2143,6 +2182,7 @@ function renderReview(s) {
 
     const startReplay = async (newSeed, caseVariant = null) => {
       if (busy) return;
+      if (await confirmPendingBeforeAction() || busy) return;
       busy = true;
       try {
         save(await api('replay', { chapter: select.value, newSeed, caseVariant }));
@@ -2170,6 +2210,7 @@ function renderReview(s) {
           'Join host replay  →',
           async () => {
             if (busy) return;
+            if (await confirmPendingBeforeAction() || busy) return;
             busy = true;
             try {
               save(await api('follow-replay', {}));
@@ -2319,8 +2360,9 @@ document.addEventListener('keydown', e => {
 const q = new URLSearchParams(location.search);
 try {
   if (q.has('join') && q.has('invite')) {
-    save(await api('join', { invite: q.get('invite') }, { id: q.get('join') }));
+    transport.clearPending();
     history.replaceState({}, '', location.pathname);
+    save(await api('join', { invite: q.get('invite') }, { id: q.get('join') }));
   }
   let manifest = {};
   try {
@@ -2337,7 +2379,9 @@ director.setScene({ assetId: 'E01', title: 'A Perfectly Normal Shift', sceneId: 
 
 async function launchSession(payload) {
   if (busy) return;
+  if (await confirmPendingBeforeAction() || busy) return;
   busy = true;
+  render();
   try {
     save(await api('create', payload, {}));
     await refreshState();
@@ -2388,4 +2432,10 @@ if (auth) {
   await fallbackRefresh();
   connectStream();
 }
+if (transport.pending()) {
+  try { await recoverPendingRequest(); render(); }
+  catch (error) { notify(error.message); }
+}
+launchReady = true;
+syncLaunchControls();
 setInterval(fallbackRefresh, 2500);

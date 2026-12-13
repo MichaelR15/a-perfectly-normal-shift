@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { create, join, act, tick, view, telemetryView, replay } from './engine.mjs';
 import { historySince } from './history.mjs';
 import { CheckpointStore } from './checkpoint_store.mjs';
+import { validateRequest } from './request_validation.mjs';
+import { applyOnce, parseRequestIdentity, requestFingerprint } from './request_receipts.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const local = path.join(root, '.local');
@@ -101,13 +103,31 @@ function send(res, status, obj) {
   res.end(JSON.stringify(obj));
 }
 
-async function body(req) {
-  let data = '';
-  for await (const b of req) {
-    data += b;
-    if (data.length > 16384) throw Error('Request too large');
+async function body(req, route) {
+  let size = 0;
+  let tooLarge = false;
+  const chunks = [];
+  for await (const chunk of req) {
+    size += chunk.byteLength;
+    if (size > 16384) tooLarge = true;
+    if (!tooLarge) chunks.push(chunk);
   }
-  return JSON.parse(data || '{}');
+  if (tooLarge) throw Object.assign(Error('Request too large'), { status: 413 });
+  if (size && !/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw Object.assign(Error('JSON request required'), { status: 415 });
+  return validateRequest(route, JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'));
+}
+
+async function durableMutation(session, role, operation, input, identity, apply) {
+  let result, failure;
+  try { result = applyOnce(session, role, operation, input, identity, apply); }
+  catch (error) { failure = error; }
+  markDirty();
+  if (identity) {
+    try { await checkpointStore.flush(() => sessions); }
+    catch { throw Object.assign(Error('The action could not be saved. Reconnect to confirm it before choosing again.'), { status: 503 }); }
+  }
+  if (failure) throw failure;
+  return result;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -118,7 +138,14 @@ const server = http.createServer(async (req, res) => {
         return send(res, 403, { error: 'Cross-origin request rejected' });
       }
       if (u.pathname === '/api/create' && req.method === 'POST') {
-        const b = await body(req);
+        const b = await body(req, 'create');
+        const identity = parseRequestIdentity(req.headers['x-shift-request-id']);
+        const existing = identity && Object.values(sessions).find(session => session.creationRequest?.id === identity.id);
+        if (existing) {
+          if (existing.creationRequest.fingerprint !== requestFingerprint(b)) throw Object.assign(Error('Request identity was reused with different input'), { status: 409 });
+          await checkpointStore.flush(() => sessions);
+          return send(res, 200, { id: existing.id, token: existing.tokens.michael, invite: existing.invite, mode: existing.mode, isPractice: existing.isPractice });
+        }
         const now = Date.now();
         const caseVariants = { ...(b.caseVariants || {}) };
         if (b.caseVariant && ['evening_a', 'evening_b', 'evening_c'].includes(b.caseVariant)) {
@@ -130,20 +157,25 @@ const server = http.createServer(async (req, res) => {
           caseVariants
         });
         sessions[s.id] = s;
+        if (identity) s.creationRequest = { id: identity.id, fingerprint: requestFingerprint(b) };
         markDirty();
+        if (identity) await checkpointStore.flush(() => sessions);
         return send(res, 200, { id: s.id, token: s.tokens.michael, invite: s.invite, mode: s.mode, isPractice: s.isPractice });
       }
 
-      const s = sessions[u.searchParams.get('id')];
+      const sessionId = u.searchParams.get('id');
+      const s = Object.hasOwn(sessions, sessionId) ? sessions[sessionId] : null;
       if (!s) return send(res, 404, { error: 'Session not found' });
 
       if (u.pathname === '/api/join' && req.method === 'POST') {
-        const b = await body(req);
+        const b = await body(req, 'join');
+        const identity = parseRequestIdentity(req.headers['x-shift-request-id']);
+        const priorJoin = identity && s.requestReceipts?.find(receipt => receipt.key === `liv:join:${identity.id}` && receipt.fingerprint === requestFingerprint(b));
+        if ((!s.invite || b.invite !== s.invite) && !priorJoin) throw Error('Invalid or reused invite');
         const now = Date.now();
-        const token = join(s, b.invite, now);
-        markDirty();
-        broadcastState(s, now);
-        return send(res, 200, { id: s.id, token });
+        const result = await durableMutation(s, 'liv', 'join', b, identity, () => ({ id: s.id, token: join(s, b.invite, now) }));
+        broadcastState(s);
+        return send(res, 200, result.value);
       }
 
       const token = req.headers.authorization?.replace(/^Bearer /, '');
@@ -196,33 +228,40 @@ const server = http.createServer(async (req, res) => {
         return send(res, 200, view(s, role));
       }
       if (u.pathname === '/api/action' && req.method === 'POST') {
+        const input = await body(req, 'action');
+        const identity = parseRequestIdentity(req.headers['x-shift-request-id']);
         const now = Date.now();
-        act(s, role, await body(req), now);
-        markDirty();
-        const ownView = view(s, role, now);
-        broadcastState(s, now);
+        await durableMutation(s, role, 'action', input, identity, () => act(s, role, input, now));
+        const ownView = view(s, role);
+        broadcastState(s);
         return send(res, 200, ownView);
       }
       if (u.pathname === '/api/replay' && req.method === 'POST') {
         if (role !== 'michael') throw Error('Host starts replay');
-        const b = await body(req);
+        const b = await body(req, 'replay');
+        const identity = parseRequestIdentity(req.headers['x-shift-request-id']);
         const now = Date.now();
-        const n = replay(s, b.chapter, b.newSeed, now, b.caseVariant);
-        sessions[n.id] = n;
-        markDirty();
-        broadcastState(s, now);
-        return send(res, 200, { id: n.id, token: n.tokens.michael, invite: n.invite });
+        const result = await durableMutation(s, role, 'replay', b, identity, () => {
+          const n = replay(s, b.chapter, b.newSeed, now, b.caseVariant);
+          sessions[n.id] = n;
+          return { id: n.id, token: n.tokens.michael, invite: n.invite };
+        });
+        broadcastState(s);
+        return send(res, 200, result.value);
       }
       if (u.pathname === '/api/follow-replay' && req.method === 'POST') {
         if (role !== 'liv') throw Error('Partner joins replay');
-        const targetId = s.nextReplay?.id;
-        const target = targetId ? sessions[targetId] : null;
-        if (!target || !target.invite) throw Error('Replay session unavailable or already joined');
+        const b = await body(req, 'follow-replay');
+        const identity = parseRequestIdentity(req.headers['x-shift-request-id']);
         const now = Date.now();
-        const newToken = join(target, target.invite, now);
-        markDirty();
-        broadcastState(target, now);
-        return send(res, 200, { id: target.id, token: newToken });
+        const result = await durableMutation(s, role, 'follow-replay', b, identity, () => {
+          const targetId = s.nextReplay?.id;
+          const target = targetId && Object.hasOwn(sessions, targetId) ? sessions[targetId] : null;
+          if (!target || !target.invite) throw Error('Replay session unavailable or already joined');
+          return { id: target.id, token: join(target, target.invite, now) };
+        });
+        broadcastState(sessions[result.value.id]);
+        return send(res, 200, result.value);
       }
       return send(res, 404, { error: 'Unknown endpoint' });
     }
@@ -261,7 +300,7 @@ const server = http.createServer(async (req, res) => {
     });
     fs.createReadStream(f).pipe(res);
   } catch (e) {
-    send(res, 400, { error: e.message });
+    if (!res.writableEnded && !res.destroyed) send(res, e.status || 400, { error: e.message });
   }
 });
 
