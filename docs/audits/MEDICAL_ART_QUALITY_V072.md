@@ -1,5 +1,7 @@
 # Medical minigame visual quality audit
 
+Implementation follow-up, 13 December 2026: [Medical presentation rebuild, checks and remaining production limits](MEDICAL_REBUILD_V072.md). The findings below describe the historical baseline.
+
 12 December 2026 · Reviewed gameplay code `b250c18`, audit baseline `96b1d60` · Read-only review of game code.
 
 **Verdict: all ten procedure games remain below the visual standard needed for this cinematic game.** They need substantial, task-specific visual and interaction work. The earlier polish checks established layout and control behaviour; they did not justify treating the minigames as visually finished. That distinction should have been clearer.
