@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { randomUUID } from 'node:crypto';
 
 const readJson = rel => JSON.parse(fs.readFileSync(new URL(rel, import.meta.url), 'utf8'));
 
@@ -70,7 +71,6 @@ function pick(seed, key, n) {
   return h % n;
 }
 
-let patientInstanceSeq = 0;
 
 export function createPatientState(seed, kind, overrideId = null, startSensorsConnected = false) {
   const list = cases[kind];
@@ -87,9 +87,9 @@ export function createPatientState(seed, kind, overrideId = null, startSensorsCo
     oxygenDrift: 0,
     variability: 1.5
   };
-  patientInstanceSeq += 1;
-  const patientInstanceId = `pat_${kind}_${v.id}_${patientInstanceSeq}`;
-  const incidentId = `inc_${kind}_${patientInstanceSeq}`;
+  const identity = randomUUID();
+  const patientInstanceId = `pat_${kind}_${v.id}_${identity}`;
+  const incidentId = `inc_${kind}_${identity}`;
 
   return {
     patientInstanceId,

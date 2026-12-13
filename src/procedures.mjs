@@ -186,8 +186,8 @@ export function archiveObsoleteProcedures(state, reason = 'incident_changed', fo
   }
 }
 
-export function startProcedure(state, { type, role, sceneId, envContext = {}, interactive = false }) {
-  const spec = PROCEDURE_CATALOG[type];
+export function startProcedure(state, { type, role, sceneId, envContext = {} }) {
+  const spec = Object.hasOwn(PROCEDURE_CATALOG, type) && PROCEDURE_CATALOG[type];
   if (!spec) throw Error(`Unknown procedure type: ${type}`);
   if (spec.requiresPatient && state.pending?.[role]?.task === 'retrieve_bag') {
     throw Error('Cannot start a hands-on patient procedure while away retrieving equipment from the ambulance');
@@ -227,7 +227,8 @@ export function startProcedure(state, { type, role, sceneId, envContext = {}, in
     startedAt: Math.floor(state.clockSeconds),
     completedAt: null,
     rev: 1,
-    interactive,
+    interactive: true,
+    inputSchema: 2,
     engagement: null,
     steps: initStepsForType(type, state.patient),
     verifiedBy: null,
@@ -337,35 +338,86 @@ function getRegionFindingForPatient(patient, region) {
   return 'Region inspected.';
 }
 
-export function engageProcedure(state, { instanceId, role, action, payload = {}, expectedRev }) {
+function stageIdentity(state, inst, role, action, payload, envContext) {
+  const steps = inst.type === 'decon_cleanup'
+    ? inst.steps.stepsDone.filter(step => step.role === role && step.stepId === payload.stepId)
+    : inst.steps;
+  return JSON.stringify([getPatientIdentity(state.patient), patientLocation(state.patient),
+    envContext.sceneId, Boolean(envContext.receivingBay), Boolean(envContext.atStation), steps]);
+}
+
+function preflightProcedure(state, request) {
+  // Exercise the same authoritative stage, resource and eligibility checks on a
+  // bounded domain copy. No inventory, patient or evidence changes escape it.
+  const copy = {};
+  for (const key of ['patient', 'inventory', 'shiftState', 'equipment', 'findingsLedger', 'mdt', 'pending', 'incidentStage', 'paused']) {
+    copy[key] = structuredClone(state[key]);
+  }
+  copy.procedures = { seq: state.procedures.seq, active: structuredClone(state.procedures.active), history: [] };
+  copy.clockSeconds = state.clockSeconds;
+  applyProcedureStep(copy, request, false);
+}
+
+export function engageProcedure(state, { instanceId, role, action, payload = {}, expectedRev, envContext = {} }) {
+  if (!Object.hasOwn(state.procedures.active, instanceId)) throw Error('Procedure instance not found');
   const inst = state.procedures.active[instanceId];
   if (!inst || inst.status !== 'in_progress') throw Error('Resume the active procedure first');
-  if (inst.rev !== Number(expectedRev)) throw Error('Procedure changed. Open the current step again.');
+  if (inst.rev !== expectedRev) throw Error('Procedure revision changed. Open the current step again.');
   if (action === 'verify' && role === inst.owner) throw Error('Your partner supplies independent confirmation');
   if (action === 'administer' && role !== 'liv') throw Error('Liv authorises the verified preparation');
   if (!['patient_movement', 'decon_cleanup'].includes(inst.type) && !['verify', 'administer'].includes(action) && inst.owner !== role) throw Error('Your partner owns this task');
   const challenge = procedureInteraction(inst.type, action, payload);
   if (!challenge || !inst.interactive) throw Error('This step uses its normal control');
+  preflightProcedure(state, { instanceId, role, action, payload, expectedRev, envContext });
   inst.engagements ??= {};
-  inst.engagements[role] = { ...challenge, actor: role, action, payload, token: randomUUID(), startedAt: state.clockSeconds };
-  inst.rev++;
+  inst.engagements[role] = { ...challenge, actor: role, action, payload: structuredClone(payload),
+    token: randomUUID(), startedAt: state.clockSeconds,
+    stageIdentity: stageIdentity(state, inst, role, action, payload, envContext) };
+  // Attempt changes are signalled by the session action revision. They do not
+  // invalidate another actor's unchanged clinical stage.
   return inst;
 }
 
-export function stepProcedure(state, { instanceId, role, action, payload = {}, expectedRev = undefined, envContext = {} }) {
+export function stepProcedure(state, request) {
+  preflightProcedure(state, request);
+  const result = applyProcedureStep(state, request, true);
+  const inst = result.inst;
+  inst.engagement = null;
+  if (inst.engagements) {
+    delete inst.engagements[request.role];
+    for (const [role, attempt] of Object.entries(inst.engagements)) {
+      if (attempt.stageIdentity && attempt.stageIdentity !== stageIdentity(state, inst, role, attempt.action, attempt.payload, request.envContext || {})) {
+        delete inst.engagements[role];
+      }
+    }
+  }
+  return result;
+}
+
+function applyProcedureStep(state, { instanceId, role, action, payload = {}, expectedRev = undefined, envContext = {} }, checkInteraction) {
+  if (!Object.hasOwn(state.procedures.active, instanceId)) throw Error('Procedure instance not found');
   const inst = state.procedures.active[instanceId];
   if (!inst) throw Error('Procedure instance not found');
-  if (expectedRev === undefined || expectedRev === null || Number.isNaN(Number(expectedRev))) {
+  if (!Number.isInteger(expectedRev)) {
     throw Error(`Procedure revision (expectedRev) is required for ${action}`);
   }
-  if (Number(expectedRev) !== inst.rev) {
+  if (expectedRev !== inst.rev) {
     throw Error(`Stale procedure revision rejected (expected ${expectedRev}, current ${inst.rev})`);
   }
   if (inst.patientId && inst.patientId !== getPatientIdentity(state.patient)) {
     throw Error('Procedure belongs to a different patient and cannot be applied here');
   }
+  if (inst.practiceMode && state.patient) throw Error('This practice procedure belongs to the earlier station context');
   if (inst.status === 'interrupted') throw Error('Procedure is interrupted; resume it first');
   if (inst.status !== 'in_progress') throw Error(`Procedure is already ${inst.status}`);
+  if (!['michael', 'liv'].includes(role)) throw Error('Unknown procedure actor');
+  if (Object.values(state.paused || {}).some(Boolean)) throw Error('Resume the shift before continuing');
+  if (state.pending?.[role]) throw Error('Finish current action before continuing this procedure');
+  if (envContext.driverRole === role) throw Error('Driver must keep hands and eyes on the road');
+  if (!getAvailableProcedures(state, role, envContext).includes(inst.type)) throw Error('Procedure is not available in the current context');
+  if (action === 'verify' && !['med_preparation', 'patient_movement'].includes(inst.type)) throw Error('This procedure has no cooperative verification step');
+  if (inst.type === 'patient_movement' && action !== 'verify' && role !== inst.owner) throw Error('The transfer lead must perform this action');
+  if (!inst.interactive && !(inst.legacyControls === true && inst.inputSchema === 1)) throw Error('This procedure requires the current interaction controls');
 
   const spec = PROCEDURE_CATALOG[inst.type];
   if (spec?.requiresPatient && state.pending?.[role]?.task === 'retrieve_bag') {
@@ -374,12 +426,13 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
   const inv = state.inventory;
   const p = state.patient;
   const who = roleLabel(role);
-  if (inst.interactive && procedureInteraction(inst.type, action, payload)) {
+  if (checkInteraction && inst.interactive && procedureInteraction(inst.type, action, payload)) {
     const challenge = inst.engagements?.[role] ?? inst.engagement;
     if (!challenge || challenge.actor !== role || challenge.action !== action) throw Error('Begin the current interaction first');
     for (const [key, value] of Object.entries(challenge.payload)) {
       if (JSON.stringify(value) !== JSON.stringify(payload[key])) throw Error('The task selection changed. Begin the interaction again.');
     }
+    if (challenge.stageIdentity && challenge.stageIdentity !== stageIdentity(state, inst, role, action, payload, envContext)) throw Error('The task context changed. Begin the current interaction again.');
     validateInteraction({ ...challenge, procedureType: inst.type }, payload.proof, state.clockSeconds - challenge.startedAt);
   }
 
@@ -393,7 +446,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       if (!inst.steps.agent || !inst.steps.drawn || !inst.steps.labelled) {
         throw Error('Prepare and label the selected item or plan before partner verification');
       }
-      if(inst.interactive && (inst.engagements?.[role]??inst.engagement)?.layoutVersion===2){
+      if(checkInteraction && inst.interactive && (inst.engagements?.[role]??inst.engagement)?.layoutVersion===2){
         const checks=payload.proof?.labelChecks;
         if(!checks||['agent','amount','route'].some(key=>checks[key]!==inst.steps[key]))throw Error('Compare all three fields on the current prepared label before verifying');
       }
@@ -434,10 +487,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       inst.rev++;
       return { inst, completed: false, feedback: `${who} confirmed cooperative stretcher transfer.` };
     }
-    inst.verifiedBy = role;
-    inst.verifiedAt = Math.floor(state.clockSeconds);
-    inst.rev++;
-    return { inst, completed: false, feedback: `${who} verified ${inst.label}.` };
+    throw Error('This procedure has no cooperative verification step');
   }
 
   if (inst.type !== 'decon_cleanup' && inst.type !== 'patient_movement' && action !== 'administer' && role !== inst.owner) {
@@ -563,6 +613,8 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
     if (action === 'select_agent') {
       const f = formulary.find(a => a.id === payload.agent);
       if (!f) throw Error('Unknown fictional protocol agent');
+      if (payload.amount !== undefined && !f.amounts.includes(payload.amount)) throw Error('Invalid fictional amount');
+      if (payload.route !== undefined && !f.routeOptions.includes(payload.route)) throw Error('Invalid fictional route');
       const nextAmount = payload.amount && f.amounts.includes(payload.amount) ? payload.amount : f.amount;
       const nextRoute = payload.route && f.routeOptions.includes(payload.route) ? payload.route : f.route;
       const changed = inst.steps.agent !== f.id || inst.steps.amount !== nextAmount || inst.steps.route !== nextRoute;
@@ -804,6 +856,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       return { inst, completed: false, feedback };
     }
     if (action === 'deploy') {
+      if (inst.steps.deployed) throw Error('Stretcher is already deployed. Continue the current transfer.');
       if (p && patientLocation(p) === 'scene_stretcher') throw Error('Patient is already on the stretcher. Resume securement and docking.');
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'deploy', value: true, actor: role, envContext });
       inst.steps.deployed = true;
@@ -812,6 +865,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
     }
     if (action === 'rails_belts') {
       if (!inst.steps.deployed) throw Error('Deploy stretcher first');
+      if (!inst.steps.partnerLifted) throw Error('Coordinate lift with partner before securement');
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'rails', value: true, actor: role, envContext });
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'belts', value: true, actor: role, envContext });
       inst.steps.railsUp = true;
@@ -911,6 +965,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       inst.steps.position = pos;
       inst.steps.applied = true;
       if (p) {
+        p.equipment.supinePositioned = pos === 'supine' || pos === 'leg_elevation';
         if (!Array.isArray(p.appliedInterventions)) p.appliedInterventions = [];
         const effectKey = 'position_preload_support';
         const firstApply = !p.appliedInterventions.includes(effectKey);
@@ -952,7 +1007,8 @@ function finalizeProcedure(state, inst, feedback) {
 export function interruptProcedure(state, { instanceId, role, emergency = false, reason = 'interrupted' }) {
   const inst = state.procedures.active[instanceId];
   if (!inst || inst.status !== 'in_progress') throw Error('No in-progress procedure to interrupt');
-  if (!emergency && role && inst.owner !== role && inst.type !== 'decon_cleanup') {
+  const sharedEmergency = emergency && state.patient && state.patient.stability < 32;
+  if (!sharedEmergency && role && inst.owner !== role && inst.type !== 'decon_cleanup') {
     throw Error(`Only ${roleLabel(inst.owner)} can pause this procedure (or use emergency interrupt)`);
   }
   inst.status = 'interrupted';

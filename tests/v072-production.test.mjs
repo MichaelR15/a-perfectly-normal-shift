@@ -1,7 +1,8 @@
+import { performFixtureAction as act } from './helpers.mjs';
 import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, create, join, cases, EXPLICIT_MUTUAL_SCENES, TRAUMA_BACKUP_MODES } from '../src/engine.mjs';
+import {  create, join, cases, EXPLICIT_MUTUAL_SCENES, TRAUMA_BACKUP_MODES } from '../src/engine.mjs';
 import { INCIDENT_ROUTES, patientLocation } from '../src/incident_routes.mjs';
 import { completeMovementIfGated } from './helpers.mjs';
 

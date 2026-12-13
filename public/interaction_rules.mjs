@@ -8,7 +8,7 @@ export function procedureInteraction(type, action, payload = {}) {
   const trace = { ...version, mode: 'trace', seconds: 1.8, instruction: 'Hold and follow the four marked areas in order. Number keys select the same areas.' };
   const sequence = { ...version, mode: 'sequence', seconds: 1.2, instruction: 'Work through the highlighted controls in order. Click each control or press its number.' };
   const repeated = { ...version, mode: 'repeat', seconds: 1.4, instruction: 'Work on each of the eight separate items. Space selects the next unfinished item.' };
-  if (action === 'verify') return { ...hold, label: 'Confirm your side' };
+  if (action === 'verify') return ['med_preparation', 'patient_movement'].includes(type) ? { ...hold, label: 'Confirm your side' } : null;
   if (type === 'ecg_placement' && action === 'place_region') return { ...drag, label: `Connect ${String(payload.region).toUpperCase()}` };
   if (type === 'spo2_nibp_setup' && action === 'place_region') {
     if (payload.region === 'finger_sensor') return { ...steady, label: 'Fit finger sensor' };

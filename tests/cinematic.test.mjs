@@ -1,7 +1,7 @@
-import { advanceAndView } from './helpers.mjs';
+import { advanceAndView, performFixtureAction } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, scenes, conversationRegistry } from '../src/engine.mjs';
+import { create, join, act, tick, scenes, conversationRegistry } from '../src/engine.mjs';
 import { startSceneConversation, enterConversationNode } from '../src/conversation.mjs';
 import { createPatientState } from '../src/clinical.mjs';
 import { controlMedicalDevice, createInventoryState } from '../src/inventory.mjs';
@@ -25,15 +25,15 @@ function atPatient() {
 test('Cinematic care shares the protocol ceiling across treatment entry points', () => {
   const { s, now, scene } = atPatient();
   s.patient.treatmentLog = Array.from({ length: 3 }, () => ({ agent: 'monitor_hold' }));
-  act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'med_preparation' }, now);
+  performFixtureAction(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'med_preparation' }, now);
   const instance = () => advanceAndView(s, 'michael', now).procedures.active.find(p => p.type === 'med_preparation');
-  const step = (action, payload = {}, role = 'michael') => act(s, role, {
+  const step = (action, payload = {}, role = 'michael') => performFixtureAction(s, role, {
     type: 'procedure', scene, op: 'step', instanceId: instance().instanceId, expectedRev: instance().rev, action, payload
   }, now);
   step('select_agent', { agent: 'monitor_hold', amount: 'M0', route: 'Observation only' });
   step('draw_syringe');
   step('label_item');
-  act(s, 'liv', { type: 'procedure', scene, op: 'verify', instanceId: instance().instanceId, expectedRev: instance().rev }, now);
+  performFixtureAction(s, 'liv', { type: 'procedure', scene, op: 'verify', instanceId: instance().instanceId, expectedRev: instance().rev }, now);
   assert.throws(() => step('administer', {}, 'liv'), /ceiling/);
   assert.equal(s.patient.treatmentLog.length, 3);
   assert.equal(instance().steps.administered, false);
@@ -52,11 +52,11 @@ test('The stair chair waits for two distinct crew confirmations', () => {
 
 test('Reading preferences can change while paused without changing patient state', () => {
   const { s, now, scene } = atPatient();
-  act(s, 'michael', { type: 'pause', value: true }, now);
+  performFixtureAction(s, 'michael', { type: 'pause', value: true }, now);
   const before = structuredClone(s.patient);
-  assert.throws(() => act(s, 'michael', { type: 'accessibility', scene, prefs: { readingSpeed: 'manual', reducedMotion: true, stability: 999 } }, now), /Unsupported request field/);
+  assert.throws(() => performFixtureAction(s, 'michael', { type: 'accessibility', scene, prefs: { readingSpeed: 'manual', reducedMotion: true, stability: 999 } }, now), /Unsupported request field/);
   assert.deepEqual(s.patient, before);
-  act(s, 'michael', { type: 'accessibility', scene, prefs: { readingSpeed: 'manual', reducedMotion: true } }, now);
+  performFixtureAction(s, 'michael', { type: 'accessibility', scene, prefs: { readingSpeed: 'manual', reducedMotion: true } }, now);
   assert.equal(s.accessibility.michael.readingSpeed, 'manual');
   assert.equal(s.accessibility.michael.reducedMotion, true);
   assert.equal(s.accessibility.michael.stability, undefined);
@@ -74,9 +74,9 @@ test('Caption acknowledgement rejects a future position or a different conversat
   const now = 100000;
   const s = create(1226, now, 'pilot');
   join(s, s.invite, now);
-  assert.throws(() => act(s, 'liv', { type: 'caption_ack', conversation: 'wrong', seq: 1 }, now), /changed/);
-  assert.throws(() => act(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: 900 }, now), /position/);
-  act(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: s.conv.history.length }, now);
+  assert.throws(() => performFixtureAction(s, 'liv', { type: 'caption_ack', conversation: 'wrong', seq: 1 }, now), /changed/);
+  assert.throws(() => performFixtureAction(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: 900 }, now), /position/);
+  performFixtureAction(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: s.conv.history.length }, now);
   assert.equal(s.captionAcks.liv.seq, s.conv.history.length);
 });
 
@@ -84,12 +84,12 @@ test('Manual reading holds an ordinary scene cut until the reader acknowledges t
   let now = 100000;
   const s = create(1227, now, 'full');
   join(s, s.invite, now);
-  act(s, 'liv', { type: 'accessibility', prefs: { readingSpeed: 'manual' } }, now);
+  performFixtureAction(s, 'liv', { type: 'accessibility', prefs: { readingSpeed: 'manual' } }, now);
   const initialScene = advanceAndView(s, 'michael', now).scene.id;
   for (let guard = 0; guard < 40 && s.conv.advanceHoldSeconds === null; guard++) {
     const current = advanceAndView(s, 'michael', now);
     const active = advanceAndView(s, current.turn, now);
-    act(s, current.turn, { type: 'reply', scene: initialScene, nodeId: active.conv.nodeId,
+    performFixtureAction(s, current.turn, { type: 'reply', scene: initialScene, nodeId: active.conv.nodeId,
       nodeRev: active.conv.nodeRev, choice: active.scene.choices[0].id }, now);
   }
   assert(s.conv.advanceHoldSeconds > 0);
@@ -102,20 +102,20 @@ test('Manual reading holds an ordinary scene cut until the reader acknowledges t
   };
   wait(60);
   assert.equal(advanceAndView(s, 'michael', now).scene.id, initialScene);
-  act(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: s.conv.history.length }, now);
+  performFixtureAction(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: s.conv.history.length }, now);
   wait(1);
   assert.notEqual(advanceAndView(s, 'michael', now).scene.id, initialScene);
 });
 
 test('Loading records intermediate locations and rejects premature docking', () => {
   const { s, now, scene } = atPatient();
-  act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'patient_movement' }, now);
+  performFixtureAction(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'patient_movement' }, now);
   const instance = () => advanceAndView(s, 'michael', now).procedures.active.find(p => p.type === 'patient_movement');
-  const step = (action, payload = {}) => act(s, 'michael', {
+  const step = (action, payload = {}) => performFixtureAction(s, 'michael', {
     type: 'procedure', scene, op: 'step', instanceId: instance().instanceId, expectedRev: instance().rev, action, payload
   }, now);
   step('deploy');
-  act(s, 'liv', { type: 'procedure', scene, op: 'verify', instanceId: instance().instanceId, expectedRev: instance().rev }, now);
+  performFixtureAction(s, 'liv', { type: 'procedure', scene, op: 'verify', instanceId: instance().instanceId, expectedRev: instance().rev }, now);
   step('rails_belts');
   assert.throws(() => step('dock'), /route/);
   for (const stage of ['landing', 'stairs', 'ambulance_rear']) {
@@ -168,26 +168,29 @@ test('Interactive sensor setup commits only after the matching timed interaction
   assert.throws(() => send('step', { region: 'finger_sensor', proof: { token, values: [1] } }, time), /Begin/);
 });
 
-test('Crew interaction attempts do not overwrite each other on cooperative movement', () => {
+test('Independent cleanup interaction attempts do not overwrite each other', () => {
   const { s, now, scene } = atPatient();
-  act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'patient_movement', interactive: true }, now);
+  s.inventory.contamination.michael_ppe = true;
+  s.inventory.contamination.liv_ppe = true;
+  act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'decon_cleanup' }, now);
   const inst = Object.values(s.procedures.active)[0];
-  const engage = (role, action) => act(s, role, { type: 'procedure', scene, op: 'engage', instanceId: inst.instanceId, expectedRev: inst.rev, action }, now);
-  engage('michael', 'deploy');
-  const first = inst.engagements.michael.token;
-  engage('liv', 'verify');
+  const engage = role => act(s, role, { type: 'procedure', scene, op: 'engage', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'cleanup_step', payload: { stepId: 'remove_ppe' } }, now);
+  engage('michael');
+  const first = inst.engagements.michael.token, rev = inst.rev;
+  engage('liv');
   assert.equal(inst.engagements.michael.token, first);
   assert.notEqual(inst.engagements.liv.token, first);
+  assert.equal(inst.rev, rev, 'An independent attempt does not change the shared step revision');
 });
 
 test('Object-based partner verification checks the actual prepared label before recording it',()=>{
   const {s,now,scene}=atPatient();
   act(s,'michael',{type:'procedure',scene,op:'start',procedureType:'med_preparation'},now);
   const inst=Object.values(s.procedures.active)[0];
-  const step=(action,payload)=>act(s,'michael',{type:'procedure',scene,op:'step',instanceId:inst.instanceId,expectedRev:inst.rev,action,payload},now);
+  const step=(action,payload)=>performFixtureAction(s,'michael',{type:'procedure',scene,op:'step',instanceId:inst.instanceId,expectedRev:inst.rev,action,payload},now);
   step('select_agent',{agent:'monitor_hold',amount:'M0',route:'Observation only'});step('draw_syringe',{});step('label_item',{});inst.interactive=true;
-  act(s,'liv',{type:'procedure',scene,op:'engage',instanceId:inst.instanceId,expectedRev:inst.rev,action:'verify'},now);
-  const token=inst.engagements.liv.token,time=now+2500;advanceAndView(s,'michael',time);advanceAndView(s,'liv',time);
+  act(s,'liv',{type:'procedure',scene,op:'engage',instanceId:inst.instanceId,expectedRev:inst.rev,action:'verify'},s.lastTick);
+  const token=inst.engagements.liv.token,time=s.lastTick+2500;s.presence.michael=time;s.presence.liv=time;tick(s,time);
   const verify=labelChecks=>act(s,'liv',{type:'procedure',scene,op:'verify',instanceId:inst.instanceId,expectedRev:inst.rev,payload:{proof:{token,layoutVersion:2,values:[.8],labelChecks}}},time);
   assert.throws(()=>verify({agent:'support_a',amount:'M0',route:'Observation only'}),/three fields/);
   assert.equal(inst.steps.verified,false);

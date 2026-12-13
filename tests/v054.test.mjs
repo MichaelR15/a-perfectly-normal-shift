@@ -1,7 +1,8 @@
+import { performFixtureAction as act } from './helpers.mjs';
 import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, scenes, conversationRegistry } from '../src/engine.mjs';
+import { create, join,  scenes, conversationRegistry } from '../src/engine.mjs';
 
 function openSession(seed = 5400, mode = 'opening') {
   const t = 100000;

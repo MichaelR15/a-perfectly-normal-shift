@@ -1,7 +1,8 @@
+import { performFixtureAction as act } from './helpers.mjs';
 import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, telemetryView, tick, scenes, replay } from '../src/engine.mjs';
+import { create, join,  telemetryView, tick, scenes, replay } from '../src/engine.mjs';
 import { completeMovementIfGated } from './helpers.mjs';
 
 function session(seed = 123) {

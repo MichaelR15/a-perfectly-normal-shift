@@ -1,7 +1,8 @@
+import { performFixtureAction as act } from './helpers.mjs';
 import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, scenes, RETIRED_PHYSICAL_TASKS } from '../src/engine.mjs';
+import { create, join, tick, scenes, RETIRED_PHYSICAL_TASKS } from '../src/engine.mjs';
 import { checkCondition } from '../src/conversation.mjs';
 import { completeMovementIfGated } from './helpers.mjs';
 
@@ -235,15 +236,19 @@ test('V0.7.2-5. equipment_inspection records readiness; patient_positioning repl
   t2 = waitSec(s2, t2, 6);
   act(s2, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'patient_positioning' }, t2);
   const posProc = advanceAndView(s2, 'michael', t2).procedures.active.find(p => p.type === 'patient_positioning');
-  const stabBefore = s2.patient.stability;
+  const driftBefore = s2.patient.physiology.preloadDrift;
   act(s2, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: posProc.instanceId, expectedRev: posProc.rev, action: 'set_position', payload: { position: 'leg_elevation' } }, t2);
-  const stabAfter1 = s2.patient.stability;
-  assert(stabAfter1 >= stabBefore, 'First positioning should apply benefit');
+  assert(s2.patient.appliedInterventions.includes('position_preload_support'), 'First positioning records its one-time support effect');
+  assert.equal(s2.patient.physiology.preloadDrift, Number((driftBefore * .85).toFixed(4)), 'Support changes the fictional drift once, while elapsed task time still counts');
   // Second positioning must not repeatedly farm stability
   act(s2, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'patient_positioning' }, t2);
   const posProc2 = advanceAndView(s2, 'michael', t2).procedures.active.find(p => p.type === 'patient_positioning');
+  const repeatControl = structuredClone(s2);
   act(s2, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: posProc2.instanceId, expectedRev: posProc2.rev, action: 'set_position', payload: { position: 'supine' } }, t2);
-  assert.equal(s2.patient.stability, stabAfter1, 'Repeated positioning must not farm additional stability');
+  repeatControl.presence = { michael: s2.lastTick, liv: s2.lastTick };
+  tick(repeatControl, s2.lastTick);
+  assert.equal(s2.patient.stability, repeatControl.patient.stability, 'Repeated positioning has the same result as equal elapsed time without another support effect');
+  assert.equal(s2.patient.physiology.preloadDrift, Number((driftBefore * .85).toFixed(4)), 'Repeated positioning cannot multiply the support effect');
 });
 
 test('V0.7.2-6. Generic goodbyes in 03.10 and 06.16 do not inflate accurate_detailed handover claims', () => {

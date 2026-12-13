@@ -1,10 +1,11 @@
+import { performFixtureAction as act } from './helpers.mjs';
 import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   create,
   join,
-  act,
+
   scenes,
   conversationRegistry,
   EXPLICIT_MUTUAL_SCENES
@@ -33,6 +34,7 @@ function advanceOneScene(s, t, preferChoiceIds = [], mutualChoices = { michael: 
   while (!s.finished && scenes[s.index]?.id === startId && guard-- > 0) {
     const mv = advanceAndView(s, 'michael', t);
     const lv = advanceAndView(s, 'liv', t);
+    if (mv.scene.id !== startId) break;
     if (mv.scene.multiNode) {
       if (!mv.turn || mv.conv?.quiet) {
         if (completeMovementIfGated(s, t)) {

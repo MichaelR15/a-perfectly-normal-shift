@@ -1,7 +1,7 @@
-import { advanceAndView } from '../tests/helpers.mjs';
+import { advanceAndView, performFixtureAction as act } from '../tests/helpers.mjs';
 import fs from 'node:fs';
 import { captionDurationMs } from '../public/dialogue_timing.mjs';
-import { act, cases, conversationRegistry, create, EXPLICIT_MUTUAL_SCENES, join, scenes, TRAUMA_BACKUP_MODES } from '../src/engine.mjs';
+import { cases, conversationRegistry, create, EXPLICIT_MUTUAL_SCENES, join, scenes, TRAUMA_BACKUP_MODES } from '../src/engine.mjs';
 import { checkCondition, enterConversationNode } from '../src/conversation.mjs';
 import { createPatientState } from '../src/clinical.mjs';
 import { completeMovementIfGated } from '../tests/helpers.mjs';
@@ -76,6 +76,7 @@ function capture(s, now, v, choice, method) {
 
 function performCare(s, now, v, profile) {
   if (!profile) return false;
+  if (Object.values(s.pending || {}).some(Boolean)) return false;
   const id = v.scene.id;
   const p = s.patient;
   const op = (actor, fields) => act(s, actor, { scene: id, ...fields }, now);

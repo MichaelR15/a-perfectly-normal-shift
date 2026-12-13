@@ -1,7 +1,8 @@
+import { performFixtureAction as act } from './helpers.mjs';
 import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, scenes } from '../src/engine.mjs';
+import { create, join,  scenes } from '../src/engine.mjs';
 import { evaluateHandoverSummary } from '../src/conversation.mjs';
 
 function openScene(mode, targetSceneId, seed = 7101, opts = {}) {
@@ -121,11 +122,13 @@ test('V0.7b-3. Stale expectedRev, non-owner ordinary interrupt, stretcher dock b
     /revision/i
   );
 
-  // Non-owner ordinary interrupt rejected; emergency interrupt allowed
+  // A client emergency flag alone cannot authorize a non-owner interruption.
   assert.throws(
     () => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'interrupt', instanceId: proc.instanceId, reason: 'casual' }, t),
     /pause|emergency/i
   );
+  assert.throws(() => act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'interrupt', instanceId: proc.instanceId, emergency: true }, t), /pause|emergency/i);
+  s.patient.stability = 31; // Explicit fictional critical-state fixture.
   act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'interrupt', instanceId: proc.instanceId, reason: 'critical_deterioration', emergency: true }, t);
   assert.equal(advanceAndView(s, 'liv', t).procedures.active[0].status, 'interrupted');
 

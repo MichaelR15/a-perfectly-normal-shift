@@ -1,8 +1,39 @@
 import { act, view, tick } from '../src/engine.mjs';
+import { procedureInteraction } from '../public/interaction_rules.mjs';
+import { taskGeometry } from '../public/task_geometry.mjs';
+
+const motorOffsets = new WeakMap();
+const fixtureTime = (s, now) => Math.max(now + (motorOffsets.get(s) || 0), s.lastTick || 0);
+
+// Synthetic functional-test driver, not a production control bypass. It uses
+// ordinary engagement, simulation time and versioned geometry proofs. Negative
+// motor/security tests call the raw engine themselves.
+export function performFixtureAction(s, role, input, now) {
+  const at = fixtureTime(s, now);
+  const inst = s.procedures?.active?.[input.instanceId];
+  const action = input.op === 'verify' ? 'verify' : input.action;
+  const challenge = input.type === 'procedure' && ['step', 'verify'].includes(input.op) && inst?.interactive
+    ? procedureInteraction(inst.type, action, input.payload) : null;
+  if (!challenge || input.payload?.proof) return act(s, role, input, at);
+  act(s, role, { ...input, op: 'engage', action }, at);
+  const attempt = inst.engagements[role];
+  const duration = Math.ceil((attempt.seconds + .3) * 1000 / 250) * 250;
+  for (let time = at + 250; time <= at + duration; time += 250) {
+    s.presence.michael = time; s.presence.liv = time; tick(s, time);
+  }
+  motorOffsets.set(s, at + duration - now);
+  const values = attempt.mode === 'drag' ? taskGeometry(inst.type, action, input.payload).target
+    : attempt.mode === 'hold' ? [.8] : attempt.mode === 'steady' ? [1]
+    : attempt.mode === 'repeat' ? [1,2,3,4,5,6,7,8] : [1,2,3,4];
+  const proof = {token:attempt.token,layoutVersion:2,values};
+  if(inst.type === 'med_preparation' && action === 'verify') proof.labelChecks = {agent:inst.steps.agent,amount:inst.steps.amount,route:inst.steps.route};
+  return act(s, role, { ...input, expectedRev:inst.rev, payload:{...input.payload,proof} }, at + duration);
+}
 
 // Explicit virtual-clock fixture input. Production view() is read-only.
 // This preserves the historical test drivers' deliberate clock/role activity.
 export function advanceAndView(s, role, now) {
+  now = fixtureTime(s, now);
   tick(s,now);
   s.presence[role]=Math.max(s.presence[role]||0,now);
   return view(s,role,now);
@@ -16,22 +47,23 @@ export function advanceAndView(s, role, now) {
 export function completeMovementIfGated(s, t) {
   const mv = advanceAndView(s, 'michael', t);
   if (mv.physicalGate?.required !== 'patient_movement') return false;
+  if (Object.values(s.pending || {}).some(Boolean)) return false;
   const sceneId = mv.scene.id;
   let inst = mv.procedures.active.find(p => p.type === 'patient_movement' && p.status !== 'completed');
   if (!inst) {
-    act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'start', procedureType: 'patient_movement' }, t);
+    performFixtureAction(s, 'michael', { type: 'procedure', scene: sceneId, op: 'start', procedureType: 'patient_movement' }, t);
     inst = advanceAndView(s, 'michael', t).procedures.active.find(p => p.type === 'patient_movement');
   }
   if (!inst) return false;
   const owner = inst.owner;
   const partner = owner === 'michael' ? 'liv' : 'michael';
   if (inst.status === 'interrupted') {
-    act(s, owner, { type: 'procedure', scene: sceneId, op: 'resume', instanceId: inst.instanceId }, t);
+    performFixtureAction(s, owner, { type: 'procedure', scene: sceneId, op: 'resume', instanceId: inst.instanceId }, t);
     inst = advanceAndView(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
   }
   if (inst.steps.direction === 'unload') {
     const step = (action, role = owner) => {
-      act(s, role, { type: 'procedure', scene: sceneId, op: action === 'verify' ? 'verify' : 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action }, t);
+      performFixtureAction(s, role, { type: 'procedure', scene: sceneId, op: action === 'verify' ? 'verify' : 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action }, t);
       inst = advanceAndView(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
     };
     if (!inst.steps.prepared) step('prepare_unload');
@@ -42,24 +74,24 @@ export function completeMovementIfGated(s, t) {
     return true;
   }
   if (!inst.steps?.deployed) {
-    act(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'deploy' }, t);
+    performFixtureAction(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'deploy' }, t);
     inst = advanceAndView(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
   }
   if (!inst.steps?.partnerLifted) {
-    act(s, partner, { type: 'procedure', scene: sceneId, op: 'verify', instanceId: inst.instanceId, expectedRev: inst.rev }, t);
+    performFixtureAction(s, partner, { type: 'procedure', scene: sceneId, op: 'verify', instanceId: inst.instanceId, expectedRev: inst.rev }, t);
     inst = advanceAndView(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
   }
   if (!inst.steps?.beltsLatched) {
-    act(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'rails_belts' }, t);
+    performFixtureAction(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'rails_belts' }, t);
     inst = advanceAndView(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
   }
   if (!inst.steps?.docked) {
     for (const stage of inst.steps.routeRequired ?? []) {
       if (inst.steps.routeCompleted.includes(stage)) continue;
-      act(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'move_route', payload: { stage } }, t);
+      performFixtureAction(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'move_route', payload: { stage } }, t);
       inst = advanceAndView(s, owner, t).procedures.active.find(p => p.instanceId === inst.instanceId);
     }
-    act(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'dock' }, t);
+    performFixtureAction(s, owner, { type: 'procedure', scene: sceneId, op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: 'dock' }, t);
   }
   return true;
 }

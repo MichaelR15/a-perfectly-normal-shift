@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { taskGeometry } from '../public/task_geometry.mjs';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { mkdtemp, rm, rmdir, readdir } from 'node:fs/promises';
@@ -235,9 +236,22 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
             : ['deploy', 'verify', 'rails_belts', ...(inst.steps.routeRequired ?? []).map(stage => 'route:' + stage), 'dock'];
           for (const action of movementSteps) {
             const verify = action === 'verify';
+            const stepAction = action.startsWith('route:') ? 'move_route' : action;
+            const payload = action.startsWith('route:') ? { stage: action.slice(6) } : {};
+            const actorToken = verify ? lToken : mToken;
+            const engaged = await req(`/api/action?id=${id}`, {
+              method: 'POST', token: actorToken,
+              body: { type: 'procedure', scene: sc, op: 'engage', instanceId: inst.instanceId, expectedRev: inst.rev, action: stepAction, payload }
+            });
+            assert.equal(engaged.status, 200, `Stretcher engagement failed: ${action}`);
+            const current = engaged.json.procedures.active.find(p => p.instanceId === inst.instanceId);
+            const attempt = current.engagements[verify ? 'liv' : 'michael'];
+            await sleep((attempt.seconds + .4) * 1000);
+            const values = attempt.mode === 'hold' ? [.8] : attempt.mode === 'steady' ? [1]
+              : attempt.mode === 'sequence' ? [1,2,3,4] : taskGeometry('patient_movement',stepAction,payload).target;
             const result = await req(`/api/action?id=${id}`, {
-              method: 'POST', token: verify ? lToken : mToken,
-              body: { type: 'procedure', scene: sc, op: verify ? 'verify' : 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action: action.startsWith('route:') ? 'move_route' : action, payload: action.startsWith('route:') ? { stage: action.slice(6) } : {} }
+              method: 'POST', token: actorToken,
+              body: { type: 'procedure', scene: sc, op: verify ? 'verify' : 'step', instanceId: inst.instanceId, expectedRev: current.rev, action: stepAction, payload: { ...payload, proof: { token: attempt.token, layoutVersion: 2, values } } }
             });
             assert.equal(result.status, 200, `Stretcher step failed: ${action}`);
             inst = (await req(`/api/state?id=${id}`, { token: mToken })).json.procedures?.active?.find(p => p.instanceId === inst.instanceId);

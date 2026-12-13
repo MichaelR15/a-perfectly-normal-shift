@@ -280,7 +280,7 @@ export function buildEnvContext(x, convSpec) {
   if (!x) return { inVehicle: false, atStation: true, sceneId: null };
   const inVehicle = Boolean(convSpec?.location?.inVehicle || VEHICLE_SCENES.has(x.id));
   const atStation = ['01', '02', '09', '10'].includes(x.chapter) || ['04.01', '04.02', '07.01'].includes(x.id);
-  return { inVehicle, atStation, sceneId: x.id, receivingBay: convSpec?.phase === 'receiving_bay' };
+  return { inVehicle, atStation, sceneId: x.id, receivingBay: convSpec?.phase === 'receiving_bay', driverRole: convSpec?.location?.driverRole || null };
 }
 
 export function create(
@@ -1891,10 +1891,10 @@ function applyAction(s, role, input, now) {
     const op = input.op;
     let feedbackText = '';
     if (op === 'start') {
-      const inst = startProcedure(s, { type: input.procedureType, role, sceneId: x.id, envContext, interactive: Boolean(input.interactive) });
+      const inst = startProcedure(s, { type: input.procedureType, role, sceneId: x.id, envContext });
       feedbackText = `${roleLabel(role)} started ${inst.label}.`;
     } else if (op === 'engage') {
-      engageProcedure(s, { instanceId: input.instanceId, role, action: input.action, payload: input.payload || {}, expectedRev: input.expectedRev });
+      engageProcedure(s, { instanceId: input.instanceId, role, action: input.action, payload: input.payload || {}, expectedRev: input.expectedRev, envContext });
       feedbackText = `${roleLabel(role)} is working on the current step.`;
     } else if (op === 'step' || op === 'verify') {
       const res = stepProcedure(s, {

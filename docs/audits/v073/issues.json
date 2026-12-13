@@ -165,8 +165,10 @@
       "correction": "Require motor steps on every newly started ordinary procedure; migrate old persisted procedures explicitly.",
       "regression": "Omitted/false/string interactive flag; legacy save; keyboard alternatives.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 7; full suite164/164; ten authority regressions and timed HTTP movement"
+      ]
     },
     {
       "id": "V073-013",
@@ -177,8 +179,10 @@
       "correction": "Share contextual preflight at attempt start and completion; bind identity and stage.",
       "regression": "Wrong patient, missing supply, moving driver, pending work, paused, transferred patient and stale stage.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "partially-implemented",
+      "validation": [
+        "Checkpoint7 shared stage/context preflight; existing device-access checks still require inventory correction"
+      ]
     },
     {
       "id": "V073-014",
@@ -189,8 +193,10 @@
       "correction": "Independent attempt identity with explicit compatible-step invalidation; reject unsupported verification.",
       "regression": "Simultaneous crew verification, reopen, stale token, duplicate completion and unsupported step.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 7; full suite164/164; ten authority regressions and timed HTTP movement"
+      ]
     },
     {
       "id": "V073-015",
@@ -201,8 +207,10 @@
       "correction": "Authorize interruption from actual shared state; keep one authoritative position.",
       "regression": "Non-owner forged emergency; valid critical interruption; all position transitions.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 7; full suite164/164; ten authority regressions and timed HTTP movement"
+      ]
     },
     {
       "id": "V073-016",
@@ -309,8 +317,10 @@
       "correction": "Keep active per-token task DOM stable and synchronize availability in place.",
       "regression": "Telemetry, partner step, busy, pause, reopen, focus and held pointer.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint6; task lifecycle and quickNIBP availability source correction; full responsive/pointer acceptance pending"
+      ]
     },
     {
       "id": "V073-025",
@@ -349,8 +359,10 @@
       "correction": "One authoritative availability predicate for matching controls.",
       "regression": "Paused, partner lost, pending task, action in flight and cuff disconnected.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint6; task lifecycle and quickNIBP availability source correction; full responsive/pointer acceptance pending"
+      ]
     },
     {
       "id": "V073-028",

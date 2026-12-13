@@ -1,8 +1,9 @@
+import { performFixtureAction as act } from './helpers.mjs';
 import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { create, join, act, scenes } from '../src/engine.mjs';
+import { create, join,  scenes } from '../src/engine.mjs';
 import { evaluateHandoverSummary } from '../src/conversation.mjs';
 import { completeMovementIfGated } from './helpers.mjs';
 
