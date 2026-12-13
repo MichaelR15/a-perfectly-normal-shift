@@ -37,6 +37,7 @@ let state = null;
 let assets = {};
 let busy = false;
 let launchReady = false;
+let noticedMigrationSession = null;
 let polling = false;
 let epoch = 0;
 let sceneKey = '';
@@ -584,6 +585,10 @@ function syncActivity() {
   const root = document.getElementById('scene-activity');
   if (!root || !state) return;
   const s = state;
+  if (s.saveNotice && noticedMigrationSession !== s.id) {
+    noticedMigrationSession = s.id;
+    notify(s.saveNotice);
+  }
   root.replaceChildren();
   if (['menu', 'transcript'].includes(surface) && !actionError && !busy) {
     root.hidden = true;
@@ -1928,6 +1933,9 @@ function render() {
     }));
     if (shiftHistory.data?.limitations?.legacyRetentionLimitReached || s.historyLimitations?.legacyRetentionLimitReached) {
       body.append(el('p', 'This older save may have lost earlier entries under its original history limit. All retained entries are shown.', 'muted'));
+    }
+    if (shiftHistory.data?.limitations?.legacyTranscriptUnavailable || s.historyLimitations?.legacyTranscriptUnavailable) {
+      body.append(el('p', 'This older save predates full dialogue history. Its retained operational log is shown below.', 'muted'));
     }
     const lines = shiftHistory.data?.transcript?.length ? shiftHistory.data.transcript : s.transcript?.length ? s.transcript : s.conv?.history?.length ? s.conv.history : x.dialogue;
     for (const l of lines) {

@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { create, join, act, tick, view, telemetryView, replay } from './engine.mjs';
+import { create, join, act, tick, view, telemetryView, replay, migrateSavedSession } from './engine.mjs';
 import { historySince } from './history.mjs';
 import { CheckpointStore } from './checkpoint_store.mjs';
 import { validateRequest } from './request_validation.mjs';
@@ -17,6 +17,7 @@ const checkpointStore = new CheckpointStore(save);
 const { sessions } = await checkpointStore.load();
 const loadedAt = Date.now();
 for (const s of Object.values(sessions)) {
+  migrateSavedSession(s, loadedAt);
   s.presence = { michael: 0, liv: 0 };
   s.lastTick = loadedAt;
 }

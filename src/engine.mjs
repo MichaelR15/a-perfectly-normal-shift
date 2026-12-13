@@ -1,5 +1,7 @@
 import fs from 'node:fs';
 import { appendHistory, migrateHistory } from './history.mjs';
+import { validateAction } from './request_validation.mjs';
+import { runAtomicAction } from './action_transaction.mjs';
 import { randomBytes } from 'node:crypto';
 import {
   cases,
@@ -380,6 +382,94 @@ export function join(s, invite, now = Date.now()) {
   s.actionRev++;
   s.rev++;
   return s.tokens.liv;
+}
+
+function fillMissing(target, defaults) {
+  for (const [key,value] of Object.entries(defaults)) {
+    if (target[key] === undefined) target[key] = structuredClone(value);
+    else if (value && target[key] && typeof value === 'object' && typeof target[key] === 'object' && !Array.isArray(value) && !Array.isArray(target[key])) fillMissing(target[key],value);
+  }
+}
+
+export function migrateSavedSession(s, now = Date.now()) {
+  const x = scenes[s.index] ?? (s.finished && s.index === scenes.length ? scenes.at(-1) : null);
+  if (!x) throw Error('Saved scene index is unavailable; checkpoint left untouched');
+  const missingInventory=!s.inventory;
+  const legacyPractice=['practice_chapter','practice_incident'].includes(s.mode);
+  fillMissing(s, {
+    actionRev:1,engineVersion:'0.7.3',mode:'full',isPractice:legacyPractice,practiceChapter:legacyPractice?x.chapter:null,
+    configuration:{chapter:null,incident:null},caseOverride:{},phaseDurations:{},conv:null,
+    convMemory:createConversationMemory(),shiftState:createShiftState(),inventory:createInventoryState(),
+    procedures:createProcedureState(),mdt:createMdtState(),findingsLedger:{observed:[],documented:[],communicated:[]},
+    accessibility:{michael:{},liv:{}},checkpoints:{},captionAcks:{},transcript:[],journal:[]
+  });
+  fillMissing(s.shiftState,createShiftState());
+  fillMissing(s.convMemory,createConversationMemory());
+  fillMissing(s.inventory,createInventoryState());
+  fillMissing(s.procedures,createProcedureState());
+  fillMissing(s.mdt,createMdtState());
+  if (missingInventory) {
+    s.saveMigration ??={};s.saveMigration.inventoryInitialized=true;
+    appendHistory(s,'journal',{scene:x.id,time:Math.floor(s.clockSeconds),text:'Older checkpoint: item-level stock was not recorded. Fictional default inventory initialized; no restock or inspection credited.'});
+  }
+  s.shiftState.currentChapter=x.chapter;s.shiftState.currentScene=x.id;
+  if (s.patient) {
+    const p=s.patient;
+    if (!Object.hasOwn(cases,p.kind) || !cases[p.kind].some(item=>item.id===p.variant)) throw Error('Saved case variant is unavailable; checkpoint left untouched');
+    const template=createPatientState(s.seed,p.kind,p.variant,false);
+    const missingPhysiology=!p.physiology;
+    // Preserve every retained authored fact, measurement and completed action.
+    // New systems begin unverified; missing records never become performed care.
+    const {base,...defaults}=template;
+    defaults.patientInstanceId=`legacy_${s.id}_${p.kind}_${p.variant}`;
+    defaults.incidentId=`legacy_incident_${s.id}_${p.kind}`;
+    fillMissing(p,defaults);
+    if (!p.base) throw Error('Saved case source is missing; checkpoint left untouched');
+    if (missingPhysiology) {
+      p.physiology.preload=p.stability;p.physiology.tone=p.stability;
+      p.physiology.oxygenation=p.measured?.spo2 ?? p.base.spo2 ?? template.physiology.oxygenation;
+      s.saveMigration ??={};s.saveMigration.legacyPhysiologyInitialized=true;
+    }
+    fillMissing(p.equipment,template.equipment);
+    fillMissing(p.treatmentWorkflow,template.treatmentWorkflow);
+    if (!p.patientLocation) p.patientLocation=p.physiology.patientLocation;
+    s.shiftState.selectedVariants[p.kind]=p.variant;
+  }
+  for (const instance of Object.values(s.procedures.active)) {
+    fillMissing(instance,{errors:[],discardedSupplies:[],engagements:{}});
+    if (instance.inputSchema === undefined && instance.interactive !== true) {
+      instance.legacyControls=true;
+      instance.inputSchema=1;
+    }
+  }
+  migrateHistory(s);
+  const spec=getConvSpec(x,s);
+  if (!s.finished && spec) {
+    const valid=s.conv && s.conv.id===spec.id && (s.conv.quiet || (s.conv.nodeId && Object.hasOwn(spec.nodes,s.conv.nodeId)));
+    if (!valid) {
+      s.saveMigration ??={};
+      if (s.conv) {
+        s.saveMigration.previousConversation=structuredClone(s.conv);
+        const lineKey=line=>JSON.stringify([line.speaker,line.text,line.time??null]);
+        const retained=new Map();
+        for (const line of s.transcript.filter(line=>line.scene===x.id)) retained.set(lineKey(line),(retained.get(lineKey(line))||0)+1);
+        for (const line of s.conv.history || []) {
+          const key=lineKey(line),count=retained.get(key)||0;
+          if(count)retained.set(key,count-1);
+          else appendHistory(s,'transcript',{...line,scene:x.id,provenance:'legacy_conversation'});
+        }
+      }
+      s.saveMigration.conversationRestarted=true;
+      startSceneConversation(s,spec,now);
+      syncConvHistoryToTranscript(s,0);
+      s.actionRev++;s.rev++;
+    } else {
+      const hold=s.conv.advanceReadyAt ? Math.max(0,(s.conv.advanceReadyAt-s.lastTick)/1000) : null;
+      fillMissing(s.conv,{advanceHoldSeconds:hold,quietElapsedSeconds:0,readingSeconds:0,elapsedSeconds:0,idleSeconds:0});
+    }
+  }
+  s.version=6;s.engineVersion='0.7.3';
+  return s;
 }
 
 function log(s, text) {
@@ -1385,8 +1475,13 @@ function resolveLegacyScene(s, now) {
 
 export function act(s, role, input, now = Date.now()) {
   if (!roles.includes(role)) throw Error('Invalid role');
+  validateAction(input);
   tick(s, now);
-  s.presence[role] = now;
+  s.presence[role] = Math.max(s.presence[role] || 0, now);
+  return runAtomicAction(s, role, input, () => applyAction(s, role, input, now));
+}
+
+function applyAction(s, role, input, now) {
 
   if (input.type === 'pause') {
     s.paused[role] = Boolean(input.value);
@@ -2335,6 +2430,8 @@ export function view(s, r, now = Date.now()) {
     journal: s.journal.slice(-20),
     historyCursor: { transcript: s.transcriptSeq || 0, journal: s.journalSeq || 0 },
     historyLimitations: s.historyLimitations || {},
+    saveNotice: s.saveMigration?.conversationRestarted ? 'This older checkpoint has resumed at the start of its current conversation. Earlier records are preserved.'
+      : s.saveMigration?.inventoryInitialized ? 'This older checkpoint predates detailed stock tracking. Fictional starting stock is listed in the log; checks still need completing.' : null,
     outcomes: s.finished ? s.outcomes : [],
     personalHighlights: buildPersonalHighlights(s),
     finished: s.finished,

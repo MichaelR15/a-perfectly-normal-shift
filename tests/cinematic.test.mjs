@@ -53,7 +53,9 @@ test('Reading preferences can change while paused without changing patient state
   const { s, now, scene } = atPatient();
   act(s, 'michael', { type: 'pause', value: true }, now);
   const before = structuredClone(s.patient);
-  act(s, 'michael', { type: 'accessibility', scene, prefs: { readingSpeed: 'manual', reducedMotion: true, stability: 999 } }, now);
+  assert.throws(() => act(s, 'michael', { type: 'accessibility', scene, prefs: { readingSpeed: 'manual', reducedMotion: true, stability: 999 } }, now), /Unsupported request field/);
+  assert.deepEqual(s.patient, before);
+  act(s, 'michael', { type: 'accessibility', scene, prefs: { readingSpeed: 'manual', reducedMotion: true } }, now);
   assert.equal(s.accessibility.michael.readingSpeed, 'manual');
   assert.equal(s.accessibility.michael.reducedMotion, true);
   assert.equal(s.accessibility.michael.stability, undefined);

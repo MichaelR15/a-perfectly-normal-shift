@@ -20,9 +20,15 @@ export function decodeCheckpoint(text) {
   const sessions = Object.create(null);
   for (const group of groups) for (const [id, session] of Object.entries(group)) {
     if (!/^[a-zA-Z0-9_-]{1,80}$/.test(id) || ['__proto__','prototype','constructor'].includes(id) || Object.hasOwn(sessions, id)) throw Error('Invalid or duplicate saved session ID');
-    if (!plain(session) || session.id !== id || !plain(session.tokens) || typeof session.tokens.michael !== 'string' ||
+    if (!plain(session)) throw Error(`Invalid saved session ${id}`);
+    if (![3,4,5,6].includes(session.version)) throw new UnsupportedCheckpointError(`Unsupported session version ${session.version}; source left untouched`);
+    if (session.version === 3 && session.transcript === undefined) {
+      session.transcript = [];
+      session.historyLimitations = {...session.historyLimitations,legacyTranscriptUnavailable:true};
+    }
+    if (session.id !== id || !plain(session.tokens) || typeof session.tokens.michael !== 'string' ||
         !Number.isSafeInteger(session.index) || session.index < 0 || !Array.isArray(session.transcript) || !Array.isArray(session.journal)) throw Error(`Invalid saved session ${id}`);
-    if (Number.isFinite(session.version) && session.version > 6) throw new UnsupportedCheckpointError(`Unsupported session version ${session.version}; source left untouched`);
+    session.saveMigration ??= {sourceVersion:session.version};
     migrateHistory(session);
     session.version = 6;
     sessions[id] = session;

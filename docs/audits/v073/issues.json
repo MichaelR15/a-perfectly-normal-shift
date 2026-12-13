@@ -79,8 +79,10 @@
       "correction": "Validate preconditions before mutations; rollback rejected action changes while preserving elapsed time and diagnostics.",
       "regression": "Invalid medication route/amount, stale state, inventory failure and invalid procedure step.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint4; full suite139/139; partial configuration/supply/history rollback regressions"
+      ]
     },
     {
       "id": "V073-007",
@@ -590,6 +592,20 @@
       "disposition": "implemented-awaiting-whole-game-acceptance",
       "validation": [
         "CHECKPOINTS.md: checkpoint3; full suite132/132; ordinary browser launch/reload"
+      ]
+    },
+    {
+      "id": "V073-048",
+      "priority": "P0",
+      "evidence": "Read-only inspection of known local version3–5 save structures",
+      "function": "decodeCheckpoint / migrateSavedSession",
+      "problem": "Older saves lack transcript, inventory, physiology, workflow or timers; one completed save has index immediately after the final anchor.",
+      "correction": "Explicit additive hydration, history limitations and retained-record preservation; obsolete pointers restart at the same anchor; unknown active indices fail closed.",
+      "regression": "Known-schema fixtures plus both-role in-memory views of75 frozen historical sessions; source case/measurements/progress preserved.",
+      "classification": "source-and-fixture-confirmed",
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint4; full suite139/139;75 historical compatibility views per role"
       ]
     }
   ]
