@@ -46,7 +46,7 @@ export function cleanupGuide(s, done = []) {
   const surfaces = s.inventory?.contamination ?? {};
   const dirty = cleanupSteps.filter(([, , key]) => key && surfaces[key(s.role)]);
   const partner = cleanupSteps.slice(0, 2).filter(([, , key]) => surfaces[key(otherRole(s.role))]);
-  const supplies = cleanupSteps.slice(6, 8).filter(([id]) => !done.some(entry => entry.stepId === id));
+  const supplies = cleanupSteps.slice(6, 8).filter(([id]) => !done.some(entry => entry.stepId === id && entry.complete !== false));
   const controls = dirty.length ? dirty : supplies.length ? supplies : !partner.length ? cleanupSteps.slice(-1) : [];
   return { controls, dirty, partner };
 }

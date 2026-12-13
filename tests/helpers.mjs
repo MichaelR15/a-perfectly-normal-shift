@@ -9,7 +9,17 @@ const fixtureTime = (s, now) => Math.max(now + (motorOffsets.get(s) || 0), s.las
 // ordinary engagement, simulation time and versioned geometry proofs. Negative
 // motor/security tests call the raw engine themselves.
 export function performFixtureAction(s, role, input, now) {
-  const at = fixtureTime(s, now);
+  let at = fixtureTime(s, now);
+  // Functional care fixtures explicitly fetch an absent monitor through the
+  // ordinary timed inventory action. Raw authority tests control their own kit.
+  if (input.type === 'procedure' && input.op === 'start' && ['ecg_placement','spo2_nibp_setup'].includes(input.procedureType)) {
+    const context = view(s, role, at).envContext;
+    if (!context.atStation && !context.inVehicle && !['carried','patient_side'].includes(s.inventory.devices.corpuls_c3.location)) {
+      act(s,role,{type:'inventory',scene:input.scene,op:'retrieve_bag',equipmentId:'corpuls_c3'},at);
+      for(let time=at+250;time<=at+4750;time+=250){s.presence.michael=time;s.presence.liv=time;tick(s,time);}
+      at+=4750;motorOffsets.set(s,at-now);
+    }
+  }
   const inst = s.procedures?.active?.[input.instanceId];
   const action = input.op === 'verify' ? 'verify' : input.action;
   const challenge = input.type === 'procedure' && ['step', 'verify'].includes(input.op) && inst?.interactive

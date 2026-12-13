@@ -44,8 +44,9 @@ body[data-surface="procedures"] .v07a-drawer-body { container-type: size; overfl
 .task-hotspots .next { border-color: #d0e0b5; background: #c7d8ad; color: #213c3e; }
 .task-hotspots .complete { background: #1d544a; color: #c5e4c8; opacity: .7; border-color: #8ab7a0; }
 .task-hotspots .task-hold-control { font-size: 12px; width: 60px; height: 44px; border-radius: 18px; background: #153e4b; }
-.task-hotspots button:hover:not(:disabled) { background: #dae8ca; color: #193d41; }
+.task-hotspots button:hover:not(:disabled) { background: #dae8ca; color: #193d41; transform: translate(-50%,-50%); }
 .task-hotspots button:disabled { opacity: .6; }
+.task-hotspots button { display: grid; place-items: center; text-align: center; }
 .label-checks { border: 0; margin: 0; padding: 0; min-width: 0; }
 .label-checks legend { font-size: 14px; color: #b7cebf; margin-bottom: 6px; }
 .label-check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 14px; line-height: 1.4; cursor: pointer; }
@@ -53,6 +54,7 @@ body[data-surface="procedures"] .v07a-drawer-body { container-type: size; overfl
 .label-confirm { min-height: 48px; padding: 10px 14px; border: 1px solid #a9c4b477; border-radius: 4px; background: #c6d8b6; color: #173b3e; font-size: 15px; touch-action: none; }
 .device-presentation { width: 100%; position: relative; }
 .device-presentation .device-hotspot { position: absolute; transform: translate(-50%,-50%); width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #bcd5b5; color: #19383d; border: 1px solid #e0e8cb; font-size: 24px; box-shadow: 0 2px 12px #04151b66; }
+.device-presentation .device-hotspot:hover:not(:disabled) { transform: translate(-50%,-50%); }
 .device-presentation canvas { width: 100%; height: clamp(220px,40dvh,350px); display: block; border-radius: 10px; background: #0a1e2a; }
 .device-readouts { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 12px 0; }
 .device-readouts span { display: grid; gap: 4px; font-size: 13px; color: #9fbbb0; }

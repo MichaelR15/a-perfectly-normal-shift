@@ -229,7 +229,9 @@ function renderPanelBody(tab, s, isDriver, ui) {
       current.type === 'med_preparation' && current.steps.agent && current.steps.agent !== 'monitor_hold' && !current.steps.drawn ||
       current.type === 'bleeding_control' && Object.values(current.steps.sites).find(site => site.status !== 'dressed')?.status === 'pressure');
     const needsBag = supplyStep && current.owner === s.role && current.status === 'in_progress' && !accessibleBags.includes('pax_circulation');
-    const bag = needsBag ? `<p class="work-hint">Bring the circulation bag from the ambulance to continue. Your partner stays with the patient.</p>
+    const needsMonitor = current && ['ecg_placement', 'spo2_nibp_setup'].includes(current.type) && !s.envContext.atStation && !s.envContext.inVehicle && !['carried','patient_side'].includes(s.inventory.devices.corpuls_c3.location);
+    const bag = needsMonitor ? `<p class="work-hint">Bring the Corpuls C3 to the patient before fitting its sensors. Your completed checks stay recorded.</p>
+      <button type="button" class="v07a-btn" data-inv-retrieve="corpuls_c3" ${dis || s.pending ? 'disabled' : ''}>Bring the monitor</button>` : needsBag ? `<p class="work-hint">Bring the circulation bag from the ambulance to continue. Your partner stays with the patient.</p>
       <button type="button" class="v07a-btn" data-inv-retrieve="pax_circulation" ${dis || s.pending || s.partnerPending?.task === 'retrieve_bag' ? 'disabled' : ''}>Bring the circulation bag</button>` : '';
     return `${current ? renderActiveProcedureCard(current, s, isDriver, bag, ui) : completed ?
       `<article class="work-step"><h3>Task complete</h3><p>${esc(procedureNames[completed.type])}</p>
@@ -288,6 +290,10 @@ function renderPanelBody(tab, s, isDriver, ui) {
         `<button class="work-card" data-device-page="${id}">${name}</button>`).join('')}
       ${hasPatient && procs.available?.includes('patient_movement') ? '<button class="work-card" data-v07-tab="procedures" data-procedure-id="patient_movement">Cooperative stretcher move</button>' : ''}</div>`;
     const dev = inv.devices[selected];
+    if (!env.atStation && !env.inVehicle && !['carried', 'patient_side'].includes(dev.location)) {
+      return `<p class="work-hint">${esc(names[selected])} is still in the ambulance. Bring it to the patient before using its controls.</p>
+        <button type="button" class="v07a-btn primary" data-inv-retrieve="${selected}" ${dis || s.pending ? 'disabled' : ''}>Bring ${esc(names[selected].toLowerCase())}</button>`;
+    }
     const control = (key, value, label) => `<button type="button" class="v07a-btn primary" data-dev="${selected}" data-ctrl="${key}" data-val="${esc(value)}" ${dis}>${label}</button>`;
     const details = (text, buttons = '') => `<details class="work-details" data-section="device-details"><summary>Device details</summary><p>${text}</p><div class="work-step-buttons">${buttons}</div></details>`;
     const setting=(key,label,values,current)=>`<label class="device-setting">${label}<select data-dev="${selected}" data-ctrl="${key}" ${dis}>${values.map(([value,title])=>`<option value="${value}" ${String(current)===String(value)?'selected':''}>${title}</option>`).join('')}</select></label>`;
@@ -330,11 +336,12 @@ function renderPanelBody(tab, s, isDriver, ui) {
     const completed = (inv.cleanupLog ?? []).filter(entry => entry.sceneId === s.scene.id);
     const { controls, partner } = cleanupGuide(s, completed);
     const action = ([id, label]) => `<button class="v07a-btn primary" data-cleanup-step="${id}" ${dis}> ${label}</button>`;
-    const done = completed.some(entry => entry.stepId === 'confirm_readiness');
-    return `<p class="work-hint">${done ? 'The rig is ready.' : controls[0] ? 'Complete the next cleanup step.' : 'Your partner still has kit to clean.'}</p>
+    const done = inv.vehicleReadinessConfirmed && completed.some(entry => entry.stepId === 'confirm_readiness');
+    const shortages = inv.stockIssues?.length ? `<p class="work-hint" role="status">Stock still needed: ${inv.stockIssues.map(gap => `${esc(gap.item.replaceAll('_', ' '))} ×${gap.missing}`).join(', ')}. Available stock has been moved; readiness remains unconfirmed.</p>` : '';
+    return `<p class="work-hint">${done ? 'The rig is ready.' : controls[0] ? 'Complete the next cleanup step.' : 'Your partner still has kit to clean.'}</p>${shortages}
       <div class="work-step-buttons">${!done && controls[0] ? action(controls[0]) : ''}</div>
       <details class="work-details" data-section="cleanup"><summary>Cleanup checklist</summary><ul>${cleanupSteps.map(([id, label, key]) =>
-        `<li>${label} · ${key ? (inv.contamination?.[key(s.role)] ? 'To do' : 'Clear') : completed.some(entry => entry.stepId === id) ? 'Done' : 'To do'}</li>`).join('')}</ul>
+        `<li>${label} · ${key ? (inv.contamination?.[key(s.role)] ? 'To do' : 'Clear') : completed.some(entry => entry.stepId === id && entry.complete !== false) ? 'Done' : 'To do'}</li>`).join('')}</ul>
         ${partner.length ? '<p>Your partner has personal kit to clear.</p>' : ''}
         <div class="work-step-buttons">${done ? '' : controls.slice(1).map(action).join('')}</div></details>`;
   }
@@ -557,10 +564,12 @@ function bindEvents(root, s, sendAct, ui) {
     const hasCirculation=(s.accessibleBags||[]).some(b=>(typeof b==='string'?b:b.id)==='pax_circulation');
     const eligibility = inst.type==='med_preparation'&&challenge.action==='administer'&&!s.patient?.treatmentWorkflow?.canAdminister
       ? s.patient?.treatmentWorkflow?.eligibilityNote||'Complete the required recorded checks before authorisation.' : '';
+    const monitorAway = ['ecg_placement','spo2_nibp_setup'].includes(inst.type) && !s.envContext.atStation && !s.envContext.inVehicle && !['carried','patient_side'].includes(s.inventory.devices.corpuls_c3.location);
     const blockedReason = ui.busy ? 'Saving action…'
       : s.paused ? 'Paused with the shift.'
       : !s.partnerOnline ? 'Waiting for your partner to reconnect.'
       : eligibility ? eligibility
+      : monitorAway ? 'Bring the Corpuls C3 to the patient to continue.'
       : needsCirculation&&!hasCirculation ? 'Bring the circulation bag to the patient to continue.'
       : s.pending ? 'Finish your current action before continuing this step.'
       : s.scene.location?.driverRole === s.role ? 'You are driving. Your partner can handle this task.' : '';

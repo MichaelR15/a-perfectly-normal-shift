@@ -19,6 +19,7 @@ function atPatient() {
   s.conv = null;
   s.incidentStage = null;
   s.pending = {};
+  s.inventory.devices.corpuls_c3.location = 'patient_side';
   return { s, now, scene: '08.03' };
 }
 

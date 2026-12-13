@@ -45,6 +45,7 @@ import {
   stepDeviceSimulation,
   performGranularCleanupStep,
   getContaminatedSurfaces,
+  inventoryStockGaps,
   setTraumaContamination
 } from './inventory.mjs';
 import {
@@ -538,9 +539,11 @@ function syncShiftContaminationFromInventory(s) {
     s.shiftState.cleanup.equipmentCleaned = !ic.corpuls_c3 && !ic.kartsana_stretcher && !ic.vehicle_surfaces;
     s.shiftState.cleanup.vehicleRestored = Boolean(s.inventory.vehicleReadinessConfirmed);
     if (s.inventory.cleanupLog?.some(entry => entry.sceneId === s.shiftState.currentScene && entry.stepId === 'restock_supplies')) {
-      s.shiftState.cleanup.consumablesReplaced = true;
-      s.shiftState.equipment.restocked = true;
-      s.tasks.restock = true;
+      const complete = inventoryStockGaps(s.inventory).length === 0;
+      s.shiftState.cleanup.consumablesReplaced = complete;
+      s.shiftState.equipment.restocked = complete;
+      if (complete) s.tasks.restock = true;
+      else delete s.tasks.restock;
     }
   }
 }
@@ -726,7 +729,7 @@ function completeTask(s, r, task) {
 
   if (task === 'retrieve_bag') {
     const eqId = pending?.equipmentId || 'pax_circulation';
-    const moved = moveEquipmentLocation(s.inventory, eqId, 'patient_side', r);
+    const moved = moveEquipmentLocation(s.inventory, eqId, 'patient_side', r, { allowAmbulanceAccess: true });
     const msg = `${who} returned from the ambulance with ${moved.id.replaceAll('_', ' ')} (now at patient side).`;
     setFeedback(s, who, 'inv_retrieve_bag', msg);
     log(s, msg);
@@ -770,22 +773,24 @@ function completeTask(s, r, task) {
       s.shiftState.completedProcedures.push(`${x?.id || ''}:${task}`);
     }
     if (task === 'restock') {
-      s.shiftState.equipment.restocked = true;
-      s.shiftState.equipment.consumables.dressings = 10;
-      s.shiftState.equipment.consumables.salineBags = 6;
-      s.shiftState.equipment.consumables.gloves = 100;
       if (s.inventory) {
-        performGranularCleanupStep(s.inventory, { stepId: 'restock_supplies', role: r, clockSeconds: s.clockSeconds, sceneId: x.id });
-      }
-      if (s.shiftState.cleanup) {
-        s.shiftState.cleanup.consumablesReplaced = true;
+        const result = performGranularCleanupStep(s.inventory, { stepId: 'restock_supplies', role: r, clockSeconds: s.clockSeconds, sceneId: x.id, envContext: buildEnvContext(x, convSpec) });
+        s.shiftState.equipment.restocked = result.complete;
+        const compartments = s.inventory.bags.pax_circulation.compartments;
+        s.shiftState.equipment.consumables.dressings = compartments.haemorrhage.items.pressure_dressings;
+        s.shiftState.equipment.consumables.salineBags = compartments.treatment_fictional.items.saline_bags;
+        s.shiftState.equipment.consumables.gloves = compartments.diagnostics.items.nitrile_gloves;
+        if (!result.complete) {
+          delete s.tasks.restock;
+          s.shiftState.completedProcedures = s.shiftState.completedProcedures.filter(tag => tag !== `${x.id}:restock`);
+        }
       }
       // Section D: Restocking supplies NEVER automatically clears PPE, uniform, equipment, stretcher, or vehicle contamination!
       syncShiftContaminationFromInventory(s);
     } else if (!p && !s.shiftState.equipment.checked.includes(task)) {
       s.shiftState.equipment.checked.push(task);
     }
-    if (task === 'ppe_check') s.shiftState.equipment.vehicleReady = true;
+    if (task === 'ppe_check') s.shiftState.equipment.vehicleReady = Boolean(s.inventory?.vehicleReadinessConfirmed);
     if (task === 'handover') {
       s.shiftState.clinicalDocumentation.push({ scene: x?.id, actor: who, time: Math.floor(s.clockSeconds) });
     }
@@ -796,7 +801,7 @@ function completeTask(s, r, task) {
 
   // Non-patient operational tasks (e.g. Phase A cab prep, Phase B curbside equipment, Ch 1/2/7 checks)
   if (!p) {
-    if (task === 'restock') s.equipment.restocked = true;
+    if (task === 'restock') s.equipment.restocked = s.shiftState.equipment.restocked;
     else if (!s.equipment.checked.includes(task)) s.equipment.checked.push(task);
 
     if (task === 'review_mdt_notes') {
@@ -1967,7 +1972,7 @@ function applyAction(s, role, input, now) {
       ) {
         throw Error('Equipment is in the ambulance — use retrieve_bag to go fetch it from the rig');
       }
-      const r = moveEquipmentLocation(s.inventory, targetId, input.targetLocation, role);
+      const r = moveEquipmentLocation(s.inventory, targetId, input.targetLocation, role, envContext);
       feedbackText = `${roleLabel(role)} moved ${r.id} to ${r.location}.`;
     } else if (op === 'retrieve_bag') {
       const targetId = input.equipmentId || 'pax_circulation';
@@ -1986,7 +1991,7 @@ function applyAction(s, role, input, now) {
         s.pending[role] = { task: 'retrieve_bag', equipmentId: targetId, remaining: dur };
         feedbackText = `${roleLabel(role)} heading down to the ambulance to retrieve ${targetId.replaceAll('_', ' ')} (${dur}s)...`;
       } else {
-        const r = moveEquipmentLocation(s.inventory, targetId, 'patient_side', role);
+        const r = moveEquipmentLocation(s.inventory, targetId, 'patient_side', role, envContext);
         feedbackText = `${roleLabel(role)} brought ${r.id.replaceAll('_', ' ')} to patient side.`;
       }
     } else if (op === 'transfer_item') {
@@ -2014,10 +2019,12 @@ function applyAction(s, role, input, now) {
         stepId: input.stepId,
         role,
         sceneId: x.id,
-        clockSeconds: s.clockSeconds
+        clockSeconds: s.clockSeconds,
+        envContext
       });
       syncShiftContaminationFromInventory(s);
       feedbackText = `${roleLabel(role)}: ${CLEANUP_PROCEDURES[input.stepId]?.label || input.stepId} (${res.remainingContamination.length} contaminated surfaces remaining).`;
+      if (!res.complete) feedbackText += ` Stock remains incomplete: ${res.shortages.map(gap => `${gap.item.replaceAll('_', ' ')} short ${gap.missing}`).join(', ')}. Shortages recorded.`;
     } else {
       throw Error(`Unknown inventory op: ${op}`);
     }

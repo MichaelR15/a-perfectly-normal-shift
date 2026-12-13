@@ -10,6 +10,7 @@ function fixture(type, interactive) {
   s.index=scenes.findIndex(scene=>scene.id==='08.03');s.conv=null;
   s.patient=createPatientState(7307,'evening','evening_a');
   s.inventory.bags.pax_circulation.location='patient_side';
+  s.inventory.devices.corpuls_c3.location='patient_side';
   if(type==='decon_cleanup') {s.inventory.contamination.michael_ppe=true;s.inventory.contamination.liv_ppe=true;}
   const scene='08.03';
   act(s,'michael',{type:'procedure',scene,op:'start',procedureType:type,...(interactive===undefined?{}:{interactive})},now);
@@ -32,6 +33,9 @@ test('Engagement preflight rejects missing supply, wrong patient, pending action
   s.inventory.bags.pax_circulation.location='ambulance';
   assert.throws(()=>send('michael','engage','place_region',{region:'ra'}),/retrieve|ambulance|unavailable/i);
   s.inventory.bags.pax_circulation.location='patient_side';
+  s.inventory.devices.corpuls_c3.location='ambulance_dock';
+  assert.throws(()=>send('michael','engage','place_region',{region:'ra'}),/Corpuls C3/);
+  s.inventory.devices.corpuls_c3.location='patient_side';
   s.pending.michael={task:'scene_check',remaining:3};
   assert.throws(()=>send('michael','engage','place_region',{region:'ra'}),/Finish/);s.pending.michael=null;
   assert.throws(()=>send('liv','step','verify'),/no cooperative/);

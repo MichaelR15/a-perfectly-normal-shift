@@ -109,9 +109,9 @@
       "correction": "Strict plain-object fields and finite bounded values; own-property IDs.",
       "regression": "Null/array body, byte limit, NaN/negative quantity, string boolean, constructor and prototype keys.",
       "classification": "source-confirmed",
-      "disposition": "partially-implemented",
+      "disposition": "implemented-awaiting-whole-game-acceptance",
       "validation": [
-        "API boundary validated in checkpoint3; direct engine/inventory own-key and quantity guards remain open"
+        "CHECKPOINTS.md: checkpoint8;173/173; actual access, stock and status regressions; limited ordinary desktop/phone pointer acceptance"
       ]
     },
     {
@@ -179,9 +179,9 @@
       "correction": "Share contextual preflight at attempt start and completion; bind identity and stage.",
       "regression": "Wrong patient, missing supply, moving driver, pending work, paused, transferred patient and stale stage.",
       "classification": "source-confirmed",
-      "disposition": "partially-implemented",
+      "disposition": "implemented-awaiting-whole-game-acceptance",
       "validation": [
-        "Checkpoint7 shared stage/context preflight; existing device-access checks still require inventory correction"
+        "CHECKPOINTS.md: checkpoint8;173/173; actual access, stock and status regressions; limited ordinary desktop/phone pointer acceptance"
       ]
     },
     {
@@ -233,8 +233,10 @@
       "correction": "Use actual environment, quantities, dirty flags and device values; make completed cleanup idempotent.",
       "regression": "Short PPE, repeat clean/restock, hospital vs station access, actual battery/oxygen/seals.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint8;173/173; actual access, stock and status regressions; limited ordinary desktop/phone pointer acceptance"
+      ]
     },
     {
       "id": "V073-018",
@@ -245,8 +247,10 @@
       "correction": "Render resource response and driving assignment from authoritative status.",
       "regression": "Absent, en-route, arrived, unavailable and assigned resources.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint8;173/173; actual access, stock and status regressions; limited ordinary desktop/phone pointer acceptance"
+      ]
     },
     {
       "id": "V073-019",
@@ -625,6 +629,32 @@
       "validation": [
         "CHECKPOINTS.md: checkpoint4; full suite139/139;75 historical compatibility views per role"
       ]
+    },
+    {
+      "id": "V073-049",
+      "priority": "P0",
+      "evidence": "public/cinematic.css:button:hover; public/medical.css:task hotspots",
+      "function": "hover positioning",
+      "problem": "Global hover transform:none moves medical hotspots away from the pointer.",
+      "correction": "Preserve positioning transforms and center target labels.",
+      "regression": "Pointer selection of all eight targets on desktop and phone.",
+      "classification": "browser-reproduced",
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint8; ordinary eight-target desktop and verified390x844 phone completion"
+      ]
+    },
+    {
+      "id": "V073-050",
+      "priority": "P0",
+      "evidence": "src/inventory.mjs:stepDeviceSimulation / device attachments",
+      "function": "patient/device identity",
+      "problem": "Persistent device connection flags are not attributed to a patient; prior-case oxygen/ventilation may support a later patient without their own setup.",
+      "correction": "Bind attachments and support to the actual patient and reached equipment location; retain legacy records without unearned current-case credit.",
+      "regression": "Different patients, transfer, loss closure, reconnect, old save and device still left in rig.",
+      "classification": "source-confirmed",
+      "disposition": "open",
+      "validation": []
     }
   ]
 }

@@ -209,7 +209,7 @@ export function handleMdtRadioAction(mdt, { op, detail, actor, clockSeconds = 0 
       nef.status === 'arrived'
         ? 'NEF is already on scene.'
         : nef.status === 'unavailable'
-          ? 'Leitstelle: No NEF available prior to transport; proceed with scoop-and-run once Jonas arrives.'
+          ? 'Leitstelle: No NEF available before transport in this scenario. Coordinate the current plan with dispatch.'
           : nef.status === 'hospital_only'
             ? 'Leitstelle: All city NEFs committed; Schockraum 1 alerted for direct hospital-only physician takeover.'
             : `Leitstelle: NEF status ${nef.status}, ETA approx. ${Math.ceil((nef.etaSeconds ?? 300) / 60)} min.`;
@@ -235,7 +235,13 @@ export function handleMdtRadioAction(mdt, { op, detail, actor, clockSeconds = 0 
       mdt.resources.jonas.status = 'assigned';
       mdt.resources.jonas.etaSeconds = 120;
     }
-    const reply = 'Leitstelle: Supporting driver Jonas confirmed en route to take the wheel for transport.';
+    const driver = mdt.resources.jonas;
+    const reply = driver.drivingActive ? 'Leitstelle: Jonas is currently driving F-RK 9202.'
+      : driver.status === 'arrived' ? 'Leitstelle: Jonas is with the crew. Coordinate the agreed driving assignment.'
+      : driver.status === 'unavailable' ? 'Leitstelle: Driver support is unavailable. Dispatch is reviewing the scenario plan.'
+      : driver.status === 'hospital_only' ? 'Leitstelle: Driver support is arranged at the receiving hospital.'
+      : ['assigned', 'requested', 'delayed'].includes(driver.status) ? `Leitstelle: Jonas is ${driver.status === 'delayed' ? 'delayed' : 'en route'}; ${Number.isFinite(driver.etaSeconds) ? `ETA approximately ${Math.ceil(driver.etaSeconds / 60)} min` : 'ETA not confirmed'}.`
+      : 'Leitstelle: Jonas’s current availability is not confirmed.';
     mdt.radioLog.push({ at: t, actor, op, text: reply });
     mdt.timeline.push({ time: t, label: `${actor}: Confirmed driver Jonas` });
     return { text: reply };
@@ -243,7 +249,7 @@ export function handleMdtRadioAction(mdt, { op, detail, actor, clockSeconds = 0 
 
   if (op === 'set_status') {
     const code = Number(detail);
-    if (!FMS_STATUS_LABELS[code]) throw Error('Invalid FMS status code');
+    if (!Number.isInteger(code) || !Object.hasOwn(FMS_STATUS_LABELS, code)) throw Error('Invalid FMS status code');
     mdt.vehicleStatus = code;
     mdt.timeline.push({ time: t, label: `${actor}: ${FMS_STATUS_LABELS[code]}` });
     return { text: FMS_STATUS_LABELS[code] };

@@ -24,7 +24,7 @@ button, button.primary, button.ghost {
   text-transform: none; letter-spacing: normal; text-shadow: none;
   transition: background-color .15s, border-color .15s, color .15s;
 }
-button:hover:not(:disabled), button.ghost:hover:not(:disabled) { background: #2b4247; background-image: none; border-color: #c3e3d99c; color: #fff; transform: none; }
+button:hover:not(:disabled), button.ghost:hover:not(:disabled) { background: #2b4247; background-image: none; border-color: #c3e3d99c; color: #fff; }
 button.primary { background: #c4dfd1; color: #142822; border-color: #c4dfd1; font-weight: 650; }
 button.primary:hover:not(:disabled) { background: #dfefe7; background-image: none; color: #10241d; }
 button:disabled { opacity: .5; }

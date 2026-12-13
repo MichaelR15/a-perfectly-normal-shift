@@ -7,7 +7,9 @@ import {
   findBagItem,
   consumeSupplyIdempotent,
   controlMedicalDevice,
-  performGranularCleanupStep
+  performGranularCleanupStep,
+  inventoryStockGaps,
+  isLocationAccessible
 } from './inventory.mjs';
 import { formulary, recordFinding, evaluateAndApplyTreatment, canAdministerMoreTreatments } from './clinical.mjs';
 import { patientLocation, setPatientLocation } from './incident_routes.mjs';
@@ -426,6 +428,7 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
   const inv = state.inventory;
   const p = state.patient;
   const who = roleLabel(role);
+  if (['ecg_placement', 'spo2_nibp_setup'].includes(inst.type) && !isLocationAccessible(inv.devices.corpuls_c3.location, envContext)) throw Error('Bring the Corpuls C3 from the ambulance before fitting its sensors');
   if (checkInteraction && inst.interactive && procedureInteraction(inst.type, action, payload)) {
     const challenge = inst.engagements?.[role] ?? inst.engagement;
     if (!challenge || challenge.actor !== role || challenge.action !== action) throw Error('Begin the current interaction first');
@@ -903,8 +906,8 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
   // --- 8. Granular Decontamination & Cleanup ---
   if (inst.type === 'decon_cleanup') {
     if (action === 'cleanup_step') {
-      const res = performGranularCleanupStep(inv, { stepId: payload.stepId, role, sceneId: envContext.sceneId, clockSeconds: state.clockSeconds });
-      inst.steps.stepsDone.push({ stepId: payload.stepId, role });
+      const res = performGranularCleanupStep(inv, { stepId: payload.stepId, role, sceneId: envContext.sceneId, clockSeconds: state.clockSeconds, envContext });
+      if (res.complete && !inst.steps.stepsDone.some(step => step.stepId === payload.stepId && step.role === role)) inst.steps.stepsDone.push({ stepId: payload.stepId, role });
       inst.rev++;
       if (payload.stepId === 'confirm_readiness') {
         return finalizeProcedure(state, inst, `${who} confirmed vehicle decontamination & readiness.`);
@@ -912,7 +915,8 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
       return {
         inst,
         completed: false,
-        feedback: `${who} completed ${payload.stepId} (remaining contaminated: ${res.remainingContamination.length}).`
+        feedback: res.complete ? `${who} completed ${payload.stepId} (remaining contaminated: ${res.remainingContamination.length}).`
+          : `${who} restored available stock. Still short: ${res.shortages.map(gap => `${gap.item.replaceAll('_', ' ')} ×${gap.missing}`).join(', ')}. Shortages recorded; restock remains incomplete.`
       };
     }
     throw Error(`Unknown decon_cleanup action: ${action}`);
@@ -923,12 +927,14 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
     if (action === 'inspect_item') {
       const item = payload.item;
       if (!spec.requiredChecks.includes(item)) throw Error(`Invalid inspection item: ${item}`);
-      const oxyPct = inv?.devices?.oxygen_unit?.cylinderPct ?? 100;
+      const oxyPct = inv?.devices?.oxygen_unit?.cylinderPct;
+      const monitor = inv.devices.corpuls_c3;
+      const gaps = inventoryStockGaps(inv);
       const reportMap = {
-        corpuls_battery: 'Corpuls C3 battery 94%, ECG/SpO₂/NIBP leads intact and coiled.',
-        pax_seals: 'PAX Circulation & Airway bag seals checked; compartments stocked.',
-        oxygen_pressure: `Portable O₂ cylinder verified at ${oxyPct}% capacity.`,
-        ppe_stock: 'Nitrile gloves, safety glasses, and trauma PPE kits stocked and clean.'
+        corpuls_battery: `Corpuls C3 battery ${Number.isFinite(monitor.batteryPct) ? monitor.batteryPct + '%' : 'unrecorded'}; printer paper ${monitor.printerPaper === true ? 'present' : monitor.printerPaper === false ? 'absent' : 'unrecorded'}. Lead condition is not recorded by this check.`,
+        pax_seals: `${['pax_circulation', 'pax_airway'].map(id => `${inv.bags[id].label}: ${inv.bags[id].open ? 'open' : 'closed'}`).join('; ')}. Seal condition is unrecorded. ${gaps.length ? gaps.map(gap => `${gap.item.replaceAll('_', ' ')} ${gap.count}/${gap.target}`).join('; ') : 'All fictional initial stock targets present.'}`,
+        oxygen_pressure: `Portable O₂ cylinder: ${Number.isFinite(oxyPct) ? oxyPct + '% capacity' : 'capacity unrecorded'}.`,
+        ppe_stock: `Nitrile gloves: ${inv.bags.pax_circulation.compartments.diagnostics.items.nitrile_gloves} in circulation pack, ${inv.bags.vehicle_locker.compartments.consumables.items.nitrile_gloves} in locker. Crew PPE ${inv.contamination.michael_ppe || inv.contamination.liv_ppe ? 'has marked contamination' : 'has no marked contamination'}. Other PPE quantities are unrecorded.`
       };
       inst.steps.checked[item] = true;
       inst.steps.findings[item] = reportMap[item];
@@ -943,7 +949,7 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
           if (!state.shiftState.equipment.checked.includes(k)) state.shiftState.equipment.checked.push(k);
         }
         if (doneKeys.length === spec.requiredChecks.length) {
-          state.shiftState.equipment.vehicleReady = true;
+          state.shiftState.equipment.vehicleReady = inventoryStockGaps(inv).length === 0 && !Object.values(inv.contamination).some(Boolean) && inv.devices.oxygen_unit.cylinderPct > 0;
         }
       }
       if (state.equipment?.checked) {

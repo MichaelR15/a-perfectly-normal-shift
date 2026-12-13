@@ -1,5 +1,23 @@
 // V0.7 Persistent Equipment Inventory, Accessibility Rules, Interactive PAX Bags, Device Simulation & Granular Contamination
 
+function identifier(value) {
+  if (typeof value !== 'string' || !value || value.length > 200 || ['__proto__', 'prototype', 'constructor'].includes(value)) throw Error('Invalid inventory identifier');
+  return value;
+}
+const own = (object, id) => Object.hasOwn(object || {}, identifier(id)) ? object[id] : undefined;
+function quantity(value) {
+  if (!Number.isInteger(value) || value < 1 || value > 999) throw Error('Inventory quantity must be a positive integer');
+  return value;
+}
+function booleanControl(value) {
+  if (typeof value !== 'boolean') throw Error('Device control requires a boolean value');
+  return value;
+}
+function numericControl(value, low, high) {
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < low || value > high) throw Error('Device setting is outside its simulation range');
+  return value;
+}
+
 export const CONTAMINATION_SURFACES = [
   'michael_ppe',
   'liv_ppe',
@@ -166,7 +184,7 @@ export function createInventoryState() {
 // Item 5: Authoritative equipment accessibility based on environment!
 // When crew is away from the ambulance (residential flat / courtyard), items still on ambulance_rack/ambulance_dock are NOT accessible until retrieved!
 export function isLocationAccessible(itemLocation, envContext = {}) {
-  if (!envContext || envContext.inVehicle || envContext.atStation || envContext.allowAmbulanceAccess) {
+  if (envContext?.inVehicle === true || envContext?.atStation === true || envContext?.allowAmbulanceAccess === true) {
     return true;
   }
   return itemLocation === 'carried' || itemLocation === 'patient_side';
@@ -177,13 +195,15 @@ export function getAccessibleBags(inv, envContext = {}) {
 }
 
 export function findBagItem(inv, itemKey, preferredBags = ['pax_circulation', 'pax_airway', 'vehicle_locker'], envContext = {}) {
+  identifier(itemKey);
+  if (!Array.isArray(preferredBags) || preferredBags.length > 8) throw Error('Invalid preferred equipment bags');
   let foundInaccessible = false;
   for (const bagId of preferredBags) {
-    const bag = inv.bags[bagId];
+    const bag = own(inv.bags, bagId);
     if (!bag) continue;
     const accessible = isLocationAccessible(bag.location, envContext);
     for (const [compId, comp] of Object.entries(bag.compartments)) {
-      if ((comp.items[itemKey] ?? 0) > 0) {
+      if ((own(comp.items, itemKey) ?? 0) > 0) {
         if (accessible) {
           return { bagId, compId, count: comp.items[itemKey], accessible: true };
         }
@@ -194,14 +214,18 @@ export function findBagItem(inv, itemKey, preferredBags = ['pax_circulation', 'p
   return foundInaccessible ? { accessible: false, inAmbulanceOnly: true } : null;
 }
 
-export function moveEquipmentLocation(inv, equipmentId, targetLocation, actor) {
+export function moveEquipmentLocation(inv, equipmentId, targetLocation, actor, envContext = {}) {
   const validLocs = ['ambulance_dock', 'ambulance_rack', 'carried', 'patient_side'];
   if (!validLocs.includes(targetLocation)) throw Error('Invalid equipment location');
-  if (inv.devices[equipmentId]) {
+  const equipment = own(inv.devices, equipmentId) || own(inv.bags, equipmentId);
+  if (!equipment) throw Error(`Unknown equipment: ${equipmentId}`);
+  if (!isLocationAccessible(equipment.location, envContext)) throw Error('Equipment is in the ambulance — retrieve it before moving it');
+  if (['ambulance_dock', 'ambulance_rack'].includes(targetLocation) && !isLocationAccessible(targetLocation, envContext)) throw Error('Return to the ambulance before stowing equipment');
+  if (own(inv.devices, equipmentId)) {
     inv.devices[equipmentId].location = targetLocation;
     return { id: equipmentId, location: targetLocation, actor };
   }
-  if (inv.bags[equipmentId]) {
+  if (own(inv.bags, equipmentId)) {
     if (equipmentId === 'vehicle_locker') throw Error('Wall stock locker is fixed to the ambulance');
     inv.bags[equipmentId].location = targetLocation;
     return { id: equipmentId, location: targetLocation, actor };
@@ -210,28 +234,34 @@ export function moveEquipmentLocation(inv, equipmentId, targetLocation, actor) {
 }
 
 export function transferBagItem(inv, { fromBag, fromComp, toBag, toComp, item, qty = 1, actor, envContext = {} }) {
-  const srcBagObj = inv.bags[fromBag];
-  const dstBagObj = inv.bags[toBag];
+  identifier(item);
+  const amount = quantity(qty);
+  if (!['michael', 'liv'].includes(actor)) throw Error('Unknown inventory actor');
+  const srcBagObj = own(inv.bags, fromBag);
+  const dstBagObj = own(inv.bags, toBag);
   if (!srcBagObj || !dstBagObj) throw Error('Invalid bag');
   if (!isLocationAccessible(srcBagObj.location, envContext) || !isLocationAccessible(dstBagObj.location, envContext)) {
     throw Error('Cannot transfer supplies from an inaccessible bag left in the ambulance — retrieve equipment first');
   }
-  const src = srcBagObj.compartments?.[fromComp];
-  const dst = dstBagObj.compartments?.[toComp];
+  const src = own(srcBagObj.compartments, fromComp);
+  const dst = own(dstBagObj.compartments, toComp);
   if (!src || !dst) throw Error('Invalid compartment');
-  const amount = Math.max(1, Math.floor(Number(qty) || 1));
-  const avail = src.items[item] ?? 0;
+  const avail = own(src.items, item) ?? 0;
   if (avail < amount) throw Error(`Insufficient ${item} in ${fromBag}`);
   src.items[item] = avail - amount;
   dst.items[item] = (dst.items[item] ?? 0) + amount;
+  inv.vehicleReadinessConfirmed = false;
   return { fromBag, toBag, item, qty: amount, actor };
 }
 
 export function consumeSupplyIdempotent(inv, { item, qty = 1, actor, refId, preferredBags, envContext = {} }) {
-  if (refId && inv.consumedLedger[refId]) {
-    return { duplicate: true, ...inv.consumedLedger[refId] };
+  identifier(item);const amount = quantity(qty);
+  if (!['michael', 'liv'].includes(actor)) throw Error('Unknown inventory actor');
+  const previous = refId === undefined ? null : own(inv.consumedLedger, refId);
+  if (previous) {
+    if (previous.item !== item || previous.qty !== amount || previous.actor !== actor) throw Error('Supply receipt belongs to a different consumption');
+    return { duplicate: true, ...previous };
   }
-  const amount = Math.max(1, Math.floor(Number(qty) || 1));
   const found = findBagItem(inv, item, preferredBags, envContext);
   if (found && found.inAmbulanceOnly) {
     throw Error(`${item.replaceAll('_', ' ')} is in the ambulance — retrieve the bag first`);
@@ -240,22 +270,31 @@ export function consumeSupplyIdempotent(inv, { item, qty = 1, actor, refId, pref
     throw Error(`Supply unavailable: ${item}`);
   }
   inv.bags[found.bagId].compartments[found.compId].items[item] -= amount;
+  inv.vehicleReadinessConfirmed = false;
   const record = { item, qty: amount, bagId: found.bagId, compId: found.compId, actor };
   if (refId) inv.consumedLedger[refId] = record;
   return { duplicate: false, ...record };
 }
 
 export function controlMedicalDevice(inv, { deviceId, control, value, actor, envContext = {} }) {
-  const dev = inv.devices[deviceId];
+  const dev = own(inv.devices, deviceId);
   if (!dev) throw Error(`Unknown device: ${deviceId}`);
+  if (!['michael', 'liv'].includes(actor)) throw Error('Unknown device operator');
+  identifier(control);
+  const deploying = ['kartsana_stretcher', 'stair_chair'].includes(deviceId) && control === 'deploy';
+  if (!deploying && !isLocationAccessible(dev.location, envContext)) throw Error('Device is in the ambulance — retrieve it before operating it');
+  if (['power', 'connect', 'suction_active', 'attach_catheter', 'attach_mask', 'deploy', 'load', 'rails', 'belts', 'dock', 'coordinate', 'stow'].includes(control)) booleanControl(value);
+  if (['attach_catheter', 'attach_mask', 'deploy', 'load', 'dock', 'coordinate', 'stow'].includes(control) && value !== true) throw Error('Confirm the selected device action');
 
   if (deviceId === 'accuvac') {
     if (control === 'power') {
-      dev.power = Boolean(value);
+      dev.power = value;
       if (!dev.power) dev.active = false;
     } else if (control === 'attach_catheter') {
       if (!dev.catheterAttached) {
-        consumeSupplyIdempotent(inv, { item: 'suction_catheters', qty: 1, actor, refId: `accuvac_cath_${actor}_${dev.canisterPct}`, envContext });
+        const use = (dev.attachmentSeq || 0) + 1;
+        consumeSupplyIdempotent(inv, { item: 'suction_catheters', qty: 1, actor, refId: `accuvac_cath_${use}`, envContext });
+        dev.attachmentSeq = use;
         dev.catheterAttached = true;
       }
     } else if (control === 'vacuum_level') {
@@ -263,7 +302,7 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
       dev.vacuumLevel = value;
     } else if (control === 'suction_active') {
       if (!dev.power || !dev.catheterAttached) throw Error('Power on ACCUVAC and attach suction catheter first');
-      dev.active = Boolean(value);
+      dev.active = value;
     } else {
       throw Error('Unknown ACCUVAC control');
     }
@@ -272,7 +311,7 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
 
   if (deviceId === 'medumat') {
     if (control === 'power') {
-      dev.power = Boolean(value);
+      dev.power = value;
       if (!dev.power) {
         dev.mode = 'standby';
         dev.connected = false;
@@ -282,12 +321,12 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
       if (!['standby', 'assisted_sim', 'controlled_sim'].includes(value)) throw Error('Invalid MEDUMAT mode');
       dev.mode = value;
     } else if (control === 'rate') {
-      dev.ratePerMin = Math.max(8, Math.min(24, Number(value) || 12));
+      dev.ratePerMin = numericControl(value, 8, 24);
     } else if (control === 'volume') {
-      dev.tidalVolumeMl = Math.max(300, Math.min(700, Number(value) || 480));
+      dev.tidalVolumeMl = numericControl(value, 300, 700);
     } else if (control === 'connect') {
       if (!dev.power) throw Error('Power on MEDUMAT before connecting');
-      dev.connected = Boolean(value);
+      dev.connected = value;
     } else {
       throw Error('Unknown MEDUMAT control');
     }
@@ -297,11 +336,13 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
   if (deviceId === 'oxygen_unit') {
     if (control === 'attach_mask') {
       if (!dev.maskAttached) {
-        consumeSupplyIdempotent(inv, { item: 'oxygen_masks', qty: 1, actor, refId: `o2_mask_${actor}`, envContext });
+        const use = (dev.attachmentSeq || 0) + 1;
+        consumeSupplyIdempotent(inv, { item: 'oxygen_masks', qty: 1, actor, refId: `o2_mask_${use}`, envContext });
+        dev.attachmentSeq = use;
         dev.maskAttached = true;
       }
     } else if (control === 'flow') {
-      const lpm = Math.max(0, Math.min(15, Number(value) || 0));
+      const lpm = numericControl(value, 0, 15);
       if (lpm > 0 && !dev.maskAttached) throw Error('Attach oxygen mask before opening flow');
       if (lpm > 0 && dev.cylinderPct <= 0) throw Error('Oxygen cylinder depleted');
       dev.flowLpm = lpm;
@@ -313,6 +354,8 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
 
   if (deviceId === 'kartsana_stretcher') {
     if (control === 'deploy') {
+      if (dev.state === 'deployed') return dev;
+      if (['loaded', 'secured', 'docked'].includes(dev.state)) throw Error('Finish the current stretcher transfer before redeploying');
       dev.state = 'deployed';
       dev.location = 'patient_side';
       dev.coordinatedBy = [];
@@ -321,9 +364,9 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
       dev.state = 'loaded';
       if (!dev.coordinatedBy.includes(actor)) dev.coordinatedBy.push(actor);
     } else if (control === 'rails') {
-      dev.railsUp = Boolean(value);
+      dev.railsUp = value;
     } else if (control === 'belts') {
-      dev.beltsLatched = Boolean(value);
+      dev.beltsLatched = value;
       if (dev.railsUp && dev.beltsLatched && dev.state === 'loaded') dev.state = 'secured';
     } else if (control === 'dock') {
       // Item 8: Direct stretcher control cannot bypass cooperative movement!
@@ -341,6 +384,7 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
 
   if (deviceId === 'stair_chair') {
     if (control === 'deploy') {
+      if (['deployed', 'in_use'].includes(dev.state)) return dev;
       dev.state = 'deployed';
       dev.location = 'patient_side';
       dev.coordinatedBy = [];
@@ -390,69 +434,61 @@ export function stepDeviceSimulation(inv, patient, dt) {
   }
 }
 
-export function performGranularCleanupStep(inv, { stepId, role, clockSeconds = 0, sceneId = null }) {
-  const spec = CLEANUP_PROCEDURES[stepId];
+// Fictional initial kit targets, not real-world readiness requirements.
+const STOCK_TARGETS = Object.entries(createInventoryState().bags).filter(([id]) => id !== 'vehicle_locker')
+  .flatMap(([bagId, bag]) => Object.entries(bag.compartments).flatMap(([compId, comp]) =>
+    Object.entries(comp.items).map(([item, target]) => ({bagId, compId, item, target}))));
+
+export function inventoryStockGaps(inv) {
+  return STOCK_TARGETS.flatMap(spec => {
+    const count = inv.bags[spec.bagId]?.compartments[spec.compId]?.items[spec.item] ?? 0;
+    return count < spec.target ? [{...spec, count, missing: spec.target - count}] : [];
+  });
+}
+
+export function performGranularCleanupStep(inv, { stepId, role, clockSeconds = 0, sceneId = null, envContext = {} }) {
+  const spec = own(CLEANUP_PROCEDURES, stepId);
   if (!spec) throw Error(`Unknown cleanup step: ${stepId}`);
-
+  if (!['michael', 'liv'].includes(role)) throw Error('Unknown cleanup actor');
+  const cleared = [], moved = [];
+  const keys = stepId === 'remove_ppe' ? [role + '_ppe'] : stepId === 'change_clothing' ? [role + '_uniform'] : spec.clears || [];
+  const dirty = keys.filter(key => inv.contamination[key]);
+  if (keys.length && !dirty.length) return {stepId, role, cleared, duplicate:true, complete:true, shortages:[], remainingContamination:getContaminatedSurfaces(inv)};
   if (spec.consumes) {
-    consumeSupplyIdempotent(inv, {
-      item: spec.consumes.item,
-      qty: spec.consumes.qty,
-      actor: role,
-      refId: `cleanup_${stepId}_${role}_${inv.cleanupLog.length}`,
-      preferredBags: ['vehicle_locker', 'pax_circulation'],
-      envContext: { atStation: true }
-    });
+    consumeSupplyIdempotent(inv, {item:spec.consumes.item, qty:spec.consumes.qty, actor:role,
+      refId:`cleanup_${stepId}_${role}_${inv.cleanupLog.length}`, preferredBags:['vehicle_locker','pax_circulation'], envContext});
   }
-
-  const cleared = [];
-  if (stepId === 'remove_ppe') {
-    const key = role === 'liv' ? 'liv_ppe' : 'michael_ppe';
-    inv.contamination[key] = false;
-    cleared.push(key);
-  } else if (stepId === 'change_clothing') {
-    const key = role === 'liv' ? 'liv_uniform' : 'michael_uniform';
-    inv.contamination[key] = false;
-    cleared.push(key);
-  } else if (spec.clears) {
-    for (const k of spec.clears) {
-      inv.contamination[k] = false;
-      cleared.push(k);
-    }
-  } else if (spec.restocksPpe) {
+  for (const key of dirty) { inv.contamination[key] = false; cleared.push(key); }
+  let shortages = [];
+  if (spec.restocksPpe || spec.restocksBags) {
+    if (!isLocationAccessible(inv.bags.vehicle_locker.location, envContext)) throw Error('Return to the ambulance stock locker before restocking');
     const locker = inv.bags.vehicle_locker.compartments.consumables.items;
-    if ((locker.nitrile_gloves ?? 0) >= 2) {
-      locker.nitrile_gloves -= 2;
-      inv.bags.pax_circulation.compartments.diagnostics.items.nitrile_gloves += 2;
-    }
-  } else if (spec.restocksBags) {
-    const locker = inv.bags.vehicle_locker.compartments.consumables.items;
-    const circH = inv.bags.pax_circulation.compartments.haemorrhage.items;
-    const circT = inv.bags.pax_circulation.compartments.treatment_fictional.items;
-    const take = (key, dst, target) => {
-      const need = Math.max(0, target - (dst[key] ?? 0));
-      const give = Math.min(need, locker[key] ?? 0);
+    const requested = inventoryStockGaps(inv).filter(gap => !spec.restocksPpe || gap.item === 'nitrile_gloves');
+    for (const gap of requested) {
+      const give = Math.min(gap.missing, own(locker, gap.item) ?? 0);
       if (give > 0) {
-        locker[key] -= give;
-        dst[key] = (dst[key] ?? 0) + give;
+        locker[gap.item] -= give;
+        inv.bags[gap.bagId].compartments[gap.compId].items[gap.item] += give;
+        moved.push({item:gap.item, qty:give, toBag:gap.bagId});
       }
-    };
-    take('pressure_dressings', circH, 4);
-    take('chest_seals', circH, 2);
-    take('saline_bags', circT, 2);
-    take('sim_agent_a_vials', circT, 2);
-    take('sim_agent_b_vials', circT, 2);
-    take('syringes_fictional', circT, 4);
-  } else if (spec.checksReadiness) {
-    const stillDirty = Object.entries(inv.contamination).filter(([, v]) => v).map(([k]) => k);
-    if (stillDirty.length > 0) {
-      throw Error(`Cannot confirm readiness while contaminated: ${stillDirty.join(', ')}`);
     }
-    inv.vehicleReadinessConfirmed = true;
+    shortages = inventoryStockGaps(inv).filter(gap => !spec.restocksPpe || gap.item === 'nitrile_gloves');
+    inv.stockIssues = inventoryStockGaps(inv);
+    if (moved.length || shortages.length) inv.vehicleReadinessConfirmed = false;
   }
-
-  inv.cleanupLog.push({ stepId, role, sceneId, cleared, at: Math.floor(clockSeconds) });
-  return { stepId, role, cleared, remainingContamination: getContaminatedSurfaces(inv) };
+  if (spec.checksReadiness) {
+    if (!isLocationAccessible(inv.bags.vehicle_locker.location, envContext)) throw Error('Return to the ambulance before confirming rig readiness');
+    const stillDirty = getContaminatedSurfaces(inv);
+    if (stillDirty.length) throw Error(`Cannot confirm readiness while contaminated: ${stillDirty.join(', ')}`);
+    const gaps = inventoryStockGaps(inv);
+    if (gaps.length) throw Error('Fictional kit stock remains incomplete: ' + gaps.map(gap => `${gap.item} short ${gap.missing}`).join(', '));
+    inv.vehicleReadinessConfirmed = true;
+    inv.stockIssues = [];
+  }
+  const complete = shortages.length === 0;
+  const duplicate = !cleared.length && !moved.length && inv.cleanupLog.at(-1)?.stepId === stepId && inv.cleanupLog.at(-1)?.role === role && inv.cleanupLog.at(-1)?.sceneId === sceneId && inv.cleanupLog.at(-1)?.complete === complete;
+  if (!duplicate) inv.cleanupLog.push({stepId, role, sceneId, cleared, moved, complete, shortages, at:Math.floor(clockSeconds)});
+  return {stepId, role, cleared, moved, complete, shortages, duplicate, remainingContamination:getContaminatedSurfaces(inv)};
 }
 
 export function getContaminatedSurfaces(inv) {

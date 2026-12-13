@@ -183,6 +183,9 @@ test('V0.7b-4. Physical assessment populates findingsLedger; multi-site trauma b
   s.mdt.resources.nef.status = 'assigned';
   s.mdt.resources.nef.etaSeconds = 5;
   const oxyBefore = s.inventory.devices.oxygen_unit.cylinderPct;
+  assert.throws(() => act(s, 'liv', { type: 'inventory', scene: '06.03', op: 'control_device', deviceId: 'oxygen_unit', control: 'attach_mask', value: true }, t), /retrieve/);
+  act(s, 'liv', { type: 'inventory', scene: '06.03', op: 'retrieve_bag', equipmentId: 'oxygen_unit' }, t);
+  t += 5000; advanceAndView(s, 'michael', t); advanceAndView(s, 'liv', t);
   act(s, 'liv', { type: 'inventory', scene: '06.03', op: 'control_device', deviceId: 'oxygen_unit', control: 'attach_mask', value: true }, t);
   act(s, 'liv', { type: 'inventory', scene: '06.03', op: 'control_device', deviceId: 'oxygen_unit', control: 'flow', value: 12 }, t);
   advanceAndView(s, 'michael', t + 6000);
