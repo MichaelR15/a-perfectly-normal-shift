@@ -37,8 +37,10 @@
       "correction": "Versioned migration, serialized atomic queue, backup recovery and awaited shutdown.",
       "regression": "Legacy saves; truncated primary; backup; interruption; dirty during write; shutdown while writing.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 2; full suite 119/119; isolated HTTP restart/corruption recovery"
+      ]
     },
     {
       "id": "V073-004",
@@ -49,8 +51,10 @@
       "correction": "Use an explicit consistent practice-save policy and preserve existing sessions.",
       "regression": "All six modes across join, actions, restart, replay and isolation.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 2; full suite 119/119; isolated HTTP restart/corruption recovery"
+      ]
     },
     {
       "id": "V073-005",
@@ -137,8 +141,10 @@
       "correction": "Preserve explicit configuration and signal both roles with an action revision.",
       "regression": "All six modes, same/new seed, selected variant and partner follow.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 2; full suite 119/119; isolated HTTP restart/corruption recovery"
+      ]
     },
     {
       "id": "V073-012",

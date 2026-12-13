@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { mkdtemp, rm, rmdir } from 'node:fs/promises';
+import { mkdtemp, rm, rmdir, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname, resolve } from 'node:path';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const PORT = 4197;
@@ -81,8 +81,10 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
   const proc = spawn(process.execPath, ['src/server.mjs'], {
     cwd: root,
     env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', SHIFT_SAVE_FILE: join(scratch, 'sessions.json') },
-    stdio: ['ignore', 'pipe', 'pipe']
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc']
   });
+  let startupErrors = '';
+  proc.stderr.on('data', chunk => { startupErrors += chunk; });
 
   try {
     let ready = false;
@@ -96,7 +98,7 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
       } catch {}
       await sleep(100);
     }
-    assert(ready, 'Server failed to listen on test port');
+    assert(ready, 'Server failed to listen on test port: ' + startupErrors);
 
     // Cross-origin POST rejected
     const csrf = await req('/api/create', {
@@ -303,12 +305,16 @@ test('HTTP & SSE server: V0.4 multi-node Chapter 8 lifecycle, SSE immediate sync
   } finally {
     if (proc.exitCode === null && proc.signalCode === null) {
       await new Promise(resolve => {
-        proc.once('exit', resolve);
-        proc.kill();
+        const timeout = setTimeout(() => proc.kill(), 10000);
+        proc.once('exit', () => { clearTimeout(timeout); resolve(); });
+        proc.send('shutdown');
       });
     }
-    await rm(join(scratch, 'sessions.json'), { force: true });
-    await rm(join(scratch, 'sessions.json.tmp'), { force: true });
+    assert.equal(dirname(scratch), resolve(tmpdir()));
+    for (const file of await readdir(scratch)) {
+      assert(file.startsWith('sessions.json'), 'Only checkpoint test files belong in this scratch directory');
+      await rm(join(scratch, file), { force: true });
+    }
     await rmdir(scratch);
   }
 });

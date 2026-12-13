@@ -1,0 +1,101 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+async function start(file) {
+  const child = spawn(process.execPath, ['src/server.mjs'], {
+    cwd: root, env: { ...process.env, HOST: '127.0.0.1', PORT: '0', SHIFT_SAVE_FILE: file },
+    stdio: ['ignore','pipe','pipe','ipc']
+  });
+  let output = '', errors = '';
+  child.stderr.on('data', chunk => { errors += chunk; });
+  const base = await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => { child.kill(); reject(Error('Isolated recovery server did not start: ' + errors)); }, 10000);
+    child.on('error', error => { clearTimeout(timeout); reject(error); });
+    child.once('exit', code => { clearTimeout(timeout); reject(Error(`Recovery server exited ${code}: ${errors}`)); });
+    child.stdout.on('data', chunk => {
+      output += chunk;
+      const url = output.match(/Shift starter: (http:\/\/127\.0\.0\.1:\d+)/)?.[1];
+      if (url) { clearTimeout(timeout); resolve(url); }
+    });
+  });
+  return {
+    child, base,
+    async stop() {
+      if (child.exitCode !== null) return;
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => { child.kill(); reject(Error('Graceful shutdown timed out')); }, 10000);
+        child.once('exit', code => { clearTimeout(timeout); code === 0 ? resolve() : reject(Error(`Shutdown failed ${code}: ${errors}`)); });
+        child.send('shutdown');
+      });
+    },
+    async api(route, { data, token } = {}) {
+      const response = await fetch(base + route, {
+        method: data === undefined ? 'GET' : 'POST',
+        headers: { ...(data === undefined ? {} : { 'Content-Type':'application/json' }), ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+        body: data === undefined ? undefined : JSON.stringify(data)
+      });
+      return { status: response.status, body: await response.json() };
+    }
+  };
+}
+
+test('HTTP server gracefully persists every mode, restores private sessions and recovers a corrupt primary', async t => {
+  const dir = await fs.mkdtemp(path.join(tmpdir(), 'shift-v073-http-'));
+  assert.equal(path.dirname(dir), path.resolve(tmpdir()));
+  const file = path.join(dir, 'sessions.json');
+  let server;
+  t.after(async () => {
+    if (server) await server.stop();
+    await fs.rm(dir, { recursive: true, force: true });
+  });
+  server = await start(file);
+  const modes = [ { mode:'full' }, { mode:'full', caseVariants:{evening:'evening_c'} }, {mode:'opening'}, {mode:'pilot'},
+    {mode:'practice_chapter',chapter:'05'}, {mode:'practice_incident',incident:'trauma'} ];
+  const sessions = [];
+  for (const data of modes) {
+    const result = await server.api('/api/create', { data });
+    assert.equal(result.status, 200);
+    sessions.push(result.body);
+  }
+  const first = sessions[0];
+  const joined = await server.api('/api/join?id='+first.id, { data:{invite:first.invite} });
+  assert.equal(joined.status, 200);
+  const history = await server.api('/api/history?id='+first.id, { token:first.token });
+  assert.equal(history.status, 200);
+  assert.ok(history.body.cursor.transcript > 0);
+  assert.equal('choices' in history.body, false);
+  const delta = await server.api(`/api/history?id=${first.id}&transcriptAfter=${history.body.cursor.transcript}&journalAfter=${history.body.cursor.journal}`, {token:joined.body.token});
+  assert.deepEqual(delta.body.transcript, []);
+  assert.deepEqual(delta.body.journal, []);
+  assert.equal((await server.api('/api/history?id='+first.id+'&transcriptAfter=-1', {token:first.token})).status, 400);
+  await server.stop(); server = null;
+  const saved = JSON.parse(await fs.readFile(file, 'utf8'));
+  assert.equal(Object.keys(saved.sessions).length, 4);
+  assert.equal(Object.keys(saved.practiceSessions).length, 2);
+  server = await start(file);
+  for (let i = 0; i < sessions.length; i++) {
+    const result = await server.api('/api/state?id='+sessions[i].id, {token:sessions[i].token});
+    assert.equal(result.status, 200);
+    assert.equal(result.body.mode, modes[i].mode);
+    assert.equal(result.body.role, 'michael');
+    assert.equal(result.body.partnerOnline, false);
+  }
+  const partner = await server.api('/api/state?id='+first.id, {token:joined.body.token});
+  assert.equal(partner.body.role, 'liv');
+  assert.deepEqual(partner.body.scene.choices, []);
+  assert.equal((await server.api('/api/state?id='+first.id, {token:'invalid'})).status, 403);
+  await server.stop(); server = null;
+  await fs.writeFile(file, '{interrupted-write');
+  server = await start(file);
+  const recovered = await server.api('/api/state?id='+first.id, {token:first.token});
+  assert.equal(recovered.status, 200);
+  const corruptCopy = (await fs.readdir(dir)).find(name=>name.includes('.corrupt-'));
+  assert.equal(await fs.readFile(path.join(dir,corruptCopy),'utf8'), '{interrupted-write');
+  await server.stop(); server = null;
+});

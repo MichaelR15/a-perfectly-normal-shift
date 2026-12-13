@@ -309,11 +309,15 @@ export function create(
   const isPractice = normalizedMode === 'practice_chapter' || normalizedMode === 'practice_incident';
 
   const s = {
-    version: 5,
-    engineVersion: '0.7.0',
+    version: 6,
+    engineVersion: '0.7.3',
     mode: normalizedMode,
     isPractice,
     practiceChapter,
+    configuration: {
+      chapter: opts.chapter || null,
+      incident: opts.incident || null
+    },
     caseOverride,
     id: randomBytes(5).toString('hex'),
     seed,
@@ -2382,7 +2386,11 @@ export function replay(s, chapter, newSeed = false, now = Date.now(), caseVarian
     }
   }
 
-  const n = create(seedToUse, now, s.mode);
+  const n = create(seedToUse, now, s.mode, {
+    chapter: s.configuration?.chapter || s.practiceChapter || chapter,
+    incident: s.configuration?.incident || ({ '03': 'fall', '06': 'trauma', '08': 'evening' })[s.practiceChapter || chapter],
+    caseVariants: s.caseOverride
+  });
   const cp = s.checkpoints[chapter];
   const priorCheckpoints = Object.fromEntries(
     Object.entries(s.checkpoints)
@@ -2405,7 +2413,10 @@ export function replay(s, chapter, newSeed = false, now = Date.now(), caseVarian
   n.checkpoints = priorCheckpoints;
   n.patient = null;
   n.nextReplay = null;
-  n.caseOverride = newSeed ? {} : { ...(s.caseOverride ?? {}) };
+  n.caseOverride = { ...(s.caseOverride ?? {}) };
+  if (newSeed) {
+    for (const key of kind ? [kind] : ['fall', 'trauma', 'evening']) delete n.caseOverride[key];
+  }
 
   if (caseVariant) {
     if (!kind || !cases[kind].some(v => v.id === caseVariant)) throw Error('Invalid case variant');
@@ -2414,5 +2425,7 @@ export function replay(s, chapter, newSeed = false, now = Date.now(), caseVarian
 
   enter(n, now);
   s.nextReplay = { id: n.id };
+  s.actionRev++;
+  s.rev++;
   return n;
 }

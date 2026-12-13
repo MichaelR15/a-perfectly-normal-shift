@@ -1,59 +1,35 @@
 import http from 'node:http';
 import fs from 'node:fs';
-import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { create, join, act, tick, view, telemetryView, replay } from './engine.mjs';
-import { migrateHistory, historySince } from './history.mjs';
+import { historySince } from './history.mjs';
+import { CheckpointStore } from './checkpoint_store.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const local = path.join(root, '.local');
 fs.mkdirSync(local, { recursive: true });
 const save = process.env.SHIFT_SAVE_FILE || path.join(local, 'sessions-v04.json');
 
-let sessions = {};
-try {
-  sessions = JSON.parse(fs.readFileSync(save, 'utf8'));
-  const now = Date.now();
-  for (const s of Object.values(sessions)) {
-    migrateHistory(s);
-    s.presence = { michael: 0, liv: 0 };
-    s.lastTick = now;
-  }
-} catch (e) {
-  if (e.code !== 'ENOENT') throw e;
+const checkpointStore = new CheckpointStore(save);
+const { sessions } = await checkpointStore.load();
+const loadedAt = Date.now();
+for (const s of Object.values(sessions)) {
+  s.presence = { michael: 0, liv: 0 };
+  s.lastTick = loadedAt;
 }
 
 // Asynchronous debounced persistence (never blocks 250ms simulation or 500ms telemetry!)
-let dirty = false;
-let persisting = false;
-
 function markDirty() {
-  dirty = true;
+  checkpointStore.markDirty();
 }
 
 async function flushPersistAsync() {
-  if (!dirty || persisting) return;
-  persisting = true;
-  dirty = false;
   try {
-    const payload = JSON.stringify(sessions);
-    await fsp.writeFile(save + '.tmp', payload, 'utf8');
-    await fsp.rename(save + '.tmp', save);
+    await checkpointStore.flush(() => sessions);
   } catch (e) {
-    dirty = true;
     console.error('Async checkpoint write failed:', e.message);
-  } finally {
-    persisting = false;
   }
-}
-
-function persistSync() {
-  try {
-    fs.writeFileSync(save + '.tmp', JSON.stringify(sessions), 'utf8');
-    fs.renameSync(save + '.tmp', save);
-    dirty = false;
-  } catch {}
 }
 
 // SSE subscriber registry: Map<sessionId, Set<{ res, role, lastActionRev }>>
@@ -154,7 +130,7 @@ const server = http.createServer(async (req, res) => {
           caseVariants
         });
         sessions[s.id] = s;
-        if (!s.isPractice) markDirty();
+        markDirty();
         return send(res, 200, { id: s.id, token: s.tokens.michael, invite: s.invite, mode: s.mode, isPractice: s.isPractice });
       }
 
@@ -291,7 +267,7 @@ const server = http.createServer(async (req, res) => {
 
 // 250ms server-authoritative physiological simulation tick + 500ms telemetry sync
 let tickCounter = 0;
-setInterval(() => {
+const simulationTimer = setInterval(() => {
   tickCounter++;
   const now = Date.now();
   const sendTelemetryThisFrame = tickCounter % 2 === 0; // every 500ms
@@ -323,17 +299,36 @@ setInterval(() => {
 }, 250).unref();
 
 // Debounced async disk persistence every 3 seconds
-setInterval(() => {
+const persistenceTimer = setInterval(() => {
   flushPersistAsync();
 }, 3000).unref();
 
-for (const sig of ['SIGINT', 'SIGTERM']) {
-  process.on(sig, () => {
-    persistSync();
+let shuttingDown = false;
+async function shutdown() {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  clearInterval(simulationTimer);
+  clearInterval(persistenceTimer);
+  const drained = new Promise(resolve => server.close(resolve));
+  for (const set of subscribers.values()) for (const sub of set) sub.res.end();
+  server.closeIdleConnections();
+  const drainTimeout = setTimeout(() => server.closeAllConnections(), 5000);
+  try {
+    await drained;
+    clearTimeout(drainTimeout);
+    markDirty();
+    // Wait for the same serialized queue used by periodic saves. Never race it.
+    await checkpointStore.flush(() => sessions);
     process.exit(0);
-  });
+  } catch (error) {
+    console.error('Final checkpoint write failed; previous checkpoint and backup retained:', error.message);
+    process.exit(1);
+  }
 }
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, shutdown);
+// Only an existing parent IPC channel can request this; no HTTP shutdown endpoint.
+if (process.send) process.on('message', message => { if (message === 'shutdown') shutdown(); });
 
 const host = process.env.HOST || '127.0.0.1';
 const port = Number(process.env.PORT || 4173);
-server.listen(port, host, () => console.log(`Shift starter: http://${host}:${port}`));
+server.listen(port, host, () => console.log(`Shift starter: http://${host}:${server.address().port}`));
