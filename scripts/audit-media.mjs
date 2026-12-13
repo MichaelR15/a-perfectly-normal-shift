@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { scenes, conversationRegistry, PROCEDURE_CATALOG, taskSpecs, RETIRED_PHYSICAL_TASKS, CLEANUP_PROCEDURES } from '../src/engine.mjs';
+import { scenes, cases, conversationRegistry, PROCEDURE_CATALOG, taskSpecs, RETIRED_PHYSICAL_TASKS, CLEANUP_PROCEDURES } from '../src/engine.mjs';
 import { INCIDENT_ROUTES } from '../src/incident_routes.mjs';
 import { resolveSceneAsset, usesSceneStaging } from '../public/scene_media.mjs';
 import { procedureInteraction } from '../public/interaction_rules.mjs';
@@ -29,6 +29,16 @@ function videoFile(url) {
   const name = 'public/' + url.replace(/^\//, '');
   return fs.existsSync(new URL(name, root)) ? name : '';
 }
+// Conditional art coverage only: this grants no procedures and moves no patient.
+const patientArtScenes = new Map();
+let patientKind = null;
+for (const base of scenes) {
+  const scene = { ...base, ...(conversationRegistry[base.id] ?? {}) };
+  if (scene.caseStart) patientKind = scene.caseStart;
+  if (patientKind) patientArtScenes.set(base.id, patientKind);
+  if (scene.caseEnd) patientKind = null;
+}
+assert.equal(patientKind, null, 'Every incident art scope must close at its case-end marker');
 const inventory = scenes.map(base => {
   const authored = conversationRegistry[base.id];
   const scene = { ...base, ...(authored ?? {}), id: base.id };
@@ -39,7 +49,10 @@ const inventory = scenes.map(base => {
     assignedImage: asset, imageFile: file || null, hasImageFile: Boolean(file), displayedBase: staging ? 'Original canvas staging (temporary)' : file ? 'Approved reference still (placeholder)' : 'Missing media fallback',
     hasDisplayedStill: Boolean(file) && !staging, videoConfigured: media[base.id]?.loop ?? null, videoFile: videoFile(media[base.id]?.loop) || null,
     conditionalMedia: ['03.07','06.11','08.04'].includes(base.id) ? 'B08 at ambulance rear / loaded; scene staging for loss routes' : /^(03|06|08)\./.test(base.id) ? 'Incident loss and receiving-bay routes use temporary scene staging' : 'Severe-outcome reflection can select temporary scene staging',
-    finalProductionImage: 'Not approved', finalProductionVideo: 'Missing' };
+    finalProductionImage: 'Not approved', finalProductionVideo: 'Missing',
+    patientArtCoverage: patientArtScenes.has(base.id) ? 'Required for available patient treatment / movement states; conditional on actual location and outcome' : 'No active incident patient requirement',
+    patientTreatmentArtStatus: patientArtScenes.has(base.id) ? 'Planned; no approved patient-art / overlay binding' : 'Not applicable',
+    treatmentPresentation: patientArtScenes.has(base.id) ? 'Patient artwork with anchored treatment zones and contextual object tools; records / reference / settings secondary' : 'Environment or equipment interaction as appropriate' };
 });
 assert.equal(inventory.length, 75);
 const missing = inventory.filter(scene => !scene.hasImageFile);
@@ -83,7 +96,35 @@ for (const device of ['corpuls_c3','accuvac','medumat','oxygen_unit','stair_chai
 for (const [kind, route] of Object.entries(INCIDENT_ROUTES)) for (const event of ['normal_transport','unstable_transport','loss_before_loading','loss_in_transit','loss_at_bay','alternative_closure','arrival','prepare_unload','cooperative_unload','receiving_area','staff_transfer','handover','cleanup','reflection']) slot(`route-${kind}-${event}`, `incident:${kind}`, event, `${route.hospital}: outcome-dependent physical continuity. Fictional outcomes pending qualified clinical review.`);
 for (const event of ['welcome','lobby','pause','reconnect','ending','review','replay']) slot(`flow-${event}`, 'game_flow', event, 'Continuous optional background footage, no involuntary progress while disconnected or paused.');
 assert.equal(new Set(slots.map(entry => entry.id)).size, slots.length);
-output('docs/production/full-motion-coverage.json', { schemaVersion: 1, status: 'planning_only_no_media_generated', sceneCount: inventory.length, actualSceneVideos: inventory.filter(scene => scene.videoFile).length, slotCount: slots.length, note: 'Coverage slots are not a shot count, budget or completed video assets. Existing 48-group proposal is preserved; this expands coverage to every scene, task and route. Only scene loops currently have playback bindings; task and event playback still needs integration after reviewed clips exist.', slots });
+output('docs/production/full-motion-coverage.json', { schemaVersion: 1, status: 'planning_only_no_media_generated', sceneCount: inventory.length, actualSceneVideos: inventory.filter(scene => scene.videoFile).length, slotCount: slots.length, patientTreatmentArtPlan: 'patient-treatment-art-plan.json', note: 'Coverage slots are not a shot count, budget or completed video assets. Existing 48-group proposal is preserved; this expands coverage to every scene, task and route. Patient treatment uses patient artwork with anchored interactive overlays; footage must preserve their alignment. Only scene loops currently have playback bindings; task and event playback still needs integration after reviewed clips exist.', slots });
+output('docs/production/patient-treatment-art-plan.json', {
+  schemaVersion: 1,
+  status: 'requirements_only_no_patient_art_generated_or_runtime_binding_completed',
+  direction: 'Patient-inclusive scene artwork with directly anchored treatment interactions, rather than a menu for every physical action',
+  specification: 'PATIENT_TREATMENT_ART.md',
+  sceneCount: patientArtScenes.size,
+  scope: 'Conditional coverage at incident anchors, not a claim that every treatment is available in every scene. Existing engine availability, roles, outcome and actual patient location determine the active view.',
+  currentIllustrations: 'Procedural fallback only; do not count as approved patient scene artwork',
+  artPackageRequirements: ['Approved patient identity and case variant', 'Actual setting, support surface, pose, clothing and required clinical access', 'Consistent source dimensions and camera / authored crop', 'Named body landmarks and reviewed treatment-zone geometry', 'Separate equipment and hand layers or explicit compatible before / working / after states', 'Phone and PC framing with readable targets', 'Stable camera or tracked anchors for video', 'Normal, unstable, alternative closure and receiving states where applicable'],
+  overlayFamilies: Object.values(PROCEDURE_CATALOG).map(proc => ({
+    procedureId: proc.id,
+    presentation: proc.requiresPatient || ['oxygen_ventilator_setup','patient_movement'].includes(proc.id)
+      ? 'Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them'
+      : 'Environment / equipment artwork with contextual object interaction; no invented patient',
+    interactionModes: [...new Set(procedures[proc.id].map(([action, payload]) => procedureInteraction(proc.id, action, payload)?.mode).filter(Boolean))],
+    anchors: proc.requiredRegions ?? (proc.id === 'bleeding_control' ? ['forearm_bleed','flank_bleed','chest_wall_seal'] : proc.id === 'patient_positioning' ? ['back_support','leg_support'] : proc.id === 'patient_movement' ? ['crew_handles','rails','belts','ambulance_dock','receiving_transfer'] : proc.id === 'med_preparation' ? ['selected_item','actual_prepared_label','partner_check'] : proc.id === 'oxygen_ventilator_setup' ? ['face_mask','device_connection','preset_control'] : proc.requiredChecks ?? ['selected_dirty_surface','used_item','stock_item']),
+    clinicalPlacementStatus: 'Fictional game regions pending qualified clinical review'
+  })),
+  scenes: inventory.filter(scene => patientArtScenes.has(scene.sceneId)).map(scene => ({
+    sceneId: scene.sceneId, patientKind: patientArtScenes.get(scene.sceneId),
+    caseVariants: cases[patientArtScenes.get(scene.sceneId)].map(variant => variant.id),
+    location: scene.location,
+    existingAssignedReference: scene.assignedImage ?? null,
+    existingReferenceIsApprovedTreatmentArt: false,
+    patientArtStatus: 'planned_missing', overlayBindingStatus: 'planned_missing',
+    requirements: ['Select the actual patient location, pose, equipment and outcome before selecting artwork', 'Show only currently available targets for the active step and acting role', 'Use treatment closeups when the establishing shot cannot support readable direct interaction', 'Disable ordinary treatment targets after staff transfer or when the alternative closure route is active']
+  }))
+});
 output('docs/audits/MEDICAL_INTERACTION_INVENTORY.json', { procedures: procedureAudit,
   timedActions: Object.entries(taskSpecs).map(([id, spec]) => ({ id, label: spec.label ?? spec.name ?? id, mode: RETIRED_PHYSICAL_TASKS[id] ? 'retired: ' + RETIRED_PHYSICAL_TASKS[id] : 'contextual click with server-timed result', availableScenes: scenes.filter(scene => (conversationRegistry[scene.id]?.tasks ?? scene.tasks ?? []).includes(id)).map(scene => scene.id) })),
   directDeviceControls: 'Suction, ventilator, oxygen, chair and monitor controls remain deliberate buttons/selectors. Cooperative patient movement must use the movement procedure. These direct configuration controls do not yet have object-specific motor minigames.',
@@ -91,6 +132,12 @@ output('docs/audits/MEDICAL_INTERACTION_INVENTORY.json', { procedures: procedure
 output('docs/audits/MEDICAL_TASK_AUDIT.md', `# Medical task and information audit
 
 Audited all **10 procedure types**, all **${Object.keys(taskSpecs).length} task definitions**, direct device controls and monitor / chart surfaces. Existing task IDs, fictional agents, treatment limits, observations and detailed records are retained. New browser-started procedures use motor interactions; saved procedures retain their existing controls for checkpoint compatibility. Retired task endpoints remain retired and their replacements are listed below.
+
+## Target production presentation: patient artwork with treatment overlays
+
+Physical care should happen directly on generated, patient-inclusive scene artwork: pick up an electrode from a small contextual tray and drag it to the relevant body zone, hold on an examination or dressing site, or manipulate the visible support/device. Show the current step's targets and prompts only. Menus remain secondary for records, detailed reference and settings. Existing procedural illustrations are fallbacks, not the completed target artwork or its overlay integration.
+
+The [patient treatment art specification](../production/PATIENT_TREATMENT_ART.md) defines asset composition, layer states, reviewed anchors, mobile framing and video alignment. The [scene-by-scene plan](../production/patient-treatment-art-plan.json) records conditional coverage at every active incident anchor. Clinical choices, role checks, task depth and all existing input modes must survive the presentation change.
 
 ## Procedures and current inputs
 
@@ -143,11 +190,19 @@ All **75 scenes** checked against the actual served reference / preview files: *
 
 Missing image files: **${missing.map(scene => scene.sceneId).join(', ')}**.
 
+## Patient artwork and direct treatment overlays
+
+The production target for every patient treatment is **patient-inclusive scene artwork with interactions anchored to the patient or visible equipment**. ECG zones, examination areas, dressing sites and support handles belong on that artwork, with only the active step's prompts and a small contextual tool tray. Records, reference and settings are secondary interfaces.
+
+**${patientArtScenes.size} scene anchors** need conditional patient treatment / movement art coverage, based on the engine's case-start and case-end markers. This is not a count of unique images, nor permission to offer every procedure in every scene. Existing location, role, task eligibility and outcome gates determine the active view; receiving transfer and alternative closure require their own compatible states. An assigned reference still does **not** establish that approved treatment art or overlay binding exists. Both remain planned for these anchors.
+
+Use the [production specification](../production/PATIENT_TREATMENT_ART.md) and [per-scene / per-procedure plan](../production/patient-treatment-art-plan.json) when commissioning or generating these assets. Patient identity, pose, clothing, treatment access, camera, safe crops, landmark coordinates and before / working / after layers must be specified together. Existing Canvas illustrations are temporary fallbacks. Moving footage needs a stable camera or tracked anchors so interactive zones stay attached to the patient.
+
 Currently staged rather than displaying a still in the base route: **${staged.map(scene => scene.sceneId).join(', ')}**. Some have a reference file assigned, but staging replaces it to avoid incompatible expressions or locations. Receiving, unstable and loss routes can also override base artwork. \`B08\` is used at the ambulance rear after actual movement; \`01.05\` uses cab reference \`B09\`.
 
-| Scene | Location / scene | Image file? | Assigned reference | Base display | Video file? |
-| --- | --- | --- | --- | --- | --- |
-${inventory.map(scene => `| ${scene.sceneId} | ${scene.location.replaceAll('|', '/')} | ${scene.hasImageFile ? 'Yes' : '**No**'} | ${scene.assignedImage ?? 'None'} | ${scene.displayedBase} | ${scene.videoFile ? 'Yes' : 'No'} |`).join('\n')}
+| Scene | Location / scene | Image file? | Assigned reference | Base display | Video file? | Patient art + overlay binding |
+| --- | --- | --- | --- | --- | --- | --- |
+${inventory.map(scene => `| ${scene.sceneId} | ${scene.location.replaceAll('|', '/')} | ${scene.hasImageFile ? 'Yes' : '**No**'} | ${scene.assignedImage ?? 'None'} | ${scene.displayedBase} | ${scene.videoFile ? 'Yes' : 'No'} | ${patientArtScenes.has(scene.sceneId) ? '**Planned — conditional treatment / movement coverage**' : 'No active incident patient requirement'} |`).join('\n')}
 
 The [CSV](SCENE_MEDIA_INVENTORY.csv) includes paths and conditional notes. The [full-motion plan](../production/full-motion-coverage.json) contains **${slots.length} event slots** covering all scene entries, loops and exits, each procedure step (ready / working / success / retry), timed actions, device changes, all three incident routes and start-to-finish game flow. Slots may reuse compatible footage; they are not a promise of ${slots.length} unique videos. No videos were generated, purchased or deployed. Task-event playback integration remains pending reviewed footage. Preserve overlays and responsive controls while footage plays; never make a clinical effect depend on video completion.
 `);

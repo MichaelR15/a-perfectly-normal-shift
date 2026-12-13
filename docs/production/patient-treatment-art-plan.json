@@ -1,0 +1,824 @@
+{
+  "schemaVersion": 1,
+  "status": "requirements_only_no_patient_art_generated_or_runtime_binding_completed",
+  "direction": "Patient-inclusive scene artwork with directly anchored treatment interactions, rather than a menu for every physical action",
+  "specification": "PATIENT_TREATMENT_ART.md",
+  "sceneCount": 32,
+  "scope": "Conditional coverage at incident anchors, not a claim that every treatment is available in every scene. Existing engine availability, roles, outcome and actual patient location determine the active view.",
+  "currentIllustrations": "Procedural fallback only; do not count as approved patient scene artwork",
+  "artPackageRequirements": [
+    "Approved patient identity and case variant",
+    "Actual setting, support surface, pose, clothing and required clinical access",
+    "Consistent source dimensions and camera / authored crop",
+    "Named body landmarks and reviewed treatment-zone geometry",
+    "Separate equipment and hand layers or explicit compatible before / working / after states",
+    "Phone and PC framing with readable targets",
+    "Stable camera or tracked anchors for video",
+    "Normal, unstable, alternative closure and receiving states where applicable"
+  ],
+  "overlayFamilies": [
+    {
+      "procedureId": "ecg_placement",
+      "presentation": "Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them",
+      "interactionModes": [
+        "drag"
+      ],
+      "anchors": [
+        "ra",
+        "la",
+        "rl",
+        "ll"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "spo2_nibp_setup",
+      "presentation": "Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them",
+      "interactionModes": [
+        "steady",
+        "trace",
+        "drag"
+      ],
+      "anchors": [
+        "finger_sensor",
+        "upper_arm_cuff",
+        "hose_lock"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "physical_assessment",
+      "presentation": "Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them",
+      "interactionModes": [
+        "steady"
+      ],
+      "anchors": [
+        "head_neuro",
+        "chest_resp",
+        "abdomen_pelvis",
+        "extremities_perfusion"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "med_preparation",
+      "presentation": "Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them",
+      "interactionModes": [
+        "hold",
+        "sequence"
+      ],
+      "anchors": [
+        "selected_item",
+        "actual_prepared_label",
+        "partner_check"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "bleeding_control",
+      "presentation": "Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them",
+      "interactionModes": [
+        "steady",
+        "drag"
+      ],
+      "anchors": [
+        "forearm_bleed",
+        "flank_bleed",
+        "chest_wall_seal"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "oxygen_ventilator_setup",
+      "presentation": "Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them",
+      "interactionModes": [
+        "drag",
+        "steady"
+      ],
+      "anchors": [
+        "face_mask",
+        "device_connection",
+        "preset_control"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "patient_movement",
+      "presentation": "Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them",
+      "interactionModes": [
+        "drag",
+        "hold",
+        "sequence",
+        "steady"
+      ],
+      "anchors": [
+        "crew_handles",
+        "rails",
+        "belts",
+        "ambulance_dock",
+        "receiving_transfer"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "decon_cleanup",
+      "presentation": "Environment / equipment artwork with contextual object interaction; no invented patient",
+      "interactionModes": [
+        "drag",
+        "trace",
+        "repeat",
+        "sequence"
+      ],
+      "anchors": [
+        "selected_dirty_surface",
+        "used_item",
+        "stock_item"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "equipment_inspection",
+      "presentation": "Environment / equipment artwork with contextual object interaction; no invented patient",
+      "interactionModes": [
+        "sequence",
+        "repeat"
+      ],
+      "anchors": [
+        "corpuls_battery",
+        "pax_seals",
+        "oxygen_pressure",
+        "ppe_stock"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    },
+    {
+      "procedureId": "patient_positioning",
+      "presentation": "Patient / equipment artwork with contextual object interaction; include patient when the physical action involves them",
+      "interactionModes": [
+        "drag"
+      ],
+      "anchors": [
+        "back_support",
+        "leg_support"
+      ],
+      "clinicalPlacementStatus": "Fictional game regions pending qualified clinical review"
+    }
+  ],
+  "scenes": [
+    {
+      "sceneId": "03.02",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "Leipziger Straße 18 · Entrance & Stairwell",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "03.03",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "Weber Flat · 1. OG Hallway",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "03.04",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "Weber Flat · Baseline Observations",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "03.05",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "Weber Flat · Focused History",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "03.06",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "Weber Flat · Rapport & Reassessment",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "03.07",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "Weber Flat · Transport & Monitoring Plan",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "03.08",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "F-RK 9202 · Rear Ramp & Stretcher Transfer",
+      "existingAssignedReference": "E07",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "03.09",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "F-RK 9202 · Rear Compartment (Transport)",
+      "existingAssignedReference": "E09",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "03.10",
+      "patientKind": "fall",
+      "caseVariants": [
+        "fall_a",
+        "fall_b",
+        "fall_c"
+      ],
+      "location": "Agaplesion Markus Krankenhaus · ZNA Handover",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.02",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Taunusstraße Courtyard · Police Perimeter",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.03",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard Archway · Casualty Contact",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.04",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard · Haemorrhage Control",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.05",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard · Parallel Crew Tasks",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.06",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard · Corpuls C3 Baseline",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.07",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard · Acute Deterioration",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.08",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard · Secondary Complication",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.09",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard · Supporting Resource Status",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.10",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard · Trauma Packaging",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.11",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Courtyard Archway · Coordinated Transfer",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.12",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "F-RK 9202 · Rear Doors",
+      "existingAssignedReference": "E08",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.13",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "F-RK 9202 · En Route to Uniklinik",
+      "existingAssignedReference": "E10",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.14",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "F-RK 9202 · Critical Transport",
+      "existingAssignedReference": "E09",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.15",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Uniklinik Frankfurt · Ambulance approach",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "06.16",
+      "patientKind": "trauma",
+      "caseVariants": [
+        "trauma_a",
+        "trauma_b",
+        "trauma_c",
+        "trauma_d"
+      ],
+      "location": "Uniklinik Frankfurt · Schockraum 1",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "08.03",
+      "patientKind": "evening",
+      "caseVariants": [
+        "evening_a",
+        "evening_b",
+        "evening_c"
+      ],
+      "location": "Schweizer Straße 14 · Herr Lindner’s Flat (2. OG)",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "08.04",
+      "patientKind": "evening",
+      "caseVariants": [
+        "evening_a",
+        "evening_b",
+        "evening_c"
+      ],
+      "location": "Herr Lindner’s Flat · Clinical Plan & Stairwell Prep",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "08.05",
+      "patientKind": "evening",
+      "caseVariants": [
+        "evening_a",
+        "evening_b",
+        "evening_c"
+      ],
+      "location": "F-RK 9202 · Patient Compartment (Departing)",
+      "existingAssignedReference": "X03",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "08.06",
+      "patientKind": "evening",
+      "caseVariants": [
+        "evening_a",
+        "evening_b",
+        "evening_c"
+      ],
+      "location": "F-RK 9202 · Patient Compartment (Schaumainkai)",
+      "existingAssignedReference": "X04",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "08.07",
+      "patientKind": "evening",
+      "caseVariants": [
+        "evening_a",
+        "evening_b",
+        "evening_c"
+      ],
+      "location": "F-RK 9202 · Patient Compartment (Theatertunnel Approach)",
+      "existingAssignedReference": "X05",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "08.08",
+      "patientKind": "evening",
+      "caseVariants": [
+        "evening_a",
+        "evening_b",
+        "evening_c"
+      ],
+      "location": "F-RK 9202 · Patient Compartment (Theodor-Stern-Kai)",
+      "existingAssignedReference": "X06",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "08.09",
+      "patientKind": "evening",
+      "caseVariants": [
+        "evening_a",
+        "evening_b",
+        "evening_c"
+      ],
+      "location": "F-RK 9202 · Notaufnahme Approach Ramp",
+      "existingAssignedReference": "X07",
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    },
+    {
+      "sceneId": "08.10",
+      "patientKind": "evening",
+      "caseVariants": [
+        "evening_a",
+        "evening_b",
+        "evening_c"
+      ],
+      "location": "Universitätsklinikum · Notaufnahme Triage & Bay 2",
+      "existingAssignedReference": null,
+      "existingReferenceIsApprovedTreatmentArt": false,
+      "patientArtStatus": "planned_missing",
+      "overlayBindingStatus": "planned_missing",
+      "requirements": [
+        "Select the actual patient location, pose, equipment and outcome before selecting artwork",
+        "Show only currently available targets for the active step and acting role",
+        "Use treatment closeups when the establishing shot cannot support readable direct interaction",
+        "Disable ordinary treatment targets after staff transfer or when the alternative closure route is active"
+      ]
+    }
+  ]
+}

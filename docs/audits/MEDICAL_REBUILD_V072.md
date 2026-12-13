@@ -2,6 +2,8 @@
 
 13 December 2026. Implements the renderer, interaction-target and surrounding interface corrections identified in [the medical art audit](MEDICAL_ART_QUALITY_V072.md). This is scoped presentation and interaction work, without a story or clinical-engine rewrite.
 
+Subsequent user art direction: final physical care will use [patient-inclusive artwork with anchored treatment overlays](../production/PATIENT_TREATMENT_ART.md). The rebuilt illustrations described here are fallbacks while those scene assets and registered overlay bindings are produced. The scene audit tracks that work separately.
+
 All ten procedure types now use dedicated illustrated objects, shared object geometry and task-specific feedback. Scene text keeps its transparent scrims; buttons remain distinct flat controls. The patient, selected site, current task and prepared protocol remain above the scrolling work area. Vitals, findings, supplies, detailed settings and clinical actions remain available.
 
 ## Corrections by procedure

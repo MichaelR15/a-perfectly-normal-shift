@@ -2,6 +2,12 @@
 
 Audited all **10 procedure types**, all **38 task definitions**, direct device controls and monitor / chart surfaces. Existing task IDs, fictional agents, treatment limits, observations and detailed records are retained. New browser-started procedures use motor interactions; saved procedures retain their existing controls for checkpoint compatibility. Retired task endpoints remain retired and their replacements are listed below.
 
+## Target production presentation: patient artwork with treatment overlays
+
+Physical care should happen directly on generated, patient-inclusive scene artwork: pick up an electrode from a small contextual tray and drag it to the relevant body zone, hold on an examination or dressing site, or manipulate the visible support/device. Show the current step's targets and prompts only. Menus remain secondary for records, detailed reference and settings. Existing procedural illustrations are fallbacks, not the completed target artwork or its overlay integration.
+
+The [patient treatment art specification](../production/PATIENT_TREATMENT_ART.md) defines asset composition, layer states, reviewed anchors, mobile framing and video alignment. The [scene-by-scene plan](../production/patient-treatment-art-plan.json) records conditional coverage at every active incident anchor. Clinical choices, role checks, task depth and all existing input modes must survive the presentation change.
+
 ## Procedures and current inputs
 
 | Procedure | Physical interactions | Decisions and records retained |

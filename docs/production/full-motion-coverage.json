@@ -4,7 +4,8 @@
   "sceneCount": 75,
   "actualSceneVideos": 0,
   "slotCount": 526,
-  "note": "Coverage slots are not a shot count, budget or completed video assets. Existing 48-group proposal is preserved; this expands coverage to every scene, task and route. Only scene loops currently have playback bindings; task and event playback still needs integration after reviewed clips exist.",
+  "patientTreatmentArtPlan": "patient-treatment-art-plan.json",
+  "note": "Coverage slots are not a shot count, budget or completed video assets. Existing 48-group proposal is preserved; this expands coverage to every scene, task and route. Patient treatment uses patient artwork with anchored interactive overlays; footage must preserve their alignment. Only scene loops currently have playback bindings; task and event playback still needs integration after reviewed clips exist.",
   "slots": [
     {
       "id": "scene-01.01-entry",
