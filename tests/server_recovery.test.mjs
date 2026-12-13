@@ -164,3 +164,32 @@ test('Targeted completed-pilot fixture: host replay and partner follow retries r
   assert.equal(followedAgain.body.token,followed.body.token);
   await server.stop();server=null;
 });
+
+test('Passive HTTP reads and an open SSE stream cannot keep an inactive role present',async t=>{
+  const dir=await fs.mkdtemp(path.join(tmpdir(),'shift-v073-http-'));
+  assert.equal(path.dirname(dir),path.resolve(tmpdir()));
+  const file=path.join(dir,'sessions.json');let server;
+  t.after(async()=>{if(server)await server.stop();await fs.rm(dir,{recursive:true,force:true});});
+  server=await start(file);
+  const created=await server.api('/api/create',{data:{mode:'opening'}}),auth=created.body;
+  const joined=await server.api('/api/join?id='+auth.id,{data:{invite:auth.invite}}),livToken=joined.body.token;
+  const mClient=randomUUID(),lClient=randomUUID(),started=Date.now();
+  assert.equal((await server.api('/api/presence?id='+auth.id,{data:{clientId:mClient,role:'liv'},token:auth.token})).status,400);
+  while(Date.now()-started<12500){
+    await server.api('/api/presence?id='+auth.id,{data:{clientId:mClient},token:auth.token});
+    await server.api('/api/state?id='+auth.id,{token:livToken});
+    await new Promise(resolve=>setTimeout(resolve,200));
+  }
+  const inactive=(await server.api('/api/state?id='+auth.id,{token:auth.token})).body;
+  assert.equal(inactive.partnerOnline,false,'Repeated Liv reads are not Liv heartbeat input');
+  const stream=await fetch(server.base+'/api/stream?id='+auth.id,{headers:{Authorization:'Bearer '+livToken}});
+  assert.equal(stream.status,200);
+  assert.equal((await server.api('/api/state?id='+auth.id,{token:auth.token})).body.partnerOnline,false,'SSE connection does not refresh presence');
+  await stream.body.cancel();
+  await new Promise(resolve=>setTimeout(resolve,300));
+  const frozen=(await server.api('/api/state?id='+auth.id,{token:auth.token})).body;
+  assert.equal(frozen.clockSeconds,inactive.clockSeconds);
+  await server.api('/api/presence?id='+auth.id,{data:{clientId:lClient},token:livToken});
+  assert.equal((await server.api('/api/state?id='+auth.id,{token:auth.token})).body.partnerOnline,true);
+  await server.stop();server=null;
+});

@@ -1,14 +1,15 @@
+import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, view, scenes, RETIRED_PHYSICAL_TASKS } from '../src/engine.mjs';
+import { create, join, act, scenes, RETIRED_PHYSICAL_TASKS } from '../src/engine.mjs';
 import { checkCondition } from '../src/conversation.mjs';
 import { completeMovementIfGated } from './helpers.mjs';
 
 function waitSec(s, t, seconds) {
   for (let i = 0; i < seconds; i++) {
     t += 1000;
-    view(s, 'michael', t);
-    view(s, 'liv', t);
+    advanceAndView(s, 'michael', t);
+    advanceAndView(s, 'liv', t);
   }
   return t;
 }
@@ -17,9 +18,9 @@ function advanceToScene(s, t, targetId) {
   let guard = 0;
   while (scenes[s.index]?.id !== targetId && !s.finished && guard < 1800) {
     guard++;
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     if (!mv.scene.multiNode) {
-      const lv = view(s, 'liv', t);
+      const lv = advanceAndView(s, 'liv', t);
       act(s, 'michael', { type: 'choose', scene: mv.scene.id, choice: mv.scene.choices[0].id }, t);
       act(s, 'michael', { type: 'ready', scene: mv.scene.id }, t);
       act(s, 'liv', { type: 'choose', scene: lv.scene.id, choice: lv.scene.choices[0].id }, t);
@@ -35,7 +36,7 @@ function advanceToScene(s, t, targetId) {
       t = waitSec(s, t, 1);
       continue;
     }
-    const av = view(s, mv.turn, t);
+    const av = advanceAndView(s, mv.turn, t);
     act(s, mv.turn, { type: 'reply', scene: av.scene.id, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
     t += 200;
   }
@@ -46,9 +47,9 @@ function advanceToScene(s, t, targetId) {
 function finishDialogueOnly(s, t, sceneId) {
   let guard = 80;
   while (scenes[s.index]?.id === sceneId && guard-- > 0) {
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     if (mv.scene.id !== sceneId || !mv.turn || mv.conv?.quiet) break;
-    const av = view(s, mv.turn, t);
+    const av = advanceAndView(s, mv.turn, t);
     act(s, mv.turn, { type: 'reply', scene: sceneId, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
     t += 200;
   }
@@ -65,7 +66,7 @@ test('V0.7.2-1. Physical loading gate holds 08.04 -> 08.05 until cooperative pat
   // Even after waiting 15 seconds, physicalGate holds 08.04 -> 08.05
   t = waitSec(s, t, 15);
   assert.equal(scenes[s.index].id, '08.04', '08.04 must hold while living patient is not loaded');
-  const mvHeld = view(s, 'michael', t);
+  const mvHeld = advanceAndView(s, 'michael', t);
   assert.equal(mvHeld.physicalGate?.required, 'patient_movement');
   assert.equal(mvHeld.physicalGate?.targetScene, '08.05');
 
@@ -84,7 +85,7 @@ test('V0.7.2-1. Physical loading gate holds 08.04 -> 08.05 until cooperative pat
   s2.patient.physiology.tone = 0;
   s2.patient.physiology.oxygenation = 0;
   t2 = waitSec(s2, t2, 1);
-  const closure = view(s2, 'liv', t2);
+  const closure = advanceAndView(s2, 'liv', t2);
   assert.equal(closure.scene.id, '08.10');
   assert.equal(closure.scene.phase, 'loss_on_scene');
   assert.equal(closure.scene.location.id, 'lindner_flat_prep');
@@ -104,7 +105,7 @@ test('V0.7.2-2. Unfinished interactive procedure holds scene transition until co
 
   // Start an interactive physical_assessment and leave it unfinished (in_progress)
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'physical_assessment' }, t);
-  const activeProc = view(s, 'michael', t).procedures.active.find(p => p.type === 'physical_assessment');
+  const activeProc = advanceAndView(s, 'michael', t).procedures.active.find(p => p.type === 'physical_assessment');
   assert(activeProc && activeProc.status === 'in_progress');
 
   // Finish 08.03 dialogue; scene must hold while procedure is actively in_progress
@@ -122,12 +123,12 @@ test('V0.7.2-2. Unfinished interactive procedure holds scene transition until co
   assert(completeMovementIfGated(s, t));
   let guard = 60;
   while (!s.finished && guard-- > 0) {
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     if (!mv.turn || mv.conv?.quiet) {
       t = waitSec(s, t, 1);
       continue;
     }
-    const av = view(s, mv.turn, t);
+    const av = advanceAndView(s, mv.turn, t);
     act(s, mv.turn, { type: 'reply', scene: av.scene.id, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
     t += 200;
   }
@@ -144,7 +145,7 @@ test('V0.7.2-3. review_mdt_notes uses dynamic incident-specific MDT data in Inci
 
   // Incident 1 (03.01): passenger operates MDT
   t = advanceToScene(s, t, '03.01');
-  const driver1 = view(s, 'michael', t).scene.location?.driverRole;
+  const driver1 = advanceAndView(s, 'michael', t).scene.location?.driverRole;
   const passenger1 = driver1 === 'liv' ? 'michael' : 'liv';
   act(s, passenger1, { type: 'task', scene: '03.01', task: 'review_mdt_notes' }, t);
   t = waitSec(s, t, 4);
@@ -154,7 +155,7 @@ test('V0.7.2-3. review_mdt_notes uses dynamic incident-specific MDT data in Inci
 
   // Incident 2 (06.01): passenger operates MDT
   t = advanceToScene(s, t, '06.01');
-  const driver2 = view(s, 'michael', t).scene.location?.driverRole;
+  const driver2 = advanceAndView(s, 'michael', t).scene.location?.driverRole;
   const passenger2 = driver2 === 'liv' ? 'michael' : 'liv';
   act(s, passenger2, { type: 'task', scene: '06.01', task: 'review_mdt_notes' }, t);
   t = waitSec(s, t, 4);
@@ -201,11 +202,11 @@ test('V0.7.2-5. equipment_inspection records readiness; patient_positioning repl
   // Station equipment_inspection in 02.01
   t = advanceToScene(s, t, '02.01');
   act(s, 'michael', { type: 'procedure', scene: '02.01', op: 'start', procedureType: 'equipment_inspection' }, t);
-  let insp = view(s, 'michael', t).procedures.active.find(p => p.type === 'equipment_inspection');
+  let insp = advanceAndView(s, 'michael', t).procedures.active.find(p => p.type === 'equipment_inspection');
   assert(insp, 'equipment_inspection should start at station');
   for (const item of ['corpuls_battery', 'pax_seals', 'oxygen_pressure', 'ppe_stock']) {
     act(s, 'michael', { type: 'procedure', scene: '02.01', op: 'step', instanceId: insp.instanceId, expectedRev: insp.rev, action: 'inspect_item', payload: { item } }, t);
-    insp = view(s, 'michael', t).procedures.active.find(p => p.instanceId === insp.instanceId);
+    insp = advanceAndView(s, 'michael', t).procedures.active.find(p => p.instanceId === insp.instanceId);
   }
   act(s, 'michael', { type: 'procedure', scene: '02.01', op: 'step', instanceId: insp.instanceId, expectedRev: insp.rev, action: 'confirm_inspection' }, t);
   assert.equal(s.shiftState.equipment.vehicleReady, true);
@@ -233,14 +234,14 @@ test('V0.7.2-5. equipment_inspection records readiness; patient_positioning repl
   // After returning with bag, patient_positioning succeeds with anti-farming idempotency
   t2 = waitSec(s2, t2, 6);
   act(s2, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'patient_positioning' }, t2);
-  const posProc = view(s2, 'michael', t2).procedures.active.find(p => p.type === 'patient_positioning');
+  const posProc = advanceAndView(s2, 'michael', t2).procedures.active.find(p => p.type === 'patient_positioning');
   const stabBefore = s2.patient.stability;
   act(s2, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: posProc.instanceId, expectedRev: posProc.rev, action: 'set_position', payload: { position: 'leg_elevation' } }, t2);
   const stabAfter1 = s2.patient.stability;
   assert(stabAfter1 >= stabBefore, 'First positioning should apply benefit');
   // Second positioning must not repeatedly farm stability
   act(s2, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'patient_positioning' }, t2);
-  const posProc2 = view(s2, 'michael', t2).procedures.active.find(p => p.type === 'patient_positioning');
+  const posProc2 = advanceAndView(s2, 'michael', t2).procedures.active.find(p => p.type === 'patient_positioning');
   act(s2, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: posProc2.instanceId, expectedRev: posProc2.rev, action: 'set_position', payload: { position: 'supine' } }, t2);
   assert.equal(s2.patient.stability, stabAfter1, 'Repeated positioning must not farm additional stability');
 });
@@ -258,12 +259,12 @@ test('V0.7.2-6. Generic goodbyes in 03.10 and 06.16 do not inflate accurate_deta
   let pickedBye = false;
   let guard = 30;
   while (scenes[s.index]?.id === '03.10' && guard-- > 0) {
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     if (!mv.turn || mv.conv?.quiet) {
       t = waitSec(s, t, 1);
       continue;
     }
-    const av = view(s, mv.turn, t);
+    const av = advanceAndView(s, mv.turn, t);
     const pick =
       av.scene.choices.find(c => c.id === 'l310_evidence_complete') ||
       av.scene.choices.find(c => c.id === 'm310_say_bye_weber') ||

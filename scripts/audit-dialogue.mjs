@@ -1,6 +1,7 @@
+import { advanceAndView } from '../tests/helpers.mjs';
 import fs from 'node:fs';
 import { captionDurationMs } from '../public/dialogue_timing.mjs';
-import { act, cases, conversationRegistry, create, EXPLICIT_MUTUAL_SCENES, join, scenes, TRAUMA_BACKUP_MODES, view } from '../src/engine.mjs';
+import { act, cases, conversationRegistry, create, EXPLICIT_MUTUAL_SCENES, join, scenes, TRAUMA_BACKUP_MODES } from '../src/engine.mjs';
 import { checkCondition, enterConversationNode } from '../src/conversation.mjs';
 import { createPatientState } from '../src/clinical.mjs';
 import { completeMovementIfGated } from '../tests/helpers.mjs';
@@ -47,7 +48,7 @@ function reply(s, now, v, choice) {
 }
 
 function readVisible(s, now) {
-  return roles.map(role => view(s, role, now));
+  return roles.map(role => advanceAndView(s, role, now));
 }
 
 function capture(s, now, v, choice, method) {
@@ -57,7 +58,7 @@ function capture(s, now, v, choice, method) {
     const base = compact(s);
     const old = base.conv.history.length;
     reply(base, now, v, choice);
-    const result = view(base, v.role, now);
+    const result = advanceAndView(base, v.role, now);
     const newLines = (base.conv?.history ?? []).slice(old);
     const played = newLines.some(line => line.choiceId === choice.id) || base.convMemory.committedChoices.at(-1) === choice.id;
     if (!played) throw Error('Choice was not recorded');
@@ -66,7 +67,7 @@ function capture(s, now, v, choice, method) {
       nextNode: result.conv?.nodeId ?? null, nextScene: result.scene.id,
       advanceHoldMs: result.conv?.advanceHoldMs ?? Math.round((base.conv?.advanceHoldSeconds ?? 0) * 1000),
       exchange: newLines.map(({ speaker, text, translation, delayMs }) => ({ speaker, text, translation, delayMs })),
-      following: roles.flatMap(role => view(base, role, now).scene.choices.map(({ id, text }) => ({ role, id, text })))
+      following: roles.flatMap(role => advanceAndView(base, role, now).scene.choices.map(({ id, text }) => ({ role, id, text })))
     });
   } catch (error) {
     attempts.set(key, error.message);
@@ -81,7 +82,7 @@ function performCare(s, now, v, profile) {
   const work = (type, actions) => {
     op('michael', { type: 'procedure', op: 'start', procedureType: type });
     for (const [action, payload] of actions) {
-      const inst = view(s, 'michael', now).procedures.active.find(q => q.type === type);
+      const inst = advanceAndView(s, 'michael', now).procedures.active.find(q => q.type === type);
       op('michael', { type: 'procedure', op: 'step', instanceId: inst.instanceId, expectedRev: inst.rev, action, payload });
     }
   };
@@ -311,7 +312,7 @@ for (const [key, { spec, id, node, option }] of options) {
   if (evidence.has(key) || !samples.has(spec.sceneId)) continue;
   try {
     const { s, now } = fixture(spec, id, option, samples.get(spec.sceneId));
-    const v = view(s, node.speaker, now);
+    const v = advanceAndView(s, node.speaker, now);
     const choice = v.scene.choices.find(choice => choice.id === option.id);
     if (choice) capture(s, now, v, choice, 'targeted_fixture');
     else {
@@ -329,7 +330,7 @@ for (const id of EXPLICIT_MUTUAL_SCENES) {
   const choices = scenes[sample.s.index].choices;
   for (const m of choices.michael) for (const l of choices.liv) {
     const s = compact(sample.s);
-    const v = view(s, 'michael', sample.now);
+    const v = advanceAndView(s, 'michael', sample.now);
     mutual(s, v, sample.now, [m.id, l.id]);
     mutualResults.push({ scene: id, michael: m.text, liv: l.text, nextScene: scenes[s.index].id, finished: s.finished, reaction: s.transcript.at(-1) });
   }

@@ -1,12 +1,15 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { create, join, act, tick, view, telemetryView, replay, migrateSavedSession } from './engine.mjs';
 import { historySince } from './history.mjs';
 import { CheckpointStore } from './checkpoint_store.mjs';
 import { validateRequest } from './request_validation.mjs';
 import { applyOnce, parseRequestIdentity, requestFingerprint } from './request_receipts.mjs';
+import { PresenceLeases, isRoleOnline } from './presence.mjs';
+import { SseChannel } from './sse_channel.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const local = path.join(root, '.local');
@@ -16,10 +19,24 @@ const save = process.env.SHIFT_SAVE_FILE || path.join(local, 'sessions-v04.json'
 const checkpointStore = new CheckpointStore(save);
 const { sessions } = await checkpointStore.load();
 const loadedAt = Date.now();
+const runtimeEpoch = randomUUID();
+const presenceLeases = new PresenceLeases();
+const availability = new WeakMap();
+function updateAvailability(s,now=Date.now()) {
+  const next={michael:isRoleOnline(s,'michael',now),liv:isRoleOnline(s,'liv',now)};
+  const previous=availability.get(s);
+  availability.set(s,next);
+  if(previous&&(previous.michael!==next.michael||previous.liv!==next.liv)){
+    s.actionRev++;s.rev++;return true;
+  }
+  return false;
+}
 for (const s of Object.values(sessions)) {
   migrateSavedSession(s, loadedAt);
   s.presence = { michael: 0, liv: 0 };
   s.lastTick = loadedAt;
+  s.runtimeEpoch = runtimeEpoch;
+  updateAvailability(s,loadedAt);
 }
 
 // Asynchronous debounced persistence (never blocks 250ms simulation or 500ms telemetry!)
@@ -37,6 +54,7 @@ async function flushPersistAsync() {
 
 // SSE subscriber registry: Map<sessionId, Set<{ res, role, lastActionRev }>>
 const subscribers = new Map();
+const channels = new WeakMap();
 
 function addSubscriber(sessionId, sub) {
   let set = subscribers.get(sessionId);
@@ -55,16 +73,15 @@ function removeSubscriber(sessionId, sub) {
 }
 
 function writeSse(res, eventName, payload) {
-  try {
-    res.write(`event: ${eventName}\ndata: ${JSON.stringify(payload)}\n\n`);
-  } catch {}
+  let channel=channels.get(res);
+  if(!channel){channel=new SseChannel(res);channels.set(res,channel);}
+  return channel.send(eventName,payload);
 }
 
 function broadcastState(s, now = Date.now()) {
   const set = subscribers.get(s.id);
   if (!set || set.size === 0) return;
   for (const sub of set) {
-    s.presence[sub.role] = now;
     const statePayload = view(s, sub.role, now);
     sub.lastActionRev = s.actionRev;
     writeSse(sub.res, 'state', statePayload);
@@ -158,6 +175,8 @@ const server = http.createServer(async (req, res) => {
           caseVariants
         });
         sessions[s.id] = s;
+        s.runtimeEpoch = runtimeEpoch;
+        updateAvailability(s,now);
         if (identity) s.creationRequest = { id: identity.id, fingerprint: requestFingerprint(b) };
         markDirty();
         if (identity) await checkpointStore.flush(() => sessions);
@@ -175,6 +194,7 @@ const server = http.createServer(async (req, res) => {
         if ((!s.invite || b.invite !== s.invite) && !priorJoin) throw Error('Invalid or reused invite');
         const now = Date.now();
         const result = await durableMutation(s, 'liv', 'join', b, identity, () => ({ id: s.id, token: join(s, b.invite, now) }));
+        updateAvailability(s);
         broadcastState(s);
         return send(res, 200, result.value);
       }
@@ -182,6 +202,16 @@ const server = http.createServer(async (req, res) => {
       const token = req.headers.authorization?.replace(/^Bearer /, '');
       const role = Object.keys(s.tokens).find(r => s.tokens[r] && s.tokens[r] === token);
       if (!role) return send(res, 403, { error: 'Invalid session token' });
+      if (u.pathname === '/api/presence' && req.method === 'POST') {
+        const input=await body(req,'presence'),now=Date.now(),before=s.rev,beforeAction=s.actionRev;
+        tick(s,now);
+        if(s.rev!==before)markDirty();
+        presenceLeases.touch(s,role,input.clientId,now);
+        const reconnected=updateAvailability(s,now);
+        s.rev++;
+        if(reconnected||s.actionRev!==beforeAction)broadcastState(s,now);
+        return send(res,200,{online:true,serverEpoch:runtimeEpoch});
+      }
       if (u.pathname === '/api/history' && req.method === 'GET') {
         return send(res, 200, historySince(s, Number(u.searchParams.get('transcriptAfter') || 0), Number(u.searchParams.get('journalAfter') || 0)));
       }
@@ -189,7 +219,6 @@ const server = http.createServer(async (req, res) => {
       // V0.4 Server-Sent Events stream (authenticated via Authorization header, zero URL token leakage)
       if (u.pathname === '/api/stream' && req.method === 'GET') {
         const now = Date.now();
-        s.presence[role] = now;
         res.writeHead(200, {
           'Content-Type': 'text/event-stream; charset=utf-8',
           'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -212,14 +241,13 @@ const server = http.createServer(async (req, res) => {
         }
 
         const keepAlive = setInterval(() => {
-          try {
-            res.write(': keepalive\n\n');
-          } catch {}
+          channels.get(res)?.comment();
         }, 15000);
         keepAlive.unref?.();
 
         req.on('close', () => {
           clearInterval(keepAlive);
+          channels.get(res)?.dispose();
           removeSubscriber(s.id, sub);
         });
         return;
@@ -244,6 +272,8 @@ const server = http.createServer(async (req, res) => {
         const now = Date.now();
         const result = await durableMutation(s, role, 'replay', b, identity, () => {
           const n = replay(s, b.chapter, b.newSeed, now, b.caseVariant);
+          n.runtimeEpoch = runtimeEpoch;
+          updateAvailability(n,now);
           sessions[n.id] = n;
           return { id: n.id, token: n.tokens.michael, invite: n.invite };
         });
@@ -311,26 +341,27 @@ const simulationTimer = setInterval(() => {
   tickCounter++;
   const now = Date.now();
   const sendTelemetryThisFrame = tickCounter % 2 === 0; // every 500ms
+  presenceLeases.prune(now);
 
   for (const s of Object.values(sessions)) {
-    if (s.finished) continue;
     const set = subscribers.get(s.id);
-    if (set && set.size > 0) {
-      for (const sub of set) {
-        s.presence[sub.role] = now;
-      }
+    const availabilityChanged=updateAvailability(s,now);
+    if (s.finished) {
+      if(availabilityChanged)broadcastState(s,now);
+      continue;
     }
     const recentlyActive =
       (set && set.size > 0) ||
-      (s.tokens.liv && now - s.presence.michael < 12000 && now - s.presence.liv < 12000);
+      (isRoleOnline(s,'michael',now) && isRoleOnline(s,'liv',now));
     if (!recentlyActive) continue;
 
     const prevActionRev = s.actionRev;
+    const previousRevision = s.rev;
     tick(s, now);
-    markDirty();
+    if(s.rev!==previousRevision)markDirty();
 
     const anyBehind = set && Array.from(set).some(sub => sub.lastActionRev !== s.actionRev);
-    if (s.actionRev !== prevActionRev || anyBehind) {
+    if (availabilityChanged || s.actionRev !== prevActionRev || anyBehind) {
       broadcastState(s, now);
     } else if (sendTelemetryThisFrame && set && set.size > 0) {
       broadcastTelemetry(s, now);

@@ -67,8 +67,10 @@
       "correction": "Explicit deterministic fixed steps; production reads pure; separate client leases.",
       "regression": "Equal elapsed time with varied reads/tick cadence, pause, sleep and reconnect.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 5; full suite 151/151; clock/presence/backpressure and two-role browser reconnect/restart"
+      ]
     },
     {
       "id": "V073-006",
@@ -93,8 +95,10 @@
       "correction": "Bound slow subscribers; reconnect snapshot; explicit per-client heartbeat leases.",
       "regression": "Slow reader, reconnect storm, frozen client and same-role multiple tabs.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 5; full suite 151/151; clock/presence/backpressure and two-role browser reconnect/restart"
+      ]
     },
     {
       "id": "V073-008",

@@ -1,6 +1,7 @@
+import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, view, telemetryView, tick, scenes, replay } from '../src/engine.mjs';
+import { create, join, act, telemetryView, tick, scenes, replay } from '../src/engine.mjs';
 import { completeMovementIfGated } from './helpers.mjs';
 
 function session(seed = 123) {
@@ -28,7 +29,7 @@ function waitMs(s, t, totalMs, stepMs = 500) {
     const dt = Math.min(stepMs, totalMs - elapsed);
     t += dt;
     elapsed += dt;
-    for (const r of ['michael', 'liv']) view(s, r, t);
+    for (const r of ['michael', 'liv']) advanceAndView(s, r, t);
   }
   return t;
 }
@@ -48,13 +49,13 @@ const MICHAEL_LEAD_CHOICES = new Set(['m_ill_start_watch_me', 'l_u_start_it_test
 function stepScene(s, t, legacyChoices = { michael: 'c1', liv: 'c1' }) {
   const x = scenes[s.index];
   const id = x.id;
-  const mView = view(s, 'michael', t);
+  const mView = advanceAndView(s, 'michael', t);
 
   if (mView.scene?.multiNode) {
     let safety = 40;
     while (sceneId(s) === id && !s.finished && safety-- > 0) {
-      const mv = view(s, 'michael', t);
-      const lv = view(s, 'liv', t);
+      const mv = advanceAndView(s, 'michael', t);
+      const lv = advanceAndView(s, 'liv', t);
       if (mv.finished || mv.scene?.id !== id) break;
 
       if (mv.conv?.quiet) {
@@ -135,7 +136,7 @@ function to(s, t, targetId) {
 }
 
 function chooseById(s, role, choiceId, t) {
-  const v = view(s, role, t);
+  const v = advanceAndView(s, role, t);
   assert.equal(v.turn, role, `Expected ${role}'s turn on ${v.scene?.id}:${v.conv?.nodeId}, got ${v.turn}`);
   assert(
     v.scene.choices.some(c => c.id === choiceId),
@@ -162,12 +163,12 @@ function chooseById(s, role, choiceId, t) {
 test('1. 01.01 uses global sequential multi-node conversation; unmigrated scenes block legacy simultaneous dialogue', () => {
   const { s, t } = session();
   assert.equal(sceneId(s), '01.01');
-  assert.equal(view(s, 'michael', t).scene.multiNode, true);
-  assert.equal(view(s, 'liv', t).scene.choices.length, 0);
+  assert.equal(advanceAndView(s, 'michael', t).scene.multiNode, true);
+  assert.equal(advanceAndView(s, 'liv', t).scene.choices.length, 0);
   assert.throws(() => act(s, 'michael', { type: 'choose', scene: '01.01', choice: 'c2' }, t));
   chooseById(s, 'michael', 'm_rv_crasher', t);
-  assert.equal(view(s, 'michael', t).scene.choices.length, 0);
-  assert(view(s, 'liv', t).scene.choices.some(c => c.id === 'l_tree_came_out_nowhere'));
+  assert.equal(advanceAndView(s, 'michael', t).scene.choices.length, 0);
+  assert(advanceAndView(s, 'liv', t).scene.choices.some(c => c.id === 'l_tree_came_out_nowhere'));
 });
 
 test('2. invalid and reused invites rejected; stale scene rejected', () => {
@@ -226,19 +227,19 @@ function retrieveAndAttachSensors(s, t, sceneId) {
   }
   if (!s.patient.equipment.ecgConnected) {
     act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'start', procedureType: 'ecg_placement' }, t);
-    let p = view(s, 'liv', t).procedures.active.find(x => x.type === 'ecg_placement');
+    let p = advanceAndView(s, 'liv', t).procedures.active.find(x => x.type === 'ecg_placement');
     for (const region of ['ra', 'la', 'rl', 'll']) {
       act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'place_region', payload: { region } }, t);
-      p = view(s, 'liv', t).procedures.active.find(x => x.type === 'ecg_placement');
+      p = advanceAndView(s, 'liv', t).procedures.active.find(x => x.type === 'ecg_placement');
     }
     act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'confirm_connection' }, t);
   }
   if (!s.patient.equipment.nibpCuffApplied) {
     act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'start', procedureType: 'spo2_nibp_setup' }, t);
-    let sp = view(s, 'michael', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
+    let sp = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
     for (const region of ['finger_sensor', 'upper_arm_cuff', 'hose_lock']) {
       act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: sp.instanceId, expectedRev: sp.rev, action: 'place_region', payload: { region } }, t);
-      sp = view(s, 'michael', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
+      sp = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
     }
     act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: sp.instanceId, expectedRev: sp.rev, action: 'confirm_connection' }, t);
   }
@@ -246,20 +247,20 @@ function retrieveAndAttachSensors(s, t, sceneId) {
 }
 
 function adminMedInteractive(s, t, sceneId, agent, amount, route) {
-  if (s.inventory.bags.pax_circulation.location !== 'patient_side' && !view(s, 'michael', t).envContext.inVehicle) {
+  if (s.inventory.bags.pax_circulation.location !== 'patient_side' && !advanceAndView(s, 'michael', t).envContext.inVehicle) {
     act(s, 'michael', { type: 'inventory', scene: sceneId, op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
     t = wait(s, t, 5);
   }
   act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'start', procedureType: 'med_preparation' }, t);
-  let p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  let p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'select_agent', payload: { agent, amount, route } }, t);
-  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'draw_syringe' }, t);
-  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'michael', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'label_item' }, t);
-  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'verify', instanceId: p.instanceId, expectedRev: p.rev }, t);
-  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'liv', { type: 'procedure', scene: sceneId, op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'administer' }, t);
   return t;
 }
@@ -277,11 +278,11 @@ test('7. timed operational action completes; duplicate task prevented', () => {
 test('8. BP is unavailable until cuff measurement completes; clinical lead gate enforced', () => {
   let { s, t } = session();
   while (scenes[s.index].id !== '03.04') t = stepScene(s, t);
-  assert.equal(view(s, 'liv', t).patient.bp, null);
+  assert.equal(advanceAndView(s, 'liv', t).patient.bp, null);
   t = retrieveAndAttachSensors(s, t, '03.04');
   act(s, 'michael', { type: 'task', scene: '03.04', task: 'measure' }, t);
   t = wait(s, t, 3);
-  assert(Array.isArray(view(s, 'liv', t).patient.bp));
+  assert(Array.isArray(advanceAndView(s, 'liv', t).patient.bp));
   while (scenes[s.index].id !== '03.07') t = stepScene(s, t);
   assert.throws(() => act(s, 'michael', { type: 'task', scene: '03.07', task: 'lead_review' }, t));
 });
@@ -296,8 +297,8 @@ test('9. strict turn-taking & privacy in 08.01: Liv gets zero choices until Mich
 
   for (const openerId of openers) {
     const { s, t } = pilot(404);
-    const m0 = view(s, 'michael', t);
-    const l0 = view(s, 'liv', t);
+    const m0 = advanceAndView(s, 'michael', t);
+    const l0 = advanceAndView(s, 'liv', t);
 
     assert.equal(m0.scene.id, '08.01');
     assert.equal(m0.turn, 'michael');
@@ -311,8 +312,8 @@ test('9. strict turn-taking & privacy in 08.01: Liv gets zero choices until Mich
 
     chooseById(s, 'michael', openerId, t);
 
-    const m1 = view(s, 'michael', t);
-    const l1 = view(s, 'liv', t);
+    const m1 = advanceAndView(s, 'michael', t);
+    const l1 = advanceAndView(s, 'liv', t);
     assert.equal(l1.turn, 'liv');
     assert.deepEqual(m1.scene.choices, []);
     assert(l1.scene.choices.length >= 3);
@@ -335,8 +336,8 @@ test('10. multi-turn depth, automatic micro-exchanges, stale (nodeId, nodeRev) r
   assert.throws(() => act(s, 'liv', { type: 'task', scene: '08.01', task: 'review_mdt_notes' }, t));
   act(s, 'michael', { type: 'task', scene: '08.01', task: 'review_mdt_notes' }, t);
 
-  const staleNodeId = view(s, 'michael', t).conv.nodeId;
-  const staleNodeRev = view(s, 'michael', t).conv.nodeRev;
+  const staleNodeId = advanceAndView(s, 'michael', t).conv.nodeId;
+  const staleNodeRev = advanceAndView(s, 'michael', t).conv.nodeRev;
 
   // Walk an 8-turn extended cab banter sequence with automatic micro-exchanges, staying inside 08.01 the entire time
   chooseById(s, 'michael', 'm_normal_once', t);
@@ -348,7 +349,7 @@ test('10. multi-turn depth, automatic micro-exchanges, stale (nodeId, nodeRev) r
   chooseById(s, 'liv', 'l_define_normal', t);
   chooseById(s, 'michael', 'm_dont_bully_5s', t); // triggers autoExchange: Liv "Impossible." / Michael "WOWWWW."
 
-  const mid = view(s, 'liv', t);
+  const mid = advanceAndView(s, 'liv', t);
   assert.equal(mid.scene.id, '08.01');
   assert(mid.conv.history.some(h => h.speaker === 'Liv' && h.text === 'Impossible.'));
   assert(mid.conv.history.some(h => h.speaker === 'Michael' && h.text === 'WOWWWW.'));
@@ -360,13 +361,13 @@ test('10. multi-turn depth, automatic micro-exchanges, stale (nodeId, nodeRev) r
   chooseById(s, 'liv', 'l_accept_rematch_pull_in', t);
 
   // 8 player choices + 4 automatic reaction lines committed inside a single cinematic scene!
-  const beforeClose = view(s, 'michael', t);
+  const beforeClose = advanceAndView(s, 'michael', t);
   assert.equal(beforeClose.scene.id, '08.01');
   assert.equal(beforeClose.conv.exchangeCount, 8);
   assert(beforeClose.conv.history.length >= 12);
 
   // Reconnect check: fresh view call returns exact conversation position & full history
-  const reconnectLiv = view(s, 'liv', t + 200);
+  const reconnectLiv = advanceAndView(s, 'liv', t + 200);
   assert.equal(reconnectLiv.conv.nodeId, 'pA_07_m_final_cab');
   assert.equal(reconnectLiv.conv.history.length, beforeClose.conv.history.length);
 
@@ -394,9 +395,9 @@ test('11. Liv-initiated scenes, cross-scene memory callbacks, and interrupted co
   assert(s.convMemory.unfinishedTopics.some(u => u.topic === 'german_bet' && !u.resolved));
 
   // 08.02 is Liv-initiated: Michael receives 0 choices first, and Liv sees the conditional German deal reminder!
-  assert.equal(view(s, 'liv', t).turn, 'liv');
-  assert.deepEqual(view(s, 'michael', t).scene.choices, []);
-  assert(view(s, 'liv', t).scene.choices.some(c => c.id === 'l_german_reminder'));
+  assert.equal(advanceAndView(s, 'liv', t).turn, 'liv');
+  assert.deepEqual(advanceAndView(s, 'michael', t).scene.choices, []);
+  assert(advanceAndView(s, 'liv', t).scene.choices.some(c => c.id === 'l_german_reminder'));
   chooseById(s, 'liv', 'l_german_reminder', t);
   chooseById(s, 'michael', 'm_rehearsing_german', t);
   chooseById(s, 'liv', 'l_promise_no_snigger', t);
@@ -405,14 +406,14 @@ test('11. Liv-initiated scenes, cross-scene memory callbacks, and interrupted co
 
   // 08.03 inside flat: Michael gets the conditional German greeting option from the 08.01 dare!
   assert.equal(sceneId(s), '08.03');
-  assert(view(s, 'michael', t).scene.choices.some(c => c.id === 'm_german_attempt'));
+  assert(advanceAndView(s, 'michael', t).scene.choices.some(c => c.id === 'm_german_attempt'));
   chooseById(s, 'michael', 'm_german_attempt', t);
   assert(s.convMemory.jokes.includes('pulled_off_german'));
 
   // Advance through 08.03 & 08.04 into 08.05 ambulance departure
   t = to(s, t, '08.05');
   // 08.05 automatically resumes the interrupted German bet topic!
-  const v0805 = view(s, 'liv', t);
+  const v0805 = advanceAndView(s, 'liv', t);
   assert.equal(v0805.conv.nodeId, 'pE1_resume_german');
   assert(v0805.scene.choices.some(c => c.id === 'l_resume_german_1'));
   chooseById(s, 'liv', 'l_resume_german_1', t);
@@ -426,11 +427,11 @@ test('11. Liv-initiated scenes, cross-scene memory callbacks, and interrupted co
 test('12. apartment contact starts leads-off; non-continuous NIBP cuff & Auto-NIBP; 500ms physiological micro-variation without stable drift', () => {
   let { s, t } = pilot(909, 'evening_a');
   // No patient monitor during Phase A cab drive or Phase B curbside
-  assert.equal(view(s, 'michael', t).patient, null);
+  assert.equal(advanceAndView(s, 'michael', t).patient, null);
   t = to(s, t, '08.03');
 
   // Inside flat before hookup: ECG, SpO2 and BP are all null (leads off)
-  const p0 = view(s, 'liv', t).patient;
+  const p0 = advanceAndView(s, 'liv', t).patient;
   assert.equal(p0.hr, null);
   assert.equal(p0.spo2, null);
   assert.equal(p0.bp, null);
@@ -440,7 +441,7 @@ test('12. apartment contact starts leads-off; non-continuous NIBP cuff & Auto-NI
   // Attach SpO2/NIBP and ECG interactively across both crew members during dialogue turn
   t = retrieveAndAttachSensors(s, t, '08.03');
 
-  const p1 = view(s, 'liv', t).patient;
+  const p1 = advanceAndView(s, 'liv', t).patient;
   assert.equal(typeof p1.hr, 'number');
   assert.equal(typeof p1.spo2, 'number');
   assert.equal(p1.bp, null); // Still null until NIBP cuff runs!
@@ -453,7 +454,7 @@ test('12. apartment contact starts leads-off; non-continuous NIBP cuff & Auto-NI
   assert.equal(midCuff.bp, null); // Not displayed until oscillometric deflation finishes!
 
   t = waitMs(s, t, 4000, 500);
-  const afterCuff = view(s, 'liv', t).patient;
+  const afterCuff = advanceAndView(s, 'liv', t).patient;
   assert(Array.isArray(afterCuff.bp));
   const firstBp = [...afterCuff.bp];
 
@@ -485,12 +486,12 @@ test('13. contextual treatment available on-scene in 08.04 AND transport; distin
     act(s, 'michael', { type: 'task', scene: '08.03', task: 'ask_meds_allergies' }, t);
     act(s, 'liv', { type: 'task', scene: '08.03', task: 'nibp_measure' }, t);
     t = wait(s, t, 6);
-    assert(view(s, 'liv', t).patient.history.includes('F1'));
+    assert(advanceAndView(s, 'liv', t).patient.history.includes('F1'));
 
     t = to(s, t, '08.04');
     // Formulary is available on-scene in 08.04 (not delayed to 08.09!) for Liv only
-    assert(Array.isArray(view(s, 'liv', t).patient.treatment));
-    assert.equal(view(s, 'michael', t).patient.treatment, null);
+    assert(Array.isArray(advanceAndView(s, 'liv', t).patient.treatment));
+    assert.equal(advanceAndView(s, 'michael', t).patient.treatment, null);
 
     const preloadBefore = s.patient.physiology.preload;
     t = adminMedInteractive(s, t, '08.04', 'support_a', 'A2', 'Route X');
@@ -518,7 +519,7 @@ test('13. contextual treatment available on-scene in 08.04 AND transport; distin
     // Move to 08.07 blurred distraction scene and neglect while critical drift crosses < 36
     t = to(s, t, '08.07');
     // Verify 08.07 choices are 100% personal/conversational (no obvious "Run clinical check" dialogue button)
-    const blurredChoices = view(s, 'michael', t).scene.choices;
+    const blurredChoices = advanceAndView(s, 'michael', t).scene.choices;
     assert.equal(blurredChoices.length, 4);
     assert(blurredChoices.every(c => !/reassess|blood pressure|observations|cuff/i.test(c.text)));
 
@@ -526,7 +527,7 @@ test('13. contextual treatment available on-scene in 08.04 AND transport; distin
     t = wait(s, t, 140);
     assert.equal(sceneId(s), '08.09');
     assert.equal(s.patient.interrupted, true);
-    assert.match(view(s, 'liv', t).conv.nodeId, /interrupted|critical_transport/);
+    assert.match(advanceAndView(s, 'liv', t).conv.nodeId, /interrupted|critical_transport/);
     // Liv can still administer the indicated rescue protocol (support_b) in 08.09
     act(s, 'michael', { type: 'task', scene: '08.09', task: 'nibp_measure' }, t);
     t = wait(s, t, 6);
@@ -578,14 +579,14 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     chooseById(s, 'michael', 'm_report_recorded_tx', t);
     chooseById(s, 'liv', 'l_clean_professional_close', t);
     // Coffee promise from 08.01 resurfaces at the end of 08.10!
-    assert(view(s, 'michael', t).scene.choices.some(c => c.id === 'm_post_coffee_claim'));
+    assert(advanceAndView(s, 'michael', t).scene.choices.some(c => c.id === 'm_post_coffee_claim'));
     chooseById(s, 'michael', 'm_post_coffee_claim', t);
     t = finishCaption(s, t);
 
     assert(s.finished);
     assert.equal(s.outcomes[0].handoverStyle, 'excellent_detailed');
     assert.equal(s.outcomes[0].omissions.length, 0);
-    assert(view(s, 'michael', t).personalHighlights.highlights.length >= 2);
+    assert(advanceAndView(s, 'michael', t).personalHighlights.highlights.length >= 2);
   }
 
   // Outcome 2: Selecting "detailed handover" after distracted incomplete assessment does NOT guarantee success; bluffing is caught by patient & Nurse Katja!
@@ -594,14 +595,14 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     t = to(s, t, '08.10'); // Skipped all history and NIBP checks!
     chooseById(s, 'liv', 'l_open_detailed', t);
     // Verified history option is NOT offered because they never asked; Michael attempts to bluff
-    const mChoices = view(s, 'michael', t).scene.choices.map(c => c.id);
+    const mChoices = advanceAndView(s, 'michael', t).scene.choices.map(c => c.id);
     assert(!mChoices.includes('m_full_verified_history'));
     assert(mChoices.includes('m_no_history_honest'));
     assert(mChoices.includes('m_bluff_history'));
 
     chooseById(s, 'michael', 'm_bluff_history', t);
     // Nurse Katja and Herr Lindner immediately catch the fabrication!
-    const caughtView = view(s, 'liv', t);
+    const caughtView = advanceAndView(s, 'liv', t);
     assert.equal(caughtView.conv.nodeId, 'pF_05_l_nurse_catches_bluff');
     assert(caughtView.conv.history.some(h => h.speaker === 'Markus Lindner' && h.translation.includes('didnt actually ask me')));
     chooseById(s, 'liv', 'l_apologise_accountable', t);
@@ -651,9 +652,9 @@ test('14. interactive handover produces distinct state-dependent outcomes: excel
     t = to(s, t, '08.10');
     chooseById(s, 'liv', 'l_open_detailed', t);
     chooseById(s, 'michael', 'm_partial_onset_only', t);
-    assert(view(s, 'liv', t).scene.choices.some(c => c.id === 'l_delayed_realization'));
+    assert(advanceAndView(s, 'liv', t).scene.choices.some(c => c.id === 'l_delayed_realization'));
     chooseById(s, 'liv', 'l_delayed_realization', t);
-    assert(view(s, 'michael', t).conv.history.some(h => h.text === 'Oh nooo.'));
+    assert(advanceAndView(s, 'michael', t).conv.history.some(h => h.text === 'Oh nooo.'));
     chooseById(s, 'michael', 'm_own_the_gap_honestly', t);
     chooseById(s, 'michael', 'm_report_no_tx', t);
     chooseById(s, 'liv', 'l_delayed_reflective_close', t);

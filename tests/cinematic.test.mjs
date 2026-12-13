@@ -1,6 +1,7 @@
+import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, view, scenes, conversationRegistry } from '../src/engine.mjs';
+import { create, join, act, scenes, conversationRegistry } from '../src/engine.mjs';
 import { startSceneConversation, enterConversationNode } from '../src/conversation.mjs';
 import { createPatientState } from '../src/clinical.mjs';
 import { controlMedicalDevice, createInventoryState } from '../src/inventory.mjs';
@@ -25,7 +26,7 @@ test('Cinematic care shares the protocol ceiling across treatment entry points',
   const { s, now, scene } = atPatient();
   s.patient.treatmentLog = Array.from({ length: 3 }, () => ({ agent: 'monitor_hold' }));
   act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'med_preparation' }, now);
-  const instance = () => view(s, 'michael', now).procedures.active.find(p => p.type === 'med_preparation');
+  const instance = () => advanceAndView(s, 'michael', now).procedures.active.find(p => p.type === 'med_preparation');
   const step = (action, payload = {}, role = 'michael') => act(s, role, {
     type: 'procedure', scene, op: 'step', instanceId: instance().instanceId, expectedRev: instance().rev, action, payload
   }, now);
@@ -84,10 +85,10 @@ test('Manual reading holds an ordinary scene cut until the reader acknowledges t
   const s = create(1227, now, 'full');
   join(s, s.invite, now);
   act(s, 'liv', { type: 'accessibility', prefs: { readingSpeed: 'manual' } }, now);
-  const initialScene = view(s, 'michael', now).scene.id;
+  const initialScene = advanceAndView(s, 'michael', now).scene.id;
   for (let guard = 0; guard < 40 && s.conv.advanceHoldSeconds === null; guard++) {
-    const current = view(s, 'michael', now);
-    const active = view(s, current.turn, now);
+    const current = advanceAndView(s, 'michael', now);
+    const active = advanceAndView(s, current.turn, now);
     act(s, current.turn, { type: 'reply', scene: initialScene, nodeId: active.conv.nodeId,
       nodeRev: active.conv.nodeRev, choice: active.scene.choices[0].id }, now);
   }
@@ -95,21 +96,21 @@ test('Manual reading holds an ordinary scene cut until the reader acknowledges t
   const wait = seconds => {
     for (let step = 0; step < seconds * 2; step++) {
       now += 500;
-      view(s, 'michael', now);
-      view(s, 'liv', now);
+      advanceAndView(s, 'michael', now);
+      advanceAndView(s, 'liv', now);
     }
   };
   wait(60);
-  assert.equal(view(s, 'michael', now).scene.id, initialScene);
+  assert.equal(advanceAndView(s, 'michael', now).scene.id, initialScene);
   act(s, 'liv', { type: 'caption_ack', conversation: s.conv.id, seq: s.conv.history.length }, now);
   wait(1);
-  assert.notEqual(view(s, 'michael', now).scene.id, initialScene);
+  assert.notEqual(advanceAndView(s, 'michael', now).scene.id, initialScene);
 });
 
 test('Loading records intermediate locations and rejects premature docking', () => {
   const { s, now, scene } = atPatient();
   act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'patient_movement' }, now);
-  const instance = () => view(s, 'michael', now).procedures.active.find(p => p.type === 'patient_movement');
+  const instance = () => advanceAndView(s, 'michael', now).procedures.active.find(p => p.type === 'patient_movement');
   const step = (action, payload = {}) => act(s, 'michael', {
     type: 'procedure', scene, op: 'step', instanceId: instance().instanceId, expectedRev: instance().rev, action, payload
   }, now);
@@ -160,7 +161,7 @@ test('Interactive sensor setup commits only after the matching timed interaction
   const token = instance().engagements.michael.token;
   assert.throws(() => send('step', { region: 'finger_sensor', proof: { token, values: [1] } }), /Finish/);
   const time = now + 2500;
-  view(s, 'liv', time);
+  advanceAndView(s, 'liv', time);
   send('step', { region: 'finger_sensor', proof: { token, values: [1] } }, time);
   assert.equal(instance().steps.placed.finger_sensor, true);
   assert.equal(instance().engagements.michael, undefined);
@@ -186,7 +187,7 @@ test('Object-based partner verification checks the actual prepared label before 
   const step=(action,payload)=>act(s,'michael',{type:'procedure',scene,op:'step',instanceId:inst.instanceId,expectedRev:inst.rev,action,payload},now);
   step('select_agent',{agent:'monitor_hold',amount:'M0',route:'Observation only'});step('draw_syringe',{});step('label_item',{});inst.interactive=true;
   act(s,'liv',{type:'procedure',scene,op:'engage',instanceId:inst.instanceId,expectedRev:inst.rev,action:'verify'},now);
-  const token=inst.engagements.liv.token,time=now+2500;view(s,'michael',time);view(s,'liv',time);
+  const token=inst.engagements.liv.token,time=now+2500;advanceAndView(s,'michael',time);advanceAndView(s,'liv',time);
   const verify=labelChecks=>act(s,'liv',{type:'procedure',scene,op:'verify',instanceId:inst.instanceId,expectedRev:inst.rev,payload:{proof:{token,layoutVersion:2,values:[.8],labelChecks}}},time);
   assert.throws(()=>verify({agent:'support_a',amount:'M0',route:'Observation only'}),/three fields/);
   assert.equal(inst.steps.verified,false);
@@ -197,7 +198,7 @@ test('Object-based partner verification checks the actual prepared label before 
 test('The patient chart retains earlier measurements after more than ten readings', () => {
   const { s, now } = atPatient();
   s.patient.observationLog = Array.from({ length: 12 }, (_, index) => ({ at: index * 60, actor: 'Michael', hr: 70 + index, bp: [120, 80], map: 93 }));
-  const chart = view(s, 'liv', now).patient.observations;
+  const chart = advanceAndView(s, 'liv', now).patient.observations;
   assert.equal(chart.length, 12);
   assert.equal(chart[0].at, 0);
   assert.equal(chart.at(-1).at, 660);
@@ -216,7 +217,7 @@ test('Private reply options retain the delivery direction needed to choose the i
   const nodeId = Object.entries(spec.nodes).find(([, node]) => node.choices?.some(choice => choice.id === 'm_notice_stairs_aside'))[0];
   startSceneConversation(s, spec, now);
   enterConversationNode(s, spec, nodeId, now);
-  const own = view(s, 'michael', now).scene.choices.find(choice => choice.id === 'm_notice_stairs_aside');
+  const own = advanceAndView(s, 'michael', now).scene.choices.find(choice => choice.id === 'm_notice_stairs_aside');
   assert.equal(own.direction, 'Quietly to Liv');
-  assert.equal(view(s, 'liv', now).scene.choices.length, 0);
+  assert.equal(advanceAndView(s, 'liv', now).scene.choices.length, 0);
 });

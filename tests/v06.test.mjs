@@ -1,10 +1,10 @@
+import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   create,
   join,
   act,
-  view,
   scenes,
   conversationRegistry,
   EXPLICIT_MUTUAL_SCENES
@@ -21,8 +21,8 @@ function openSession(seed = 6000, mode = 'full') {
 function wait(s, t, seconds) {
   for (let i = 0; i < seconds * 2; i++) {
     t += 500;
-    view(s, 'michael', t);
-    view(s, 'liv', t);
+    advanceAndView(s, 'michael', t);
+    advanceAndView(s, 'liv', t);
   }
   return t;
 }
@@ -31,8 +31,8 @@ function advanceOneScene(s, t, preferChoiceIds = [], mutualChoices = { michael: 
   const startId = scenes[s.index]?.id;
   let guard = 80;
   while (!s.finished && scenes[s.index]?.id === startId && guard-- > 0) {
-    const mv = view(s, 'michael', t);
-    const lv = view(s, 'liv', t);
+    const mv = advanceAndView(s, 'michael', t);
+    const lv = advanceAndView(s, 'liv', t);
     if (mv.scene.multiNode) {
       if (!mv.turn || mv.conv?.quiet) {
         if (completeMovementIfGated(s, t)) {
@@ -112,7 +112,7 @@ test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enfor
   while (!s.finished) {
     const id = scenes[s.index].id;
     visited.push(id);
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     assert.equal(mv.scene.unmigrated, false, `Scene ${id} must not be unmigrated`);
     assert(!mv.scene.choices.some(c => c.id === 'preview_continue'), `Scene ${id} must not have preview_continue`);
 
@@ -130,7 +130,7 @@ test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enfor
       assert.equal(mv.shiftState.uniform.contaminated, true);
       assert.equal(mv.shiftState.contamination.ppe, true);
       act(s, 'liv', { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId: 'restock_supplies' }, t);
-      const afterRestockOnly = view(s, 'michael', t);
+      const afterRestockOnly = advanceAndView(s, 'michael', t);
       assert.equal(afterRestockOnly.shiftState.uniform.contaminated, true, 'Restocking supplies must NOT clear contamination');
       // Now clear all independent granular surfaces
       for (const step of [
@@ -146,7 +146,7 @@ test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enfor
       ]) {
         act(s, step.role, { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId: step.stepId }, t);
       }
-      const afterClean = view(s, 'michael', t);
+      const afterClean = advanceAndView(s, 'michael', t);
       assert.equal(afterClean.shiftState.uniform.contaminated, false);
       assert.equal(afterClean.shiftState.cleanup.equipmentCleaned, true);
       assert.equal(afterClean.inventory.vehicleReadinessConfirmed, true);
@@ -157,7 +157,7 @@ test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enfor
     if (['01.04', '05.03', '10.01'].includes(id) && mv.turn) {
       const activeRole = mv.turn;
       const inactiveRole = activeRole === 'michael' ? 'liv' : 'michael';
-      const av = view(s, activeRole, t);
+      const av = advanceAndView(s, activeRole, t);
       const oldNode = av.conv.nodeId;
       const oldRev = av.conv.nodeRev;
       const firstChoice = av.scene.choices[0].id;
@@ -174,7 +174,7 @@ test('V0.6-2. Full-shift traversal across all 10 chapters (01.01 -> 10.03) enfor
       );
       // Reconnect view does not leak choices to waiting player
       const tRe = wait(s, t, 1);
-      const reActive = view(s, activeRole, tRe);
+      const reActive = advanceAndView(s, activeRole, tRe);
       if (reActive.turn !== activeRole) {
         assert.deepEqual(reActive.scene.choices, []);
       }
@@ -213,7 +213,7 @@ test('V0.6-3. Post-trauma recovery (07.02) adapts opening dialogue to actual tra
     if (scenes[sLoss.index].id === '06.07') t1 = wait(sLoss, t1, 140);
     t1 = advanceOneScene(sLoss, t1);
   }
-  const lossView = view(sLoss, 'liv', t1);
+  const lossView = advanceAndView(sLoss, 'liv', t1);
   assert.equal(lossView.scene.id, '07.02');
   assert.equal(lossView.shiftState.emotionalContext.traumaOutcome, 'loss');
   assert(
@@ -227,7 +227,7 @@ test('V0.6-3. Post-trauma recovery (07.02) adapts opening dialogue to actual tra
   while (scenes[sStab.index].id !== '07.02') {
     t2 = advanceOneScene(sStab, t2);
   }
-  const stabView = view(sStab, 'liv', t2);
+  const stabView = advanceAndView(sStab, 'liv', t2);
   assert.equal(stabView.scene.id, '07.02');
   assert.notEqual(stabView.shiftState.emotionalContext.traumaOutcome, 'loss');
   assert(

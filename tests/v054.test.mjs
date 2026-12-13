@@ -1,6 +1,7 @@
+import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, view, scenes, conversationRegistry } from '../src/engine.mjs';
+import { create, join, act, scenes, conversationRegistry } from '../src/engine.mjs';
 
 function openSession(seed = 5400, mode = 'opening') {
   const t = 100000;
@@ -12,8 +13,8 @@ function openSession(seed = 5400, mode = 'opening') {
 function wait(s, t, seconds) {
   for (let i = 0; i < seconds * 2; i++) {
     t += 500;
-    view(s, 'michael', t);
-    view(s, 'liv', t);
+    advanceAndView(s, 'michael', t);
+    advanceAndView(s, 'liv', t);
   }
   return t;
 }
@@ -28,8 +29,8 @@ test('V0.5.4-1..4. Scene 01.01 exposes choices exclusively to Michael, Liv gets 
 
   for (const op of openers) {
     const { s, t } = openSession(5401, 'opening');
-    const mv0 = view(s, 'michael', t);
-    const lv0 = view(s, 'liv', t);
+    const mv0 = advanceAndView(s, 'michael', t);
+    const lv0 = advanceAndView(s, 'liv', t);
 
     // 1. Active speaker only; 2. Waiting player receives empty choices
     assert.equal(mv0.scene.id, '01.01');
@@ -47,8 +48,8 @@ test('V0.5.4-1..4. Scene 01.01 exposes choices exclusively to Michael, Liv gets 
     const chosenText = mv0.scene.choices.find(c => c.id === op.id).text;
     act(s, 'michael', { type: 'reply', scene: '01.01', nodeId: mv0.conv.nodeId, nodeRev: mv0.conv.nodeRev, choice: op.id }, t);
 
-    const mv1 = view(s, 'michael', t);
-    const lv1 = view(s, 'liv', t);
+    const mv1 = advanceAndView(s, 'michael', t);
+    const lv1 = advanceAndView(s, 'liv', t);
     assert.deepEqual(mv1.scene.choices, []);
     assert.equal(lv1.turn, 'liv');
     assert.equal(lv1.conv.nodeId, op.expectedNode);
@@ -65,7 +66,7 @@ test('V0.5.4-1..4. Scene 01.01 exposes choices exclusively to Michael, Liv gets 
 
 test('V0.5.4-5 & 8. Stale nodeId/nodeRev rejected and reconnecting preserves exact turn without leaking invalid choices', () => {
   const { s, t } = openSession(5402, 'opening');
-  const mv0 = view(s, 'michael', t);
+  const mv0 = advanceAndView(s, 'michael', t);
   const oldNodeId = mv0.conv.nodeId;
   const oldNodeRev = mv0.conv.nodeRev;
 
@@ -81,8 +82,8 @@ test('V0.5.4-5 & 8. Stale nodeId/nodeRev rejected and reconnecting preserves exa
 
   // 8. Reconnect (fresh view call after elapsed time) still hides choices from waiting player and exposes exact current node to active player
   const t2 = wait(s, t, 3);
-  const mvRe = view(s, 'michael', t2);
-  const lvRe = view(s, 'liv', t2);
+  const mvRe = advanceAndView(s, 'michael', t2);
+  const lvRe = advanceAndView(s, 'liv', t2);
   assert.deepEqual(mvRe.scene.choices, []);
   assert.equal(lvRe.conv.nodeId, 'p1_02_l_from_rv');
   assert(lvRe.scene.choices.length >= 3);
@@ -95,12 +96,12 @@ test('V0.5.4-11 & 12. Opening prototype completes 01.01 -> 01.02 with cross-scen
     assert(conversationRegistry['01.01'] && conversationRegistry['01.02']);
     let guard = 40;
     while (!s.finished && guard-- > 0) {
-      const mv = view(s, 'michael', t);
+      const mv = advanceAndView(s, 'michael', t);
       if (!mv.turn || mv.conv?.quiet) {
         t = wait(s, t, 1);
         continue;
       }
-      const v = view(s, mv.turn, t);
+      const v = advanceAndView(s, mv.turn, t);
       const pick = v.scene.choices.find(c => c.id === 'm_rv_crasher' || c.id === 'l_know_anything_rv_cb') || v.scene.choices[0];
       act(s, mv.turn, { type: 'reply', scene: v.scene.id, nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: pick.id }, t);
       t += 200;
@@ -114,18 +115,18 @@ test('V0.5.4-11 & 12. Opening prototype completes 01.01 -> 01.02 with cross-scen
     let { s, t } = openSession(5404, 'full');
     let guard = 40;
     while (scenes[s.index].id !== '01.03' && guard-- > 0) {
-      const mv = view(s, 'michael', t);
+      const mv = advanceAndView(s, 'michael', t);
       if (!mv.turn || mv.conv?.quiet) {
         t = wait(s, t, 1);
         continue;
       }
-      const v = view(s, mv.turn, t);
+      const v = advanceAndView(s, mv.turn, t);
       act(s, mv.turn, { type: 'reply', scene: v.scene.id, nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: v.scene.choices[0].id }, t);
       t += 200;
     }
     assert.equal(scenes[s.index].id, '01.03');
-    const mv = view(s, 'michael', t);
-    const lv = view(s, 'liv', t);
+    const mv = advanceAndView(s, 'michael', t);
+    const lv = advanceAndView(s, 'liv', t);
     assert.equal(mv.scene.unmigrated, false);
     assert.equal(mv.scene.multiNode, true);
     assert.equal(lv.turn, 'liv');

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import { appendHistory, migrateHistory } from './history.mjs';
 import { validateAction } from './request_validation.mjs';
 import { runAtomicAction } from './action_transaction.mjs';
+import { isRoleOnline } from './presence.mjs';
 import { randomBytes } from 'node:crypto';
 import {
   cases,
@@ -66,7 +67,7 @@ import {
   stepMdtTimers,
   handleMdtRadioAction
 } from './mdt.mjs';
-import { INCIDENT_ROUTES, fictionalLoss, patientLocation, receivingBay, lossClosure, unstableTransport, lossAftermath } from './incident_routes.mjs';
+import { INCIDENT_ROUTES, fictionalLoss, patientLocation, setPatientLocation, receivingBay, lossClosure, unstableTransport, lossAftermath } from './incident_routes.mjs';
 
 export const RETIRED_PHYSICAL_TASKS = {
   attach_ecg: 'ecg_placement',
@@ -330,6 +331,7 @@ export function create(
     actionRev: 1,
     presence: { michael: now, liv: 0 },
     lastTick: now,
+    clockRemainder: 0,
     choices: {},
     committedChoices: {},
     ready: {},
@@ -398,7 +400,7 @@ export function migrateSavedSession(s, now = Date.now()) {
   const legacyPractice=['practice_chapter','practice_incident'].includes(s.mode);
   fillMissing(s, {
     actionRev:1,engineVersion:'0.7.3',mode:'full',isPractice:legacyPractice,practiceChapter:legacyPractice?x.chapter:null,
-    configuration:{chapter:null,incident:null},caseOverride:{},phaseDurations:{},conv:null,
+    configuration:{chapter:null,incident:null},caseOverride:{},phaseDurations:{},clockRemainder:0,conv:null,
     convMemory:createConversationMemory(),shiftState:createShiftState(),inventory:createInventoryState(),
     procedures:createProcedureState(),mdt:createMdtState(),findingsLedger:{observed:[],documented:[],communicated:[]},
     accessibility:{michael:{},liv:{}},checkpoints:{},captionAcks:{},transcript:[],journal:[]
@@ -415,6 +417,7 @@ export function migrateSavedSession(s, now = Date.now()) {
   s.shiftState.currentChapter=x.chapter;s.shiftState.currentScene=x.id;
   if (s.patient) {
     const p=s.patient;
+    const missingLocation=!p.patientLocation&&!p.physiology?.patientLocation;
     if (!Object.hasOwn(cases,p.kind) || !cases[p.kind].some(item=>item.id===p.variant)) throw Error('Saved case variant is unavailable; checkpoint left untouched');
     const template=createPatientState(s.seed,p.kind,p.variant,false);
     const missingPhysiology=!p.physiology;
@@ -433,6 +436,16 @@ export function migrateSavedSession(s, now = Date.now()) {
     fillMissing(p.equipment,template.equipment);
     fillMissing(p.treatmentWorkflow,template.treatmentWorkflow);
     if (!p.patientLocation) p.patientLocation=p.physiology.patientLocation;
+    const route=INCIDENT_ROUTES[p.kind];
+    if(missingLocation&&(s.saveMigration?.sourceVersion||6)<=5&&route&&[route.departure,...route.transport,route.handover].includes(x.id)){
+      // These older checkpoints reached transport through an authored scripted
+      // transition, before physical movement records existed. Preserve that
+      // historical route; do not grant any new cooperative receiving steps.
+      setPatientLocation(p,'in_ambulance');
+      s.inventory.devices.kartsana_stretcher.state='docked';
+      s.inventory.devices.kartsana_stretcher.location='ambulance_dock';
+      s.saveMigration.legacyScriptedTransport=true;
+    }
     s.shiftState.selectedVariants[p.kind]=p.variant;
   }
   for (const instance of Object.values(s.procedures.active)) {
@@ -468,6 +481,7 @@ export function migrateSavedSession(s, now = Date.now()) {
       fillMissing(s.conv,{advanceHoldSeconds:hold,quietElapsedSeconds:0,readingSeconds:0,elapsedSeconds:0,idleSeconds:0});
     }
   }
+  if(s.patient&&!s.finished)processSceneProgress(s,now,true);
   s.version=6;s.engineVersion='0.7.3';
   return s;
 }
@@ -1127,25 +1141,37 @@ function beginLossClosure(s, x, route, now) {
 }
 
 export function tick(s, now = Date.now()) {
+  if (!Number.isFinite(now)) throw Error('Invalid simulation time');
   const rawDt = Math.max(0, (now - s.lastTick) / 1000);
-  s.lastTick = now;
+  s.lastTick = Math.max(s.lastTick, now);
   if (
     s.finished ||
-    !roles.every(r => s.tokens[r] && now - s.presence[r] < 12000) ||
+    !roles.every(r => isRoleOnline(s,r,now)) ||
     roles.some(r => s.paused[r])
   ) {
     return;
   }
 
-  const totalDt = clamp(rawDt, 0, 12);
-  let rem = totalDt;
-  while (rem > 1e-6) {
-    const stepDt = Math.min(0.5, rem);
-    rem -= stepDt;
-    stepSlice(s, stepDt);
+  const accumulated = (s.clockRemainder || 0) + clamp(rawDt, 0, 12);
+  s.clockRemainder = accumulated;
+  let steps = 0;
+  while (s.clockRemainder + 1e-9 >= 0.25 && !s.finished) {
+    const stepTime=now-(accumulated-(steps+1)*0.25)*1000;
+    // Recognize already-established outcome/location changes before progressing
+    // physiology; a passive read still cannot trigger either transition.
+    processSceneProgress(s,stepTime-250,true);
+    if(s.finished)break;
+    s.clockRemainder = Math.max(0,Number((s.clockRemainder - 0.25).toFixed(9)));
+    stepSlice(s, 0.25);
+    steps++;
+    processSceneProgress(s,stepTime);
   }
-  if (totalDt > 0) s.rev++;
+  if (s.finished) s.clockRemainder = 0;
+  s.lastTick = Math.max(s.lastTick, now);
+  if (steps) s.rev++;
+}
 
+function processSceneProgress(s, now, routesOnly=false) {
   const x = scenes[s.index];
   if (!x) return;
   const route = INCIDENT_ROUTES[s.patient?.kind];
@@ -1204,6 +1230,7 @@ export function tick(s, now = Date.now()) {
     return;
   }
 
+  if(routesOnly)return;
   // V0.5–V0.7.2 Multi-Node Conversation scene progression (respects active procedures & physical loading gate!)
   if (convSpec && s.conv) {
     if (
@@ -1517,7 +1544,7 @@ function applyAction(s, role, input, now) {
   const x = scenes[s.index];
   if (input.scene !== x.id) throw Error('Scene changed; refresh and try again');
   if (!s.tokens.liv) throw Error('Waiting for second player');
-  if (roles.some(r => s.paused[r]) || !roles.every(r => now - s.presence[r] < 12000)) {
+  if (roles.some(r => s.paused[r]) || !roles.every(r => isRoleOnline(s,r,now))) {
     throw Error('Shift paused or partner reconnecting');
   }
 
@@ -2243,6 +2270,8 @@ export function telemetryView(s, r, now = Date.now()) {
   const partnerRole = opposite(r);
   return {
     id: s.id,
+    serverEpoch: s.runtimeEpoch || null,
+    observedAt: now,
     role: r,
     context: {
       sceneId: x?.id ?? null,
@@ -2254,7 +2283,7 @@ export function telemetryView(s, r, now = Date.now()) {
     actionRev: s.actionRev,
     clockSeconds: Math.floor(s.clockSeconds),
     phaseDurations: s.phaseDurations || {},
-    partnerOnline: now - s.presence[partnerRole] < 12000,
+    partnerOnline: isRoleOnline(s,partnerRole,now),
     paused: roles.some(k => s.paused[k]),
     pending: s.pending[r]
       ? {
@@ -2276,8 +2305,6 @@ export function telemetryView(s, r, now = Date.now()) {
 }
 
 export function view(s, r, now = Date.now()) {
-  tick(s, now);
-  s.presence[r] = now;
   const x = scenes[s.index];
   const convSpec = getConvSpec(x, s);
   const p = s.patient;
@@ -2353,6 +2380,8 @@ export function view(s, r, now = Date.now()) {
 
   return {
     id: s.id,
+    serverEpoch: s.runtimeEpoch || null,
+    observedAt: now,
     version: s.version ?? 5,
     role: r,
     mode: s.mode ?? 'full',
@@ -2409,7 +2438,7 @@ export function view(s, r, now = Date.now()) {
       : null,
     joined: Boolean(s.tokens.liv),
     invite: r === 'michael' ? s.invite : null,
-    partnerOnline: now - s.presence[partnerRole] < 12000,
+    partnerOnline: isRoleOnline(s,partnerRole,now),
     choice: s.choices[r],
     ready: Boolean(s.ready[r]),
     otherReady: Boolean(s.ready[partnerRole]),

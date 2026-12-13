@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdtemp, rm, rmdir, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const PORT = 4197;
@@ -30,6 +31,11 @@ async function req(path, { method = 'GET', token, body, headers = {} } = {}) {
 }
 
 async function openSseReader(sessionId, token) {
+  const clientId=randomUUID();
+  const heartbeat=()=>req(`/api/presence?id=${sessionId}`,{method:'POST',token,body:{clientId}});
+  assert.equal((await heartbeat()).status,200);
+  const presenceTimer=setInterval(()=>heartbeat().catch(()=>{}),3000);
+  presenceTimer.unref();
   const controller = new AbortController();
   const res = await fetch(`${BASE}/api/stream?id=${sessionId}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -70,6 +76,7 @@ async function openSseReader(sessionId, token) {
   return {
     events,
     close: async () => {
+      clearInterval(presenceTimer);
       controller.abort();
       await pump;
     }

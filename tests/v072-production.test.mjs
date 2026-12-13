@@ -1,6 +1,7 @@
+import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { act, create, join, view, cases, EXPLICIT_MUTUAL_SCENES, TRAUMA_BACKUP_MODES } from '../src/engine.mjs';
+import { act, create, join, cases, EXPLICIT_MUTUAL_SCENES, TRAUMA_BACKUP_MODES } from '../src/engine.mjs';
 import { INCIDENT_ROUTES, patientLocation } from '../src/incident_routes.mjs';
 import { completeMovementIfGated } from './helpers.mjs';
 
@@ -15,7 +16,7 @@ function fixture(mode, opts) {
 
 function advance(run, acceptEpilogue = false) {
   const { s, now, visited } = run;
-  const views = roles.map(role => view(s, role, now));
+  const views = roles.map(role => advanceAndView(s, role, now));
   const host = views[0];
   if (host.finished) return;
   visited.add(host.scene.id);
@@ -41,7 +42,7 @@ function advance(run, acceptEpilogue = false) {
 
 function reach(run, anchor, condition = () => true) {
   for (let count = 0; count < 900; count++) {
-    const snapshot = view(run.s, 'michael', run.now);
+    const snapshot = advanceAndView(run.s, 'michael', run.now);
     if (snapshot.scene.id === anchor && condition(snapshot)) return snapshot;
     if (snapshot.finished) break;
     advance(run);
@@ -94,7 +95,7 @@ test('Receiving gate enforces staff transfer order, partner verification, serial
   const scene = '08.10';
   const arrival = reach(run, scene, v => v.physicalGate?.direction === 'unload');
   const send = (role, input) => act(run.s, role, { type: 'procedure', scene, ...input }, run.now);
-  const snapshot = () => view(run.s, 'michael', run.now);
+  const snapshot = () => advanceAndView(run.s, 'michael', run.now);
   const active = () => snapshot().procedures.active.find(p => p.type === 'patient_movement');
   const step = (action, role = 'michael') => {
     const { instanceId, rev } = active();
@@ -130,11 +131,13 @@ test('Fictional critical instability retains transport, then critical loss in tr
   const { s } = run;
   assert.equal(patientLocation(s.patient), 'in_ambulance');
   s.patient.stability = 31;
-  const urgent = view(s, 'michael', run.now);
+  run.now+=250;
+  const urgent = advanceAndView(s, 'michael', run.now);
   assert.equal(urgent.scene.phase, 'critical_transport');
   assert.equal(urgent.patient.location, 'in_ambulance');
   s.patient.stability = 0;
-  const closed = view(s, 'michael', run.now);
+  run.now+=250;
+  const closed = advanceAndView(s, 'michael', run.now);
   assert.equal(closed.scene.phase, 'loss_in_transit');
   assert.equal(closed.scene.title, 'Incident closure');
   assert.equal(closed.scene.location.moving, false);
@@ -152,12 +155,13 @@ test('Loss during hospital unloading retains the reached location and never open
   const scene = '06.16';
   act(s, 'michael', { type: 'procedure', scene, op: 'start', procedureType: 'patient_movement' }, now);
   for (const action of ['prepare_unload', 'verify', 'unload']) {
-    const instance = view(s, 'michael', now).procedures.active[0];
+    const instance = advanceAndView(s, 'michael', now).procedures.active[0];
     const verify = action === 'verify';
     act(s, verify ? 'liv' : 'michael', { type: 'procedure', scene, op: verify ? 'verify' : 'step', action, instanceId: instance.instanceId, expectedRev: instance.rev }, now);
   }
   s.patient.stability = 0;
-  const closed = view(s, 'michael', now);
+  run.now=now+250;
+  const closed = advanceAndView(s, 'michael', run.now);
   assert.equal(closed.scene.phase, 'loss_at_bay');
   assert.equal(closed.patient.location, 'receiving_bay_stretcher');
   assert.equal(closed.physicalGate, null);

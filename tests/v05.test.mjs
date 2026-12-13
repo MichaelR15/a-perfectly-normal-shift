@@ -1,7 +1,8 @@
+import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { create, join, act, view, scenes } from '../src/engine.mjs';
+import { create, join, act, scenes } from '../src/engine.mjs';
 import { evaluateHandoverSummary } from '../src/conversation.mjs';
 import { completeMovementIfGated } from './helpers.mjs';
 
@@ -39,7 +40,7 @@ const sceneId = s => scenes[s.index]?.id;
 function waitMs(s, t, ms, step = 500) {
   for (let e = 0; e < ms; e += step) {
     t += Math.min(step, ms - e);
-    for (const r of ['michael', 'liv']) view(s, r, t);
+    for (const r of ['michael', 'liv']) advanceAndView(s, r, t);
   }
   return t;
 }
@@ -49,7 +50,7 @@ const wait = (s, t, sec) => waitMs(s, t, sec * 1000);
 function walkTo(s, t, target, prefer = []) {
   let guard = 600;
   while (sceneId(s) !== target && !s.finished && guard-- > 0) {
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     if (!mv.scene?.multiNode || mv.conv?.quiet || !mv.turn) {
       if (completeMovementIfGated(s, t)) {
         t += 200;
@@ -58,7 +59,7 @@ function walkTo(s, t, target, prefer = []) {
       t = waitMs(s, t, 1000);
       continue;
     }
-    const v = view(s, mv.turn, t);
+    const v = advanceAndView(s, mv.turn, t);
     const choices = v.scene.choices;
     const preferred = choices.find(c => prefer.includes(c.id));
     const pool = choices.filter(c => !MICHAEL_LEAD.has(c.id));
@@ -75,12 +76,12 @@ function walkTo(s, t, target, prefer = []) {
 function finishHandover(s, t, prefer = []) {
   let guard = 80;
   while (!s.finished && guard-- > 0) {
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     if (!mv.turn || mv.conv?.quiet) {
       t = waitMs(s, t, 1000);
       continue;
     }
-    const v = view(s, mv.turn, t);
+    const v = advanceAndView(s, mv.turn, t);
     const pick = v.scene.choices.find(c => prefer.includes(c.id)) || v.scene.choices[0];
     act(s, mv.turn, { type: 'reply', scene: v.scene.id, nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: pick.id }, t);
     t += 150;
@@ -92,10 +93,10 @@ function finishHandover(s, t, prefer = []) {
 function attachCuff(s, t, scene = '08.03') {
   if (!s.patient.equipment.nibpCuffApplied) {
     act(s, 'liv', { type: 'procedure', scene, op: 'start', procedureType: 'spo2_nibp_setup' }, t);
-    let sp = view(s, 'liv', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
+    let sp = advanceAndView(s, 'liv', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
     for (const region of ['finger_sensor', 'upper_arm_cuff', 'hose_lock']) {
       act(s, 'liv', { type: 'procedure', scene, op: 'step', instanceId: sp.instanceId, expectedRev: sp.rev, action: 'place_region', payload: { region } }, t);
-      sp = view(s, 'liv', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
+      sp = advanceAndView(s, 'liv', t).procedures.active.find(x => x.type === 'spo2_nibp_setup');
     }
     act(s, 'liv', { type: 'procedure', scene, op: 'step', instanceId: sp.instanceId, expectedRev: sp.rev, action: 'confirm_connection' }, t);
   }
@@ -132,12 +133,12 @@ test('V0.5-1. 08.01 sustains a 15+ turn branching conversation before arrival', 
   const nodes = new Set();
   let guard = 80;
   while (sceneId(s) === '08.01' && guard-- > 0) {
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     if (!mv.turn || mv.conv?.quiet) {
       t = waitMs(s, t, 500);
       continue;
     }
-    const v = view(s, mv.turn, t);
+    const v = advanceAndView(s, mv.turn, t);
     nodes.add(v.conv.nodeId);
     // Follow the deepest available branch (players who keep chatting); look up raw next from graph since view strips next.
     const rawChoices = N[v.conv.nodeId]?.choices || [];
@@ -162,9 +163,9 @@ test('V0.5-2. reading/idle time is separate from the clinical clock', () => {
   t = wait(s, t, 6);
   assert(s.conv.idleSeconds >= 5, 'idle time accumulates while players read');
   // A reply resets idle time but neither rewinds nor accelerates the clinical clock.
-  const mv = view(s, 'michael', t);
+  const mv = advanceAndView(s, 'michael', t);
   if (mv.turn) {
-    const v = view(s, mv.turn, t);
+    const v = advanceAndView(s, mv.turn, t);
     act(s, mv.turn, { type: 'reply', scene: '08.03', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: v.scene.choices[0].id }, t);
     assert.equal(s.conv.idleSeconds, 0);
   } else {
@@ -174,7 +175,7 @@ test('V0.5-2. reading/idle time is separate from the clinical clock', () => {
   t = wait(s, t, 4);
   assert(Math.abs(s.patient.age - age0 - 10) < 1.1, `patient clock follows wall time (${s.patient.age - age0})`);
   assert(s.conv.elapsedSeconds - elapsed0 >= 9, 'conversation elapsed time is not reset by replies');
-  assert(view(s, 'liv', t).phaseDurations, 'phase durations exposed in view');
+  assert(advanceAndView(s, 'liv', t).phaseDurations, 'phase durations exposed in view');
 });
 
 test('V0.5-3. multi-stage treatment: Michael prepares via med_preparation, Liv independently verifies & administers; provenance recorded', () => {
@@ -185,15 +186,15 @@ test('V0.5-3. multi-stage treatment: Michael prepares via med_preparation, Liv i
   act(s, 'michael', { type: 'inventory', scene: '08.04', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
   t = wait(s, t, 5);
   act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'start', procedureType: 'med_preparation' }, t);
-  let p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  let p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'select_agent', payload: { agent: 'support_a', amount: 'A2', route: 'Route X' } }, t);
-  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'draw_syringe' }, t);
-  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'label_item' }, t);
-  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   act(s, 'liv', { type: 'procedure', scene: '08.04', op: 'verify', instanceId: p.instanceId, expectedRev: p.rev }, t);
-  p = view(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
+  p = advanceAndView(s, 'michael', t).procedures.active.find(x => x.type === 'med_preparation');
   assert.throws(() => act(s, 'michael', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'administer' }, t));
   act(s, 'liv', { type: 'procedure', scene: '08.04', op: 'step', instanceId: p.instanceId, expectedRev: p.rev, action: 'administer' }, t);
   t = wait(s, t, 5);
@@ -213,7 +214,7 @@ test('V0.5-4. 08.09 dare makes Michael lead the 08.10 handover', () => {
   assert.equal(s.convMemory.handoverPlan.leadSpeaker, 'michael');
   act(s, 'michael', { type: 'task', scene: '08.10', task: 'handover' }, t);
   t = wait(s, t, 3);
-  const mv = view(s, 'michael', t);
+  const mv = advanceAndView(s, 'michael', t);
   assert.equal(mv.turn, 'michael');
   assert.equal(mv.conv.nodeId, 'pF_01_m_opening_style');
   assert(mv.scene.choices.some(c => c.id === 'm_lead_open_detailed'));
@@ -236,8 +237,8 @@ test('V0.5-5. handover lines quote case-exact facts for all three variants, and 
     let texts = '';
     let guard = 40;
     while (!s.finished && guard-- > 0) {
-      const mv = view(s, 'michael', t);
-      const lv = view(s, 'liv', t);
+      const mv = advanceAndView(s, 'michael', t);
+      const lv = advanceAndView(s, 'liv', t);
       texts += JSON.stringify(mv.scene?.choices || []) + JSON.stringify(lv.scene?.choices || []) + JSON.stringify(mv.conv?.history || []);
       if (!mv.turn || mv.conv?.quiet) {
         t = waitMs(s, t, 1000);
@@ -259,7 +260,7 @@ test('V0.5-5. handover lines quote case-exact facts for all three variants, and 
   t = walkTo(s, t, '08.10', ['l_test_michael_memory', 'm_ill_start_watch_me']);
   act(s, 'michael', { type: 'task', scene: '08.10', task: 'handover' }, t);
   t = wait(s, t, 3);
-  const all = JSON.stringify(view(s, 'michael', t).scene.choices) + JSON.stringify(view(s, 'liv', t).scene.choices);
+  const all = JSON.stringify(advanceAndView(s, 'michael', t).scene.choices) + JSON.stringify(advanceAndView(s, 'liv', t).scene.choices);
   assert(!all.includes(factsFor('evening_c').meds));
 });
 
@@ -370,7 +371,7 @@ test('V0.5.2-9. fist-bump gesture requires explicit partner resolution before re
   let { s, t } = pilot(5401, 'evening_a');
   t = walkTo(s, t, '08.06');
   const step = (role, id) => {
-    const v = view(s, role, t);
+    const v = advanceAndView(s, role, t);
     assert.equal(v.turn, role);
     act(s, role, { type: 'reply', scene: '08.06', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: id }, t);
     t += 150;
@@ -382,7 +383,7 @@ test('V0.5.2-9. fist-bump gesture requires explicit partner resolution before re
   // Gesture is NOT marked completed until Michael actually resolves it
   assert(!s.convMemory.jokes.includes('fistbump_paper_win'));
   assert(!s.convMemory.jokes.includes('fistbump_accepted'));
-  const mv = view(s, 'michael', t);
+  const mv = advanceAndView(s, 'michael', t);
   assert.equal(mv.conv.nodeId, 'pE2_05_m_fistbump_resolve');
   step('michael', 'm_fistbump_paper_covers_rock');
   assert(s.convMemory.jokes.includes('fistbump_paper_win'));
@@ -393,7 +394,7 @@ test('V0.5.2-10. 08.07 gates patient-shift remark strictly on observable patient
   {
     let { s, t } = pilot(5402, 'evening_a');
     t = walkTo(s, t, '08.07');
-    const ids = view(s, 'michael', t).scene.choices.map(c => c.id);
+    const ids = advanceAndView(s, 'michael', t).scene.choices.map(c => c.id);
     assert.equal(ids.length, 4);
     assert(!ids.includes('m_even_he_uncomfortable'));
     assert(ids.includes('m_quiet_tunnel_alt'));
@@ -404,7 +405,7 @@ test('V0.5.2-10. 08.07 gates patient-shift remark strictly on observable patient
     t = walkTo(s, t, '08.03');
     t = wait(s, t, 35);
     t = walkTo(s, t, '08.07');
-    const ids = view(s, 'michael', t).scene.choices.map(c => c.id);
+    const ids = advanceAndView(s, 'michael', t).scene.choices.map(c => c.id);
     assert.equal(ids.length, 4);
     assert(ids.includes('m_even_he_uncomfortable'));
   }
@@ -428,7 +429,7 @@ test('V0.5.2-11. NIBP cycle progress updates continuously across 500ms telemetry
   const seenProgress = new Set();
   for (let i = 0; i < 8; i++) {
     t = waitMs(s, t, 500, 500);
-    const cyc = view(s, 'michael', t).patient.equipment.nibpCycle;
+    const cyc = advanceAndView(s, 'michael', t).patient.equipment.nibpCycle;
     if (cyc) seenProgress.add(Math.round((cyc.progress || 0) * 100));
   }
   assert(seenProgress.size >= 3, `Expected >=3 distinct NIBP progress percentages across 500ms frames, got ${seenProgress.size}`);
@@ -440,7 +441,7 @@ test('V0.5.3-12. pE3_sub_dating_4 replies match Michael’s actual choice and ne
     let { s, t } = pilot(5501, 'evening_a');
     t = walkTo(s, t, '08.07');
     const step = (role, id) => {
-      const v = view(s, role, t);
+      const v = advanceAndView(s, role, t);
       act(s, role, { type: 'reply', scene: '08.07', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: id }, t);
       t += 150;
     };
@@ -449,7 +450,7 @@ test('V0.5.3-12. pE3_sub_dating_4 replies match Michael’s actual choice and ne
     step('michael', 'm_rf_brags_smooth');
     step('liv', 'l_rf_overconfident_ask');
     step('michael', 'm_rf_pass_to_liv');
-    const lChoices = view(s, 'liv', t).scene.choices.map(c => c.id);
+    const lChoices = advanceAndView(s, 'liv', t).scene.choices.map(c => c.id);
     assert(lChoices.includes('l_rf_exit_tunnel_dodged'));
     assert(!lChoices.includes('l_rf_exit_tunnel_seven'));
     assert(!lChoices.includes('l_rf_exit_tunnel_chaotic'));
@@ -459,7 +460,7 @@ test('V0.5.3-12. pE3_sub_dating_4 replies match Michael’s actual choice and ne
     let { s, t } = pilot(5502, 'evening_a');
     t = walkTo(s, t, '08.07');
     const step = (role, id) => {
-      const v = view(s, role, t);
+      const v = advanceAndView(s, role, t);
       act(s, role, { type: 'reply', scene: '08.07', nodeId: v.conv.nodeId, nodeRev: v.conv.nodeRev, choice: id }, t);
       t += 150;
     };
@@ -468,7 +469,7 @@ test('V0.5.3-12. pE3_sub_dating_4 replies match Michael’s actual choice and ne
     step('michael', 'm_rf_brags_smooth');
     step('liv', 'l_rf_overconfident_ask');
     step('michael', 'm_rf_solid_seven');
-    const lChoices = view(s, 'liv', t).scene.choices.map(c => c.id);
+    const lChoices = advanceAndView(s, 'liv', t).scene.choices.map(c => c.id);
     assert(lChoices.includes('l_rf_exit_tunnel_seven'));
     assert(!lChoices.includes('l_rf_exit_tunnel_dodged'));
   }
@@ -481,7 +482,7 @@ test('V0.5.3-13. clinically stable patient with conflicting or incomplete handov
   t = baseline(s, t); // 1 NIBP obs, onset + meds asked, patient is 100% stable (stability ~90, delay false)
   t = walkTo(s, t, '08.10', ['l_test_michael_memory', 'm_ill_start_watch_me']);
   // Inject a conflicting timeline claim at pF_03_l_timeline_q -> forces conflicting_accounts even on stable evening_a
-  const mv0 = view(s, 'michael', t);
+  const mv0 = advanceAndView(s, 'michael', t);
   assert.equal(mv0.conv.nodeId, 'pF_01_m_opening_style');
   act(s, 'michael', { type: 'reply', scene: '08.10', nodeId: mv0.conv.nodeId, nodeRev: mv0.conv.nodeRev, choice: 'm_lead_open_detailed' }, t);
   t += 150;
@@ -490,13 +491,13 @@ test('V0.5.3-13. clinically stable patient with conflicting or incomplete handov
   const evalCls = evaluateHandoverSummary(s).classification;
   assert.equal(evalCls, 'conflicting_accounts');
   // Advance to pF_05_l_nurse_verdict by setting node directly via honest path on treatment or walking
-  const lv1 = view(s, 'liv', t);
+  const lv1 = advanceAndView(s, 'liv', t);
   act(s, 'liv', { type: 'reply', scene: '08.10', nodeId: lv1.conv.nodeId, nodeRev: lv1.conv.nodeRev, choice: 'l_single_or_zero_bp_honest' }, t);
   t += 150;
-  const mv2 = view(s, 'michael', t);
+  const mv2 = advanceAndView(s, 'michael', t);
   act(s, 'michael', { type: 'reply', scene: '08.10', nodeId: mv2.conv.nodeId, nodeRev: mv2.conv.nodeRev, choice: 'm_report_no_tx' }, t);
   t += 150;
-  const verdictView = view(s, 'liv', t);
+  const verdictView = advanceAndView(s, 'liv', t);
   assert.equal(verdictView.conv.nodeId, 'pF_05_l_nurse_verdict');
   const verdictChoiceIds = verdictView.scene.choices.map(c => c.id);
   assert(verdictChoiceIds.includes('l_conflict_unverified_close'), `Expected l_conflict_unverified_close, got ${verdictChoiceIds}`);

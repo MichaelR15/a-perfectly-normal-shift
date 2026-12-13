@@ -57,3 +57,20 @@ test('Session switches, roles and malformed revisions cannot contaminate the act
   const finished = { ...state, finished: true };
   assert.equal(acceptTelemetry(finished, telemetry(finished), 'session'), finished);
 });
+
+test('A restarted server can restore a checkpoint without allowing delayed frames from its retired epoch',()=>{
+  const old={...snapshot(200,30),serverEpoch:'old'};
+  const restored=acceptFullState(old,{...snapshot(180,28),serverEpoch:'new'},'session');
+  assert.equal(restored.serverEpoch,'new');assert.equal(restored.rev,180);
+  assert.equal(acceptFullState(restored,{...snapshot(999,99),serverEpoch:'old'},'session'),restored);
+  assert.equal(acceptTelemetry(restored,{...telemetry(restored),serverEpoch:'old'},'session'),restored);
+  const live=acceptFullState(restored,{...snapshot(181,28),serverEpoch:'new'},'session');
+  assert.deepEqual(live._retiredServerEpochs,['old']);
+  assert.equal(acceptFullState(live,{...snapshot(1000,100),serverEpoch:'old'},'session'),live);
+});
+
+test('Equal-revision passive responses cannot regress newer presence observations',()=>{
+  const current={...snapshot(),observedAt:1000,partnerOnline:false};
+  assert.equal(acceptFullState(current,{...snapshot(),observedAt:999,partnerOnline:true},'session'),current);
+  assert.equal(acceptTelemetry(current,{...telemetry(current),rev:current.rev,observedAt:999},'session'),current);
+});

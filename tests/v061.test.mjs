@@ -1,3 +1,4 @@
+import { advanceAndView } from './helpers.mjs';
 import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -5,7 +6,6 @@ import {
   create,
   join,
   act,
-  view,
   scenes,
   TRAUMA_BACKUP_MODES,
   EXPLICIT_MUTUAL_SCENES
@@ -22,8 +22,8 @@ function openSession(seed = 6100, mode = 'full') {
 function wait(s, t, seconds) {
   for (let i = 0; i < seconds * 2; i++) {
     t += 500;
-    view(s, 'michael', t);
-    view(s, 'liv', t);
+    advanceAndView(s, 'michael', t);
+    advanceAndView(s, 'liv', t);
   }
   return t;
 }
@@ -32,8 +32,8 @@ function advanceOneScene(s, t, preferChoiceIds = [], mutualChoices = { michael: 
   const startId = scenes[s.index]?.id;
   let guard = 90;
   while (!s.finished && scenes[s.index]?.id === startId && guard-- > 0) {
-    const mv = view(s, 'michael', t);
-    const lv = view(s, 'liv', t);
+    const mv = advanceAndView(s, 'michael', t);
+    const lv = advanceAndView(s, 'liv', t);
     if (mv.scene.multiNode) {
       if (!mv.turn || mv.conv?.quiet) {
         if (completeMovementIfGated(s, t)) {
@@ -80,9 +80,9 @@ test('V0.6.1-1. Herr Weber variants (fall_a/fall_b/fall_c) produce distinct pati
     s.caseOverride = { fall: variant };
     while (scenes[s.index].id !== '03.03') t = advanceOneScene(s, t);
     // Advance Michael's first greeting in 03.03 to see Liv's node with variant-specific Herr Weber line
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     act(s, 'michael', { type: 'reply', scene: '03.03', nodeId: mv.conv.nodeId, nodeRev: mv.conv.nodeRev, choice: mv.scene.choices[0].id }, t);
-    const lv = view(s, 'liv', t);
+    const lv = advanceAndView(s, 'liv', t);
     const weberLine = lv.conv.history.filter(h => h.speaker === 'Herr Weber').at(-1)?.text;
     assert(weberLine, `Missing variant line for ${variant}`);
     openingLines.add(weberLine);
@@ -90,7 +90,7 @@ test('V0.6.1-1. Herr Weber variants (fall_a/fall_b/fall_c) produce distinct pati
     // Advance without running NIBP/history to 03.10 -> handover MUST offer honest missing-obs branch, NOT evidence-complete branch!
     while (scenes[s.index].id !== '03.10') t = advanceOneScene(s, t);
     completeMovementIfGated(s, t);
-    const lvHandover = view(s, 'liv', t);
+    const lvHandover = advanceAndView(s, 'liv', t);
     assert(lvHandover.scene.choices.some(c => c.id === 'l310_honest_missing_obs'));
     assert(!lvHandover.scene.choices.some(c => c.id === 'l310_evidence_complete'));
   }
@@ -105,7 +105,7 @@ test('V0.6.1-2. All 4 trauma supporting-resource routes work cleanly, and Dr. Be
     s.caseOverride = { trauma: 'trauma_a', traumaBackupMode: mode };
     while (scenes[s.index].id !== '06.09') t = advanceOneScene(s, t);
 
-    const v09 = view(s, 'liv', t);
+    const v09 = advanceAndView(s, 'liv', t);
     if (mode === 'arrives_before_transport') {
       assert.equal(v09.shiftState.supportingResources.physicianArrived, true);
       assert(v09.conv.history.some(h => h.speaker.includes('Dr. Becker')));
@@ -116,7 +116,7 @@ test('V0.6.1-2. All 4 trauma supporting-resource routes work cleanly, and Dr. Be
 
     // Continue through 06.12 and 06.16
     while (scenes[s.index].id !== '06.16') t = advanceOneScene(s, t);
-    const v16 = view(s, 'liv', t);
+    const v16 = advanceAndView(s, 'liv', t);
     if (mode === 'unavailable_before_transport' || mode === 'hospital_only') {
       assert.equal(v16.shiftState.supportingResources.physicianArrived, false);
       assert.equal(v16.shiftState.supportingResources.jonasDriving, true);
@@ -134,7 +134,7 @@ test('V0.6.1-3. Contamination persists on 07.01 entry until cleanup task complet
   while (scenes[s.index].id !== '07.01') t = advanceOneScene(s, t, prefer);
 
   // Contamination MUST still be true on entering 07.01 (not auto-cleared!)
-  const vEnter = view(s, 'liv', t);
+  const vEnter = advanceAndView(s, 'liv', t);
   assert.equal(vEnter.shiftState.uniform.contaminated, true);
   assert.equal(vEnter.inventory.contamination.corpuls_c3, true);
   assert.equal(vEnter.inventory.contamination.kartsana_stretcher, true);
@@ -144,13 +144,13 @@ test('V0.6.1-3. Contamination persists on 07.01 entry until cleanup task complet
 
   // Restocking supplies alone MUST NOT clear surface or PPE contamination!
   act(s, 'liv', { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId: 'restock_supplies' }, t);
-  const vAfterRestock = view(s, 'liv', t);
+  const vAfterRestock = advanceAndView(s, 'liv', t);
   assert.equal(vAfterRestock.shiftState.uniform.contaminated, true);
   assert.equal(vAfterRestock.inventory.contamination.kartsana_stretcher, true);
 
   // Cleaning Corpuls C3 clears ONLY corpuls_c3 while stretcher remains contaminated!
   act(s, 'liv', { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId: 'clean_equipment' }, t);
-  const vAfterC3 = view(s, 'liv', t);
+  const vAfterC3 = advanceAndView(s, 'liv', t);
   assert.equal(vAfterC3.inventory.contamination.corpuls_c3, false);
   assert.equal(vAfterC3.inventory.contamination.kartsana_stretcher, true);
 
@@ -167,7 +167,7 @@ test('V0.6.1-3. Contamination persists on 07.01 entry until cleanup task complet
   ]) {
     act(s, role, { type: 'inventory', scene: '07.01', op: 'cleanup_step', stepId }, t);
   }
-  const vAfter = view(s, 'liv', t);
+  const vAfter = advanceAndView(s, 'liv', t);
   assert.equal(vAfter.shiftState.uniform.contaminated, false);
   assert.equal(vAfter.shiftState.cleanup.ppeRemoved, true);
   assert.equal(vAfter.shiftState.cleanup.equipmentCleaned, true);

@@ -115,6 +115,10 @@ export function validateRequest(route, input) {
     boolean(input.newSeed, 'new seed');
     if (input.caseVariant !== undefined && input.caseVariant !== null && !Object.values(variants).flat().includes(input.caseVariant)) throw Error('Invalid replay variant');
   } else if (route === 'follow-replay') keys(input, []);
+  else if (route === 'presence') {
+    keys(input,['clientId']);
+    if(typeof input.clientId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.clientId))throw Error('Invalid browser client identity');
+  }
   else throw Error('Unknown request route');
   return input;
 }

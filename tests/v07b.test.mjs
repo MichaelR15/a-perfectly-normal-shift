@@ -1,6 +1,7 @@
+import { advanceAndView } from './helpers.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { create, join, act, view, scenes } from '../src/engine.mjs';
+import { create, join, act, scenes } from '../src/engine.mjs';
 import { evaluateHandoverSummary } from '../src/conversation.mjs';
 
 function openScene(mode, targetSceneId, seed = 7101, opts = {}) {
@@ -10,19 +11,19 @@ function openScene(mode, targetSceneId, seed = 7101, opts = {}) {
   let guard = 0;
   while (scenes[s.index]?.id !== targetSceneId && !s.finished && guard < 1200) {
     guard++;
-    const mv = view(s, 'michael', t);
+    const mv = advanceAndView(s, 'michael', t);
     if (!mv.turn || mv.conv?.quiet) {
       t += 1000;
-      view(s, 'michael', t);
-      view(s, 'liv', t);
+      advanceAndView(s, 'michael', t);
+      advanceAndView(s, 'liv', t);
       continue;
     }
     if (mv.scene.joint) {
-      const lv = view(s, 'liv', t);
+      const lv = advanceAndView(s, 'liv', t);
       act(s, 'michael', { type: 'reply', scene: mv.scene.id, nodeId: mv.conv?.nodeId, nodeRev: mv.conv?.nodeRev, choice: mv.scene.choices[0].id }, t);
       act(s, 'liv', { type: 'reply', scene: lv.scene.id, nodeId: lv.conv?.nodeId, nodeRev: lv.conv?.nodeRev, choice: lv.scene.choices[0].id }, t);
     } else {
-      const av = view(s, mv.turn, t);
+      const av = advanceAndView(s, mv.turn, t);
       act(s, mv.turn, { type: 'reply', scene: av.scene.id, nodeId: av.conv.nodeId, nodeRev: av.conv.nodeRev, choice: av.scene.choices[0].id }, t);
     }
     t += 200;
@@ -33,12 +34,12 @@ function openScene(mode, targetSceneId, seed = 7101, opts = {}) {
 
 test('V0.7b-1. Equipment accessibility blocks ambulance-rack supplies in residential flat until bag is retrieved', () => {
   const { s, t } = openScene('pilot', '08.03', 7101);
-  assert.equal(view(s, 'michael', t).envContext.inVehicle, false);
+  assert.equal(advanceAndView(s, 'michael', t).envContext.inVehicle, false);
   assert.equal(s.inventory.bags.pax_circulation.location, 'ambulance_rack');
 
   // Start ECG placement, try placing RA while PAX bag is still in ambulance -> REJECTED!
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'ecg_placement' }, t);
-  const proc = view(s, 'michael', t).procedures.active[0];
+  const proc = advanceAndView(s, 'michael', t).procedures.active[0];
   assert.throws(
     () => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'place_region', payload: { region: 'ra' } }, t),
     /ambulance/i
@@ -47,41 +48,41 @@ test('V0.7b-1. Equipment accessibility blocks ambulance-rack supplies in residen
   // Retrieve PAX circulation bag to patient_side (4.5s logistical retrieval) -> now succeeds!
   act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
   const t2 = t + 5000;
-  view(s, 'michael', t2);
-  view(s, 'liv', t2);
+  advanceAndView(s, 'michael', t2);
+  advanceAndView(s, 'liv', t2);
   assert.equal(s.inventory.bags.pax_circulation.location, 'patient_side');
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'place_region', payload: { region: 'ra' } }, t2);
-  const afterPlace = view(s, 'michael', t2).procedures.active[0];
+  const afterPlace = advanceAndView(s, 'michael', t2).procedures.active[0];
   assert.equal(afterPlace.steps.placed.ra, true);
 
   // Remove/reposition lead works and advances rev
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: afterPlace.rev, action: 'remove_region', payload: { region: 'ra' } }, t2);
-  assert.equal(view(s, 'michael', t2).procedures.active[0].steps.placed.ra, false);
+  assert.equal(advanceAndView(s, 'michael', t2).procedures.active[0].steps.placed.ra, false);
 });
 
 test('V0.7b-2. Medication verification snapshot invalidates automatically if agent/amount/route changes post-verification, blocking stale administration', () => {
   let { s, t } = openScene('pilot', '08.03', 7102);
   act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
-  t += 5000; view(s, 'michael', t); view(s, 'liv', t);
+  t += 5000; advanceAndView(s, 'michael', t); advanceAndView(s, 'liv', t);
 
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'med_preparation' }, t);
-  let proc = view(s, 'michael', t).procedures.active[0];
+  let proc = advanceAndView(s, 'michael', t).procedures.active[0];
 
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'select_agent', payload: { agent: 'support_a', amount: 'A2', route: 'Route X' } }, t);
-  proc = view(s, 'michael', t).procedures.active[0];
+  proc = advanceAndView(s, 'michael', t).procedures.active[0];
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'draw_syringe' }, t);
-  proc = view(s, 'michael', t).procedures.active[0];
+  proc = advanceAndView(s, 'michael', t).procedures.active[0];
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'label_item' }, t);
-  proc = view(s, 'michael', t).procedures.active[0];
+  proc = advanceAndView(s, 'michael', t).procedures.active[0];
   act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'verify', instanceId: proc.instanceId, expectedRev: proc.rev }, t);
-  proc = view(s, 'michael', t).procedures.active[0];
+  proc = advanceAndView(s, 'michael', t).procedures.active[0];
   assert.equal(proc.steps.verified, true);
   assert.equal(proc.verifiedSnapshot.agent, 'support_a');
   assert.equal(proc.verifiedSnapshot.verifiedBy, 'liv');
 
   // Modify agent AFTER verification -> invalidates verification & label!
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'select_agent', payload: { agent: 'support_b', amount: 'B2', route: 'Route Y' } }, t);
-  proc = view(s, 'michael', t).procedures.active[0];
+  proc = advanceAndView(s, 'michael', t).procedures.active[0];
   assert.equal(proc.steps.verified, false);
   assert.equal(proc.verifiedSnapshot, null);
   assert.equal(proc.steps.labelled, false);
@@ -95,24 +96,24 @@ test('V0.7b-2. Medication verification snapshot invalidates automatically if age
 
   // Re-draw, re-label, re-verify, administer succeeds cleanly
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'draw_syringe' }, t);
-  proc = view(s, 'michael', t).procedures.active[0];
+  proc = advanceAndView(s, 'michael', t).procedures.active[0];
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'label_item' }, t);
-  proc = view(s, 'michael', t).procedures.active[0];
+  proc = advanceAndView(s, 'michael', t).procedures.active[0];
   act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'verify', instanceId: proc.instanceId, expectedRev: proc.rev }, t);
-  proc = view(s, 'michael', t).procedures.active[0];
+  proc = advanceAndView(s, 'michael', t).procedures.active[0];
   assert.equal(proc.verifiedSnapshot.agent, 'support_b');
   act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'step', instanceId: proc.instanceId, expectedRev: proc.rev, action: 'administer' }, t);
-  assert.equal(view(s, 'liv', t).patient.interventions.length, 1);
+  assert.equal(advanceAndView(s, 'liv', t).patient.interventions.length, 1);
   assert.equal(s.patient.treatmentLog[0].agent, 'support_b');
 });
 
 test('V0.7b-3. Stale expectedRev, non-owner ordinary interrupt, stretcher dock bypass, and insufficient supplies are rejected server-side', () => {
   let { s, t } = openScene('pilot', '08.03', 7103);
   act(s, 'michael', { type: 'inventory', scene: '08.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
-  t += 5000; view(s, 'michael', t); view(s, 'liv', t);
+  t += 5000; advanceAndView(s, 'michael', t); advanceAndView(s, 'liv', t);
 
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'start', procedureType: 'ecg_placement' }, t);
-  const proc = view(s, 'michael', t).procedures.active[0];
+  const proc = advanceAndView(s, 'michael', t).procedures.active[0];
 
   // Stale expectedRev rejected
   assert.throws(
@@ -126,7 +127,7 @@ test('V0.7b-3. Stale expectedRev, non-owner ordinary interrupt, stretcher dock b
     /pause|emergency/i
   );
   act(s, 'liv', { type: 'procedure', scene: '08.03', op: 'interrupt', instanceId: proc.instanceId, reason: 'critical_deterioration', emergency: true }, t);
-  assert.equal(view(s, 'liv', t).procedures.active[0].status, 'interrupted');
+  assert.equal(advanceAndView(s, 'liv', t).procedures.active[0].status, 'interrupted');
 
   // Direct stretcher dock bypass without 2-person coordinated lift rejected!
   assert.throws(
@@ -138,7 +139,7 @@ test('V0.7b-3. Stale expectedRev, non-owner ordinary interrupt, stretcher dock b
   s.inventory.bags.pax_circulation.compartments.diagnostics.items.ecg_electrodes = 0;
   s.inventory.bags.vehicle_locker.compartments.consumables.items.ecg_electrodes = 0;
   act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'resume', instanceId: proc.instanceId }, t);
-  const resumed = view(s, 'michael', t).procedures.active[0];
+  const resumed = advanceAndView(s, 'michael', t).procedures.active[0];
   assert.throws(
     () => act(s, 'michael', { type: 'procedure', scene: '08.03', op: 'step', instanceId: resumed.instanceId, expectedRev: resumed.rev, action: 'place_region', payload: { region: 'ra' } }, t),
     /unavailable|insufficient/i
@@ -150,27 +151,27 @@ test('V0.7b-4. Physical assessment populates findingsLedger; multi-site trauma b
   let { s, t } = openScene('practice_incident', '06.03', 7104, { incident: 'trauma', caseVariants: { trauma: 'trauma_c', traumaBackupMode: 'arrives_before_transport' } });
   act(s, 'michael', { type: 'inventory', scene: '06.03', op: 'retrieve_bag', equipmentId: 'pax_circulation' }, t);
   act(s, 'liv', { type: 'inventory', scene: '06.03', op: 'retrieve_bag', equipmentId: 'pax_airway' }, t);
-  t += 5000; view(s, 'michael', t); view(s, 'liv', t);
+  t += 5000; advanceAndView(s, 'michael', t); advanceAndView(s, 'liv', t);
 
   // Physical assessment records all 4 zones into findingsLedger
   act(s, 'liv', { type: 'procedure', scene: '06.03', op: 'start', procedureType: 'physical_assessment' }, t);
-  let assess = view(s, 'liv', t).procedures.active.find(p => p.type === 'physical_assessment');
+  let assess = advanceAndView(s, 'liv', t).procedures.active.find(p => p.type === 'physical_assessment');
   for (const region of ['head_neuro', 'chest_resp', 'abdomen_pelvis', 'extremities_perfusion']) {
     act(s, 'liv', { type: 'procedure', scene: '06.03', op: 'step', instanceId: assess.instanceId, expectedRev: assess.rev, action: 'inspect_region', payload: { region } }, t);
-    assess = view(s, 'liv', t).procedures.active.find(p => p.type === 'physical_assessment');
+    assess = advanceAndView(s, 'liv', t).procedures.active.find(p => p.type === 'physical_assessment');
   }
   act(s, 'liv', { type: 'procedure', scene: '06.03', op: 'step', instanceId: assess.instanceId, expectedRev: assess.rev, action: 'complete_assessment' }, t);
-  assert.equal(view(s, 'liv', t).findingsLedger.observed.filter(f => f.id?.startsWith('exam_')).length, 4);
+  assert.equal(advanceAndView(s, 'liv', t).findingsLedger.observed.filter(f => f.id?.startsWith('exam_')).length, 4);
 
   // Multi-site trauma bleeding control (3 sites on trauma_c)
   const driftBefore = s.patient.drift;
   act(s, 'michael', { type: 'procedure', scene: '06.03', op: 'start', procedureType: 'bleeding_control' }, t);
-  let bleed = view(s, 'michael', t).procedures.active.find(p => p.type === 'bleeding_control');
+  let bleed = advanceAndView(s, 'michael', t).procedures.active.find(p => p.type === 'bleeding_control');
   assert.deepEqual(Object.keys(bleed.steps.sites).sort(), ['chest_wall_seal', 'flank_bleed', 'forearm_bleed']);
   for (const siteId of Object.keys(bleed.steps.sites)) {
     for (const stage of ['pressure', 'dress']) {
       act(s, 'michael', { type: 'procedure', scene: '06.03', op: 'step', instanceId: bleed.instanceId, expectedRev: bleed.rev, action: 'treat_site', payload: { siteId, stage } }, t);
-      bleed = view(s, 'michael', t).procedures.active.find(p => p.type === 'bleeding_control');
+      bleed = advanceAndView(s, 'michael', t).procedures.active.find(p => p.type === 'bleeding_control');
     }
   }
   assert(s.patient.drift < driftBefore, 'Controlled multi-site bleeding should reduce physiological drift');
@@ -181,8 +182,8 @@ test('V0.7b-4. Physical assessment populates findingsLedger; multi-site trauma b
   const oxyBefore = s.inventory.devices.oxygen_unit.cylinderPct;
   act(s, 'liv', { type: 'inventory', scene: '06.03', op: 'control_device', deviceId: 'oxygen_unit', control: 'attach_mask', value: true }, t);
   act(s, 'liv', { type: 'inventory', scene: '06.03', op: 'control_device', deviceId: 'oxygen_unit', control: 'flow', value: 12 }, t);
-  view(s, 'michael', t + 6000);
-  view(s, 'liv', t + 6000);
+  advanceAndView(s, 'michael', t + 6000);
+  advanceAndView(s, 'liv', t + 6000);
   assert.equal(s.mdt.resources.nef.status, 'arrived');
   assert.equal(s.shiftState.supportingResources.physicianArrived, true);
   assert(s.inventory.devices.oxygen_unit.cylinderPct < oxyBefore, 'Running O2 flow must gradually deplete cylinderPct over simulated time');

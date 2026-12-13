@@ -73,3 +73,17 @@ test('A completed legacy shift one past the last anchor remains readable; unknow
   s.finished=false;
   assert.throws(()=>migrateSavedSession(s,100000),/checkpoint left untouched/);
 });
+
+test('Legacy scripted transport preserves its reached anchor but grants no receiving transfer or cooperative confirmation',()=>{
+  const original=legacy(4);original.index=scenes.findIndex(scene=>scene.id==='08.10');
+  delete original.patient.patientLocation;delete original.patient.physiology.patientLocation;
+  const {sessions}=decodeCheckpoint(JSON.stringify({[original.id]:original})),s=sessions[original.id];
+  migrateSavedSession(s,100000);
+  const result=view(s,'michael',100000);
+  assert.equal(result.scene.id,'08.10');assert.equal(result.scene.phase,'receiving_bay');
+  assert.equal(result.patient.location,'in_ambulance');assert.equal(result.physicalGate.direction,'unload');
+  assert.equal(s.saveMigration.legacyScriptedTransport,true);
+  assert.equal(Object.keys(s.procedures.active).length,0);
+  assert.equal(s.inventory.devices.kartsana_stretcher.railsUp,false);
+  assert.equal(s.inventory.devices.kartsana_stretcher.beltsLatched,false);
+});

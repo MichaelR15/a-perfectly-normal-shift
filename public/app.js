@@ -68,6 +68,7 @@ const layoutObserver = new ResizeObserver(entries => {
 
 // SSE stream state
 let streamAbort = null;
+let presenceAbort = null;
 let streamConnected = false;
 let reconnectTimer = null;
 
@@ -386,7 +387,23 @@ function save(a) {
   try { sessionStorage.setItem(AUTH_KEY, JSON.stringify(a)); }
   catch { notify('Browser storage is unavailable. Keep this tab open to retain access to this shift.'); }
   transport.clearPending();
+  sendHeartbeat();
   connectStream();
+}
+
+async function sendHeartbeat() {
+  if (!auth?.id || !auth?.token) return;
+  const requestAuth=auth;
+  if(presenceAbort)presenceAbort.abort();
+  const controller=new AbortController();presenceAbort=controller;
+  const timeout=setTimeout(()=>controller.abort(),5000);
+  try {
+    await fetch('/api/presence?id='+encodeURIComponent(requestAuth.id),{
+      method:'POST',headers:{Authorization:'Bearer '+requestAuth.token,'Content-Type':'application/json'},
+      body:JSON.stringify({clientId:transport.client.id}),signal:controller.signal
+    });
+  } catch {} // State polling/stream recovery supplies visible connection status.
+  finally { clearTimeout(timeout);if(presenceAbort===controller)presenceAbort=null; }
 }
 
 function disconnectStream() {
@@ -2437,6 +2454,7 @@ document.querySelector('#practice-incident')?.addEventListener('click', () =>
 );
 
 if (auth) {
+  await sendHeartbeat();
   await fallbackRefresh();
   connectStream();
 }
@@ -2447,3 +2465,5 @@ if (transport.pending()) {
 launchReady = true;
 syncLaunchControls();
 setInterval(fallbackRefresh, 2500);
+setInterval(sendHeartbeat, 4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendHeartbeat();});
