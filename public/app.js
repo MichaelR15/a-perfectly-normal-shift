@@ -724,7 +724,7 @@ function syncTelemetryDomInPlace(s) {
 
     const nibpQuickBtn = document.getElementById('cl-quick-nibp');
     if (nibpQuickBtn) {
-      nibpQuickBtn.disabled = !s.joined || s.role === x?.location?.driverRole || p.careStatus !== 'crew' || Boolean(cuff);
+      nibpQuickBtn.disabled = busy || !s.joined || s.paused || !s.partnerOnline || Boolean(s.pending) || s.role === x?.location?.driverRole || p.careStatus !== 'crew' || Boolean(cuff);
       nibpQuickBtn.textContent = cuff
         ? `Inflating (${cuff.cuffPressure} mmHg)…`
         : p.bp

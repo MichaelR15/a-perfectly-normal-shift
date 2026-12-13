@@ -1,13 +1,23 @@
 import { cleanupGuide, cleanupSteps, guideProcedure, procedureNames } from './procedure_guide.js';
 import { procedureInteraction } from './interaction_rules.mjs';
-import { mountInteraction } from './task_interaction.js';
+import { mountInteraction, disposeInteraction } from './task_interaction.js';
 import { taskPresentation, mountTaskPreview, mountDevicePreview } from './task_visuals.js';
+import { reconcileWorkspace } from './workspace_dom.mjs';
 
 let activePanel = null;
 let lastSig = '';
 let viewedProcedure = null;
 let contentKey = '';
 let interactionToken = null;
+const previewDisposers = new WeakMap();
+function disposeWorkNode(node) {
+  if (node.nodeType !== 1) return;
+  for (const child of [node, ...node.querySelectorAll('[data-interaction-instance], canvas')]) {
+    disposeInteraction(child);
+    previewDisposers.get(child)?.();
+    previewDisposers.delete(child);
+  }
+}
 let medDraft = { agent: 'support_a', amount: 'A2', route: 'Route X' };
 const agentAmounts = { support_a: ['A1', 'A2', 'A3'], support_b: ['B1', 'B2', 'B3'], monitor_hold: ['M0'] };
 
@@ -33,10 +43,12 @@ function ensureRoot() {
 
 export function clearV07aWorkspace() {
   const root = document.getElementById('v07a-workspace');
-  if (root) root.innerHTML = '';
+  if (root) { disposeWorkNode(root); root.replaceChildren(); }
   activePanel = null;
   lastSig = '';
   viewedProcedure = null;
+  contentKey = '';
+  interactionToken = null;
 }
 
 const workspacePanels = new Set(['work', 'procedures', 'care', 'bags', 'equipment', 'decon', 'mdt', 'a11y']);
@@ -83,7 +95,8 @@ export function renderV07aWorkspace(s, sendAct, ui) {
   const taskTitles = { ecg_placement:'ECG setup',spo2_nibp_setup:'Sensor setup',physical_assessment:'Examination',med_preparation:'Treatment prep',bleeding_control:'Bleeding control',oxygen_ventilator_setup:'Oxygen setup',patient_movement:'Stretcher move',decon_cleanup:'Clean and restock',equipment_inspection:'Rig check',patient_positioning:'Patient support' };
   const deviceTitles={accuvac:'Suction',medumat:'Ventilator',oxygen_unit:'Oxygen',stair_chair:'Stair chair',kartsana_stretcher:'Stretcher'};
   const heading = activePanel === 'work' && s.patient ? s.patient.name : activePanel === 'equipment' && deviceTitles[ui.procedureId] ? deviceTitles[ui.procedureId] : activePanel === 'procedures' ? taskTitles[activeTask?.type ?? ui.procedureId] || panelTitle(activePanel) : panelTitle(activePanel);
-  root.innerHTML = launch + (activePanel ? `<section class="v07a-drawer" role="dialog" aria-label="${esc(heading)}">
+  const template = document.createElement('template');
+  template.innerHTML = launch + (activePanel ? `<section class="v07a-drawer" role="dialog" aria-label="${esc(heading)}">
       <header class="v07a-drawer-head">
         <div>${activePanel !== 'work' ? '<button type="button" class="work-back" data-v07-tab="work" aria-label="Back to tasks">‹</button>' : ''}
           <h2>${esc(heading)}</h2></div>
@@ -92,21 +105,19 @@ export function renderV07aWorkspace(s, sendAct, ui) {
       ${isDriver && activePanel !== 'a11y' ? '<p class="work-hint">You are driving. Your partner can operate the equipment.</p>' : ''}
       <div class="v07a-drawer-body">${ui.actionError ? `<p class="action-error" role="alert">${esc(ui.actionError)}</p>` : ''}${body}</div>
     </section>` : '');
+  const nextDrawer = template.content.querySelector('.v07a-drawer');
+  if (nextDrawer) {
+    const context = nextDrawer.querySelector('.task-context');
+    if (context) nextDrawer.querySelector('.v07a-drawer-head').after(context);
+    for (const selector of ['.task-primary-actions', '.task-recovery']) {
+      const footer = nextDrawer.querySelector(selector);
+      if (footer) nextDrawer.append(footer);
+    }
+  }
+  reconcileWorkspace(root, template.content, disposeWorkNode);
   bindEvents(root, s, sendAct, ui);
   const drawer = root.querySelector('.v07a-drawer');
   if (drawer) {
-    const context=drawer.querySelector('.task-context');
-    if(context)drawer.querySelector('.v07a-drawer-head').after(context);
-    const primary=drawer.querySelector('.task-primary-actions');
-    if(primary)drawer.append(primary);
-    const recovery = drawer.querySelector('.task-recovery');
-    if (recovery) drawer.append(recovery);
-    const feedback = drawer.querySelector('.interaction-feedback');
-    if (feedback) {
-      const footer = recovery || Object.assign(document.createElement('div'), { className: 'task-feedback-footer' });
-      footer.append(feedback);
-      if (!recovery) drawer.append(footer);
-    }
     for (const details of drawer.querySelectorAll('.v07a-drawer-body > details, .v07a-drawer-body > article > details')) details.name = 'work-details';
     for (const details of drawer.querySelectorAll('details[data-section]')) details.open = expanded.includes(details.dataset.section);
     drawer.querySelector('.v07a-drawer-body').scrollTop = sameContent && wasOpen ? scroll : 0;
@@ -120,7 +131,7 @@ export function renderV07aWorkspace(s, sendAct, ui) {
       body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top;
     }
     interactionToken = currentToken ?? null;
-    if (!wasOpen || hadFocus) {
+    if (!wasOpen || hadFocus && !root.contains(document.activeElement)) {
       const target = interaction?.querySelector('canvas') || (interactionFocused ? null : focusSelector && [...drawer.querySelectorAll('button, select')].find(el => !el.disabled && focusKey(el) === focusSelector));
       (target || drawer.querySelector('button:not(:disabled)[data-primary]') || drawer.querySelector('[data-v07-close]'))?.focus({ preventScroll: true });
     }
@@ -442,7 +453,7 @@ function renderActiveProcedureCard(inst, s, isDriver, bag, ui) {
     ${eligibility ? `<p class="work-hint" role="status">${esc(eligibility)}</p>` : ''}
     ${renderTaskVisual(inst, s, guide, ui.assets)}
     ${guide.configure ? renderTreatmentDraft(s) : ''}
-    ${engaged ? `<div class="task-interaction" data-interaction-instance="${esc(inst.instanceId)}"></div>` : ''}
+    ${engaged ? `<div class="task-interaction" data-interaction-instance="${esc(inst.instanceId)}" data-interaction-token="${esc(challenge.token)}"></div>` : ''}
     <div class="${bag||!engaged&&guide.actions.length===1?'task-primary-actions':'work-step-buttons'}">${bag || (engaged ? '' : guide.actions.map((item, i) => button(item, i === 0)).join(''))}
       ${owner && inst.status === 'interrupted' ? control('resume', 'Resume task', true) : ''}</div>
     ${owner && inst.status !== 'interrupted' ? `<div class="task-recovery">${control('interrupt', 'Pause task')}${control('cancel', 'Cancel task')}</div>` : ''}
@@ -563,9 +574,13 @@ function bindEvents(root, s, sendAct, ui) {
   root.querySelectorAll('[data-task-preview]').forEach(canvas=>{
     const inst=s.procedures.active.find(p=>p.instanceId===canvas.dataset.taskPreview);
     if(!inst)return;const guide=guideProcedure(inst,s),item=guide.actions[0]||{};
-    mountTaskPreview(canvas,{type:inst.type,action:item.verify?'verify':item.action,payload:artPayload(item),context:artContext(inst,s)});
+    previewDisposers.get(canvas)?.();
+    previewDisposers.set(canvas,mountTaskPreview(canvas,{type:inst.type,action:item.verify?'verify':item.action,payload:artPayload(item),context:artContext(inst,s)}));
   });
-  root.querySelectorAll('[data-device-preview]').forEach(canvas=>mountDevicePreview(canvas,canvas.dataset.devicePreview,s.inventory.devices[canvas.dataset.devicePreview],{patient:s.patient,role:s.role}));
+  root.querySelectorAll('[data-device-preview]').forEach(canvas=>{
+    previewDisposers.get(canvas)?.();
+    previewDisposers.set(canvas,mountDevicePreview(canvas,canvas.dataset.devicePreview,s.inventory.devices[canvas.dataset.devicePreview],{patient:s.patient,role:s.role}));
+  });
   root.querySelectorAll('[data-inv-move]').forEach(btn => {
     btn.onclick = () => sendAct({ type: 'inventory', scene, op: 'move_equipment', equipmentId: btn.dataset.invMove, targetLocation: btn.dataset.loc });
   });

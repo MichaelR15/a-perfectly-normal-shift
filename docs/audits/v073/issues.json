@@ -321,8 +321,10 @@
       "correction": "Owned lifecycle, active-input clock, bounded frame delta and cancellation on lost focus.",
       "regression": "All six modes with blur, visibility, resize, disconnect, pause and retry.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint 6; 154/154; synthetic six-mode lifecycle and limited two-role inspection sample; pointer/mobile acceptance pending"
+      ]
     },
     {
       "id": "V073-026",

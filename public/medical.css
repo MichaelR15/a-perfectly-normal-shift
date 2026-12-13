@@ -7,7 +7,7 @@ body[data-surface="procedures"] .clinical-title:not(:has(.alarm-pill:not([hidden
 body[data-surface="procedures"] .clinical-heading > :is(h3,.sim-tag), body[data-surface="procedures"] .clinical-head-btns { display: none; }
 body[data-surface="procedures"] .scene-activity { top: 10px; right: 24px; width: calc(50vw - 32px); max-height: 44px; }
 body[data-surface="procedures"] .v07a-drawer-head { padding: 6px 0 10px; }
-body[data-surface="procedures"] .v07a-drawer-body { container-type: size; }
+body[data-surface="procedures"] .v07a-drawer-body { container-type: size; overflow-anchor: none; }
 .task-context { flex: 0 0 auto; padding: 0 0 14px; display: grid; gap: 4px; }
 .task-context > span { font-size: 13px; color: #a9c1b9; }
 .task-context > strong { font-size: 21px; font-weight: 550; line-height: 1.3; }
@@ -38,6 +38,7 @@ body[data-surface="procedures"] .v07a-drawer-body { container-type: size; }
 .interaction-readout { font-size: 14px; line-height: 1.4; color: #c5dbb9; }
 .interaction-guide .work-back { justify-self: start; min-height: 44px; padding: 8px 0; font-size: 14px; }
 .task-interaction > progress { grid-column: 1 / -1; }
+.task-interaction > .interaction-feedback { grid-column: 1 / -1; min-height: 1.5em; }
 .task-hotspots { position: absolute; inset: 0; pointer-events: none; }
 .task-hotspots button { pointer-events: auto; position: absolute; transform: translate(-50%,-50%); padding: 0; min-width: 44px; width: 44px; min-height: 44px; height: 44px; border: 1px solid #c4dbc27a; border-radius: 50%; background: #0d293b9e; color: #e4ecda; font-size: 16px; font-variant-numeric: tabular-nums; backdrop-filter: none; box-shadow: 0 2px 12px #04111b66; }
 .task-hotspots .next { border-color: #d0e0b5; background: #c7d8ad; color: #213c3e; }
