@@ -1,6 +1,7 @@
 import { cleanupGuide, cleanupSteps, guideProcedure, procedureNames } from './procedure_guide.js';
 import { procedureInteraction } from './interaction_rules.mjs';
 import { mountInteraction } from './task_interaction.js';
+import { taskPresentation, mountTaskPreview, mountDevicePreview } from './task_visuals.js';
 
 let activePanel = null;
 let lastSig = '';
@@ -80,22 +81,24 @@ export function renderV07aWorkspace(s, sendAct, ui) {
   const body = activePanel === 'work' ? renderWork(s, isDriver) : activePanel ? renderPanelBody(activePanel, s, isDriver, ui) : '';
   const activeTask = active.find(inst => inst.instanceId === viewedProcedure?.id) || active.find(inst => inst.instanceId === ui.procedureId || inst.type === ui.procedureId) || (!ui.procedureId && (active.find(inst => inst.owner === s.role) || active[0]));
   const taskTitles = { ecg_placement:'ECG setup',spo2_nibp_setup:'Sensor setup',physical_assessment:'Examination',med_preparation:'Treatment prep',bleeding_control:'Bleeding control',oxygen_ventilator_setup:'Oxygen setup',patient_movement:'Stretcher move',decon_cleanup:'Clean and restock',equipment_inspection:'Rig check',patient_positioning:'Patient support' };
-  const heading = activePanel === 'work' && s.patient ? s.patient.name : activePanel === 'procedures' ? taskTitles[activeTask?.type ?? ui.procedureId] || panelTitle(activePanel) : panelTitle(activePanel);
-  const challenge = activeTask?.engagements?.[s.role] ?? activeTask?.engagement;
-  const controlHint = activePanel === 'procedures' && challenge?.actor === s.role ? ({drag:'Drag to the target · arrows + Enter',hold:'Hold, then release in the band · Space',steady:'Hold inside the guide · arrows + Enter',trace:'Follow points 1 → 4 · number keys',sequence:'Select points 1 → 4 · number keys',repeat:'Press eight times · click or Space'})[challenge.mode] : '';
+  const deviceTitles={accuvac:'Suction',medumat:'Ventilator',oxygen_unit:'Oxygen',stair_chair:'Stair chair',kartsana_stretcher:'Stretcher'};
+  const heading = activePanel === 'work' && s.patient ? s.patient.name : activePanel === 'equipment' && deviceTitles[ui.procedureId] ? deviceTitles[ui.procedureId] : activePanel === 'procedures' ? taskTitles[activeTask?.type ?? ui.procedureId] || panelTitle(activePanel) : panelTitle(activePanel);
   root.innerHTML = launch + (activePanel ? `<section class="v07a-drawer" role="dialog" aria-label="${esc(heading)}">
       <header class="v07a-drawer-head">
         <div>${activePanel !== 'work' ? '<button type="button" class="work-back" data-v07-tab="work" aria-label="Back to tasks">‹</button>' : ''}
           <h2>${esc(heading)}</h2></div>
         <button type="button" class="v07a-close" data-v07-close aria-label="Close work panel">×</button>
       </header>
-      ${controlHint ? `<p class="task-control-hint">${esc(controlHint)}</p>` : ''}
       ${isDriver && activePanel !== 'a11y' ? '<p class="work-hint">You are driving. Your partner can operate the equipment.</p>' : ''}
       <div class="v07a-drawer-body">${ui.actionError ? `<p class="action-error" role="alert">${esc(ui.actionError)}</p>` : ''}${body}</div>
     </section>` : '');
   bindEvents(root, s, sendAct, ui);
   const drawer = root.querySelector('.v07a-drawer');
   if (drawer) {
+    const context=drawer.querySelector('.task-context');
+    if(context)drawer.querySelector('.v07a-drawer-head').after(context);
+    const primary=drawer.querySelector('.task-primary-actions');
+    if(primary)drawer.append(primary);
     const recovery = drawer.querySelector('.task-recovery');
     if (recovery) drawer.append(recovery);
     const feedback = drawer.querySelector('.interaction-feedback');
@@ -113,7 +116,7 @@ export function renderV07aWorkspace(s, sendAct, ui) {
     if (interaction && (currentToken !== interactionToken || !sameContent || !wasOpen)) {
       const body = drawer.querySelector('.v07a-drawer-body');
       const canvas = interaction.querySelector('canvas');
-      const target = canvas && body.clientHeight < interaction.scrollHeight ? canvas : interaction;
+      const target = interaction;
       body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top;
     }
     interactionToken = currentToken ?? null;
@@ -276,18 +279,19 @@ function renderPanelBody(tab, s, isDriver, ui) {
     const dev = inv.devices[selected];
     const control = (key, value, label) => `<button type="button" class="v07a-btn primary" data-dev="${selected}" data-ctrl="${key}" data-val="${esc(value)}" ${dis}>${label}</button>`;
     const details = (text, buttons = '') => `<details class="work-details" data-section="device-details"><summary>Device details</summary><p>${text}</p><div class="work-step-buttons">${buttons}</div></details>`;
+    const setting=(key,label,values,current)=>`<label class="device-setting">${label}<select data-dev="${selected}" data-ctrl="${key}" ${dis}>${values.map(([value,title])=>`<option value="${value}" ${String(current)===String(value)?'selected':''}>${title}</option>`).join('')}</select></label>`;
     let next = '';
     let further = '';
     if (selected === 'accuvac') {
       next = !dev.power ? control('power', true, 'Turn on suction') : !dev.catheterAttached
         ? control('attach_catheter', true, 'Connect simulated catheter')
         : control('suction_active', !dev.active, dev.active ? 'Stop suction' : 'Start simulated suction');
-      further = details(`Container: ${dev.canisterPct}%. ${dev.active ? 'Running.' : 'Idle.'}`, dev.power ? control('power', false, 'Turn off suction') : '');
+      further = details(`Container: ${dev.canisterPct}%. ${dev.active ? 'Running.' : 'Idle.'}`, setting('vacuum_level','Simulation suction level',[['low','Low'],['medium','Medium'],['high','High']],dev.vacuumLevel)+(dev.power ? control('power', false, 'Turn off suction') : ''));
     } else if (selected === 'medumat') {
       next = !dev.power ? control('power', true, 'Turn on ventilator') : dev.mode === 'standby'
         ? control('mode', 'assisted_sim', 'Select simulation mode')
         : control('connect', !dev.connected, dev.connected ? 'Disconnect' : 'Connect simulator');
-      further = details(`Simulated device · ${dev.connected ? 'Connected' : 'Disconnected'}`, dev.power ? control('power', false, 'Turn off ventilator') : '');
+      further = details(`Fictional device configuration · ${dev.connected ? 'Connected' : 'Disconnected'}`, (dev.power?setting('mode','Simulation mode',[['standby','Standby'],['assisted_sim','Assisted simulation'],['controlled_sim','Controlled simulation']],dev.mode):'')+setting('rate','Simulation rate code',[[8,'8'],[12,'12'],[16,'16'],[20,'20'],[24,'24']],dev.ratePerMin)+setting('volume','Simulation volume code',[[300,'300'],[400,'400'],[480,'480'],[600,'600'],[700,'700']],dev.tidalVolumeMl)+(dev.power ? control('power', false, 'Turn off ventilator') : ''));
     } else if (selected === 'oxygen_unit') {
       next = !dev.maskAttached ? control('attach_mask', true, 'Connect mask') : dev.flowLpm > 0 ? control('flow', 0, 'Stop simulated flow') : control('flow', 6, 'Activate simulated flow');
       further = details(`Cylinder level: ${dev.cylinderPct}%`, dev.maskAttached ? control('flow', 12, 'Use alternate simulation preset') : '');
@@ -305,8 +309,10 @@ function renderPanelBody(tab, s, isDriver, ui) {
             !dev.railsUp ? control('rails', true, 'Secure the rails') : !dev.beltsLatched ? control('belts', true, 'Secure the belts') :
               control('dock', true, 'Dock in ambulance');
     }
-    return `<button class="work-back" data-v07-tab="equipment">‹ Equipment</button>
-      <h3>${names[selected]}</h3><div class="work-step-buttons">${next}</div>${further}`;
+    const readings=selected==='medumat'?[['Power',dev.power?'On':'Off'],['Connection',dev.connected?'Connected':'Disconnected'],['Rate code',dev.ratePerMin],['Volume code',dev.tidalVolumeMl]]:selected==='accuvac'?[['Power',dev.power?'On':'Off'],['Suction level',dev.vacuumLevel],['Canister',`${dev.canisterPct}%`],['Status',dev.active?'Running':'Idle']]:selected==='oxygen_unit'?[['Cylinder',`${Math.round(dev.cylinderPct)}%`],['Mask',dev.maskAttached?'Connected':'Disconnected'],['Simulation preset',dev.flowLpm>0?'Active':'Off']]:[['Equipment state',String(dev.state||'Ready').replaceAll('_',' ')],['Crew confirmations',`${dev.coordinatedBy?.length||0} / 2`]];
+    const hotspot=next.includes('data-dev=')?next.replace('class="v07a-btn primary"','class="device-hotspot"'):'';
+    return `<button class="work-back" data-v07-tab="equipment">‹ Equipment</button><div class="device-presentation"><canvas data-device-preview="${selected}" role="img" aria-label="${names[selected]} — current illustrated device state"></canvas>${hotspot}</div>
+      <div class="device-readouts">${readings.map(([label,value])=>`<span>${label}<strong>${esc(value)}</strong></span>`).join('')}</div>${further}<div class="task-primary-actions">${next}</div>`;
   }
 
   if (tab === 'decon') {
@@ -378,25 +384,27 @@ function renderPanelBody(tab, s, isDriver, ui) {
 }
 
 function renderTaskVisual(inst, s, guide, assets) {
-  const equipment = { ecg_placement: 'C05', spo2_nibp_setup: 'C05', physical_assessment: 'C11', bleeding_control: 'C11',
-    med_preparation: 'C09', oxygen_ventilator_setup: 'C08', patient_movement: inst.steps.direction === 'unload' ? 'C02' : 'C01',
-    equipment_inspection: 'B04', decon_cleanup: 'C04', patient_positioning: 'C01' }[inst.type];
-  const image = assets?.[equipment]?.url;
   const labels = { finger_sensor:'Finger clip',upper_arm_cuff:'Cuff',hose_lock:'Hose',head_neuro:'Responsiveness',chest_resp:'Breathing',abdomen_pelvis:'Abdomen / pelvis',extremities_perfusion:'Circulation',corpuls_battery:'Monitor power',pax_seals:'Bag seals',oxygen_pressure:'Cylinder',ppe_stock:'PPE' };
   const placed = Object.entries(inst.steps.placed ?? inst.steps.inspected ?? inst.steps.checked ?? {}).map(([key, done]) =>
     `<span class="task-mark ${done ? 'done' : ''}">${esc(labels[key] || key.toUpperCase())} ${done ? '✓' : '○'}</span>`).join('');
   const sites = Object.values(inst.steps.sites ?? {}).map(site => `<span class="task-mark ${site.status === 'dressed' ? 'done' : ''}">${esc(site.label)} · ${site.status === 'dressed' ? 'Secured' : site.status === 'pressure' ? 'In progress' : 'To do'}</span>`).join('');
-  const cleaned = inst.type === 'decon_cleanup' ? Object.entries(s.inventory.contamination ?? {}).map(([key, dirty]) =>
-    `<span class="task-mark ${dirty ? '' : 'done'}">${esc(key.replaceAll('_', ' '))} · ${dirty ? 'Needs cleaning' : 'Clear'}</span>`).join('') : '';
+  const cleanNames={michael_ppe:'Michael’s PPE',liv_ppe:'Liv’s PPE',michael_uniform:'Michael’s uniform',liv_uniform:'Liv’s uniform',corpuls_c3:'Monitor',kartsana_stretcher:'Stretcher',vehicle_surfaces:'Vehicle surfaces',used_supplies:'Used supplies'};
+  const cleaned = inst.type === 'decon_cleanup' ? Object.entries(s.inventory.contamination ?? {}).filter(([,dirty])=>dirty).map(([key]) => `<span class="task-mark">${esc(cleanNames[key]||'Equipment')} · Needs cleaning</span>`).join('') : '';
   const routeLabels = { scene_stretcher: 'On the secured stretcher', landing: 'At the landing', stairs: 'On the stairs', courtyard_exit: 'Leaving the courtyard', ambulance_rear: 'At the ambulance rear', in_ambulance: 'Docked in the ambulance', receiving_bay_stretcher: 'In the receiving bay', receiving_area: 'In the receiving area' };
   const route = inst.type === 'patient_movement' ? `<p class="task-location">${esc(routeLabels[s.patient?.location] || 'With the patient')}</p>` : '';
   const preparation = inst.type === 'med_preparation' ? `<div class="task-marks">${[['drawn', 'Prepared'], ['labelled', 'Labelled'], ['verified', 'Partner verified']].map(([key, label]) => `<span class="task-mark ${inst.steps[key] ? 'done' : ''}">${label} ${inst.steps[key] ? '✓' : '○'}</span>`).join('')}</div>` : '';
   return `<figure class="task-visual" data-task="${inst.type}">
-    ${image ? `<img src="${esc(image)}" alt="${esc(procedureNames[inst.type])}" decoding="async">` : ''}
-    <figcaption>${esc(guide.title)}</figcaption>${route}
+    <canvas class="medical-preview" data-task-preview="${esc(inst.instanceId)}" role="img" aria-label="${esc(guide.title)} — illustrated procedure view"></canvas>${route}
     <div class="task-marks">${placed}${sites}${cleaned}</div>${preparation}
   </figure>`;
 }
+
+function artPayload(item={}) {
+  const f=item.fields||{},payload={};
+  for(const key of ['region','position','item','agent','amount','route'])if(f[key]!==undefined)payload[key]=f[key];
+  if(f.site)payload.siteId=f.site;if(f.step)payload.stage=f.step;if(f['cleanup-id'])payload.stepId=f['cleanup-id'];return payload;
+}
+function artContext(inst,s) {return {steps:inst.steps,patient:s.patient,inventory:s.inventory,role:s.role,verifiedBy:inst.verifiedBy};}
 
 function renderTreatmentDraft(s) {
   const protocol = s.patient?.treatmentWorkflow?.options?.find(option => option.id === medDraft.agent);
@@ -419,19 +427,23 @@ function renderActiveProcedureCard(inst, s, isDriver, bag, ui) {
     ? s.patient?.treatmentWorkflow?.eligibilityNote : '';
   const locked = isDriver || Boolean(s.pending) || Boolean(bag) || ui.busy || Boolean(eligibility);
   const engaged = (inst.engagements?.[s.role] ?? inst.engagement)?.actor === s.role && inst.status === 'in_progress';
+  const challenge=inst.engagements?.[s.role]??inst.engagement;
+  const presentation=engaged?taskPresentation(inst.type,challenge.action,challenge.payload,artContext(inst,s)):null;
+  const prepared=inst.type==='med_preparation'&&inst.steps.agent?`${inst.steps.agent==='monitor_hold'?'Observation plan':inst.steps.agent==='support_b'?'Simulation agent B':'Simulation agent A'} · ${inst.steps.amount} · ${inst.steps.route}`:'';
   const button = (item, primary = false) => `<button type="button" class="v07a-btn ${primary ? 'primary' : ''}" ${primary ? 'data-primary' : ''} data-rev="${inst.rev}"
     ${item.verify ? `data-proc-verify="${esc(inst.instanceId)}"` : `data-proc-step="${esc(inst.instanceId)}" data-action="${item.action}"`}
     ${Object.entries(item.fields ?? {}).map(([key, value]) => `data-${key}="${esc(value)}"`).join(' ')} ${locked ? 'disabled' : ''}>${esc(item.label)}</button>`;
   const control = (op, label, primary = false) => `<button type="button" class="v07a-btn" ${primary ? 'data-primary' : ''}
     data-proc-op="${op}" data-id="${esc(inst.instanceId)}" ${isDriver ? 'disabled' : ''}>${label}</button>`;
   return `<article class="work-step ${engaged ? 'interacting' : ''}">
-    ${engaged ? '' : `<div class="work-kicker">${esc(procedureNames[inst.type])}</div><h3>${esc(guide.title)}</h3><p>${esc(guide.detail)}</p>`}
+    <div class="task-context"><span>${s.role==='liv'?'Liv':'Michael'} · ${esc(s.patient?.name||'Crew and equipment')}${inst.type==='med_preparation'?' · Fictional protocol':''}</span><strong>${esc(presentation?.title||guide.title)}</strong>${prepared?`<p class="prepared-label">${esc(prepared)}</p>`:''}</div>
+    ${!engaged&&inst.type==='physical_assessment'&&Object.keys(inst.steps.findings||{}).length?`<p class="recorded-finding">${esc(guide.detail)}</p>`:''}
+    ${!engaged&&!(inst.type==='physical_assessment'&&Object.keys(inst.steps.findings||{}).length)?`<p class="task-ready-instruction">${esc(guide.detail)}</p>`:''}
     ${eligibility ? `<p class="work-hint" role="status">${esc(eligibility)}</p>` : ''}
     ${renderTaskVisual(inst, s, guide, ui.assets)}
-    ${bag}
     ${guide.configure ? renderTreatmentDraft(s) : ''}
     ${engaged ? `<div class="task-interaction" data-interaction-instance="${esc(inst.instanceId)}"></div>` : ''}
-    <div class="work-step-buttons">${engaged ? '' : guide.actions.map((item, i) => button(item, i === 0)).join('')}
+    <div class="${bag||!engaged&&guide.actions.length===1?'task-primary-actions':'work-step-buttons'}">${bag || (engaged ? '' : guide.actions.map((item, i) => button(item, i === 0)).join(''))}
       ${owner && inst.status === 'interrupted' ? control('resume', 'Resume task', true) : ''}</div>
     ${owner && inst.status !== 'interrupted' ? `<div class="task-recovery">${control('interrupt', 'Pause task')}${control('cancel', 'Cancel task')}</div>` : ''}
     ${s.accessibility?.hintsEnabled ? `<aside class="work-hint">${esc(s.procedures.catalog[inst.type]?.description)} Your completed steps stay recorded when you pause.</aside>` : ''}
@@ -530,15 +542,30 @@ function bindEvents(root, s, sendAct, ui) {
     const inst = s.procedures.active.find(inst => inst.instanceId === node.dataset.interactionInstance);
     const challenge = inst.engagements?.[s.role] ?? inst.engagement;
     const base = { type: 'procedure', scene, instanceId: inst.instanceId, expectedRev: inst.rev };
-    const blockedReason = ui.busy ? 'Saving action…' : s.paused ? 'Paused with the shift.' : !s.partnerOnline ? 'Waiting for your partner to reconnect.' :
-      s.pending ? 'Finish your current action before continuing this step.' : s.scene.location?.driverRole === s.role ? 'You are driving. Your partner can handle this task.' : '';
+    const needsCirculation=inst.type==='ecg_placement'&&challenge.action==='place_region'||inst.type==='med_preparation'&&challenge.action==='draw_syringe'&&inst.steps.agent!=='monitor_hold'||inst.type==='bleeding_control'&&challenge.payload.stage==='dress';
+    const hasCirculation=(s.accessibleBags||[]).some(b=>(typeof b==='string'?b:b.id)==='pax_circulation');
+    const eligibility = inst.type==='med_preparation'&&challenge.action==='administer'&&!s.patient?.treatmentWorkflow?.canAdminister
+      ? s.patient?.treatmentWorkflow?.eligibilityNote||'Complete the required recorded checks before authorisation.' : '';
+    const blockedReason = ui.busy ? 'Saving action…'
+      : s.paused ? 'Paused with the shift.'
+      : !s.partnerOnline ? 'Waiting for your partner to reconnect.'
+      : eligibility ? eligibility
+      : needsCirculation&&!hasCirculation ? 'Bring the circulation bag to the patient to continue.'
+      : s.pending ? 'Finish your current action before continuing this step.'
+      : s.scene.location?.driverRole === s.role ? 'You are driving. Your partner can handle this task.' : '';
     mountInteraction(node, {
-      challenge, procedureType: inst.type, reducedMotion: s.accessibility?.reducedMotion,
+      challenge, procedureType: inst.type, context: artContext(inst,s), reducedMotion: s.accessibility?.reducedMotion,
       paused: Boolean(blockedReason), blockedReason, error: ui.actionError,
       onComplete: proof => sendAct({ ...base, op: challenge.action === 'verify' ? 'verify' : 'step', action: challenge.action, payload: { ...challenge.payload, proof } }),
       onRestart: () => sendAct({ ...base, op: 'engage', action: challenge.action, payload: challenge.payload })
     });
   });
+  root.querySelectorAll('[data-task-preview]').forEach(canvas=>{
+    const inst=s.procedures.active.find(p=>p.instanceId===canvas.dataset.taskPreview);
+    if(!inst)return;const guide=guideProcedure(inst,s),item=guide.actions[0]||{};
+    mountTaskPreview(canvas,{type:inst.type,action:item.verify?'verify':item.action,payload:artPayload(item),context:artContext(inst,s)});
+  });
+  root.querySelectorAll('[data-device-preview]').forEach(canvas=>mountDevicePreview(canvas,canvas.dataset.devicePreview,s.inventory.devices[canvas.dataset.devicePreview],{patient:s.patient,role:s.role}));
   root.querySelectorAll('[data-inv-move]').forEach(btn => {
     btn.onclick = () => sendAct({ type: 'inventory', scene, op: 'move_equipment', equipmentId: btn.dataset.invMove, targetLocation: btn.dataset.loc });
   });
@@ -560,13 +587,15 @@ function bindEvents(root, s, sendAct, ui) {
       });
   });
   root.querySelectorAll('[data-dev]').forEach(btn => {
-    btn.onclick = () => {
-      let val = btn.dataset.val;
+    if(btn.classList.contains('device-hotspot')){btn.setAttribute('aria-label',btn.textContent);btn.title=btn.textContent;btn.textContent=btn.dataset.ctrl==='power'?'⏻':'↗';}
+    const operate = () => {
+      let val = btn.tagName==='SELECT'?btn.value:btn.dataset.val;
       if (val === 'true') val = true;
       else if (val === 'false') val = false;
       else if (!Number.isNaN(Number(val)) && val !== '') val = Number(val);
       sendAct({ type: 'inventory', scene, op: 'control_device', deviceId: btn.dataset.dev, control: btn.dataset.ctrl, value: val });
     };
+    if(btn.tagName==='SELECT')btn.onchange=operate;else btn.onclick=operate;
   });
   root.querySelectorAll('[data-cleanup-step]').forEach(btn => {
     btn.onclick = () => sendAct({ type: 'inventory', scene, op: 'cleanup_step', stepId: btn.dataset.cleanupStep });

@@ -1,189 +1,79 @@
-import { taskPresentation, drawTaskObject } from './task_visuals.js';
-const attempts = new Map();
-const points = [[0.15, 0.65], [0.38, 0.3], [0.64, 0.65], [0.85, 0.3]];
+import { taskPresentation, drawTaskObject, prepareArtCanvas } from './task_visuals.js';
+import { procedureInteraction } from './interaction_rules.mjs';
+const attempts=new Map();
 
-export function mountInteraction(root, { challenge, procedureType, reducedMotion, paused, blockedReason, error, onComplete, onRestart }) {
-  if (!root) return;
-  const key = challenge.token;
-  if (!attempts.has(key)) attempts.set(key, { progress: 0, count: 0, order: [], x: 0.15, y: 0.5, sent: false });
-  if (attempts.size > 30) attempts.delete(attempts.keys().next().value);
-  const attempt = attempts.get(key);
-  let pressed = false;
-  let previousTime = performance.now();
-  attempt.elapsed ??= 0;
-  let feedbackNotice = null;
-  root.replaceChildren();
-  const instruction = document.createElement('p');
-  instruction.textContent = challenge.instruction;
-  const presentation = taskPresentation(procedureType, challenge.action, challenge.payload);
-  if (presentation.instruction) instruction.textContent = presentation.instruction;
-  const objectName = document.createElement('strong');
-  objectName.className = 'interaction-object'; objectName.textContent = presentation.title;
-  const canvas = document.createElement('canvas');
-  canvas.width = 1200;
-  canvas.height = 400;
-  canvas.tabIndex = 0;
-  canvas.setAttribute('role', 'application');
-  canvas.setAttribute('aria-disabled', String(paused));
-  canvas.setAttribute('aria-label', `${presentation.title}. ${instruction.textContent}`);
-  const progress = document.createElement('progress');
-  progress.max = 1;
-  progress.setAttribute('aria-label', 'Current interaction progress');
-  const feedback = document.createElement('p');
-  feedback.className = 'interaction-feedback';
-  feedback.setAttribute('role', 'status');
-  feedback.textContent = error ? `${error} Restart the interaction when ready.` : attempt.sent ? 'Recording the completed step…' : paused ? blockedReason : `${Math.round(attempt.progress * 100)}% complete`;
-  const restart = document.createElement('button');
-  restart.textContent = 'Restart interaction';
-  restart.className = 'work-back';
-  restart.disabled = paused;
-  restart.onclick = onRestart;
-  root.append(objectName, instruction, canvas, progress, feedback, restart);
-  const c = canvas.getContext('2d');
-  c.scale(2,2);
-
-  function notice(text) {
-    feedbackNotice = { text, until: performance.now() + Math.max(1800, 350 + text.split(/\s+/).length * 220) };
-    feedback.textContent = text;
+export function mountInteraction(root,{challenge,procedureType,context={},reducedMotion,paused,blockedReason,error,onComplete,onRestart}) {
+  if(!root)return;
+  const spec=procedureInteraction(procedureType,challenge.action,challenge.payload),task={...challenge,...spec,token:challenge.token,seconds:Math.max(challenge.seconds,spec.seconds)};
+  const presentation=taskPresentation(procedureType,task.action,task.payload,context),g=presentation.geometry;
+  if(!attempts.has(task.token))attempts.set(task.token,{x:g.start[0],y:g.start[1],progress:0,visual:0,elapsed:0,order:[],sent:false,readyAt:null,labelChecks:{}});
+  if(attempts.size>80)attempts.delete(attempts.keys().next().value);
+  const a=attempts.get(task.token);let pressed=false,previous=performance.now(),noticeUntil=0,noticeText='',frame,pressedAt=0,holdStart=0;
+  const beginPress=()=>{if(!pressed){pressedAt=performance.now();holdStart=a.progress;}pressed=true;};
+  const heldProgress=time=>Math.min(1,holdStart+(time-pressedAt)/1000*.7/task.seconds);
+  root.replaceChildren();root.dataset.mode=task.mode;
+  const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  const stage=make('div','task-stage'),canvas=make('canvas','medical-canvas'),overlays=make('div','task-hotspots');
+  canvas.tabIndex=0;canvas.setAttribute('role','application');canvas.setAttribute('aria-disabled',String(paused));canvas.setAttribute('aria-label',`${presentation.title}. ${presentation.instruction}`);stage.append(canvas,overlays);
+  const guide=make('div','interaction-guide'),instruction=make('p','interaction-instruction',presentation.instruction),keyHelp=make('p','interaction-key-help',({drag:'Arrows move · Enter secures',steady:'Arrows move · Hold Enter',trace:'Trace the areas · or keys 1–4',sequence:'Select controls · or keys 1–4',repeat:'Click each item · or eight separate Space presses',hold:'Hold Space · release in the marked band'})[task.mode]);
+  const readout=make('p','interaction-readout'),restart=make('button','work-back','Restart step');restart.disabled=paused;restart.onclick=onRestart;guide.append(instruction,keyHelp,readout);
+  const needsLabel=procedureType==='med_preparation'&&task.action==='verify';
+  if(needsLabel){const checks=make('fieldset','label-checks');checks.append(make('legend','','Compare the prepared label'));for(const [key,label]of [['agent','Agent / plan'],['amount','Amount code'],['route','Route']]){const row=make('label','label-check'),input=make('input');input.type='checkbox';input.checked=Boolean(a.labelChecks[key]);input.disabled=paused;const val=context.steps?.[key]||'Unrecorded',display=key==='agent'?({support_a:'Simulation agent A',support_b:'Simulation agent B',monitor_hold:'Observation plan'})[val]||val:val;row.append(input,make('span','',`${label}: ${display}`));input.onchange=()=>{a.labelChecks[key]=input.checked;};checks.append(row);}guide.append(checks);}
+  guide.append(restart);const progress=make('progress','interaction-progress');progress.max=1;progress.setAttribute('aria-label','Current interaction progress');const feedback=make('p','interaction-feedback');feedback.setAttribute('role','status');root.append(stage,guide,progress,feedback);
+  const labelReady=()=>!needsLabel||['agent','amount','route'].every(key=>a.labelChecks[key]);
+  const say=text=>{noticeText=text;noticeUntil=performance.now()+Math.max(2200,text.split(/\s+/).length*260);feedback.textContent=text;};
+  const bounds=()=>frame?.transform||{scale:1,x:0,y:0};
+  const inside=(x,y,at,radius=45)=>{const t=bounds(),hit=Math.max(radius,23/t.scale);return Math.hypot((x-at[0])*1000,(y-at[1])*600)<=hit;};
+  const pointer=event=>{const r=canvas.getBoundingClientRect(),t=bounds();return [Math.max(0,Math.min(1,(event.clientX-r.left-canvas.clientLeft-t.x)/(1000*t.scale))),Math.max(0,Math.min(1,(event.clientY-r.top-canvas.clientTop-t.y)/(600*t.scale)))];};
+  const target=()=>[g.target[0]+(!reducedMotion&&task.mode==='steady'?Math.sin(a.elapsed*1.1)*.013:0),g.target[1]];
+  const select=id=>{if(paused||a.sent||a.readyAt!==null)return;if(task.mode==='repeat'){if(a.order.includes(id)){say('That item is already complete. Choose a remaining item.');return;}a.order.push(id);a.progress=a.order.length/8;}else{if(id!==a.order.length+1){say('Start with the highlighted control. Completed checks stay recorded.');return;}a.order.push(id);a.progress=a.order.length/4;}const pt=g.points.find(p=>p.id===id);if(pt){a.x=pt.x;a.y=pt.y;}noticeUntil=0;};
+  function release(){if(!pressed)return;const now=performance.now();if(task.mode==='hold')a.progress=heldProgress(now);if(task.mode==='steady'&&inside(a.x,a.y,target(),40))a.progress=Math.min(1,a.progress+(now-Math.max(previous,pressedAt))/1000/task.seconds);pressed=false;if(task.mode==='hold'){if(a.progress>=.7&&a.progress<=.9)a.readyAt=now;else{a.progress=0;say('Release while the control ring is inside its marked band.');}}if(task.mode==='drag'){if(inside(a.x,a.y,g.target,50)){a.x=g.target[0];a.y=g.target[1];a.progress=1;}else{a.x=g.start[0];a.y=g.start[1];a.progress=0;say('Bring the object all the way to its matching destination.');}}}
+  function update(event){[a.x,a.y]=pointer(event);if(task.mode==='trace'&&pressed){const pt=g.points[a.order.length];if(pt&&inside(a.x,a.y,[pt.x,pt.y],50))select(pt.id);}if(task.mode==='drag'&&pressed){const [sx,sy]=g.start,[tx,ty]=g.target,dx=tx-sx,dy=ty-sy;a.progress=Math.max(0,Math.min(.999,((a.x-sx)*dx+(a.y-sy)*dy)/(dx*dx+dy*dy)));}}
+  function down(event){
+    if(paused||a.sent||a.readyAt!==null)return;event.preventDefault();const at=pointer(event);
+    if(!labelReady()){say('Compare and confirm all three label fields first.');return;}
+    if(['sequence','repeat'].includes(task.mode)){const pt=g.points.find(p=>inside(...at,[p.x,p.y],40));if(pt)select(pt.id);else say('Choose one of the illustrated controls.');return;}
+    if(task.mode==='drag'&&!inside(...at,[a.x,a.y],60)){say('Pick up the highlighted object first.');return;}
+    if(task.mode==='hold'&&!inside(...at,g.target,60)){say('Hold the highlighted control on the object.');return;}
+    canvas.focus({preventScroll:true});canvas.setPointerCapture(event.pointerId);beginPress();noticeUntil=0;update(event);
   }
-
-  function finish(values) {
-    if (attempt.sent || paused) return;
-    attempt.sent = true;
-    feedback.textContent = 'Recording the completed step…';
-    onComplete({ token: challenge.token, values });
+  canvas.onpointerdown=down;canvas.onpointermove=e=>{if(!paused&&(pressed||task.mode==='steady'))update(e);};canvas.onpointerup=release;canvas.onpointercancel=()=>{pressed=false;};canvas.onblur=()=>{pressed=false;};
+  function keydown(event){
+    if(paused||a.sent||a.readyAt!==null)return;const accepted=[' ','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','1','2','3','4'];if(!accepted.includes(event.key))return;event.preventDefault();
+    if(event.key.startsWith('Arrow')){a.x=Math.max(0,Math.min(1,a.x+(event.key==='ArrowLeft'?-.025:event.key==='ArrowRight'?.025:0)));a.y=Math.max(0,Math.min(1,a.y+(event.key==='ArrowUp'?-.025:event.key==='ArrowDown'?.025:0)));if(task.mode==='drag'){const d=Math.hypot(g.target[0]-g.start[0],g.target[1]-g.start[1]);a.progress=Math.max(0,Math.min(.999,1-Math.hypot(a.x-g.target[0],a.y-g.target[1])/d));}}
+    if(/^[1-4]$/.test(event.key)&&['trace','sequence'].includes(task.mode)&&!event.repeat)select(Number(event.key));
+    if(event.key===' '||event.key==='Enter'){if(!labelReady()){say('Compare and confirm all three label fields first.');return;}noticeUntil=0;if(task.mode==='repeat'&&!event.repeat){const next=g.points.find(p=>!a.order.includes(p.id));if(next)select(next.id);}else if(task.mode==='drag'&&inside(a.x,a.y,g.target,50)){a.x=g.target[0];a.y=g.target[1];a.progress=1;}else{beginPress();if(task.mode==='hold'){a.x=g.target[0];a.y=g.target[1];}}}
   }
-
-  function target() {
-    return [0.5 + (reducedMotion ? 0 : Math.sin(attempt.elapsed * 1.2) * 0.08), 0.5];
+  canvas.onkeydown=keydown;canvas.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release();};
+  let labelConfirm;
+  if(needsLabel){
+    labelConfirm=make('button','label-confirm','Hold to confirm label');
+    labelConfirm.type='button';
+    labelConfirm.onpointerdown=e=>{if(paused||a.sent||!labelReady())return;e.preventDefault();labelConfirm.setPointerCapture(e.pointerId);beginPress();a.x=g.target[0];a.y=g.target[1];noticeUntil=0;};
+    labelConfirm.onpointerup=release;
+    labelConfirm.onpointercancel=()=>{pressed=false;};
+    labelConfirm.onkeydown=keydown;
+    labelConfirm.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release();};
+    labelConfirm.onblur=()=>{pressed=false;};
+    guide.insertBefore(labelConfirm,restart);
   }
-
-  function release() {
-    const wasPressed = pressed;
-    pressed = false;
-    if (challenge.mode === 'hold') {
-      if (attempt.progress >= 0.7 && attempt.progress <= 0.9) finish([attempt.progress]);
-      else if (!attempt.sent) {
-        attempt.progress = 0;
-        notice('Release in the highlighted band. Try again when ready.');
-      }
-    }
-    if (wasPressed && challenge.mode === 'drag' && Math.abs(attempt.x - 0.8) <= 0.1 && Math.abs(attempt.y - 0.5) <= 0.15) attempt.progress = 1;
-  }
-
-  function select(number) {
-    if (attempt.sent || paused) return;
-    const next = attempt.order.length + 1;
-    if (number === next) { attempt.order.push(number); feedbackNotice = null; }
-    else { attempt.order = []; notice('Follow the highlighted point first.'); }
-    attempt.progress = attempt.order.length / 4;
-  }
-
-  function updatePointer(event) {
-    const rect = canvas.getBoundingClientRect();
-    attempt.x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-    attempt.y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-    if (challenge.mode === 'trace' && pressed) {
-      const point = points[attempt.order.length];
-      if (point && Math.hypot((attempt.x - point[0]) / Math.max(0.1, 22 / rect.width), (attempt.y - point[1]) / Math.max(0.1, 22 / rect.height)) < 1) select(attempt.order.length + 1);
-    }
-  }
-
-  canvas.onpointerdown = event => {
-    if (paused || attempt.sent) return;
-    event.preventDefault();
-    if (challenge.mode === 'drag') {
-      const rect = canvas.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width;
-      const y = (event.clientY - rect.top) / rect.height;
-      if (Math.hypot((x - attempt.x) / Math.max(0.12, 24 / rect.width), (y - attempt.y) / Math.max(0.12, 24 / rect.height)) > 1) {
-        notice('Grab the bright marker first, then drag it to the highlighted stop.');
-        return;
-      }
-    }
-    canvas.focus({ preventScroll: true });
-    feedbackNotice = null;
-    canvas.setPointerCapture(event.pointerId);
-    pressed = true;
-    updatePointer(event);
-    if (challenge.mode === 'repeat') { attempt.count++; attempt.progress = Math.min(1, attempt.count / 8); }
-    if (challenge.mode === 'sequence') {
-      const number = Math.round((attempt.x - 0.15) / (0.7 / 3)) + 1;
-      const rect = canvas.getBoundingClientRect();
-      if (Math.abs(attempt.x - (0.15 + (number - 1) * 0.7 / 3)) < Math.max(0.08, 22 / rect.width) && Math.abs(attempt.y - 0.5) < Math.max(0.18, 22 / rect.height)) select(number);
-      else notice('Click the highlighted catch.');
-    }
-  };
-  canvas.onpointermove = event => { if (pressed || challenge.mode === 'steady') updatePointer(event); };
-  canvas.onpointerup = release;
-  canvas.onpointercancel = () => { pressed = false; };
-  canvas.onblur = () => { pressed = false; };
-  canvas.onkeydown = event => {
-    if (paused || attempt.sent) return;
-    if ([' ', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '1', '2', '3', '4'].includes(event.key)) event.preventDefault();
-    if (['ArrowLeft', 'ArrowRight'].includes(event.key)) attempt.x = Math.max(0, Math.min(1, attempt.x + (event.key === 'ArrowLeft' ? -0.04 : 0.04)));
-    if (['ArrowUp', 'ArrowDown'].includes(event.key)) attempt.y = Math.max(0, Math.min(1, attempt.y + (event.key === 'ArrowUp' ? -0.04 : 0.04)));
-    if (/^[1-4]$/.test(event.key) && ['trace', 'sequence'].includes(challenge.mode) && !event.repeat) select(Number(event.key));
-    if ([' ', 'Enter'].includes(event.key)) {
-      feedbackNotice = null;
-      pressed = true;
-      if (challenge.mode === 'repeat' && !event.repeat) { attempt.count++; attempt.progress = Math.min(1, attempt.count / 8); }
-      if (challenge.mode === 'drag' && Math.hypot(attempt.x - 0.8, attempt.y - 0.5) <= 0.1) attempt.progress = 1;
-    }
-  };
-  canvas.onkeyup = event => { if ([' ', 'Enter'].includes(event.key)) release(); };
-
-  function dot(x, y, color, radius = 15) {
-    c.beginPath(); c.arc(x * 600, y * 200, radius, 0, Math.PI * 2); c.fillStyle = color; c.fill();
-  }
-
-  function draw(time) {
-    if (!root.isConnected) return;
-    const dt = Math.min(0.08, (time - previousTime) / 1000);
-    previousTime = time;
-    if (!paused && !attempt.sent) attempt.elapsed += dt;
-    c.clearRect(0, 0, 600, 200);
-    drawTaskObject(c, presentation, attempt.progress);
-    if (challenge.mode === 'hold') {
-      c.fillStyle = '#91c9b34d'; c.fillRect(420, 65, 120, 50);
-      if (pressed && !paused && !attempt.sent) attempt.progress = Math.min(1, attempt.progress + dt / (challenge.seconds / 0.7));
-      c.fillStyle = '#b9ddd8'; c.fillRect(0, 80, attempt.progress * 600, 20);
-      if (attempt.progress >= 1 && !attempt.sent) { pressed = false; attempt.progress = 0; notice('The guide filled past the band. Try again.'); }
-    } else if (challenge.mode === 'drag') {
-      dot(0.8, 0.5, '#79bfa54d', 30);
-      c.strokeStyle = '#b9ddd866'; c.beginPath(); c.moveTo(40, 100); c.lineTo(attempt.x * 600, attempt.y * 200); c.stroke();
-      dot(attempt.x, attempt.y, '#b9ddd8');
-      if (attempt.progress === 1 && attempt.elapsed >= challenge.seconds) finish([attempt.x, attempt.y]);
-    } else if (challenge.mode === 'steady') {
-      const [x, y] = target();
-      dot(x, y, '#79bfa555', 35);
-      dot(attempt.x, attempt.y, '#cbe7e1', 9);
-      if (pressed && !paused && !attempt.sent) {
-        const inside = Math.hypot((attempt.x - x) * 3, attempt.y - y) <= 0.17;
-        attempt.progress = inside ? Math.min(1, attempt.progress + dt / challenge.seconds) : Math.max(0, attempt.progress - dt * 0.4);
-      }
-      if (attempt.progress === 1) finish([1]);
-    } else if (['trace', 'sequence'].includes(challenge.mode)) {
-      for (let i = 0; i < 4; i++) {
-        const [x, y] = challenge.mode === 'trace' ? points[i] : [0.15 + i * 0.7 / 3, 0.5];
-        dot(x, y, i < attempt.order.length ? '#7db7a2' : i === attempt.order.length ? '#dce8bd' : '#6a879055', 22);
-        c.fillStyle = '#07151e'; c.font = 'bold 36px system-ui'; c.textAlign = 'center'; c.fillText(String(i + 1), x * 600, y * 200 + 12);
-      }
-      if (attempt.progress === 1 && attempt.elapsed >= challenge.seconds) finish([...attempt.order]);
-    } else {
-      for (let i = 0; i < 8; i++) dot(0.1 + i * 0.8 / 7, 0.5, i < attempt.count ? '#aed6bf' : '#58798166', 9);
-      if (attempt.count >= 8 && attempt.elapsed >= challenge.seconds) finish([attempt.count]);
-    }
-    progress.value = attempt.progress;
-    const percent = Math.round(attempt.progress * 100);
-    const message = attempt.sent ? 'Recording the completed step…' : error ? `${error} Restart the interaction when ready.` : paused ? blockedReason :
-      feedbackNotice && time < feedbackNotice.until ? feedbackNotice.text : `${percent}% complete`;
-    if (feedback.textContent !== message) {
-      feedback.setAttribute('aria-live', /^\d+% complete$/.test(message) ? 'off' : 'polite');
-      feedback.textContent = message;
-    }
+  const buttons=[];
+  if(['sequence','repeat'].includes(task.mode))for(const pt of g.points){const b=make('button','task-hotspot',String(pt.id));b.type='button';b.setAttribute('aria-label',`${pt.id}. ${pt.label}`);b.title=pt.label;b.disabled=paused;b.onclick=e=>{e.preventDefault();select(pt.id);canvas.focus({preventScroll:true});};overlays.append(b);buttons.push({b,pt});}
+  if(task.mode==='hold'){const b=make('button','task-hold-control','Hold');b.setAttribute('aria-label',`Hold ${g.control}; release in the readiness band`);b.onpointerdown=down;b.onpointerup=release;b.onkeydown=keydown;b.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release();};b.disabled=paused;overlays.append(b);buttons.push({b,pt:{x:g.target[0],y:g.target[1]}});}
+  let previousSize='';
+  function draw(time){
+    if(!root.isConnected)return;const since=previous,dt=Math.max(0,(time-since)/1000);previous=time;if(!paused&&!a.sent)a.elapsed+=dt;
+    if(!paused&&!a.sent&&a.readyAt===null){if(pressed&&task.mode==='hold'){a.progress=heldProgress(time);if(a.progress>=1){pressed=false;a.progress=0;say('The control passed its readiness band. Try again.');}}if(pressed&&task.mode==='steady'){const held=(time-Math.max(since,pressedAt))/1000;a.progress=inside(a.x,a.y,target(),40)?Math.min(1,a.progress+held/task.seconds):Math.max(0,a.progress-held*.35);}if(a.progress===1&&a.elapsed>=task.seconds)a.readyAt=time;}
+    a.visual=reducedMotion?a.progress:a.visual+(a.progress-a.visual)*Math.min(1,dt*12);frame=prepareArtCanvas(canvas);const {c,transform:t}=frame;drawTaskObject(c,presentation,a.visual,{x:a.x,y:a.y,elapsed:a.elapsed,order:a.order,pressed});c.save();
+    const at=task.mode==='steady'?target():g.target;
+    if(['drag','steady'].includes(task.mode)&&!a.sent){const x=at[0]*1000,y=at[1]*600,r=Math.max(26,17/t.scale);c.strokeStyle=a.readyAt!==null?'#c0e1b9':'#c6dfc19c';c.lineWidth=2/t.scale;c.beginPath();for(const [sx,sy]of [[-1,-1],[1,-1],[1,1],[-1,1]]){c.moveTo(x+sx*r,y+sy*(r-10));c.lineTo(x+sx*r,y+sy*r);c.lineTo(x+sx*(r-10),y+sy*r);}c.strokeStyle='#061925';c.lineWidth=5/t.scale;c.stroke();c.strokeStyle='#d9e8bc';c.lineWidth=2/t.scale;c.stroke();if(task.mode==='drag'&&!pressed&&a.progress<1){c.strokeStyle='#d3e3c88c';c.setLineDash([5/t.scale,6/t.scale]);c.beginPath();c.moveTo(a.x*1000+30,a.y*600);c.lineTo(x-r-12,y);c.stroke();}}
+    if(task.mode==='hold'){const x=g.target[0]*1000,y=g.target[1]*600,r=36/t.scale;c.lineWidth=4/t.scale;c.strokeStyle='#6b938c66';c.beginPath();c.arc(x,y,r,-Math.PI/2,Math.PI*1.5);c.stroke();c.strokeStyle='#d5daa999';c.beginPath();c.arc(x,y,r,-Math.PI/2+Math.PI*1.4,-Math.PI/2+Math.PI*1.8);c.stroke();c.strokeStyle='#c5e1bd';c.beginPath();c.arc(x,y,r,-Math.PI/2,-Math.PI/2+Math.PI*2*a.visual);c.stroke();}c.restore();
+    const size=`${frame.width}:${frame.height}`;for(const {b,pt}of buttons){if(size!==previousSize){b.style.left=`${t.x+pt.x*1000*t.scale}px`;b.style.top=`${t.y+pt.y*600*t.scale}px`;}if(pt.id){const complete=a.order.includes(pt.id);b.classList.toggle('complete',complete);b.classList.toggle('next',!complete&&(task.mode==='repeat'||pt.id===a.order.length+1));b.setAttribute('aria-pressed',String(complete));b.disabled=paused||complete||a.sent;}else b.disabled=paused||a.sent||!labelReady();}previousSize=size;progress.value=a.progress;
+    if(labelConfirm){labelConfirm.disabled=paused||a.sent||!labelReady();labelConfirm.textContent=a.progress>=.7&&a.progress<=.9?'Release now':pressed?`Keep holding · ${Math.round(a.progress*100)}%`:'Hold to confirm label';}
+    const next=g.points.find(pt=>!a.order.includes(pt.id));readout.textContent=['repeat','sequence','trace'].includes(task.mode)?next?`${a.order.length} / ${g.points.length} · ${next.label}`:'All object checks complete':a.readyAt!==null?'Object in position':task.mode==='hold'?'Release in the highlighted section of the control ring':task.mode==='drag'?pressed?'Align with the marked position':'Object ready to pick up':g.control||presentation.title;
+    const message=error?`${error} Restart the step when ready.`:paused?blockedReason:a.sent?'Recording the completed step…':a.readyAt!==null?'Finishing the movement…':time<noticeUntil?noticeText:`${Math.round(a.progress*100)}% complete`;if(feedback.textContent!==message){feedback.setAttribute('aria-live',/^\d+%/.test(message)?'off':'polite');feedback.textContent=message;}
+    if(a.readyAt!==null&&!paused&&!a.sent&&time-a.readyAt>=(reducedMotion?120:420)){a.sent=true;const values=task.mode==='drag'?[...g.target]:task.mode==='hold'?[a.progress]:task.mode==='steady'?[1]:[...a.order];const proof={token:task.token,layoutVersion:2,values};if(needsLabel)proof.labelChecks={agent:context.steps.agent,amount:context.steps.amount,route:context.steps.route};onComplete(proof);}
     requestAnimationFrame(draw);
   }
-  requestAnimationFrame(draw);
-  canvas.focus({ preventScroll: true });
+  draw(performance.now());canvas.focus({preventScroll:true});
 }

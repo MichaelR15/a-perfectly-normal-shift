@@ -1,0 +1,141 @@
+/* Purpose-built medical work surfaces. Scene gradients remain in cinematic.css. */
+body[data-surface="procedures"] { --scene-top: 72px; --activity-space: 0px; }
+body[data-surface="procedures"] .v07a-workspace { width: min(1000px,calc(100vw - 64px)); }
+body[data-surface="procedures"] .hud { display: none; }
+body[data-surface="procedures"] .clinical { top: 8px; padding: 0; }
+body[data-surface="procedures"] .clinical-title:not(:has(.alarm-pill:not([hidden]))) { display: none; }
+body[data-surface="procedures"] .clinical-heading > :is(h3,.sim-tag), body[data-surface="procedures"] .clinical-head-btns { display: none; }
+body[data-surface="procedures"] .scene-activity { top: 10px; right: 24px; width: calc(50vw - 32px); max-height: 44px; }
+body[data-surface="procedures"] .v07a-drawer-head { padding: 6px 0 10px; }
+body[data-surface="procedures"] .v07a-drawer-body { container-type: size; }
+.task-context { flex: 0 0 auto; padding: 0 0 14px; display: grid; gap: 4px; }
+.task-context > span { font-size: 13px; color: #a9c1b9; }
+.task-context > strong { font-size: 21px; font-weight: 550; line-height: 1.3; }
+.task-context .prepared-label { margin: 3px 0 0; font-size: 16px; line-height: 1.4; color: #d8e8d7; }
+.work-step { display: flex; flex-direction: column; gap: 14px; }
+.work-step > * { width: 100%; }
+.task-visual { width: 100%; margin: 0; }
+.medical-preview { display: block; width: 100%; height: 260px; background: none; border-radius: 8px; }
+.task-visual figcaption, .work-kicker { display: none; }
+.task-marks { padding-top: 8px; line-height: 1.6; }
+.task-mark { font-size: 14px; }
+.task-location { margin: 0; padding: 6px 0; }
+.work-step > .work-step-buttons { order: -1; }
+.work-step > .recorded-finding { order: -2; font-size: 17px; line-height: 1.5; color: #e0e9dc; }
+.task-primary-actions { flex: 0 0 auto; padding: 10px 0; border-top: 1px solid #a7c2b233; }
+.task-primary-actions:empty { display: none; }
+.task-primary-actions button { width: 100%; }
+.task-primary-actions .work-hint { font-size: 14px; margin-bottom: 8px; }
+.work-step.interacting { display: block; }
+.task-interaction { display: grid; grid-template-columns: minmax(0,1fr) 235px; align-items: start; gap: 18px; margin: 0; }
+.task-stage { position: relative; grid-column: 1; width: 100%; height: max(170px,min(40dvh,380px,calc(100cqh - 10px))); min-height: 170px; overflow: hidden; border-radius: 8px; background: #0a1e2a; }
+.task-interaction .task-stage canvas { display: block; width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; border: 0; border-radius: 0; background: none; touch-action: none; cursor: grab; }
+.task-interaction .task-stage canvas:active { cursor: grabbing; }
+.interaction-guide { grid-column: 2; min-width: 0; display: grid; gap: 14px; }
+.interaction-guide p { margin: 0; }
+.interaction-instruction { font-size: 16px; line-height: 1.5; color: #dce8df; }
+.interaction-key-help { font-size: 13px; line-height: 1.5; color: #9ebbb1; }
+.interaction-readout { font-size: 14px; line-height: 1.4; color: #c5dbb9; }
+.interaction-guide .work-back { justify-self: start; min-height: 44px; padding: 8px 0; font-size: 14px; }
+.task-interaction > progress { grid-column: 1 / -1; }
+.task-hotspots { position: absolute; inset: 0; pointer-events: none; }
+.task-hotspots button { pointer-events: auto; position: absolute; transform: translate(-50%,-50%); padding: 0; min-width: 44px; width: 44px; min-height: 44px; height: 44px; border: 1px solid #c4dbc27a; border-radius: 50%; background: #0d293b9e; color: #e4ecda; font-size: 16px; font-variant-numeric: tabular-nums; backdrop-filter: none; box-shadow: 0 2px 12px #04111b66; }
+.task-hotspots .next { border-color: #d0e0b5; background: #c7d8ad; color: #213c3e; }
+.task-hotspots .complete { background: #1d544a; color: #c5e4c8; opacity: .7; border-color: #8ab7a0; }
+.task-hotspots .task-hold-control { font-size: 12px; width: 60px; height: 44px; border-radius: 18px; background: #153e4b; }
+.task-hotspots button:hover:not(:disabled) { background: #dae8ca; color: #193d41; }
+.task-hotspots button:disabled { opacity: .6; }
+.label-checks { border: 0; margin: 0; padding: 0; min-width: 0; }
+.label-checks legend { font-size: 14px; color: #b7cebf; margin-bottom: 6px; }
+.label-check { display: flex; gap: 10px; align-items: center; min-height: 44px; font-size: 14px; line-height: 1.4; cursor: pointer; }
+.label-check input { width: 20px; height: 20px; flex: 0 0 auto; accent-color: #bad8ba; }
+.label-confirm { min-height: 48px; padding: 10px 14px; border: 1px solid #a9c4b477; border-radius: 4px; background: #c6d8b6; color: #173b3e; font-size: 15px; touch-action: none; }
+.device-presentation { width: 100%; position: relative; }
+.device-presentation .device-hotspot { position: absolute; transform: translate(-50%,-50%); width: 44px; min-width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #bcd5b5; color: #19383d; border: 1px solid #e0e8cb; font-size: 24px; box-shadow: 0 2px 12px #04151b66; }
+.device-presentation canvas { width: 100%; height: clamp(220px,40dvh,350px); display: block; border-radius: 10px; background: #0a1e2a; }
+.device-readouts { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 12px 0; }
+.device-readouts span { display: grid; gap: 4px; font-size: 13px; color: #9fbbb0; }
+.device-readouts strong { font-size: 17px; color: #d7e6d6; font-weight: 550; }
+.device-setting { display: grid; gap: 7px; margin: 12px 0; font-size: 15px; }
+.device-setting select { min-height: 44px; width: 100%; background: #122c39; color: #dce9dc; border: 1px solid #9fbcab55; padding: 9px 12px; border-radius: 4px; font-size: 16px; }
+@media (max-width: 900px) {
+  .task-interaction { grid-template-columns: 1fr; gap: 14px; }
+  .task-stage { height: auto; max-height: max(170px,calc(100cqh - 10px)); aspect-ratio: 5 / 3; }
+  .interaction-guide { grid-column: 1; gap: 9px; }
+  .medical-preview { height: 200px; }
+}
+@media (max-width: 740px) {
+  body[data-surface="procedures"] { --scene-top: 64px; }
+  body[data-surface="procedures"].has-activity { --scene-top: 106px; }
+  body[data-surface="procedures"] .clinical { top: 8px; left: 18px; right: 18px; width: auto; }
+  body[data-surface="procedures"] .clinical .stats { flex-wrap: nowrap; justify-content: space-between; }
+  body[data-surface="procedures"] .clinical .stat { flex-direction: row; gap: 3px; }
+  body[data-surface="procedures"] .clinical .stat b { font-size: 16px; }
+  body[data-surface="procedures"] .clinical .stat small { font-size: 10px; }
+  body[data-surface="procedures"] .scene-activity { top: 52px; left: 18px; right: 18px; width: auto; }
+  body[data-surface="procedures"].has-clinical-alert { --scene-top: 100px; }
+  body[data-surface="procedures"].has-clinical-alert.has-activity { --scene-top: 142px; }
+  body[data-surface="procedures"] .v07a-workspace { left: 18px; right: 18px; width: auto; }
+  .task-context { padding-bottom: 12px; }
+  .task-context > strong { font-size: 18px; }
+  .task-context .prepared-label { font-size: 15px; }
+  .task-primary-actions { padding: 8px 0; }
+  .medical-preview { height: 180px; }
+  .device-presentation canvas { height: auto; aspect-ratio: 5 / 3; }
+}
+@media (max-height: 650px) and (max-width: 740px) {
+  body[data-surface="procedures"] { --scene-top: 66px; --work-bottom: 12px; }
+  body[data-surface="procedures"] .hud { display: none; }
+  body[data-surface="procedures"] .clinical { top: 8px; left: 18px; right: 18px; width: auto; padding: 0; }
+  body[data-surface="procedures"] .clinical-title:not(:has(.alarm-pill:not([hidden]))) { display: none; }
+  body[data-surface="procedures"] .clinical-meta-row { margin: 0; }
+  body[data-surface="procedures"] .clinical .stats { flex-wrap: nowrap; justify-content: space-between; }
+  body[data-surface="procedures"] .clinical .stat { flex-direction: row; gap: 3px; }
+  body[data-surface="procedures"] .clinical .stat b { font-size: 16px; }
+  body[data-surface="procedures"] .clinical .stat small { font-size: 10px; }
+  body[data-surface="procedures"] .scene-activity { top: 52px; left: 18px; right: 18px; width: auto; }
+  body[data-surface="procedures"] .work-caption { left: auto; right: 18px; bottom: 12px; width: 120px; height: 44px; }
+  body[data-surface="procedures"] .caption-speaker, body[data-surface="procedures"] .caption-preview { display: none; }
+  body[data-surface="procedures"] .caption-read { display: flex; justify-content: end; padding: 0; }
+  body[data-surface="procedures"] .task-recovery { padding-right: 132px; }
+  body[data-surface="procedures"] .task-context { padding-bottom: 7px; gap: 2px; }
+  body[data-surface="procedures"] .task-context > span { font-size: 12px; }
+  .medical-preview { height: 144px; }
+}
+@media (max-height: 600px) and (min-width: 741px) {
+  body[data-surface="procedures"] { --scene-top: 52px; }
+  body[data-surface="procedures"] .v07a-drawer-head { padding: 0; }
+  body[data-surface="procedures"] .v07a-drawer-head button { height: 44px; min-height: 44px; }
+  body[data-surface="procedures"] .v07a-drawer-head h2 { font-size: 20px; }
+  body[data-surface="procedures"] .task-context { padding-bottom: 8px; gap: 2px; }
+  body[data-surface="procedures"] .task-context > strong { font-size: 18px; }
+  body[data-surface="procedures"] .task-context > span { font-size: 12px; }
+  .task-interaction { grid-template-columns: minmax(0,1fr) 225px; gap: 18px; }
+  .task-stage { height: max(170px,min(43dvh,220px,calc(100cqh - 10px))); aspect-ratio: auto; }
+  .interaction-guide { grid-column: 2; gap: 8px; }
+  .interaction-instruction { font-size: 15px; line-height: 1.4; }
+  .medical-preview { height: 190px; }
+}
+@media (max-height: 450px) and (min-width: 500px) and (max-width: 740px) {
+  body[data-surface="procedures"], body[data-surface="procedures"].has-activity { --scene-top: 48px; }
+  body[data-surface="procedures"] .clinical { right: auto; width: calc(50vw - 30px); }
+  body[data-surface="procedures"] .scene-activity { top: 8px; left: auto; right: 18px; width: calc(50vw - 30px); }
+  body[data-surface="procedures"] .v07a-drawer-head { padding: 0; }
+  body[data-surface="procedures"] .v07a-drawer-head button { height: 44px; min-height: 44px; }
+  body[data-surface="procedures"] .v07a-drawer-head h2 { font-size: 20px; }
+  body[data-surface="procedures"] .task-context { grid-template-columns: auto 1fr; align-items: center; gap: 6px 14px; padding-bottom: 8px; }
+  body[data-surface="procedures"] .task-context > strong { font-size: 17px; }
+  body[data-surface="procedures"] .prepared-label { grid-column: 1 / -1; }
+  .task-interaction { grid-template-columns: minmax(0,1fr) 185px; gap: 14px; }
+  .task-stage { height: 170px; aspect-ratio: auto; }
+  .interaction-guide { grid-column: 2; gap: 8px; }
+  .interaction-instruction { font-size: 15px; }
+}
+@media (max-height: 450px) and (min-width: 500px) {
+  body.work-open[data-surface="procedures"] #v07a-workspace { top: 48px; bottom: 0; padding-bottom: 0; }
+  body[data-surface="procedures"] .task-context { grid-template-columns: auto 1fr; align-items: center; gap: 2px 14px; padding-bottom: 8px; }
+  body[data-surface="procedures"] .task-context > span { line-height: 1.3; }
+  body[data-surface="procedures"] .prepared-label { grid-column: 1 / -1; line-height: 1.3; margin-top: 0; }
+  body[data-surface="procedures"] .task-recovery { padding-top: 0; }
+  body[data-surface="procedures"] .v07a-drawer-body { padding-top: 0; padding-bottom: 8px; }
+}

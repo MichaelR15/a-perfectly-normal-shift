@@ -301,7 +301,7 @@
           "payload": {
             "stepId": "remove_ppe"
           },
-          "interaction": "trace",
+          "interaction": "drag",
           "simulatedGameOnly": true
         },
         {
@@ -309,7 +309,7 @@
           "payload": {
             "stepId": "dispose_supplies"
           },
-          "interaction": "trace",
+          "interaction": "drag",
           "simulatedGameOnly": true
         },
         {
@@ -341,7 +341,7 @@
           "payload": {
             "stepId": "change_clothing"
           },
-          "interaction": "trace",
+          "interaction": "drag",
           "simulatedGameOnly": true
         },
         {
@@ -817,8 +817,8 @@
   ],
   "directDeviceControls": "Suction, ventilator, oxygen, chair and monitor controls remain deliberate buttons/selectors. Cooperative patient movement must use the movement procedure. These direct configuration controls do not yet have object-specific motor minigames.",
   "limitations": [
-    "Interaction canvas uses generic markers, not finished equipment animation",
-    "Existing checkpoints retain their original step controls",
+    "Object-specific illustrated interactions are implemented; final cinematic task footage remains outstanding",
+    "Existing checkpoints retain their tokens and use compatible versioned object geometry",
     "Decision, record and enquiry controls intentionally remain readable choices",
     "Motor task proof validates nonce, server elapsed time and completion bounds, not an anti-cheat pointer trace",
     "Clinical content is fictional and unvalidated"

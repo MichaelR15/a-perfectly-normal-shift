@@ -125,12 +125,12 @@ test('Loading records intermediate locations and rejects premature docking', () 
 
 test('Physical task proofs reject missing, rushed, wrong-target and wrong-order attempts', () => {
   const samples = [
-    ['ecg_placement', 'place_region', { region: 'ra' }, [0.8, 0.5], [0, 0]],
+    ['ecg_placement', 'place_region', { region: 'ra' }, [0.43, 0.32], [0, 0]],
     ['spo2_nibp_setup', 'place_region', { region: 'finger_sensor' }, [1], [0.2]],
     ['spo2_nibp_setup', 'place_region', { region: 'upper_arm_cuff' }, [1, 2, 3, 4], [4, 3, 2, 1]],
     ['med_preparation', 'draw_syringe', {}, [0.8], [0.1]],
     ['equipment_inspection', 'inspect_item', { item: 'corpuls_power' }, [1, 2, 3, 4], [1, 3]],
-    ['equipment_inspection', 'inspect_item', { item: 'pax_seals' }, [8], [2]]
+    ['equipment_inspection', 'inspect_item', { item: 'pax_seals' }, [1,2,3,4,5,6,7,8], [1,1,1,1,1,1,1,1]]
   ];
   const modes = new Set();
   for (const [type, action, payload, good, bad] of samples) {
@@ -175,6 +175,21 @@ test('Crew interaction attempts do not overwrite each other on cooperative movem
   engage('liv', 'verify');
   assert.equal(inst.engagements.michael.token, first);
   assert.notEqual(inst.engagements.liv.token, first);
+});
+
+test('Object-based partner verification checks the actual prepared label before recording it',()=>{
+  const {s,now,scene}=atPatient();
+  act(s,'michael',{type:'procedure',scene,op:'start',procedureType:'med_preparation'},now);
+  const inst=Object.values(s.procedures.active)[0];
+  const step=(action,payload)=>act(s,'michael',{type:'procedure',scene,op:'step',instanceId:inst.instanceId,expectedRev:inst.rev,action,payload},now);
+  step('select_agent',{agent:'monitor_hold',amount:'M0',route:'Observation only'});step('draw_syringe',{});step('label_item',{});inst.interactive=true;
+  act(s,'liv',{type:'procedure',scene,op:'engage',instanceId:inst.instanceId,expectedRev:inst.rev,action:'verify'},now);
+  const token=inst.engagements.liv.token,time=now+2500;view(s,'michael',time);view(s,'liv',time);
+  const verify=labelChecks=>act(s,'liv',{type:'procedure',scene,op:'verify',instanceId:inst.instanceId,expectedRev:inst.rev,payload:{proof:{token,layoutVersion:2,values:[.8],labelChecks}}},time);
+  assert.throws(()=>verify({agent:'support_a',amount:'M0',route:'Observation only'}),/three fields/);
+  assert.equal(inst.steps.verified,false);
+  verify({agent:'monitor_hold',amount:'M0',route:'Observation only'});
+  assert.equal(inst.verifiedSnapshot.agent,'monitor_hold');assert.equal(inst.verifiedBy,'liv');
 });
 
 test('The patient chart retains earlier measurements after more than ten readings', () => {

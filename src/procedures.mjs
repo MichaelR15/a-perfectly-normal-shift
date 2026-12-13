@@ -66,7 +66,7 @@ export const PROCEDURE_CATALOG = {
     exclusive: true,
     requiresPatient: true,
     requiresCooperativeVerify: true,
-    description: 'Select fictional protocol agent from accessible PAX bag, draw game-defined amount, label syringe, obtain immutable partner verification, and authorise.'
+    description: 'Prepare a fictional test item or observation plan, label it, obtain independent partner verification, and authorise the recorded protocol.'
   },
   bleeding_control: {
     id: 'bleeding_control',
@@ -380,7 +380,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
     for (const [key, value] of Object.entries(challenge.payload)) {
       if (JSON.stringify(value) !== JSON.stringify(payload[key])) throw Error('The task selection changed. Begin the interaction again.');
     }
-    validateInteraction(challenge, payload.proof, state.clockSeconds - challenge.startedAt);
+    validateInteraction({ ...challenge, procedureType: inst.type }, payload.proof, state.clockSeconds - challenge.startedAt);
   }
 
   // Cooperative verification (must be the OTHER player!)
@@ -391,7 +391,11 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
     }
     if (inst.type === 'med_preparation') {
       if (!inst.steps.agent || !inst.steps.drawn || !inst.steps.labelled) {
-        throw Error('Prepare and label the fictional syringe before partner verification');
+        throw Error('Prepare and label the selected item or plan before partner verification');
+      }
+      if(inst.interactive && (inst.engagements?.[role]??inst.engagement)?.layoutVersion===2){
+        const checks=payload.proof?.labelChecks;
+        if(!checks||['agent','amount','route'].some(key=>checks[key]!==inst.steps[key]))throw Error('Compare all three fields on the current prepared label before verifying');
       }
       inst.steps.verified = true;
       inst.steps.invalidatedReason = null;
@@ -643,14 +647,16 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
       }
       inst.steps.drawn = true;
       inst.rev++;
-      return { inst, completed: false, feedback: `${who} drew ${inst.steps.amount} of ${f.label} into fictional syringe (rev ${inst.steps.prepRev}).` };
+      return { inst, completed: false, feedback: inst.steps.agent==='monitor_hold'
+        ? `${who} prepared the observation plan (${inst.steps.amount} · ${inst.steps.route}).`
+        : `${who} drew ${inst.steps.amount} of ${f.label} into fictional syringe (rev ${inst.steps.prepRev}).` };
     }
     if (action === 'label_item') {
-      if (!inst.steps.drawn) throw Error('Draw syringe before labelling');
+      if (!inst.steps.drawn) throw Error('Prepare the selected item or plan before labelling');
       inst.steps.labelRev++;
       inst.steps.labelled = true;
       inst.rev++;
-      return { inst, completed: false, feedback: `${who} labelled syringe (${inst.steps.agent} · ${inst.steps.amount} · ${inst.steps.route}). Ready for partner verification.` };
+      return { inst, completed: false, feedback: `${who} labelled ${inst.steps.agent==='monitor_hold'?'the observation plan':'the prepared item'} (${inst.steps.agent} · ${inst.steps.amount} · ${inst.steps.route}). Ready for partner verification.` };
     }
     if (action === 'administer') {
       if (role !== 'liv') throw Error('Clinical lead (Liv) authorisation required to administer');
@@ -686,7 +692,7 @@ export function stepProcedure(state, { instanceId, role, action, payload = {}, e
         actor: who,
         scene: inst.sceneId
       });
-      return finalizeProcedure(state, inst, `Liv administered ${f.label} (${cfg.amount} · ${cfg.route}, prepped by ${roleLabel(snap.preparedBy)}, verified by ${roleLabel(snap.verifiedBy)}).`);
+      return finalizeProcedure(state, inst, `Liv ${cfg.id==='monitor_hold'?'authorised and recorded':'administered'} ${f.label} (${cfg.amount} · ${cfg.route}, prepped by ${roleLabel(snap.preparedBy)}, verified by ${roleLabel(snap.verifiedBy)}).`);
     }
     throw Error(`Unknown med_preparation action: ${action}`);
   }
