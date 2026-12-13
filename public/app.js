@@ -5,6 +5,7 @@ import { captionDurationMs } from './dialogue_timing.mjs';
 import { SceneStage } from './scene_stage.js';
 import { resolveSceneAsset } from './scene_media.mjs';
 import { buildSettingsMenu } from './settings_ui.js';
+import { acceptFullState, acceptTelemetry } from './state_sync.mjs';
 
 const app = document.querySelector('#app');
 const toast = document.querySelector('#toast');
@@ -310,7 +311,7 @@ function notify(text) {
 
 async function api(route, data, override) {
   const a = override || auth;
-  const r = await fetch('/api/' + route + (a?.id ? '?id=' + encodeURIComponent(a.id) : ''), {
+  const r = await fetch('/api/' + route + (a?.id ? (route.includes('?') ? '&id=' : '?id=') + encodeURIComponent(a.id) : ''), {
     method: data === undefined ? 'GET' : 'POST',
     headers: {
       ...(a?.token ? { Authorization: 'Bearer ' + a.token } : {}),
@@ -324,23 +325,40 @@ async function api(route, data, override) {
 }
 
 async function loadShiftHistory(s) {
-  const key = JSON.stringify([s.id, s.actionRev, s.conv?.id, s.conv?.nodeRev, s.conv?.history?.length, s.transcript?.at(-1), s.journal?.at(-1)]);
+  const key = `${s.id}:${s.historyCursor?.transcript ?? s.transcript?.at(-1)?.seq ?? 0}:${s.historyCursor?.journal ?? s.journal?.at(-1)?.seq ?? s.actionRev}`;
   if (shiftHistory.session !== s.id) shiftHistory = { session: s.id, key: null, data: null, pending: false, error: '' };
-  if (shiftHistory.pending || shiftHistory.key === key) return;
-  shiftHistory = { session: s.id, key, data: shiftHistory.data, pending: true, error: '' };
+  if (shiftHistory.key === key || Date.now() < (shiftHistory.retryAt || 0)) return;
+  const requestAuth = auth;
+  const request = { session: s.id, key, data: shiftHistory.data, pending: true, error: '' };
+  shiftHistory = request;
   try {
-    const data = await api('history');
-    if (state?.id === s.id && shiftHistory.key === key) shiftHistory.data = data;
-  } catch (error) { if (shiftHistory.key === key) shiftHistory.error = error.message; }
+    const cursor = request.data?.cursor || {};
+    const data = await api(`history?transcriptAfter=${cursor.transcript || 0}&journalAfter=${cursor.journal || 0}`, undefined, requestAuth);
+    if (auth === requestAuth && shiftHistory === request) request.data = {
+      ...data,
+      transcript: [...(request.data?.transcript || []), ...data.transcript],
+      journal: [...(request.data?.journal || []), ...data.journal]
+    };
+  } catch (error) {
+    if (auth === requestAuth && shiftHistory === request) {
+      request.error = error.message;
+      request.key = null;
+      request.retryAt = Date.now() + 3000;
+    }
+  }
   finally {
-    if (shiftHistory.key !== key) return;
-    shiftHistory.pending = false;
+    if (auth !== requestAuth || shiftHistory !== request) return;
+    request.pending = false;
     signatures.delete('transcript');
     if (surface === 'transcript' && state?.id === s.id) render();
   }
 }
 
 function save(a) {
+  if (auth?.id !== a.id || auth?.token !== a.token) {
+    state = null;
+    shiftHistory = { key: null, data: null, pending: false, error: '' };
+  }
   auth = a;
   epoch++;
   sessionStorage.setItem(AUTH_KEY, JSON.stringify(a));
@@ -396,8 +414,9 @@ async function connectStream() {
         if (!dataStr || auth !== myAuth) continue;
         const payload = JSON.parse(dataStr);
         if (evType === 'state') {
-          if (!busy) {
-            state = payload;
+          const next = acceptFullState(state, payload, myAuth.id);
+          if (next !== state) {
+            state = next;
             render();
           }
         } else if (evType === 'telemetry') {
@@ -419,15 +438,10 @@ async function connectStream() {
 }
 
 function applyTelemetryFrame(tv) {
-  if (!state || state.id !== tv.id || state.finished) return;
+  const next = acceptTelemetry(state, tv, auth?.id);
+  if (next === state) return;
   const pausedChanged = state.paused !== tv.paused || state.partnerOnline !== tv.partnerOnline;
-  state.rev = tv.rev;
-  state.clockSeconds = tv.clockSeconds;
-  state.partnerOnline = tv.partnerOnline;
-  state.paused = tv.paused;
-  state.pending = tv.pending || undefined;
-  state.partnerPending = tv.partnerPending || null;
-  if (tv.patient) state.patient = tv.patient;
+  state = next;
 
   waveforms.updateParams(state.patient?.waveform || null, Boolean(state.paused || !state.partnerOnline));
   syncTelemetryDomInPlace(state);
@@ -468,15 +482,19 @@ async function perform(type, extra = {}) {
   busy = true;
   actionError = '';
   epoch++;
+  const requestAuth = auth;
   render();
   try {
     if (type === 'reply' || type === 'choose' || type === 'ready') {
       director.playCue('dialogue');
     }
-    state = await api('action', { type, scene: state.scene?.id, ...extra });
+    const response = await api('action', { type, scene: state.scene?.id, ...extra }, requestAuth);
+    if (auth === requestAuth) state = acceptFullState(state, response, requestAuth.id);
   } catch (e) {
-    actionError = e.message;
-    notify(e.message);
+    if (auth === requestAuth) {
+      actionError = e.message;
+      notify(e.message);
+    }
   } finally {
     busy = false;
     render();
@@ -1583,13 +1601,6 @@ function render() {
           const speechRow = el('div', undefined, 'active-speech-row');
           speechRow.classList.add('beat-enter');
           if (expr) speechRow.dataset.mood = expr.mood;
-          if (expr) {
-            const badge = el('div', undefined, 'expr-badge' + (spLow === 'michael' ? ' michael' : ''));
-            badge.style.backgroundImage = `url("${expr.url}")`;
-            badge.style.backgroundPosition = `${expr.posX} ${expr.posY}`;
-            badge.setAttribute('aria-hidden', 'true');
-            speechRow.append(badge);
-          }
 
           const body = el('div', undefined, 'active-speech-body');
           const spkCls =
@@ -1873,7 +1884,12 @@ function render() {
     );
     const body = el('div', undefined, 'surface-body');
     if (shiftHistory.pending && !shiftHistory.data) body.append(el('p', 'Loading earlier dialogue and records…', 'muted'));
-    if (shiftHistory.error) body.append(el('p', 'Earlier history is unavailable. Recent entries are shown.', 'action-error'));
+    if (shiftHistory.error) body.append(el('p', 'Earlier history is unavailable. Recent entries are shown.', 'action-error'), btn('Retry history', () => {
+      shiftHistory.retryAt = 0; shiftHistory.key = null; loadShiftHistory(s);
+    }));
+    if (shiftHistory.data?.limitations?.legacyRetentionLimitReached || s.historyLimitations?.legacyRetentionLimitReached) {
+      body.append(el('p', 'This older save may have lost earlier entries under its original history limit. All retained entries are shown.', 'muted'));
+    }
     const lines = shiftHistory.data?.transcript?.length ? shiftHistory.data.transcript : s.transcript?.length ? s.transcript : s.conv?.history?.length ? s.conv.history : x.dialogue;
     for (const l of lines) {
       const entry = el('article', undefined, 'history-entry');
@@ -2130,7 +2146,7 @@ function renderReview(s) {
       busy = true;
       try {
         save(await api('replay', { chapter: select.value, newSeed, caseVariant }));
-        state = await api('state');
+        await refreshState();
         screen = '';
         render();
       } catch (e) {
@@ -2157,7 +2173,7 @@ function renderReview(s) {
             busy = true;
             try {
               save(await api('follow-replay', {}));
-              state = await api('state');
+              await refreshState();
               screen = '';
               render();
             } catch (e) {
@@ -2187,18 +2203,21 @@ function renderReview(s) {
 async function fallbackRefresh() {
   if (!auth || busy || polling || streamConnected) return;
   polling = true;
-  const mark = epoch;
   try {
-    const next = await api('state');
-    if (mark === epoch && !busy) {
-      state = next;
-      render();
-    }
+    await refreshState();
+    render();
   } catch (e) {
     notify(e.message);
   } finally {
     polling = false;
   }
+}
+
+async function refreshState() {
+  const requestAuth = auth;
+  if (!requestAuth?.id) return;
+  const next = await api('state', undefined, requestAuth);
+  if (auth === requestAuth) state = acceptFullState(state, next, requestAuth.id);
 }
 
 document.addEventListener('keydown', e => {
@@ -2321,7 +2340,7 @@ async function launchSession(payload) {
   busy = true;
   try {
     save(await api('create', payload, {}));
-    state = await api('state');
+    await refreshState();
     render();
   } catch (e) {
     notify(e.message);

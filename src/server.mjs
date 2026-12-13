@@ -4,6 +4,7 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { create, join, act, tick, view, telemetryView, replay } from './engine.mjs';
+import { migrateHistory, historySince } from './history.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const local = path.join(root, '.local');
@@ -15,6 +16,7 @@ try {
   sessions = JSON.parse(fs.readFileSync(save, 'utf8'));
   const now = Date.now();
   for (const s of Object.values(sessions)) {
+    migrateHistory(s);
     s.presence = { michael: 0, liv: 0 };
     s.lastTick = now;
   }
@@ -172,7 +174,7 @@ const server = http.createServer(async (req, res) => {
       const role = Object.keys(s.tokens).find(r => s.tokens[r] && s.tokens[r] === token);
       if (!role) return send(res, 403, { error: 'Invalid session token' });
       if (u.pathname === '/api/history' && req.method === 'GET') {
-        return send(res, 200, { transcript: s.transcript, journal: s.journal });
+        return send(res, 200, historySince(s, Number(u.searchParams.get('transcriptAfter') || 0), Number(u.searchParams.get('journalAfter') || 0)));
       }
 
       // V0.4 Server-Sent Events stream (authenticated via Authorization header, zero URL token leakage)

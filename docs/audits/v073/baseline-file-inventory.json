@@ -1,0 +1,2038 @@
+{
+  "baseline": "fed732135efb80891bb68fdb409eba1ad9e91e38",
+  "fileCount": 254,
+  "files": [
+    {
+      "Path": ".env.example",
+      "Bytes": 101,
+      "SHA256": "e6e9e39f6bf464e23a468878146d7a137d11b72547b9931ec6aba57b4bc53695",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": ".gitignore",
+      "Bytes": 120,
+      "SHA256": "70066e3a7ee855d3eaf81925501170c37de5ad1052d06e44dd3130913b080515",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "AGENTS.md",
+      "Bytes": 1849,
+      "SHA256": "a72a1c62aab4220ec426135df67a71ef9720ac047bfdc650dfd2ed597d8c099e",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "ANTIGRAVITY_PROMPT.md",
+      "Bytes": 6218,
+      "SHA256": "c60cd118b4df8e28e1ec6fa1f401c998da708dd5d725c51745a2dda246236693",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "README.md",
+      "Bytes": 7845,
+      "SHA256": "a6963227dbb3e3065008f0f9d8fbf6643c6e41ae196d7d90b52c88e2ca2e0137",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "content/asset_manifest.json",
+      "Bytes": 50576,
+      "SHA256": "d6ca2600f893ff55b3abed7385edf64ff02beb378083a89c1ed59f9421d6b13e",
+      "Category": "historical integration specification",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed all 115 IDs, versions, uses and restrictions; baseline assets dry-run verifies every immutable source hash. Catalogue preserved."
+    },
+    {
+      "Path": "content/build_content.py",
+      "Bytes": 17688,
+      "SHA256": "05044586fbd7a0d44f4bef69dba580cc738e52f5ed08989cdf0a8ad914c7c288",
+      "Category": "deprecated authoring script",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full source read, never executed. Can overwrite revised chapters.json; preserve and prohibit execution."
+    },
+    {
+      "Path": "content/chapter10_v06.json",
+      "Bytes": 8673,
+      "SHA256": "3e67218303eccfefbc31db52494bda0f81f3a787266a4c84f165a7451a64e1e7",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Complete metadata and every node, choice, condition, next target, opening, auto exchange and clinical/memory effect reviewed in compact lossless JSON against incoming/outgoing context."
+    },
+    {
+      "Path": "content/chapter1_v05.json",
+      "Bytes": 20108,
+      "SHA256": "d9d15be3d166560a8d9f248503dc69525fddbd8789ffeb5cc79f3b844220b1cb",
+      "Category": "historical superseded content",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed schema, version and scene scope; dependency search confirms no runtime import. Preserved unchanged; active successors reviewed in full."
+    },
+    {
+      "Path": "content/chapter1_v06.json",
+      "Bytes": 45807,
+      "SHA256": "78ca8faa46dbe7a94ba10523340136c8efe5d4d1e65aa2401f0dc55199579e22",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "content/chapter2_v06.json",
+      "Bytes": 42520,
+      "SHA256": "5492b9563e5e0b24f26e23b15970ff97c2e271309d0c888e1c3105d89d3f0ae3",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "content/chapter3_v06.json",
+      "Bytes": 44378,
+      "SHA256": "39dde8a68d6d3aad37051ed3da308a34a988808aff5d3c3fde2faf1832a48fa6",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "content/chapter4_v06.json",
+      "Bytes": 16213,
+      "SHA256": "800e03af2ebe48d377c0bd349746e7a04c1a0c2cdf2361b9548a0dc7616ae915",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "content/chapter5_v06.json",
+      "Bytes": 42439,
+      "SHA256": "d40a8ed74935c902b45b923452d0cb9a9779f169df5da562da9009b1904b60a9",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Complete metadata and every node, choice, condition, next target, opening, auto exchange and clinical/memory effect reviewed in compact lossless JSON against incoming/outgoing context."
+    },
+    {
+      "Path": "content/chapter6_v06.json",
+      "Bytes": 57557,
+      "SHA256": "f31c4c05884e1ef4b7c6a22402c8384703cb719d8d46d9b379ae8a3008e66317",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Complete metadata and every node, choice, condition, next target, opening, auto exchange and clinical/memory effect reviewed in compact lossless JSON against incoming/outgoing context."
+    },
+    {
+      "Path": "content/chapter7_v06.json",
+      "Bytes": 14593,
+      "SHA256": "d82c94adbb6298037dac83ba8589bd35b5c12c3abfcfe972c46319b038e997b5",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Complete metadata and every node, choice, condition, next target, opening, auto exchange and clinical/memory effect reviewed in compact lossless JSON against incoming/outgoing context."
+    },
+    {
+      "Path": "content/chapter8_v04.json",
+      "Bytes": 113777,
+      "SHA256": "53fdfcc8ec99e5a0d52bb1d7c7722e4b6ba98790ad1c6db70c5eac515e68f407",
+      "Category": "historical superseded content",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed schema, version and scene scope; dependency search confirms no runtime import. Preserved unchanged; active successors reviewed in full."
+    },
+    {
+      "Path": "content/chapter8_v05.json",
+      "Bytes": 258671,
+      "SHA256": "43199280c2c7184c89b5b21c5655deb8a0edeb3fe3cbfab8ab5b039b6e4e27af",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Complete metadata and every node, choice, condition, next target, opening, auto exchange and clinical/memory effect reviewed in compact lossless JSON against incoming/outgoing context."
+    },
+    {
+      "Path": "content/chapter9_v06.json",
+      "Bytes": 9341,
+      "SHA256": "c1e30108e4834cde2f4b4e5506e2b1d6b64ddfa41626694ec5b4244510e01e80",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Complete metadata and every node, choice, condition, next target, opening, auto exchange and clinical/memory effect reviewed in compact lossless JSON against incoming/outgoing context."
+    },
+    {
+      "Path": "content/chapters.json",
+      "Bytes": 68332,
+      "SHA256": "a47f31494a1a1f2046bc394b181e70751f79761becd9c2450398920ae5b7ad39",
+      "Category": "historical integration specification",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full active content read; scene/choice/condition/effect metadata reviewed against runtime and incoming/outgoing routes."
+    },
+    {
+      "Path": "content/clinical_cases.json",
+      "Bytes": 18095,
+      "SHA256": "520b303d9aa140d3fdede9760bae30ff4352f237bbc85c9d4b686ceea812b9ab",
+      "Category": "content or catalogue; dependency review pending",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Complete metadata and every node, choice, condition, next target, opening, auto exchange and clinical/memory effect reviewed in compact lossless JSON against incoming/outgoing context."
+    },
+    {
+      "Path": "content/pilot_treatments.json",
+      "Bytes": 8158,
+      "SHA256": "2c59389b61d903ea57674665ecc90950f9fa13410d8e696de38216cfed31e3ac",
+      "Category": "historical integration specification",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full active content read; scene/choice/condition/effect metadata reviewed against runtime and incoming/outgoing routes."
+    },
+    {
+      "Path": "docs/ACCEPTANCE.md",
+      "Bytes": 1678,
+      "SHA256": "9665997942264325a7d28baf16d9f04e86ee3f55c588cfe620d7983e21af20e1",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/CLINICAL_SIMULATION_AUDIT.md",
+      "Bytes": 5654,
+      "SHA256": "cda9756635cbc34f074964f5930d9381b20cab8a9abba08a600fd0920c3d1417",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/CLINICAL_SPEC.md",
+      "Bytes": 2411,
+      "SHA256": "b840f52a0b908019791de44023b12cdd940aad93968b32c126646445ef549857",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/CLINICAL_VALIDATION_INVENTORY.md",
+      "Bytes": 1995,
+      "SHA256": "4c56968280a90d7c344a0d240bccef9f957d20b84611ecccc000920ed03d45b4",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/CONTINUITY.md",
+      "Bytes": 2978,
+      "SHA256": "b5b7f1c151a7a35d7bf86215202f529f85d819b38271feab7350450f18c5ff2d",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/CONVERSATION_STYLE_GUIDE.md",
+      "Bytes": 1140,
+      "SHA256": "1311a47ea63a614e010ee116a55f703c05e67ab87be2fedf366bf5991432ff62",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/DEFINITIVE_FULL_SHIFT_DESIGN.md",
+      "Bytes": 1873,
+      "SHA256": "00f13e2e28b4c914589fdebd68471dd7a6fa6cc25b73326cfec84c00a6b250a7",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/DEFINITIVE_V03_DESIGN.md",
+      "Bytes": 10354,
+      "SHA256": "6a1f8b8bd91bcf05071e26a6f8a445b7674342762e7749fc89d4a404734ac14e",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/DEFINITIVE_V04_DESIGN.md",
+      "Bytes": 18967,
+      "SHA256": "db3beaf64d223cbd5775da1b04f6bcd1460c457a8c2a4a2fa26e93f475d25c0c",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/DEFINITIVE_V05_DESIGN.md",
+      "Bytes": 9029,
+      "SHA256": "1c63cfc61a1903e35fa868ad01b46605c28a0fc663847b0e9c91ccf527f52b18",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/EQUIPMENT_AND_INVENTORY_SPEC.md",
+      "Bytes": 1046,
+      "SHA256": "d3a95e3548fde9106b6087040151fad4599cdfd0330184fbd1bad77b85a82cc4",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/FULL_SHIFT_WALKTHROUGH.md",
+      "Bytes": 2142,
+      "SHA256": "88ab62c19ff2df6518f85e61f92c97b58655d7f16ae8568e5c8641138465a11e",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/GAMEPLAY_ARCHITECTURE.md",
+      "Bytes": 2128,
+      "SHA256": "9a14017da8b60db3755098ee6ac980aa9b4231b87f06b029b58ed32134e81da6",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/GAME_DESIGN.md",
+      "Bytes": 3244,
+      "SHA256": "1c0acd57a67344fbcdcf2b26c8cb94824950c48353d80aebe3b75b874a663860",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/GUIDED_CARE.md",
+      "Bytes": 2767,
+      "SHA256": "915574c83926efc25502d2419e6093c10600941dfe0ac0c4f0a01d23786d8997",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/MEDIA_PRODUCTION_HANDOVER.md",
+      "Bytes": 2288,
+      "SHA256": "7b5d8eccb5f9415a474fbe664931eb19d63231da8ce3ee6ccf9cb9f953e9c119",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/MEDIA_SHOT_MANIFEST.md",
+      "Bytes": 8085,
+      "SHA256": "5057b8c86b627a9cdb6c717ac4c55e3b88f1f271d977750dc21b193fcfaa22c1",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/MIGRATION_INVENTORY.md",
+      "Bytes": 8762,
+      "SHA256": "25f773ac08478c5d0a6032bf7f76a3a8b5a2e86de3f0fe6d5812d2ff58d9dab6",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/NARRATIVE_QUALITY_REPORT.md",
+      "Bytes": 11470,
+      "SHA256": "9e7e9a2dd8776490c05fe7a256aa6c569795728f4914aaf14f8da404d8985b57",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/PATIENT_SIMULATION_SPEC.md",
+      "Bytes": 1428,
+      "SHA256": "b38280c1c52eaa1e8528dd50f71563a8936655914886b2807036c8fdc077c274",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/PILOT_WALKTHROUGH.md",
+      "Bytes": 4762,
+      "SHA256": "14abb5f74e907c99c92e555bb50bab678d9597d3e802e2d5bd92a65fd316ed62",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/PROCEDURE_COVERAGE_MATRIX.md",
+      "Bytes": 7738,
+      "SHA256": "2b75f2eb34f500b46418517bb520595942f70738ca71cb1de47a243e08b48c9e",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/PROCEDURE_ENGINE_SPEC.md",
+      "Bytes": 1733,
+      "SHA256": "07952274e6b0488d20f2595d280d613617f01e6874ad03459f7041e58727e943",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/REMAINING_LIMITATIONS.md",
+      "Bytes": 1476,
+      "SHA256": "6ea68608fbbecec27954d6d2fb8e53dc9f17f6b0d2b405477040ffca2edcc82d",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/STORY_BIBLE.md",
+      "Bytes": 2983,
+      "SHA256": "94a579495a49b4d5aefc444da21eb814a7ab6085b13edeeba3eb73ca32837aad",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/TEST_REPORT.md",
+      "Bytes": 19121,
+      "SHA256": "15c5a4fbed2295ddce5549a17adef8130e6bbd3d04748bb3cdcb770cc2f35794",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/V072_DELIVERY_REPORT.md",
+      "Bytes": 3669,
+      "SHA256": "e26d80320c6e126e32605ecce51cf6fcc26bdbf8d8b447ebf77dd55611cac554",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/V07_INTEGRATION_CONTRACT.json",
+      "Bytes": 72453,
+      "SHA256": "7c1405ed01242463e2fa67d3a15e34631ac6983fe8703d5c39fced263eff7643",
+      "Category": "historical integration specification",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/audits/CINEMATIC_CORRECTIONS.md",
+      "Bytes": 7821,
+      "SHA256": "b8b2fa239269ee1a5d7d385901f28fb12d29523e691aa8bba002fb14831d2f16",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/audits/DIALOGUE_AUDIT.md",
+      "Bytes": 13569,
+      "SHA256": "1064ae538ae400e0de6363c561dd5f513812344c43c7d34c3af417e7828d2b1c",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_ART_GAME_VIEWS.csv",
+      "Bytes": 3440,
+      "SHA256": "22d769c129ed2f6e79bb9a4bc46da1ba14d8f557483a3fdacb1200ea68fd85e7",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_ART_GEOMETRY.csv",
+      "Bytes": 409,
+      "SHA256": "a4ceb343ee4c8185311b1f1721baae2e710d0c6060ead5b783884e2716f736dd",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_ART_QUALITY_V072.md",
+      "Bytes": 16705,
+      "SHA256": "3bc2acc06294fe1781efdbbb941c4e0be0e5e9f48770854ed39e773f5cceafff",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_ART_VARIANTS.csv",
+      "Bytes": 18899,
+      "SHA256": "4f4b8a0fc03878dba44426b8542e030da99e405e7954438e57fb87810935381d",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_INTERACTION_INVENTORY.json",
+      "Bytes": 20566,
+      "SHA256": "5f2aaaf7f048bf350a82ab144930535efd305f60100d95ac34ddd6692496aebb",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_REBUILD_LAYOUTS.csv",
+      "Bytes": 8596,
+      "SHA256": "9aced6013168bdd59bb9bd80ddf8618f5429adf5b0c873fb0459048c6949357e",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_REBUILD_V072.md",
+      "Bytes": 9443,
+      "SHA256": "b0f66a6940a6a73ef39049787384b9587e0ce3a45ebbabdb497296080a1b9398",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_REBUILD_VARIANTS.csv",
+      "Bytes": 5786,
+      "SHA256": "bbc31f6393084c954a8ddfcd854a0f6adb317b14daa142f8821da8770bc8d7cd",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/MEDICAL_TASK_AUDIT.md",
+      "Bytes": 11920,
+      "SHA256": "470f24cd6fc6c0f9c9d16a0a999d47dae76f00228ef49c53f20105408b134cbf",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/audits/SCENE_MEDIA_AUDIT.md",
+      "Bytes": 15283,
+      "SHA256": "5fb1952816ca397645faba21bdd3718966814afd70467de71ac72ce6f5d7661f",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/audits/SCENE_MEDIA_INVENTORY.csv",
+      "Bytes": 34870,
+      "SHA256": "eccf6e9d60d257b2e43d243eb158d449b91bf189f545c4a1f0c6866008520096",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/UI_AUDIT.md",
+      "Bytes": 13142,
+      "SHA256": "df20cb833a49a1dca71143111ee299a8fa8206c50eb0a85a91ef8974e27efdd4",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/audits/UI_FOCUS_LAYOUT_CHECKS.csv",
+      "Bytes": 70748,
+      "SHA256": "25d3355610e8dd77c319a99627aef498c7b2af872267e832434fab441ca29307",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/UI_FOCUS_LIVE_CHECKS.csv",
+      "Bytes": 2197,
+      "SHA256": "eeeafac75e31cee2841b980373ca23995ca7cf2b680cdbebe38903b1401ce150",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/UI_FOCUS_SCENE_CHECKLIST.csv",
+      "Bytes": 5814,
+      "SHA256": "fa74c1c9e92565ba87dbcebda67948e52d927262c02be09734a0db02737fba5a",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/UI_FOCUS_V072.md",
+      "Bytes": 17728,
+      "SHA256": "95ab7e270e6f884c4b52a4d8fc271e05e81b76a612adb173a6e568ee59ed1d13",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/audits/UI_POLISH_LAYOUT_CHECKS.csv",
+      "Bytes": 15064,
+      "SHA256": "6dba985b470d18788e5716d3bce8edd9984769c264eca40ff93e3e5564a04403",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/UI_POLISH_V072.md",
+      "Bytes": 8353,
+      "SHA256": "8aa5fcd22ca1af56538c1f3719dfe93299f62ed6aacfa725e29cfc96642493ab",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/audits/UI_TASK_LAYOUT_CHECKS.csv",
+      "Bytes": 1166,
+      "SHA256": "bacf29dff49e0f6f257ecfb46e50e6fe2a814e96078c87f6cc5769dee5b3f1e7",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/WHOLE_GAME_REAUDIT.md",
+      "Bytes": 31624,
+      "SHA256": "0c782b78ce1055803e36da9a43f192f2c114c725c68b67cc6e3489e144a8c438",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "docs/audits/dialogue-choice-coverage.csv",
+      "Bytes": 206058,
+      "SHA256": "403c1dd4e6d80107e9663bb568b590026c3520fdee013bb46cf7214dcbbd29a3",
+      "Category": "historical or generated audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Parsed every CSV record and reviewed all column distributions, findings, coverage methods and screenshot references. Historical PASS records do not count as V073 acceptance."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/assessment-390x844.jpg",
+      "Bytes": 28906,
+      "SHA256": "621b931d04914835576a456213ee6d2196e87ef645177876c081788c45419ea1",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 1, cell 1. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/assessment-960x540.jpg",
+      "Bytes": 33796,
+      "SHA256": "3a2c14636822b58881ffa5fc8abb8bf7f363c9e7df8cea1de3785f79ebfd6165",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 960x540; visually inspected contact sheet 1, cell 2. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/device-Ventilator.jpg",
+      "Bytes": 23715,
+      "SHA256": "476b264e210ef11b0bd4fa773b4c3a1807508a6d1caa008da1964e5d67a2fd42",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 1, cell 3. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-01.jpg",
+      "Bytes": 77547,
+      "SHA256": "dc2a9f40ed443c427a1f296634be496d99956b52f7cdde0738388d018a5bc8b6",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 4. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-02.jpg",
+      "Bytes": 84574,
+      "SHA256": "a6d40bc6fc105ed00dce4fa44c2232f8546fb0a88e6e9d02c5460b592ca6baf8",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 5. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-03.jpg",
+      "Bytes": 83059,
+      "SHA256": "bdaac7e616a739cedbc180802afde3e73b2787e5d49151304c4c894ef343c050",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 6. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-04.jpg",
+      "Bytes": 88946,
+      "SHA256": "76134788e27cd164ee026487c1fa83051684e5293136e77ad62bdb28ae3b0b6d",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 7. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-05.jpg",
+      "Bytes": 87499,
+      "SHA256": "4477de1e6ab1428ec3a3aa537658d7de1d55063cbab61b89a11c0c48617182a0",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 8. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-06.jpg",
+      "Bytes": 91619,
+      "SHA256": "c9bc1dea4870543141d7477c61ad40f60b0ff4d0447e7a9b48297c57df0ef25b",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 9. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-07.jpg",
+      "Bytes": 93452,
+      "SHA256": "bebef61dbbbeb920308cdffd5e9ae7052174463e2e9812c65d49ee645f789532",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 10. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-08.jpg",
+      "Bytes": 96178,
+      "SHA256": "f7cc356c3d23fff5e3a878cac77b9c84e16d3290f8fbfbf06ce636986d4cc449",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 11. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-09.jpg",
+      "Bytes": 94593,
+      "SHA256": "371bc920e6b7ee76f5f95bdb77e4688ffded991c318621490890a2960cde2db8",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 12. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-10.jpg",
+      "Bytes": 86426,
+      "SHA256": "8ff8f242cad83033e3c5b288dbe83a0c4b88e22f9f4e657dcd56b808a309272c",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 13. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-11.jpg",
+      "Bytes": 89404,
+      "SHA256": "26b588fe6ae792aaaec1aeaa3b22b263bbab521d97aed5589c4413600cf422cd",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 14. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-12.jpg",
+      "Bytes": 91784,
+      "SHA256": "5242d55243ae6e4f09d4166c62e68ce5fcc8e3494a74ffa87fafd45f3bc7b4e9",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 15. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/gallery-13.jpg",
+      "Bytes": 76604,
+      "SHA256": "c30ab25a18d93c1fc3da7cc03f29c54b3d24cf5700c18165682a8e4daccd33ae",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x879; visually inspected contact sheet 1, cell 16. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/idle-physical_assessment-1366.jpg",
+      "Bytes": 74013,
+      "SHA256": "4ae644687ee8905c4904e64079c08b3d04c5bbce719f1a8e84eeaf7bc441af26",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 2, cell 1. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-art/task-bleeding_control-390.jpg",
+      "Bytes": 28727,
+      "SHA256": "9435859f21c8a7f8aa85ef7a0fc8ed6d44e4773fcfe0438dc5da00bf6015a64e",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 2, cell 2. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/contact-final-1.jpg",
+      "Bytes": 99881,
+      "SHA256": "e669dc29fe14d1c56c339e5874f0cf007857ea5b602c36922ada8cf0f8a75788",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x900; visually inspected contact sheet 2, cell 3. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/contact-final-2.jpg",
+      "Bytes": 93889,
+      "SHA256": "56e2e28436fec4146d84db0b4c10ecfd09c57a3e0a4c26ffe297c35a6cd5ff47",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x900; visually inspected contact sheet 2, cell 4. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/contact-final-3.jpg",
+      "Bytes": 93328,
+      "SHA256": "f5df687c74f5848dfea2189bb6e86326d3048ceafca391ee93b9642d7e0f8323",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x900; visually inspected contact sheet 2, cell 5. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/contact-final-4.jpg",
+      "Bytes": 109745,
+      "SHA256": "869c45e1a651d4f9a5d77548e445818e8338442b94a05a7323434658cf4ed933",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x900; visually inspected contact sheet 2, cell 6. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/contact-final-5.jpg",
+      "Bytes": 93477,
+      "SHA256": "dabd5dfcc00657f7ce0789b365425ea646fa517d735dc07928e3ea4c3dc301c2",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x900; visually inspected contact sheet 2, cell 7. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/contact-final-6.jpg",
+      "Bytes": 102328,
+      "SHA256": "6c04082200bc904393dbc06ec0e8b8745b21fb3fc47b7d59a15804a00d050e59",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x900; visually inspected contact sheet 2, cell 8. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/contact-final-7.jpg",
+      "Bytes": 88070,
+      "SHA256": "e17f99ed8b0d19e8bf153ef68520e49d2a1dcab68876e7f49eae21c0307b0cd3",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x900; visually inspected contact sheet 2, cell 9. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/contact-final-8.jpg",
+      "Bytes": 39422,
+      "SHA256": "3b67affd7682ad977eb04ea805124779c8e3079340d70ad0e2a1742359018b67",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x900; visually inspected contact sheet 2, cell 10. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Oxygen-1366.jpg",
+      "Bytes": 76060,
+      "SHA256": "0d23d4085d48b560520065a639de0a73b4ada507ecad06c48621ab54078f7ba0",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 2, cell 11. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Oxygen-390.jpg",
+      "Bytes": 35729,
+      "SHA256": "46730e0f930d81cc6f315d91427db5d2c3a78bf2ec5bcac3581068b81225e59a",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 2, cell 12. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Stair-chair-1366.jpg",
+      "Bytes": 72500,
+      "SHA256": "f5e825164158ceb30c07b981552798f04e2b54c2e446ba6c0d9e439bd0904163",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 2, cell 13. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Stair-chair-390.jpg",
+      "Bytes": 33425,
+      "SHA256": "86131d6bdf2fc83b5911edfbb33e9ebf76250a88d25acda6c7f04102c02a5674",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 2, cell 14. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Stretcher-1366.jpg",
+      "Bytes": 76605,
+      "SHA256": "21a81ff1777a01f209475797db26aebc0a169f41488e29047a869e53e01727fe",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 2, cell 15. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Stretcher-390.jpg",
+      "Bytes": 35360,
+      "SHA256": "0ec9df7bc8969e248e4b3492e023196a86f4ad629f570f0719f88a213b6ce7ae",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 2, cell 16. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Suction-1366.jpg",
+      "Bytes": 75837,
+      "SHA256": "f61a789d330ded2eeab5f4ea26f2e7841e68fdddb366b2d21382878a6929f35d",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 3, cell 1. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Suction-390.jpg",
+      "Bytes": 36042,
+      "SHA256": "f0fcfd0da95aadccdf1a2dc046fa602b08c18974903b7770e8556ccf6d33d9b6",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 3, cell 2. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Ventilator-1366.jpg",
+      "Bytes": 76901,
+      "SHA256": "a617ca9f8828615a3a8aad37afef98add97610cf2804e4ff18fd14c877068570",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 3, cell 3. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/device-Ventilator-390.jpg",
+      "Bytes": 36800,
+      "SHA256": "1524f6a4ef1db49b7144e55e3c44b3aad2f3f5748ddfa7cca2b8834109123938",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 3, cell 4. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-02-1366.jpg",
+      "Bytes": 62335,
+      "SHA256": "abdc98189fda1b658068a6b454edf304fcc105fe2ea3feac3cee71cacfd4f88c",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 3, cell 5. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-02-390-final.jpg",
+      "Bytes": 39127,
+      "SHA256": "9f9970a72958d0442e23e5e994bf2cf2034bd513d5cd10e422b3810f2ade11c8",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 3, cell 6. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-05-1366.jpg",
+      "Bytes": 50605,
+      "SHA256": "75c025364d34f1dc037ed2764295b012ad5f74df8364a4afa98043606d0c6368",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 3, cell 7. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-05-390-final.jpg",
+      "Bytes": 32370,
+      "SHA256": "aab384867645d143cdf1cd1c1e40a833b82ae15bf921d82f9753b7a56dc3986a",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 3, cell 8. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-08-1366.jpg",
+      "Bytes": 55610,
+      "SHA256": "8eedfeb334bfcd240e36aef12f8bb54c914d1fcfd6fa050999c44e469939c126",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 3, cell 9. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-08-390-final.jpg",
+      "Bytes": 35435,
+      "SHA256": "c0f3ef37006be3315c2bafb709550cc991ee39ee1c21a8fa93d74248f1d0a0ea",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 3, cell 10. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-20-1366.jpg",
+      "Bytes": 52905,
+      "SHA256": "97c3a2dcf3b3d7206877b3236c0b2b29bebf2d09d13003a2194b648b06526dcb",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 3, cell 11. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-20-390-final.jpg",
+      "Bytes": 33612,
+      "SHA256": "d7cda0eab58042b87fb55a16ea6af4a142721203359408904536376dd8cb2bbf",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 3, cell 12. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-22-1366.jpg",
+      "Bytes": 53052,
+      "SHA256": "8340817c6553a10c9bf8d8cdc1123e9846aaffee15f29e24e66efe7630670f00",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 3, cell 13. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-22-390-final.jpg",
+      "Bytes": 33411,
+      "SHA256": "425114c5daec01d57e526574f2d382d2dc4255607896bedfb30f0cc65b93bfce",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 3, cell 14. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-35-1366.jpg",
+      "Bytes": 58350,
+      "SHA256": "a62c2c920dfea0d05680283a1230663dd4bf9232053b90fbefd94d03f7160fec",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 3, cell 15. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-35-390-final.jpg",
+      "Bytes": 36737,
+      "SHA256": "74b197a0ebad960c3bb32477c864e77e894ad3ff01b8bac3f0508e2fb6faeffd",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 3, cell 16. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-43-1366.jpg",
+      "Bytes": 65437,
+      "SHA256": "ddd89b7fabaf78c83e6605c9b4cb14c73dad2f526bec0102f92fe917f47fed99",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 4, cell 1. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-43-390-final.jpg",
+      "Bytes": 42008,
+      "SHA256": "aac10b4d45b3eefb818fe40160c98c4630f4359b785774378cd5f4c3d727c972",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 4, cell 2. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-46-1366.jpg",
+      "Bytes": 79513,
+      "SHA256": "fb69e5376e851cdff92a57c51bcc06d10575a1ecb154b0eefc3d81fd0b4a6a8d",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 4, cell 3. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-46-390-final.jpg",
+      "Bytes": 43536,
+      "SHA256": "74af452c1688f9260631173f2885056a016802b9aaf79667c08b77329683832c",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 4, cell 4. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-51-1366.jpg",
+      "Bytes": 56119,
+      "SHA256": "69cff37bd429bc84023fe6ff7512660bb57370fdd1a2228f5d15c5a1675fd396",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 4, cell 5. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-51-390-final.jpg",
+      "Bytes": 35833,
+      "SHA256": "bcfd05d3c4903aad439256b79deb47de7be2113b903b028d1c19f9baac99a502",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 4, cell 6. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-54-1366.jpg",
+      "Bytes": 65007,
+      "SHA256": "ac61ffb1ddade308869d4e55d4aaaec94c41fc7439b49724679e6ea2512e6d70",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 4, cell 7. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/medical-rebuilt/visual-54-390-final.jpg",
+      "Bytes": 41411,
+      "SHA256": "795f4a64afbb99b27e68282342ef94ab9f6ff1c5c8b71f94c3aac3dca3df5b83",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 4, cell 8. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/ui-focus-monitor-pc.jpg",
+      "Bytes": 63374,
+      "SHA256": "e246eef98c765796699801a8cf0453f73dfe00e73ab3887a80364b5ffda448cd",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1280x720; visually inspected contact sheet 4, cell 9. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/ui-focus-monitor-phone.jpg",
+      "Bytes": 37701,
+      "SHA256": "35d5a3b116893469968e1e950ee94e61ef092e3d4e80c69d74f3ba7dbfca8ea3",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 4, cell 10. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/ui-focus-scene-pc.jpg",
+      "Bytes": 159931,
+      "SHA256": "5bfd73e406ca7962051b549bf90d1346ca23c48b2336cf470d3510f5d09efff9",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 4, cell 11. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/ui-focus-short-desktop.jpg",
+      "Bytes": 35280,
+      "SHA256": "88e60c7eb64ae61a18ebc1ee961554096f10645cf3971005dff822a8c940b842",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 960x540; visually inspected contact sheet 4, cell 12. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/ui-focus-task-phone.jpg",
+      "Bytes": 29980,
+      "SHA256": "ebbc2c006681fe7d309e178612fad6ec216fd58486ada1fbe21f4598561955d6",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 390x844; visually inspected contact sheet 4, cell 13. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/ui-phone-stretcher.jpg",
+      "Bytes": 49961,
+      "SHA256": "2846c7996df5c1a717e04dc6bae7ac43d2cd9bb1d5279ccb555c9c1d5d793701",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1264x844; visually inspected contact sheet 4, cell 14. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/ui-scene-gradient.jpg",
+      "Bytes": 65932,
+      "SHA256": "e597ea13435812305f581694d324d19bc6a58213c092fe9f9357c267ed01fba2",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 4, cell 15. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/audits/screenshots/ui-transport-gradient.jpg",
+      "Bytes": 96402,
+      "SHA256": "af68e6d4b4352e8e8a1d54e848ad3b4b29734eacd8cfb909d797278bbb83dadd",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked JPEG 1366x768; visually inspected contact sheet 4, cell 16. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/production/PATIENT_TREATMENT_ART.md",
+      "Bytes": 6342,
+      "SHA256": "2d0a8bca55d75ce32190e2a7805c3b322dde9b3c87925225758bb93fb34ff246",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "docs/production/asset-dependencies.json",
+      "Bytes": 15013,
+      "SHA256": "e3ecc6831a6fb889b7b590cc59874e2cc6584bc5b8f2495708ef489ebb9441d6",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/production/canonical-reference-mapping.json",
+      "Bytes": 54833,
+      "SHA256": "4ea3d665579c54b2ca3be321eda5d2834c1f9d50e2c078583b04760af935da14",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/production/clinical-validation-status.json",
+      "Bytes": 6447,
+      "SHA256": "59561a54b83f3d711a600c23b33bcd98330ef540b2e961cc3af4fefcd017bd01",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/production/existing-asset-reuse.json",
+      "Bytes": 31593,
+      "SHA256": "68acba818bb478495502c2439551eb51179c5d1b87ac0347b62a6fa8aa5f6fbc",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/production/full-motion-coverage.json",
+      "Bytes": 370587,
+      "SHA256": "db870b46db05c03f6604bddf274bd4b315adb95944552f491edf0fdf0e4009f2",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/production/image-requirements.json",
+      "Bytes": 785982,
+      "SHA256": "6beecb8d8cc5867aa02e635212bd162b17a37fed49e3742f6b4c2c82653037f9",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/production/patient-treatment-art-plan.json",
+      "Bytes": 33366,
+      "SHA256": "7ca6a395978cd2d216c51cbd49043a80995758fad71b0af29b6f28ab6aeff0cc",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/production/procedure-to-media.json",
+      "Bytes": 8641,
+      "SHA256": "c671cff37a61d3d18b55da5aecbdd4190c2c095bca40c1c649261faa548f0be4",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/production/video-requirements.json",
+      "Bytes": 312864,
+      "SHA256": "8bd8dd9af3679c481f902a75f33b17faff87a399ddff7f5571350ac591d42580",
+      "Category": "generated production or audit data",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Reviewed generated schema and unique leaf values against fully read generator/runtime source; generated checks pass where supported. Repeated templated rows structurally checked, not separately interpreted as new evidence."
+    },
+    {
+      "Path": "docs/screenshots/baseline_0803_liv_1366.png",
+      "Bytes": 1245156,
+      "SHA256": "bc36ff28dc82ea859a413727b3ef917736514c208bd9ad2905c05a520a66f074",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1366x768; visually inspected contact sheet 5, cell 1. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/baseline_0809_formulary_1366.png",
+      "Bytes": 1094216,
+      "SHA256": "efc9e875399060fa1f0c8e3bf5779b3c973cab42878fdf1a75445c8c1b785f52",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1366x768; visually inspected contact sheet 5, cell 2. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0801_michael_1920.png",
+      "Bytes": 2280480,
+      "SHA256": "df7f384a986d71002dfd05e472d1ed602197a8044d0821b7dfcaef3108949f8e",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 3. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0803_cutaway_1920.png",
+      "Bytes": 2375134,
+      "SHA256": "fb1558249d0ff47d86de45cb3f77c12c5e72d3b84b4b26aaecd46a322bfdc52a",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 4. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0803_liv_1366.png",
+      "Bytes": 1323332,
+      "SHA256": "c243c0b8db28b75c663865f241a644f3d80b81c0ca0ed4541b7ab5191d99b6a2",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1366x768; visually inspected contact sheet 5, cell 5. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0803_liv_1920.png",
+      "Bytes": 2352134,
+      "SHA256": "963e62473333a1141dc37665168fc4d8f19ddf0e8eb51bafdd8f1eeeb91f2aab",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 6. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0807_hand_brush_1920.png",
+      "Bytes": 2189346,
+      "SHA256": "48137391c1724a37936ccb73d7d5192c08a3b8a3cdecf2858762b65d35672a99",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 7. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0809_liv_formulary_1366.png",
+      "Bytes": 1253140,
+      "SHA256": "38c6605cc9ab1dda509f8f2c93c0917dbf28c266528266e6aa9bb905c1a64edc",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1366x768; visually inspected contact sheet 5, cell 8. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0809_liv_formulary_1920.png",
+      "Bytes": 2287799,
+      "SHA256": "542281eed9a0bb7e797d2b80c957bc7436f8bf28e2786b4caddf13d08732f703",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 9. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0810_joint_handover_1920.png",
+      "Bytes": 1092945,
+      "SHA256": "ed0c0fdd1bd4baed063e99521ad2957d4ec115d7d30fdd291e1889da462a1b9a",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 10. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_0810_review_debrief_1920.png",
+      "Bytes": 1962155,
+      "SHA256": "32bf29ed92a6f46cacfef61f69326b0add053e84871e826f92d6602125d7786d",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 11. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v03_welcome_1920.png",
+      "Bytes": 2214131,
+      "SHA256": "25a9f3f736dd45e9bf549f21824bc8d9b48f7d3f60ff35a4585c27c09d60f272",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 12. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0801_phaseA_liv_choices_1920.png",
+      "Bytes": 2412715,
+      "SHA256": "5bd4be6acabaf4f4aa23ad98acbe077690985d44065697e50c4ed958ac3c9a5f",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 13. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0801_phaseA_michael_waiting_1920.png",
+      "Bytes": 2394253,
+      "SHA256": "75307c7d10b98c64cefae4ec5ea11188adebec66765e3f45433df8f98af20212",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 14. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0802_phaseB_curbside_1600.png",
+      "Bytes": 2049055,
+      "SHA256": "2459e4b7c1d7eb74df3ef52179fe369a02a0bce7c6718e9f9245e20f74618128",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 5, cell 15. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0803_corpuls_expanded_1920.png",
+      "Bytes": 1006648,
+      "SHA256": "00d010f042b20852ecf08335f620335416dc1387df6ab09b84b32cd6d5c44da0",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 5, cell 16. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0803_phaseC_flat_assessment_1920.png",
+      "Bytes": 1167321,
+      "SHA256": "a2638587c171e43163a81ca31f9f63682dee12fb4a706e2ee10232fd78e1144d",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 6, cell 1. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0804_phaseD_onscene_formulary_1366.png",
+      "Bytes": 650065,
+      "SHA256": "54f711bb25d0d9db4673319eec9af1962cb08ab48eb931f4a4c9c388e4ee94c7",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1366x768; visually inspected contact sheet 6, cell 2. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0806_phaseE_collision_1920.png",
+      "Bytes": 2150553,
+      "SHA256": "d4bd02518188c6d595027a4f00a8658767736378504f90427fe094bf5f65324a",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 6, cell 3. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0807_phaseE_blurred_1366.png",
+      "Bytes": 1223321,
+      "SHA256": "72b03827c58d073bc4c12f32cd9452f32959edd787a0d080f4f3b1110557ce30",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1366x768; visually inspected contact sheet 6, cell 4. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_0810_phaseF_handover_1920.png",
+      "Bytes": 1108784,
+      "SHA256": "2330fb65a27b01a5ac8f8156e645217fda35813e5dfa69d68fa6bef9e333c30a",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 6, cell 5. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v04_review_debrief_highlights_1920.png",
+      "Bytes": 1698574,
+      "SHA256": "487713a02a59a1fca7389e633f11ae632b7bf158c745dab3b56af914dd75ca41",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 6, cell 6. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v054_0101_liv_contextual_rv_choices_1600.png",
+      "Bytes": 1741492,
+      "SHA256": "266989f505f113cfd590bfd793490edbf30a6d9a11f8764563f0bfc08e9038ba",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 6, cell 7. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v054_0101_liv_waiting_zero_choices_1600.png",
+      "Bytes": 1709167,
+      "SHA256": "03d9a9c829838c69e695a37032749a45d9a98c4d69916882743d98b9a26aa253",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 6, cell 8. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v054_0101_michael_initial_choices_1600.png",
+      "Bytes": 1731790,
+      "SHA256": "02ca9e6ad631b6094268bb7555a17fba250635c0a4cba9086c49de5b2044edb0",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 6, cell 9. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v054_0101_michael_waiting_after_rv_1600.png",
+      "Bytes": 1718933,
+      "SHA256": "87e0a3cb7b8ed95dbce42e8acd271aa5628e3931ea927f6db45fe4ca2010e491",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 6, cell 10. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v054_welcome_three_modes_1600.png",
+      "Bytes": 1601737,
+      "SHA256": "70fa1d37d0e5241eebf9fe792b92625b73179ea4fd6d84fcd0ec97a52c916d88",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 6, cell 11. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0801_phaseA_liv_choices_1920.png",
+      "Bytes": 2433774,
+      "SHA256": "896a56ee489841a6591488aedb855cbee555ae53438c3e189afdec998ea70f51",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 6, cell 12. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0801_phaseA_michael_banter_1920.png",
+      "Bytes": 2452298,
+      "SHA256": "56bb5965dce8a479f5a41342e4ab3a3f1d9b999cc9d0ca2b5a40e54564fab4ab",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 6, cell 13. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0802_phaseB_curbside_1600.png",
+      "Bytes": 1810522,
+      "SHA256": "2b38aa4219948e5d48f357862fd7b183e22f3f2677c0f82765de6dda0c712312",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 6, cell 14. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0803_corpuls_monitor_map_1920.png",
+      "Bytes": 1090979,
+      "SHA256": "3cd94d5569db7d372d330802a0ac3ee97eabaf22cbe464a96245635af1524714",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 6, cell 15. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0803_corpuls_trends_1920.png",
+      "Bytes": 1091567,
+      "SHA256": "470348f719f9e90aaa147cd2bc02737490bda242ea3ad7553a18c7ca080199c7",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 6, cell 16. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0803_phaseC_flat_1920.png",
+      "Bytes": 1091337,
+      "SHA256": "f505d6b70dd371d89ee2d06f75f28d408a175f08f4a1909eb4176c7e9034788b",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 7, cell 1. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0804_phaseD_treatment_stepper_1366.png",
+      "Bytes": 635725,
+      "SHA256": "42b5be21a82c797d5887789f174510eeb669324fb9b4c8658c5afe19a4f11dd8",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1366x768; visually inspected contact sheet 7, cell 2. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0807_phaseE_blurred_1366.png",
+      "Bytes": 1206990,
+      "SHA256": "548d2740554f4e5e5fabaa04f29d7cc682b131e42e9e730dc6808614f44aed62",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1366x768; visually inspected contact sheet 7, cell 3. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_0810_phaseF_handover_1920.png",
+      "Bytes": 2163271,
+      "SHA256": "8e043634d27479ceaa7f3662f08a61d28523a2fba95a530144f96f9cb484e27b",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 7, cell 4. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v05_review_debrief_highlights_1920.png",
+      "Bytes": 1880602,
+      "SHA256": "769ff9452aefb364574cc46e578130983561a70379d3ca10c3e5711abb2da98f",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1920x1080; visually inspected contact sheet 7, cell 5. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v071_0303_weber_reconnect_1600.png",
+      "Bytes": 534004,
+      "SHA256": "2ff81a05674226a552cae32b1640d280c0d2f90a8bff3f1358edf7213eb5bdf9",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 7, cell 6. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v071_0603_trauma_multisite_1600.png",
+      "Bytes": 551882,
+      "SHA256": "c9bb4d0feac63f53ba87fe341bf7895263d801096c1a8da37c995cc326536c0f",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 7, cell 7. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v071_0805_no_autoconnect_1600.png",
+      "Bytes": 1362812,
+      "SHA256": "5cdd1f24774a6c59fcaec9cb7d90b4953712a7dec88b3a14dfaf9886523ba22f",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 7, cell 8. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v072_0201_equip_inspection_1600.png",
+      "Bytes": 1414128,
+      "SHA256": "1e335e0fbfd9d5da65504f6d5e549b7400494227251146ba81d92b382cc9fe83",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 7, cell 9. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v072_0307_physical_gate_1600.png",
+      "Bytes": 709023,
+      "SHA256": "6b643dcb7a2f8928f978250a4aaffd80bf2051c9a70b4966520e832235f9ae44",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 7, cell 10. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v072_final_shift_review_1600.png",
+      "Bytes": 746604,
+      "SHA256": "c687e0d850a2f577acd9a8155462854bb17b6dd92d59b9bdbc281a16b6afb855",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 7, cell 11. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v072_welcome_6_modes_1600.png",
+      "Bytes": 1519682,
+      "SHA256": "130442d0ae8242975168e179dcf05f17182003572b220a239b20b14fe3e4ba9b",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1600x900; visually inspected contact sheet 7, cell 12. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07a_coop_procedure_liv_verify_1600.png",
+      "Bytes": 1196574,
+      "SHA256": "39d91eb6b27c029b2e039ca7d651120b09256527e212e36804aca46a2f86cdf9",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 7, cell 13. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07a_devices_console_1600.png",
+      "Bytes": 1115816,
+      "SHA256": "95e22bf0525af9b41b31d50004c4d58e7f3c96535367597fe693afbe0d8660db",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 7, cell 14. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07a_granular_decon_1600.png",
+      "Bytes": 1206643,
+      "SHA256": "b1c08e66145ac0bd4e6eb62a3f924e91f3bcd4e29816ec5b6c9a6c6f686d76a9",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 7, cell 15. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07a_mdt_radio_1600.png",
+      "Bytes": 1215683,
+      "SHA256": "0f19df1984be440b8847847e5e006857f54372e4a2415c6e641ec24d647fc982",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 7, cell 16. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07a_pax_bags_transfer_1600.png",
+      "Bytes": 1132207,
+      "SHA256": "bc8762717ce46ccb485da8be6b106cea1c7758301012a39b44236ff3d0f333f6",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 8, cell 1. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07b_med_invalidation_1600.png",
+      "Bytes": 582338,
+      "SHA256": "a840247632e823f04b18917771b942808283983ea47fb57f75bf05bd195af0e0",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 8, cell 2. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07b_med_prep_verified_1600.png",
+      "Bytes": 578374,
+      "SHA256": "9c6858da6efcaf55ef9fe10c589dde6b1bb1673b2aab9b98b9ecc0182db20dc8",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 8, cell 3. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07b_svg_ecg_workspace_1600.png",
+      "Bytes": 571940,
+      "SHA256": "bdaa0740e46c0985ea6fd4f6b05f5b30e4b41c26b8a233ec91dd3bb68c9e7b58",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 8, cell 4. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "docs/screenshots/v07b_svg_physical_exam_1600.png",
+      "Bytes": 565472,
+      "SHA256": "369f68e06c91d2d233faec83ef5ab73993bdee37be0e96ac2b25e67f8137d600",
+      "Category": "historical screenshot evidence",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked PNG 1570x758; visually inspected contact sheet 8, cell 5. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "package.json",
+      "Bytes": 326,
+      "SHA256": "55b5722f97cfc25cba527a47cf26de50455a5aa374e593d6bb062bf76d5ff267",
+      "Category": "instruction or documentation",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/app.js",
+      "Bytes": 95650,
+      "SHA256": "f9fa2f9f61c7f802002c3b6c9d1f4e97b1cd2207d24cc34129d845d8d177ff28",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/cinematic.css",
+      "Bytes": 33795,
+      "SHA256": "9d413d6c1dc87dd1692503b8d9e4416e6da5de69808eb90655f6326bf3f156e1",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/dialogue_timing.mjs",
+      "Bytes": 574,
+      "SHA256": "fccdc0a457d111f5f6699d3fed66cca2c4601c0eadfd7fac939a66e75ff072c0",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/index.html",
+      "Bytes": 4940,
+      "SHA256": "5dcba3ac0af2db27ee5dccd2c05828bc70077fb6071710ac366a85ec83a5cf67",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/interaction_rules.mjs",
+      "Bytes": 5290,
+      "SHA256": "25101018bdefe3a810ee9efa5e2efde689d5828946d8911d49d69589d3837ba7",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/media.json",
+      "Bytes": 2565,
+      "SHA256": "95d05dfa6be51fd1b8ea5cb14f5e2ce4426fca9460d2e8b5b9a14ab44f93c510",
+      "Category": "historical integration specification",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full active content read; scene/choice/condition/effect metadata reviewed against runtime and incoming/outgoing routes."
+    },
+    {
+      "Path": "public/media_director.js",
+      "Bytes": 19386,
+      "SHA256": "8f7c390788aad692e190407207882f3ae0f69d1e279ac5f2b68b2cfc3050fd6e",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/medical.css",
+      "Bytes": 11387,
+      "SHA256": "beeb825ef3563795eaaaf9a33192f15cbc57020812e21ee77c5b456028d498b0",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/medical_illustration.js",
+      "Bytes": 32373,
+      "SHA256": "b3368662a093990973332031bba37bd8893f5aed306d651afa8169378058a578",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/monitor_canvas.js",
+      "Bytes": 12427,
+      "SHA256": "dcb0f093418c370c8cf097b9aeb3bdfd689b7f0eb75d879142592d8115fc2200",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/preview/D10.webp",
+      "Bytes": 139252,
+      "SHA256": "bf94f51de66570b526a306b9dd9beb5064c7564a32e67dc5e7d9e588cca1077d",
+      "Category": "active preview asset",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked WEBP 1536x1024; visually inspected contact sheet 8, cell 6. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "public/preview/E01.webp",
+      "Bytes": 166622,
+      "SHA256": "5c1ce54b7fdf27b91f04be210c2c0f7c1d19645b00eb677892e216d74ac4c459",
+      "Category": "active preview asset",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked WEBP 1536x1024; visually inspected contact sheet 8, cell 7. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "public/preview/X04.webp",
+      "Bytes": 128818,
+      "SHA256": "24a466dc126f4d3d0d07e0de728880af7883afa890cba6baaa93a1c7cc3007bb",
+      "Category": "active preview asset",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked WEBP 1536x1024; visually inspected contact sheet 8, cell 8. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "public/preview/X05.webp",
+      "Bytes": 132972,
+      "SHA256": "24a440a7bc6a07e684249e082e477857f393cad8497793f31c6c2b853c9317bc",
+      "Category": "active preview asset",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked WEBP 1536x1024; visually inspected contact sheet 8, cell 9. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "public/preview/X06.webp",
+      "Bytes": 135272,
+      "SHA256": "9586adb77b8f6df9dd3a215c19a4ca1af9adc07315dc614e5aee7151b5963f63",
+      "Category": "active preview asset",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked WEBP 1536x1024; visually inspected contact sheet 8, cell 10. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "public/preview/X07.webp",
+      "Bytes": 160854,
+      "SHA256": "fbeab86dfe785b4cd946344e3d2f7297857ba9df7fb83b154b09e5a23dfe4784",
+      "Category": "active preview asset",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Decoded and checked WEBP 1536x1024; visually inspected contact sheet 8, cell 11. Historical screenshots are not current browser acceptance evidence."
+    },
+    {
+      "Path": "public/procedure_guide.js",
+      "Bytes": 11011,
+      "SHA256": "9ee79ad55046228854931f7e539a7c105c7f91bbd7fdb9306435d441118829ac",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/procedures_ui.js",
+      "Bytes": 50193,
+      "SHA256": "7d0797e3de4c81841c4602eefa888ba6f4bfda93931f2a5546e0ece86843905f",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/scene_media.mjs",
+      "Bytes": 953,
+      "SHA256": "efab9b7707a0842a63220b7e7b932dbe0e78c94ad1f21c809786bfe0eaffd3b2",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/scene_stage.js",
+      "Bytes": 8627,
+      "SHA256": "3f65669d8940f6e1253b0ec6b819242735327fd51b28f3e4e2659da42b04d531",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/settings_ui.js",
+      "Bytes": 4819,
+      "SHA256": "04d47a47557b7c7c798e91242d616518cd3044432c1445e609769ff3489ecc84",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/style.css",
+      "Bytes": 48666,
+      "SHA256": "dda2a4fee8a147c41948bb5ef2d63d7b9fe04e11e9a08ce66c84369fb7dc3e3b",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/task_geometry.mjs",
+      "Bytes": 6086,
+      "SHA256": "4b31a63d393c1f3f24fd32f0dcbe1952ca0be196e2b04f10c12139589817cad6",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/task_interaction.js",
+      "Bytes": 13405,
+      "SHA256": "a6f60fe6dde79227103c2cc9650b376ed4c3305087c641ff121945fdd515a69e",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "public/task_visuals.js",
+      "Bytes": 7672,
+      "SHA256": "31b039217447d080c385a922f17a484ddeeb6143c87e637e47266a4e1d15fb6d",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "scripts/Setup.ps1",
+      "Bytes": 495,
+      "SHA256": "b1e7657a9d10816c50a2eb3c77fed71dd316e92200302dc6b888bbc62cbcd832",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "scripts/assets.mjs",
+      "Bytes": 2474,
+      "SHA256": "6d29d2c9d6437fb1e0f23707165a2425c68a756d64d88ff97b8be0999f50aba4",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "scripts/audit-dialogue.mjs",
+      "Bytes": 20205,
+      "SHA256": "f25bf6bfc93c7030bfc21eb61335f616040f3aa4242d59a7bf33fc4efbb56e4c",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "scripts/audit-media.mjs",
+      "Bytes": 25183,
+      "SHA256": "a3b0de360955e22590dd1361d08c8eee1335cf8b85041ffb509acdd8e8c14afb",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "scripts/production-manifests.mjs",
+      "Bytes": 40695,
+      "SHA256": "4daebb896c6878f6497a2f8649c604a879f0766c7955c4afc2f09b69134c8d5e",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "scripts/validate.mjs",
+      "Bytes": 15226,
+      "SHA256": "858139038fa6690893734f79592e3cab18e1061b303662934387d5fc8a40afd7",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "src/clinical.mjs",
+      "Bytes": 26094,
+      "SHA256": "73010191ec01b7e5f54dd187b5678fc3c8d52f1c6f70f0a7d41866bcc04ea426",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "src/conversation.mjs",
+      "Bytes": 30531,
+      "SHA256": "89db30b09f87a7da958efd85c6a08ab5dc149d750e045d40283c801205a47bda",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "src/engine.mjs",
+      "Bytes": 94982,
+      "SHA256": "073050be4bc56c8af115c437a3a39bd548892892b76d7fc584ec6b428946d9d0",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "src/incident_routes.mjs",
+      "Bytes": 4562,
+      "SHA256": "3d0691c7f71b0d153f7a79fed3bd9089ea77c72bb2da11d097b7a4a127c1a09f",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "src/inventory.mjs",
+      "Bytes": 18102,
+      "SHA256": "38844d8ec3e1dece8156af963eca905c8875fd2d07c72c6e34378d82ff227932",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "src/mdt.mjs",
+      "Bytes": 10349,
+      "SHA256": "4d4510f38ef8474179024f0cd9726491e2ea1727415c497b38cc5446c70fad6f",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "src/procedures.mjs",
+      "Bytes": 49755,
+      "SHA256": "fc81cb8aca8847bfc11a70cfbfcc828f1bae6e68a27fcc584d3427beb392b84d",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "src/server.mjs",
+      "Bytes": 11182,
+      "SHA256": "acf92a6f86b15f99a7a74d38b1862499aa1d81893241593102d357688f0ccba4",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "tests/cinematic.test.mjs",
+      "Bytes": 12524,
+      "SHA256": "1826604cb183283010e8f31e1c1d2561cb3bfbcba3ad74427601701b48a13962",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "tests/engine.test.mjs",
+      "Bytes": 30242,
+      "SHA256": "b19dce215a16e06ce8e01eb2ff820fde5ade51c157af3116ed7e895bda0063d0",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "tests/helpers.mjs",
+      "Bytes": 3205,
+      "SHA256": "023e1d09a798e379382359e523f83ad8139c4b14b8645037493ac57e43d55fc7",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "tests/server.test.mjs",
+      "Bytes": 12321,
+      "SHA256": "2a94f26baca801b1f93d8127648453e18aa975ea92304801b6810aa2da703765",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "tests/task_geometry.test.mjs",
+      "Bytes": 2500,
+      "SHA256": "389c0fe99df3a597d5b1f5b44cd8f0ee55af383cc483c2f5e7d6ed1b03a5120e",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "tests/v05.test.mjs",
+      "Bytes": 24237,
+      "SHA256": "758cbb92912eb7bc6b83b5bb8377e774294b82b7b80485a233b0fbbd1f88ef3a",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "tests/v054.test.mjs",
+      "Bytes": 6052,
+      "SHA256": "91ae190e0581128d384c9f9815898c425b154d9234c2c73ed889a79a4511c341",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "tests/v06.test.mjs",
+      "Bytes": 10480,
+      "SHA256": "c7ea98c7a085e36bc94a5954f9e9101d09326527cc6d5c31b184ac4fb0f8299b",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "tests/v061.test.mjs",
+      "Bytes": 8263,
+      "SHA256": "029666f5f60663444852ba9dce1e7e95a7b54f088247ae2049fa52d2a58434b3",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "tests/v071.test.mjs",
+      "Bytes": 20856,
+      "SHA256": "082b302586cc91c764efe0491081b42571c4363efb1f229498d8a2f80ee77093",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "tests/v072-production.test.mjs",
+      "Bytes": 8220,
+      "SHA256": "cd9cce2bd848632e8f42382f35e25e2bedb94d8233038bcec826b2e0b3d44062",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text/source reviewed, including complete node JSON where applicable. Historical claims distinguished from baseline findings; content reviewed with outgoing/incoming graph context."
+    },
+    {
+      "Path": "tests/v072.test.mjs",
+      "Bytes": 14271,
+      "SHA256": "8737af56f15867818f10e8fd74effe22559d50664958eafdd95e6a72c86ac4d4",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "tests/v07a.test.mjs",
+      "Bytes": 13875,
+      "SHA256": "a04b2d04acbfd30653488af7d54738a25d9e16388f56c212bdf5fd731d544fa8",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    },
+    {
+      "Path": "tests/v07b.test.mjs",
+      "Bytes": 14443,
+      "SHA256": "0a377a15cfa11d6041b9c387561ac7fa111614a699a1d70210f102dbcad9a854",
+      "Category": "active code or runtime resource",
+      "ReviewStatus": "reviewed",
+      "ReviewEvidence": "Full text read against fed7321 baseline; findings retained in V073 review notes. Runtime source additionally cross-checked against baseline validator and 103 passing tests."
+    }
+  ]
+}

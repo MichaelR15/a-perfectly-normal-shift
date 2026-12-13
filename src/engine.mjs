@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { appendHistory, migrateHistory } from './history.mjs';
 import { randomBytes } from 'node:crypto';
 import {
   cases,
@@ -378,8 +379,7 @@ export function join(s, invite, now = Date.now()) {
 }
 
 function log(s, text) {
-  s.journal.push({ scene: scenes[s.index]?.id, text, time: Math.floor(s.clockSeconds) });
-  if (s.journal.length > 400) s.journal.shift();
+  appendHistory(s, 'journal', { scene: scenes[s.index]?.id, text, time: Math.floor(s.clockSeconds) });
 }
 
 function syncConvHistoryToTranscript(s, syncedFromIndex = 0) {
@@ -387,8 +387,7 @@ function syncConvHistoryToTranscript(s, syncedFromIndex = 0) {
   const x = scenes[s.index];
   for (let i = syncedFromIndex; i < s.conv.history.length; i++) {
     const item = s.conv.history[i];
-    s.transcript.push({
-      seq: s.transcript.length + 1,
+    appendHistory(s, 'transcript', {
       scene: x?.id ?? s.conv.sceneId,
       phase: s.conv.phase,
       speaker: item.speaker,
@@ -396,12 +395,13 @@ function syncConvHistoryToTranscript(s, syncedFromIndex = 0) {
       ...(item.translation ? { translation: item.translation } : {}),
       kind: item.kind || 'speech',
       ...(item.expression ? { expression: item.expression } : {}),
+      ...(item.direction ? { direction: item.direction } : {}),
+      ...(typeof item.delayMs === 'number' ? { delayMs: item.delayMs } : {}),
       ...(item.choiceId ? { choiceId: item.choiceId } : {}),
       ...(item.nodeId ? { nodeId: item.nodeId } : {}),
       time: item.time
     });
   }
-  if (s.transcript.length > 700) s.transcript.splice(0, s.transcript.length - 700);
 }
 
 function setFeedback(s, actor, kind, text) {
@@ -552,6 +552,10 @@ function enter(s, now) {
         convMemory: s.convMemory,
         transcript: s.transcript,
         journal: s.journal,
+        historySchema: s.historySchema,
+        transcriptSeq: s.transcriptSeq,
+        journalSeq: s.journalSeq,
+        historyLimitations: s.historyLimitations,
         outcomes: s.outcomes,
         equipment: s.equipment,
         appearance: s.appearance,
@@ -2140,6 +2144,13 @@ export function telemetryView(s, r, now = Date.now()) {
   const partnerRole = opposite(r);
   return {
     id: s.id,
+    role: r,
+    context: {
+      sceneId: x?.id ?? null,
+      conversationId: s.conv?.id ?? null,
+      nodeRev: s.conv?.nodeRev ?? null,
+      patientInstanceId: s.patient?.patientInstanceId ?? null
+    },
     rev: s.rev,
     actionRev: s.actionRev,
     clockSeconds: Math.floor(s.clockSeconds),
@@ -2318,6 +2329,8 @@ export function view(s, r, now = Date.now()) {
     patient: buildPatientView(s, x, convSpec, r),
     transcript: s.transcript.slice(-180),
     journal: s.journal.slice(-20),
+    historyCursor: { transcript: s.transcriptSeq || 0, journal: s.journalSeq || 0 },
+    historyLimitations: s.historyLimitations || {},
     outcomes: s.finished ? s.outcomes : [],
     personalHighlights: buildPersonalHighlights(s),
     finished: s.finished,
@@ -2384,6 +2397,11 @@ export function replay(s, chapter, newSeed = false, now = Date.now(), caseVarian
   n.mdt = cp.mdt ? JSON.parse(JSON.stringify(cp.mdt)) : createMdtState();
   n.findingsLedger = cp.findingsLedger ? JSON.parse(JSON.stringify(cp.findingsLedger)) : { observed: [], documented: [], communicated: [] };
   n.transcript = cp.transcript ? JSON.parse(JSON.stringify(cp.transcript)) : [];
+  // Historical checkpoints lack counters; derive them from the checkpoint itself.
+  n.historySchema = cp.historySchema;
+  n.transcriptSeq = cp.transcriptSeq;
+  n.journalSeq = cp.journalSeq;
+  migrateHistory(n);
   n.checkpoints = priorCheckpoints;
   n.patient = null;
   n.nextReplay = null;

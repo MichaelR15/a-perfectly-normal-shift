@@ -3,31 +3,15 @@
 // Zero external audio files, zero paid generation, zero character voices.
 
 const PREFS_KEY = 'shift_prefs_v04';
+import { sanitizePrefs } from './preferences.mjs';
 
 function loadPrefs() {
   const sysReduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const defaults = {
-    audioEnabled: false,
-    muted: false,
-    masterVolume: 0.65,
-    ambientVolume: 0.55,
-    cueVolume: 0.7,
-    subtitles: true,
-    reducedMotion: sysReduced,
-    readingSpeed: 'normal'
-  };
   try {
     const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || localStorage.getItem('shift_prefs_v03') || 'null');
-    if (!raw || typeof raw !== 'object') return defaults;
-    return {
-      ...defaults,
-      ...raw,
-      masterVolume: Math.max(0, Math.min(1, Number(raw.masterVolume ?? defaults.masterVolume))),
-      ambientVolume: Math.max(0, Math.min(1, Number(raw.ambientVolume ?? defaults.ambientVolume))),
-      cueVolume: Math.max(0, Math.min(1, Number(raw.cueVolume ?? defaults.cueVolume)))
-    };
+    return sanitizePrefs(raw, sysReduced);
   } catch {
-    return defaults;
+    return sanitizePrefs(null, sysReduced);
   }
 }
 
@@ -84,7 +68,7 @@ export class MediaDirector {
   }
 
   savePrefs(patch = {}) {
-    Object.assign(this.prefs, patch);
+    this.prefs = sanitizePrefs({ ...this.prefs, ...patch });
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(this.prefs));
     } catch {}
@@ -173,6 +157,7 @@ export class MediaDirector {
     alarmPaused = false,
     paused = false
   }) {
+    this.playbackPaused = Boolean(paused);
     const entry = this.manifest[sceneId] || {};
     const clip = !this.prefs.reducedMotion ? entry.loop : null;
     const url = this.assets[assetId]?.url || '';
@@ -226,11 +211,13 @@ export class MediaDirector {
           if (this.worldKey === key && !this.prefs.reducedMotion) {
             this.videoEl.hidden = false;
             this.missingEl.hidden = true;
-            if (!paused) this.videoEl.play().catch(() => { this.videoEl.hidden = true; });
+            if (!this.playbackPaused) this.videoEl.play().catch(() => {
+              if (this.worldKey === key) this.videoEl.hidden = true;
+            });
           }
         };
         this.videoEl.onerror = () => {
-          this.videoEl.hidden = true;
+          if (this.worldKey === key) this.videoEl.hidden = true;
         };
         this.videoEl.src = clip;
       }

@@ -37,20 +37,25 @@ export class CorpulsWaveformRenderer {
     this.respBuf = new Float32Array(this.bufLen);
     this.liveMaskEcg = new Uint8Array(this.bufLen);
     this.liveMaskSpo2 = new Uint8Array(this.bufLen);
+    this.onVisibility = () => {
+      if (document.hidden) this.stop();
+      else this.ensureStarted();
+    };
+    document.addEventListener('visibilitychange', this.onVisibility);
   }
 
   attachCompact(canvas) {
     if (this.compactCanvas !== canvas) {
       this.compactCanvas = canvas;
-      this.ensureStarted();
     }
+    this.ensureStarted();
   }
 
   attachFull(canvas) {
     if (this.fullCanvas !== canvas) {
       this.fullCanvas = canvas;
-      this.ensureStarted();
     }
+    this.ensureStarted();
   }
 
   updateParams(waveform, paused = false) {
@@ -59,6 +64,7 @@ export class CorpulsWaveformRenderer {
       this.params.spo2Live = false;
       this.params.respLive = false;
       this.params.paused = paused;
+      this.ensureStarted();
       return;
     }
     this.params.ecgLive = Boolean(waveform.ecgLive);
@@ -75,11 +81,16 @@ export class CorpulsWaveformRenderer {
   }
 
   ensureStarted() {
-    if (this.running) return;
+    if (this.running || document.hidden || !this.visibleCanvases().length) return;
     this.running = true;
     this.lastTs = performance.now();
     const loop = ts => {
       if (!this.running) return;
+      const visible = this.visibleCanvases();
+      if (document.hidden || !visible.length) {
+        this.stop();
+        return;
+      }
       const dt = Math.min(0.1, Math.max(0, (ts - this.lastTs) / 1000));
       this.lastTs = ts;
 
@@ -91,15 +102,32 @@ export class CorpulsWaveformRenderer {
         this.advanceSamples(3.6);
       }
 
-      if (this.compactCanvas && this.compactCanvas.isConnected) {
+      if (visible.includes(this.compactCanvas)) {
         this.drawCompact(this.compactCanvas, reduced);
       }
-      if (this.fullCanvas && this.fullCanvas.isConnected) {
+      if (visible.includes(this.fullCanvas)) {
         this.drawFull(this.fullCanvas, reduced);
       }
-      this.rafId = requestAnimationFrame(loop);
+      if (this.params.paused || reduced || !(this.params.ecgLive || this.params.spo2Live || this.params.respLive)) this.stop();
+      else this.rafId = requestAnimationFrame(loop);
     };
     this.rafId = requestAnimationFrame(loop);
+  }
+
+  visibleCanvases() {
+    return [this.compactCanvas, this.fullCanvas].filter(canvas => canvas?.isConnected && canvas.getClientRects().length);
+  }
+
+  stop() {
+    this.running = false;
+    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
+  }
+
+  dispose() {
+    this.stop();
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    this.compactCanvas = this.fullCanvas = null;
   }
 
   // Realistic schematic Lead II P-QRS-T morphology over normalized cardiac cycle phase [0, 1)
