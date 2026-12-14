@@ -221,8 +221,10 @@
       "correction": "Validate actual access/location; preserve cooperative progress; update equipment with real patient movement.",
       "regression": "Attached equipment, docked gear, deploy twice, receiving route and every incident.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint9;179/179; patient/location support isolation, legacy attribution, transfer and full-shift loss-to-next-case regression"
+      ]
     },
     {
       "id": "V073-017",
@@ -653,8 +655,10 @@
       "correction": "Bind attachments and support to the actual patient and reached equipment location; retain legacy records without unearned current-case credit.",
       "regression": "Different patients, transfer, loss closure, reconnect, old save and device still left in rig.",
       "classification": "source-confirmed",
-      "disposition": "open",
-      "validation": []
+      "disposition": "implemented-awaiting-whole-game-acceptance",
+      "validation": [
+        "CHECKPOINTS.md: checkpoint9;179/179; patient/location support isolation, legacy attribution, transfer and full-shift loss-to-next-case regression"
+      ]
     }
   ]
 }

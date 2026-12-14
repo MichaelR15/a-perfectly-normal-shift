@@ -57,6 +57,20 @@ function finish(run, acceptEpilogue = false) {
 }
 
 // All runs use ordinary action dispatch and independently authorised player views.
+test('A closed fictional loss in transit releases crew kit so later incidents can still load normally',()=>{
+  const run=fixture('full',{caseVariants:{fall:'fall_a',trauma:'trauma_a',evening:'evening_a'}});
+  reach(run,'03.09');
+  run.s.patient.stability=0;run.now+=250;
+  const loss=advanceAndView(run.s,'michael',run.now);
+  assert.match(loss.scene.phase,/loss/);
+  finish(run);
+  assert.equal(run.s.outcomes[0].route,'loss_in_transit');
+  assert.equal(run.s.outcomes[0].finalLocation,'in_ambulance');
+  assert.deepEqual(run.s.outcomes[0].physicalClosure,{fictional:true,recordedLocation:'in_ambulance',custody:'incident_support_team',crewEquipmentReleased:true});
+  assert.equal(run.s.outcomes[1].finalLocation,'receiving_staff');
+  assert.equal(run.s.outcomes[2].finalLocation,'receiving_staff');
+});
+
 for (let i = 0; i < 20; i++) {
   const caseVariants = {
     fall: cases.fall[i % cases.fall.length].id,

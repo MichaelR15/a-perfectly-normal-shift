@@ -1,4 +1,61 @@
 // V0.7 Persistent Equipment Inventory, Accessibility Rules, Interactive PAX Bags, Device Simulation & Granular Contamination
+import { patientLocation } from './incident_routes.mjs';
+
+function bindDevice(device, context) {
+  device.attachmentPatientId = context?.patientInstanceId || null;
+  device.patientLocation = context?.patientLocation || null;
+  delete device.legacyAttachmentUnattributed;
+}
+
+function supportsPatient(device, patient) {
+  return Boolean(patient && device.attachmentPatientId === patient.patientInstanceId &&
+    device.patientLocation === patientLocation(patient) && patientLocation(patient) !== 'receiving_staff' &&
+    isLocationAccessible(device.location, { inVehicle: patientLocation(patient) === 'in_ambulance' }));
+}
+
+export function releasePatientEquipment(inv, patient, force = false) {
+  let changed = false;
+  for (const id of ['corpuls_c3', 'oxygen_unit', 'medumat', 'accuvac']) {
+    const device = inv.devices[id];
+    if (!device || !force && device.attachmentPatientId !== patient?.patientInstanceId) continue;
+    changed ||= Boolean(device.maskAttached || device.connected || device.active || device.attachmentPatientId);
+    if (device.maskAttached || device.catheterAttached) inv.contamination.used_supplies = true;
+    if (id === 'oxygen_unit') { device.maskAttached = false; device.flowLpm = 0; }
+    if (id === 'medumat') { device.connected = false; device.mode = 'standby'; }
+    if (id === 'accuvac') { device.active = false; device.catheterAttached = false; }
+    device.attachmentPatientId = null;
+    device.patientLocation = null;
+  }
+  if (patient?.equipment) {
+    changed ||= Boolean(patient.equipment.ecgConnected || patient.equipment.spo2Connected || patient.equipment.nibpCuffApplied);
+    patient.equipment.ecgConnected = false;
+    patient.equipment.spo2Connected = false;
+    patient.equipment.nibpCuffApplied = false;
+    patient.equipment.nibpCycle = null;
+  }
+  if (changed) inv.vehicleReadinessConfirmed = false;
+  return changed;
+}
+
+export function trackPatientEquipment(inv, patient) {
+  const location = patientLocation(patient);
+  if (location === 'receiving_staff') releasePatientEquipment(inv, patient);
+  for (const item of [...Object.values(inv.devices), ...Object.values(inv.bags)]) {
+    if (['patient_side', 'carried', 'receiving_bay', 'receiving_area'].includes(item.location)) {
+      item.crewLocation = location === 'receiving_staff' ? 'receiving_area' : location;
+      if (item.attachmentPatientId === patient.patientInstanceId) item.patientLocation = location;
+    }
+  }
+}
+
+export function returnCrewEquipmentToRig(inv) {
+  for (const item of [...Object.values(inv.devices), ...Object.values(inv.bags)]) {
+    if (['patient_side', 'carried', 'receiving_bay', 'receiving_area'].includes(item.location)) {
+      item.location = Object.hasOwn(inv.devices, item.id) ? 'ambulance_dock' : 'ambulance_rack';
+      item.crewLocation = 'station';
+    }
+  }
+}
 
 function identifier(value) {
   if (typeof value !== 'string' || !value || value.length > 200 || ['__proto__', 'prototype', 'constructor'].includes(value)) throw Error('Invalid inventory identifier');
@@ -291,17 +348,19 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
       dev.power = value;
       if (!dev.power) dev.active = false;
     } else if (control === 'attach_catheter') {
-      if (!dev.catheterAttached) {
+      if (!dev.catheterAttached || (envContext.patientInstanceId || null) !== dev.attachmentPatientId) {
         const use = (dev.attachmentSeq || 0) + 1;
         consumeSupplyIdempotent(inv, { item: 'suction_catheters', qty: 1, actor, refId: `accuvac_cath_${use}`, envContext });
         dev.attachmentSeq = use;
         dev.catheterAttached = true;
+        bindDevice(dev, envContext);
       }
     } else if (control === 'vacuum_level') {
       if (!['low', 'medium', 'high'].includes(value)) throw Error('Invalid vacuum level');
       dev.vacuumLevel = value;
     } else if (control === 'suction_active') {
       if (!dev.power || !dev.catheterAttached) throw Error('Power on ACCUVAC and attach suction catheter first');
+      if (value && envContext.patientInstanceId && dev.attachmentPatientId !== envContext.patientInstanceId) throw Error('Connect the simulated catheter for this patient first');
       dev.active = value;
     } else {
       throw Error('Unknown ACCUVAC control');
@@ -327,6 +386,8 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
     } else if (control === 'connect') {
       if (!dev.power) throw Error('Power on MEDUMAT before connecting');
       dev.connected = value;
+      if (value) bindDevice(dev, envContext);
+      else { dev.attachmentPatientId = null; dev.patientLocation = null; }
     } else {
       throw Error('Unknown MEDUMAT control');
     }
@@ -335,15 +396,17 @@ export function controlMedicalDevice(inv, { deviceId, control, value, actor, env
 
   if (deviceId === 'oxygen_unit') {
     if (control === 'attach_mask') {
-      if (!dev.maskAttached) {
+      if (!dev.maskAttached || (envContext.patientInstanceId || null) !== dev.attachmentPatientId) {
         const use = (dev.attachmentSeq || 0) + 1;
         consumeSupplyIdempotent(inv, { item: 'oxygen_masks', qty: 1, actor, refId: `o2_mask_${use}`, envContext });
         dev.attachmentSeq = use;
         dev.maskAttached = true;
+        bindDevice(dev, envContext);
       }
     } else if (control === 'flow') {
       const lpm = numericControl(value, 0, 15);
       if (lpm > 0 && !dev.maskAttached) throw Error('Attach oxygen mask before opening flow');
+      if (lpm > 0 && envContext.patientInstanceId && dev.attachmentPatientId !== envContext.patientInstanceId) throw Error('Fit the simulated mask for this patient before opening flow');
       if (lpm > 0 && dev.cylinderPct <= 0) throw Error('Oxygen cylinder depleted');
       dev.flowLpm = lpm;
     } else {
@@ -413,7 +476,7 @@ export function stepDeviceSimulation(inv, patient, dt) {
     oxy.cylinderPct = Math.max(0, Number((oxy.cylinderPct - drain).toFixed(2)));
     if (oxy.cylinderPct <= 0) {
       oxy.flowLpm = 0;
-    } else if (patient && patient.physiology) {
+    } else if (supportsPatient(oxy, patient) && patient.physiology) {
       // Bounded gradual oxygenation support during active flow (prevents toggle-spam!)
       patient.physiology.oxygenation = Math.min(99, patient.physiology.oxygenation + 0.12 * dt);
     }
@@ -423,7 +486,7 @@ export function stepDeviceSimulation(inv, patient, dt) {
     if (oxy && oxy.cylinderPct > 0) {
       oxy.cylinderPct = Math.max(0, Number((oxy.cylinderPct - 0.18 * dt).toFixed(2)));
     }
-    if (patient && patient.physiology) {
+    if (oxy?.cylinderPct > 0 && supportsPatient(med, patient) && patient.physiology) {
       patient.physiology.oxygenation = Math.min(99, patient.physiology.oxygenation + 0.15 * dt);
     }
   }

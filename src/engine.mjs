@@ -46,6 +46,8 @@ import {
   performGranularCleanupStep,
   getContaminatedSurfaces,
   inventoryStockGaps,
+  releasePatientEquipment,
+  returnCrewEquipmentToRig,
   setTraumaContamination
 } from './inventory.mjs';
 import {
@@ -277,11 +279,12 @@ const VEHICLE_SCENES = new Set([
   '08.01', '08.05', '08.06', '08.07', '08.08', '08.09'
 ]);
 
-export function buildEnvContext(x, convSpec) {
+export function buildEnvContext(x, convSpec, patient = null) {
   if (!x) return { inVehicle: false, atStation: true, sceneId: null };
   const inVehicle = Boolean(convSpec?.location?.inVehicle || VEHICLE_SCENES.has(x.id));
   const atStation = ['01', '02', '09', '10'].includes(x.chapter) || ['04.01', '04.02', '07.01'].includes(x.id);
-  return { inVehicle, atStation, sceneId: x.id, receivingBay: convSpec?.phase === 'receiving_bay', driverRole: convSpec?.location?.driverRole || null };
+  return { inVehicle, atStation, sceneId: x.id, receivingBay: convSpec?.phase === 'receiving_bay', driverRole: convSpec?.location?.driverRole || null,
+    patientInstanceId: patient?.patientInstanceId || null, patientLocation: patientLocation(patient) };
 }
 
 export function create(
@@ -448,6 +451,25 @@ export function migrateSavedSession(s, now = Date.now()) {
       s.saveMigration.legacyScriptedTransport=true;
     }
     s.shiftState.selectedVariants[p.kind]=p.variant;
+    const legacyDevices = [
+      ['oxygen_unit', 'maskAttached', ['oxygen_delivery', 'device_oxygen_unit_attach_mask']],
+      ['medumat', 'connected', ['device_medumat_connect']],
+      ['accuvac', 'catheterAttached', ['device_accuvac_attach_catheter']]
+    ];
+    for (const [id, flag, findingKeys] of legacyDevices) {
+      const device = s.inventory.devices[id];
+      if (device[flag] && device.attachmentPatientId === undefined) {
+        const recorded = p.findings?.some(finding => findingKeys.includes(finding.key));
+        if (recorded && isLocationAccessible(device.location, { inVehicle: patientLocation(p) === 'in_ambulance' })) {
+          device.attachmentPatientId = p.patientInstanceId;
+          device.patientLocation = patientLocation(p);
+        } else {
+          device.legacyAttachmentUnattributed = true;
+          s.saveMigration ??= {};
+          s.saveMigration.deviceSetupNeedsReconnect = true;
+        }
+      }
+    }
   }
   for (const instance of Object.values(s.procedures.active)) {
     fillMissing(instance,{errors:[],discardedSupplies:[],engagements:{}});
@@ -646,6 +668,7 @@ function enter(s, now) {
     s.patient.criticalTransport = true;
   }
   const convSpec = getConvSpec(x, s);
+  if (!s.patient && buildEnvContext(x, convSpec, s.patient).atStation) returnCrewEquipmentToRig(s.inventory);
   if (s.incidentStage?.outcome.startsWith('loss_')) {
     s.mdt.vehicleStatus = 6;
     s.mdt.resources.jonas.drivingActive = false;
@@ -774,7 +797,7 @@ function completeTask(s, r, task) {
     }
     if (task === 'restock') {
       if (s.inventory) {
-        const result = performGranularCleanupStep(s.inventory, { stepId: 'restock_supplies', role: r, clockSeconds: s.clockSeconds, sceneId: x.id, envContext: buildEnvContext(x, convSpec) });
+        const result = performGranularCleanupStep(s.inventory, { stepId: 'restock_supplies', role: r, clockSeconds: s.clockSeconds, sceneId: x.id, envContext: buildEnvContext(x, convSpec, s.patient) });
         s.shiftState.equipment.restocked = result.complete;
         const compartments = s.inventory.bags.pax_circulation.compartments;
         s.shiftState.equipment.consumables.dressings = compartments.haemorrhage.items.pressure_dressings;
@@ -1376,6 +1399,13 @@ function finishCase(s) {
           ? ['Intermittent positional/preload drift caused recurring symptoms during transit.']
           : ['Benign self-limiting presentation remained haemodynamically stable without intervention.'];
 
+  if (lossRoute) {
+    const stretcher = s.inventory.devices.kartsana_stretcher;
+    stretcher.state = 'empty_after_incident_closure';
+    stretcher.railsUp = false;
+    stretcher.beltsLatched = false;
+    stretcher.coordinatedBy = [];
+  }
   s.outcomes.push({
     kind: p.kind,
     patientName: p.name,
@@ -1383,6 +1413,7 @@ function finishCase(s) {
     outcome,
     route: lossRoute ?? (p.criticalTransport ? 'critical_transport' : 'ordinary_transport'),
     finalLocation: patientLocation(p),
+    physicalClosure: lossRoute ? {fictional:true, recordedLocation:patientLocation(p), custody:'incident_support_team', crewEquipmentReleased:true} : null,
     delay: p.delay,
     complaint: p.complaint,
     omissions,
@@ -1425,6 +1456,7 @@ function finishCase(s) {
       }
     }
   }
+  if (releasePatientEquipment(s.inventory, p, true)) log(s, 'The crew disconnects and secures its equipment as this fictional incident route closes.');
   log(s, `Case closed: ${outcome} (${handoverSummary?.classification ?? 'standard'}).`);
   s.patient = null;
 }
@@ -1892,7 +1924,7 @@ function applyAction(s, role, input, now) {
     if (!s.inventory) s.inventory = createInventoryState();
     if (s.conv) s.conv.idleSeconds = 0;
 
-    const envContext = buildEnvContext(x, convSpec);
+    const envContext = buildEnvContext(x, convSpec, s.patient);
     const op = input.op;
     let feedbackText = '';
     if (op === 'start') {
@@ -1956,7 +1988,7 @@ function applyAction(s, role, input, now) {
     if (!s.inventory) s.inventory = createInventoryState();
     if (s.conv) s.conv.idleSeconds = 0;
 
-    const envContext = buildEnvContext(x, convSpec);
+    const envContext = buildEnvContext(x, convSpec, s.patient);
     const op = input.op;
     let feedbackText = '';
     if (op === 'move_equipment') {
@@ -2467,7 +2499,8 @@ export function view(s, r, now = Date.now()) {
     historyCursor: { transcript: s.transcriptSeq || 0, journal: s.journalSeq || 0 },
     historyLimitations: s.historyLimitations || {},
     saveNotice: s.saveMigration?.conversationRestarted ? 'This older checkpoint has resumed at the start of its current conversation. Earlier records are preserved.'
-      : s.saveMigration?.inventoryInitialized ? 'This older checkpoint predates detailed stock tracking. Fictional starting stock is listed in the log; checks still need completing.' : null,
+      : s.saveMigration?.inventoryInitialized ? 'This older checkpoint predates detailed stock tracking. Fictional starting stock is listed in the log; checks still need completing.'
+      : s.saveMigration?.deviceSetupNeedsReconnect ? 'Some saved equipment connections could not be matched to this patient. Reconnect that equipment before using it here; earlier records are preserved.' : null,
     outcomes: s.finished ? s.outcomes : [],
     personalHighlights: buildPersonalHighlights(s),
     finished: s.finished,
@@ -2476,13 +2509,13 @@ export function view(s, r, now = Date.now()) {
     engineVersion: s.engineVersion ?? '0.7.2',
     isPractice: Boolean(s.isPractice),
     physicalGate: getPhysicalGate(s),
-    envContext: buildEnvContext(x, convSpec),
-    accessibleBags: getAccessibleBags(s.inventory ?? createInventoryState(), buildEnvContext(x, convSpec)),
+    envContext: buildEnvContext(x, convSpec, s.patient),
+    accessibleBags: getAccessibleBags(s.inventory ?? createInventoryState(), buildEnvContext(x, convSpec, s.patient)),
     shiftState: s.shiftState ?? createShiftState(),
     inventory: s.inventory ?? createInventoryState(),
     procedures: {
       catalog: PROCEDURE_CATALOG,
-      available: getAvailableProcedures(s, r, buildEnvContext(x, convSpec)),
+      available: getAvailableProcedures(s, r, buildEnvContext(x, convSpec, s.patient)),
       active: Object.values(s.procedures?.active || {}),
       history: (s.procedures?.history || []).slice(-25)
     },

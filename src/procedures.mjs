@@ -9,7 +9,8 @@ import {
   controlMedicalDevice,
   performGranularCleanupStep,
   inventoryStockGaps,
-  isLocationAccessible
+  isLocationAccessible,
+  trackPatientEquipment
 } from './inventory.mjs';
 import { formulary, recordFinding, evaluateAndApplyTreatment, canAdministerMoreTreatments } from './clinical.mjs';
 import { patientLocation, setPatientLocation } from './incident_routes.mjs';
@@ -130,6 +131,11 @@ export function createProcedureState() {
     active: {},
     history: []
   };
+}
+
+function movePatient(state, location) {
+  setPatientLocation(state.patient, location);
+  trackPatientEquipment(state.inventory, state.patient);
 }
 
 function roleLabel(r) {
@@ -415,6 +421,7 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
   if (!['michael', 'liv'].includes(role)) throw Error('Unknown procedure actor');
   if (Object.values(state.paused || {}).some(Boolean)) throw Error('Resume the shift before continuing');
   if (state.pending?.[role]) throw Error('Finish current action before continuing this procedure');
+  if (inst.type === 'patient_movement' && Object.values(state.pending || {}).some(Boolean)) throw Error('Both crew members must finish their current actions before moving the patient');
   if (envContext.driverRole === role) throw Error('Driver must keep hands and eyes on the road');
   if (!getAvailableProcedures(state, role, envContext).includes(inst.type)) throw Error('Procedure is not available in the current context');
   if (action === 'verify' && !['med_preparation', 'patient_movement'].includes(inst.type)) throw Error('This procedure has no cooperative verification step');
@@ -486,7 +493,7 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
       inst.verifiedAt = Math.floor(state.clockSeconds);
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'load', value: true, actor: inst.owner, envContext });
       controlMedicalDevice(inv, { deviceId: 'kartsana_stretcher', control: 'load', value: true, actor: role, envContext });
-      if (p) setPatientLocation(p, 'scene_stretcher');
+      if (p) movePatient(state, 'scene_stretcher');
       inst.rev++;
       return { inst, completed: false, feedback: `${who} confirmed cooperative stretcher transfer.` };
     }
@@ -541,6 +548,8 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
       inst.equipmentUsed.push('corpuls_c3');
       if (p) {
         p.equipment.ecgConnected = true;
+        inv.devices.corpuls_c3.attachmentPatientId = p.patientInstanceId;
+        inv.devices.corpuls_c3.patientLocation = patientLocation(p);
         if (!p.completed.includes('attach_ecg')) p.completed.push('attach_ecg');
         recordFinding(p, 'ecg_leads', '4-Lead ECG (Interactive)', 'All 4 schematic leads placed & Lead II trace live', who);
         recordLedger(state, 'observed', { id: 'ecg_leads', source: 'ecg_placement', detail: '4-lead ECG Lead II connected', actor: who, scene: inst.sceneId });
@@ -571,6 +580,8 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
       inst.equipmentUsed.push('corpuls_c3');
       if (p) {
         p.equipment.spo2Connected = true;
+        inv.devices.corpuls_c3.attachmentPatientId = p.patientInstanceId;
+        inv.devices.corpuls_c3.patientLocation = patientLocation(p);
         p.equipment.nibpCuffApplied = true;
         if (!p.completed.includes('attach_spo2')) p.completed.push('attach_spo2');
         recordFinding(p, 'spo2_nibp', 'SpO₂ & NIBP Setup (Interactive)', 'Finger plethysmograph live & NIBP cuff locked to C3', who);
@@ -836,16 +847,16 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
         st.unloaded = true;
         stretcher.state = 'unloaded';
         stretcher.location = 'receiving_bay';
-        setPatientLocation(p, 'receiving_bay_stretcher');
+        movePatient(state, 'receiving_bay_stretcher');
         feedback = 'Both crew members moved the stretcher onto the receiving bay floor.';
       } else if (action === 'move_to_receiving' && st.unloaded && !st.moved) {
         st.moved = true;
         stretcher.location = 'receiving_area';
-        setPatientLocation(p, 'receiving_area');
+        movePatient(state, 'receiving_area');
         feedback = 'Stretcher and patient reached the receiving area.';
       } else if (action === 'transfer_to_staff' && st.moved && patientLocation(p) === 'receiving_area') {
         if (Object.values(state.pending).some(Boolean)) throw Error('Finish pending crew actions before transfer');
-        setPatientLocation(p, 'receiving_staff');
+        movePatient(state, 'receiving_staff');
         stretcher.state = 'empty_after_transfer';
         stretcher.railsUp = false;
         stretcher.beltsLatched = false;
@@ -881,7 +892,7 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
       const stage = inst.steps.routeRequired?.[inst.steps.routeCompleted.length];
       if (!stage || payload.stage !== stage) throw Error('Follow the current movement route');
       inst.steps.routeCompleted.push(stage);
-      setPatientLocation(p, stage);
+      movePatient(state, stage);
       inst.rev++;
       return { inst, completed: false, feedback: `${who} and their partner moved the patient to ${stage.replaceAll('_', ' ')}.` };
     }
@@ -893,7 +904,7 @@ function applyProcedureStep(state, { instanceId, role, action, payload = {}, exp
       inst.steps.docked = true;
       inst.equipmentUsed.push('kartsana_stretcher');
       if (p) {
-        setPatientLocation(p, 'in_ambulance');
+        movePatient(state, 'in_ambulance');
         if (!p.completed.includes('movement_plan')) p.completed.push('movement_plan');
         recordLedger(state, 'documented', { id: 'patient_movement', source: 'patient_movement', detail: 'Cooperative stretcher transfer, securement & ambulance docking complete', actor: who, scene: inst.sceneId });
       }

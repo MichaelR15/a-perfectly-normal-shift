@@ -299,19 +299,20 @@ function renderPanelBody(tab, s, isDriver, ui) {
     const setting=(key,label,values,current)=>`<label class="device-setting">${label}<select data-dev="${selected}" data-ctrl="${key}" ${dis}>${values.map(([value,title])=>`<option value="${value}" ${String(current)===String(value)?'selected':''}>${title}</option>`).join('')}</select></label>`;
     let next = '';
     let further = '';
+    const forPatient = !s.patient || dev.attachmentPatientId === s.patient.patientInstanceId;
     if (selected === 'accuvac') {
-      next = !dev.power ? control('power', true, 'Turn on suction') : !dev.catheterAttached
+      next = !dev.power ? control('power', true, 'Turn on suction') : !dev.catheterAttached || !forPatient
         ? control('attach_catheter', true, 'Connect simulated catheter')
         : control('suction_active', !dev.active, dev.active ? 'Stop suction' : 'Start simulated suction');
       further = details(`Container: ${dev.canisterPct}%. ${dev.active ? 'Running.' : 'Idle.'}`, setting('vacuum_level','Simulation suction level',[['low','Low'],['medium','Medium'],['high','High']],dev.vacuumLevel)+(dev.power ? control('power', false, 'Turn off suction') : ''));
     } else if (selected === 'medumat') {
       next = !dev.power ? control('power', true, 'Turn on ventilator') : dev.mode === 'standby'
         ? control('mode', 'assisted_sim', 'Select simulation mode')
-        : control('connect', !dev.connected, dev.connected ? 'Disconnect' : 'Connect simulator');
+        : control('connect', !dev.connected || !forPatient, dev.connected && forPatient ? 'Disconnect' : 'Connect simulator for this patient');
       further = details(`Fictional device configuration · ${dev.connected ? 'Connected' : 'Disconnected'}`, (dev.power?setting('mode','Simulation mode',[['standby','Standby'],['assisted_sim','Assisted simulation'],['controlled_sim','Controlled simulation']],dev.mode):'')+setting('rate','Simulation rate code',[[8,'8'],[12,'12'],[16,'16'],[20,'20'],[24,'24']],dev.ratePerMin)+setting('volume','Simulation volume code',[[300,'300'],[400,'400'],[480,'480'],[600,'600'],[700,'700']],dev.tidalVolumeMl)+(dev.power ? control('power', false, 'Turn off ventilator') : ''));
     } else if (selected === 'oxygen_unit') {
-      next = !dev.maskAttached ? control('attach_mask', true, 'Connect mask') : dev.flowLpm > 0 ? control('flow', 0, 'Stop simulated flow') : control('flow', 6, 'Activate simulated flow');
-      further = details(`Cylinder level: ${dev.cylinderPct}%`, dev.maskAttached ? control('flow', 12, 'Use alternate simulation preset') : '');
+      next = !dev.maskAttached || !forPatient ? control('attach_mask', true, 'Fit mask for this patient') : dev.flowLpm > 0 ? control('flow', 0, 'Stop simulated flow') : control('flow', 6, 'Activate simulated flow');
+      further = details(`Cylinder level: ${dev.cylinderPct}%`, dev.maskAttached && forPatient ? control('flow', 12, 'Use alternate simulation preset') : '');
     } else if (selected === 'stair_chair') {
       next = ['stowed', 'stowed_clean'].includes(dev.state) ? control('deploy', true, 'Deploy chair') :
         dev.coordinatedBy?.includes(s.role) && dev.state !== 'in_use' ? '<p>Waiting for your partner to confirm the carry.</p>' :
@@ -572,6 +573,7 @@ function bindEvents(root, s, sendAct, ui) {
       : monitorAway ? 'Bring the Corpuls C3 to the patient to continue.'
       : needsCirculation&&!hasCirculation ? 'Bring the circulation bag to the patient to continue.'
       : s.pending ? 'Finish your current action before continuing this step.'
+      : inst.type === 'patient_movement' && s.partnerPending ? 'Wait for your partner to finish their current action before moving together.'
       : s.scene.location?.driverRole === s.role ? 'You are driving. Your partner can handle this task.' : '';
     mountInteraction(node, {
       challenge, procedureType: inst.type, context: artContext(inst,s), reducedMotion: s.accessibility?.reducedMotion,
